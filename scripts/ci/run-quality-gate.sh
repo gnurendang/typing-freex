@@ -82,6 +82,7 @@ run_meta_stage() {
   done
 
   bash scripts/sync-version.sh --check
+  node scripts/ci/verify-workflows.mjs
   pnpm run check:icons
 
   if [[ "$SKIP_LICENSE" != "true" ]]; then

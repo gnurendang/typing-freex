@@ -53,11 +53,14 @@ if [[ -d src-tauri/target/release/bundle/deb ]]; then
   find src-tauri/target/release/bundle/deb -type f -name "*.deb" -exec cp -p {} "${OUTPUT_DIR}/" \;
 fi
 
-cargo tree --manifest-path src-tauri/Cargo.toml --locked --prefix none > "${OUTPUT_DIR}/SBOM-rust.txt"
+if [[ "$BUNDLES" == *"appimage"* ]] && ! find "$OUTPUT_DIR" -maxdepth 1 -type f -name "*.AppImage" | grep -q .; then
+  echo "ERROR: Expected .AppImage artifact was not produced in ${OUTPUT_DIR}." >&2
+  exit 1
+fi
 
-{
-  echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-unknown}"
-  echo "RUSTC_VERSION=$(rustc --version)"
-  echo "NODE_VERSION=$(node --version)"
-  echo "PNPM_VERSION=$(pnpm --version)"
-} > "${OUTPUT_DIR}/BUILD_META-gnu-linux.env"
+if [[ "$BUNDLES" == *"deb"* ]] && ! find "$OUTPUT_DIR" -maxdepth 1 -type f -name "*.deb" | grep -q .; then
+  echo "ERROR: Expected .deb artifact was not produced in ${OUTPUT_DIR}." >&2
+  exit 1
+fi
+
+bash "${SCRIPT_DIR}/collect-build-meta.sh" gnu-linux "$OUTPUT_DIR"

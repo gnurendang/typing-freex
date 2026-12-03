@@ -173,6 +173,7 @@ jobs:
         run: bash scripts/ci/sign-checksums.sh release-assets
 
       - name: Attest build provenance (SLSA)
+        if: ${{ github.event.repository.private == false }}
         uses: actions/attest@v4
         with:
           subject-path: 'release-assets/TypingFreeX-*'

@@ -60,15 +60,7 @@ jobs:
 
       - name: Validate manifest version parity
         shell: bash
-        run: |
-          bash scripts/sync-version.sh --check
-          PKG_VER="$(bash scripts/sync-version.sh --print)"
-          EXPECTED_VER="${{ inputs.version }}"
-          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
-            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
-            exit 1
-          fi
-          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+        run: bash scripts/ci/verify-release-version.sh --expected "${{ inputs.version }}" --github-env
 
       - name: Configure deterministic reproducible build environment
         shell: bash
@@ -109,6 +101,10 @@ jobs:
       - name: Install frontend dependencies
         shell: bash
         run: pnpm install --frozen-lockfile
+
+      - name: Generate SvelteKit runtime types and manifest
+        shell: bash
+        run: pnpm run sync
 
       - name: Build and collect Windows offline installers (NSIS & MSI)
         shell: bash

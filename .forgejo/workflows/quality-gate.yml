@@ -125,6 +125,14 @@ jobs:
         shell: bash
         run: pnpm install --frozen-lockfile
 
+      - name: Generate SvelteKit runtime types and manifest
+        shell: bash
+        run: pnpm run sync
+
+      - name: Verify CI/CD workflow contracts and invariants
+        shell: bash
+        run: node scripts/ci/verify-workflows.mjs
+
       - name: Verify cross-OS app icons and desktop integration
         shell: bash
         run: pnpm run check:icons

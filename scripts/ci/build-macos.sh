@@ -59,6 +59,13 @@ cleanup_macos_icon() {
 }
 trap cleanup_macos_icon EXIT
 
+if [[ "${CI:-}" == "true" && "$(uname -s)" == "Darwin" ]]; then
+  sudo -n mdutil -a -i off >/dev/null 2>&1 || true
+  while IFS= read -r vol_dev; do
+    [[ -n "$vol_dev" ]] && hdiutil detach "$vol_dev" -force >/dev/null 2>&1 || true
+  done < <(hdiutil info 2>/dev/null | awk '/\/Volumes\// {print $1}' || true)
+fi
+
 COMPILED_OVERLAY="$(bash scripts/ci/compile-macos-icon.sh "$LIQUID_GLASS_OVERLAY" || true)"
 if [[ -n "$COMPILED_OVERLAY" && -f "$COMPILED_OVERLAY" ]]; then
   pnpm tauri build --target "$TARGET_TRIPLE" --bundles dmg --config "$COMPILED_OVERLAY" -- --locked
@@ -73,11 +80,9 @@ if [[ -d "$DMG_DIR" ]]; then
   find "$DMG_DIR" -type f -name "*.dmg" -exec cp -p {} "${OUTPUT_DIR}/" \;
 fi
 
-cargo tree --manifest-path src-tauri/Cargo.toml --locked --prefix none > "${OUTPUT_DIR}/SBOM-rust.txt"
+if ! find "$OUTPUT_DIR" -maxdepth 1 -type f -name "*.dmg" | grep -q .; then
+  echo "ERROR: Expected macOS .dmg artifact was not produced in ${OUTPUT_DIR}." >&2
+  exit 1
+fi
 
-{
-  echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-unknown}"
-  echo "RUSTC_VERSION=$(rustc --version)"
-  echo "NODE_VERSION=$(node --version)"
-  echo "PNPM_VERSION=$(pnpm --version)"
-} > "${OUTPUT_DIR}/BUILD_META-macos-${ARCH}.env"
+bash "${SCRIPT_DIR}/collect-build-meta.sh" "macos-${ARCH}" "$OUTPUT_DIR"

@@ -30,7 +30,7 @@ Manual Trigger (`gh workflow run release.yml` / Web UI / Forgejo API)
 │ Stage 1: quality-gate.yml (Reusable `workflow_call`)                 │
 │  • Lockfile guard (PNPM only, no npm/yarn)                           │
 │  • AGPL-3.0 license check (`scripts/ci/check-license.sh --check`)    │
-│  • Shell syntax check (`bash -n scripts/ci/*.sh`)                    │
+│  • Shell syntax (`bash -n`) & workflow contract (`verify-workflows`) │
 │  • Frontend: lint, typecheck (auto-sync), check:i18n, test           │
 │  • Rust: cargo check/clippy/test (`--locked`)                        │
 │  • Production build + strict bundle budget (`check:budget:ci`)       │
@@ -42,14 +42,14 @@ Manual Trigger (`gh workflow run release.yml` / Web UI / Forgejo API)
 │                                                                      │
 │  ├─► gnu-linux-release.yml (GNU/Linux x86_64):                       │
 │  │     • AppImage + DEB di container `ubuntu:22.04` atas             │
-│  │       `ubuntu-24.04` (kompatibel glibc 2.35+, `SBOM-rust.txt`)    │
-│  │     • Flatpak GNOME 51 di host `ubuntu-24.04` (`build-flatpak.sh`)│
+│  │       `ubuntu-24.04` (bootstrap `git`, `glibc 2.35+`, SBOM)       │
+│  │     • Flatpak GNOME 51 di `ubuntu-24.04` (`--ci-flatpak-userns`)  │
 │  ├─► windows-release.yml (Windows x86_64, `windows-2025`):           │
 │  │     • NSIS Offline Installer (LZMA + WebView2) & MSI Installer    │
 │  └─► macos-release.yml (macOS 11+):                                  │
 │        • `macos-15` (`aarch64-apple-darwin` -> `macos-arm64.dmg`)    │
-│        • `macos-15-intel` (`x86_64-apple-darwin` -> `macos-x86_64.dmg`)│
-│        • Ad-hoc signing (`"-"`) & ukuran ringkas per arsitektur     │
+│        • `macos-15` cross-compile (`x86_64` -> `macos-x86_64.dmg`)   │
+│        • Spotlight/DMG lock guard & ad-hoc signing (`"-"`)          │
 └──────────────────────────────────────────────────────────────────────┘
         │
         ▼
@@ -80,7 +80,8 @@ Manual Trigger (`gh workflow run release.yml` / Web UI / Forgejo API)
 | [`.github/workflows/release.yml`](../.github/workflows/release.yml) | `workflow_dispatch` | Orkestrator rilis 4-tahap lintas OS (Resolve + Gate + Per-OS Builders + Publish Draft Release). |
 | [`.github/workflows/gnu-linux-release.yml`](../.github/workflows/gnu-linux-release.yml) | `workflow_call` + `workflow_dispatch` | Build GNU/Linux x86_64 (`.AppImage` & `.deb` di container `ubuntu:22.04` + `.flatpak` GNOME 51). |
 | [`.github/workflows/windows-release.yml`](../.github/workflows/windows-release.yml) | `workflow_call` + `workflow_dispatch` | Build Windows x86_64 (`windows-2025`) NSIS offline LZMA + MSI. |
-| [`.github/workflows/macos-release.yml`](../.github/workflows/macos-release.yml) | `workflow_call` + `workflow_dispatch` | Build macOS native `arm64` (`macos-15`) & `x86_64` (`macos-15-intel`) `.dmg`. |
+| [`.github/workflows/macos-release.yml`](../.github/workflows/macos-release.yml) | `workflow_call` + `workflow_dispatch` | Build macOS `arm64` & `x86_64` `.dmg` di `macos-15` (opsi override `x86_64_runner`). |
+| [`.github/actions/setup-toolchain/action.yml`](../.github/actions/setup-toolchain/action.yml) | Composite Action | Instalasi terpadu PNPM, Node.js, Rust, Cargo cache, deps frontend, & `pnpm run sync`. |
 | [`.github/workflows/quality-gate.yml`](../.github/workflows/quality-gate.yml) | `workflow_call` | Gerbang kualitas reusable (dipanggil oleh `ci.yml` dan `release.yml`). |
 | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | `workflow_dispatch` | Menjalankan quality gate GNU/Linux (+ Windows & macOS opsional). |
 | [`.github/workflows/license-check.yml`](../.github/workflows/license-check.yml) | `workflow_dispatch` | Audit header lisensi AGPL-3.0 via `scripts/ci/check-license.sh`. |

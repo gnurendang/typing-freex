@@ -62,20 +62,6 @@ jobs:
         shell: bash
         run: go install github.com/google/addlicense@v1.2.0
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: '.node-version'
-          cache: 'pnpm'
-
-      - name: Verify AGPL-3.0 license headers
-        if: inputs.run_license_check && runner.os == 'Linux'
-        shell: bash
-        run: bash scripts/ci/check-license.sh --check
-
       - name: Verify shell script syntax (scripts/*.sh & scripts/ci/*.sh)
         if: runner.os == 'Linux'
         shell: bash
@@ -87,33 +73,29 @@ jobs:
             bash -n "$f"
           done
 
-      - name: Verify version consistency across manifests
-        shell: bash
-        run: bash scripts/sync-version.sh --check
-
-      - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
-
-      - name: Cache Cargo artifacts
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: './src-tauri -> target'
-          prefix-key: 'quality-gate-${{ runner.os }}'
-
       - name: Install GNU/Linux system dependencies (Tauri v2 + CPAL audio)
         if: runner.os == 'Linux'
         shell: bash
         run: bash scripts/ci/install-gnu-linux-deps.sh --base-tools
 
-      - name: Install frontend dependencies
-        shell: bash
-        run: pnpm install --frozen-lockfile
+      - name: Setup PNPM, Node.js, Rust, and frontend sync
+        uses: ./.github/actions/setup-toolchain
+        with:
+          rust_components: 'clippy, rustfmt'
+          cache_prefix: 'quality-gate-${{ runner.os }}'
 
-      - name: Generate SvelteKit runtime types and manifest
+      - name: Verify CI/CD workflow contracts and invariants
         shell: bash
-        run: pnpm run sync
+        run: node scripts/ci/verify-workflows.mjs
+
+      - name: Verify version consistency across manifests
+        shell: bash
+        run: bash scripts/sync-version.sh --check
+
+      - name: Verify AGPL-3.0 license headers
+        if: inputs.run_license_check && runner.os == 'Linux'
+        shell: bash
+        run: bash scripts/ci/check-license.sh --check
 
       - name: Verify cross-OS app icons and desktop integration
         shell: bash

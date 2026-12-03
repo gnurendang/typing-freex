@@ -104,27 +104,11 @@ jobs:
       DEBIAN_FRONTEND: noninteractive
 
     steps:
-      - name: Install GNU/Linux baseline build dependencies (glibc 2.35)
+      - name: Bootstrap minimal container prerequisites for Git checkout
         shell: bash
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends \
-            ca-certificates \
-            curl \
-            wget \
-            file \
-            git \
-            build-essential \
-            pkg-config \
-            libssl-dev \
-            libwebkit2gtk-4.1-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            libgtk-3-dev \
-            libxdo-dev \
-            libasound2-dev \
-            libpulse-dev \
-            patchelf
+          apt-get install -y --no-install-recommends ca-certificates git
 
       - name: Checkout repository
         uses: https://data.forgejo.org/actions/checkout@v6
@@ -136,17 +120,13 @@ jobs:
         shell: bash
         run: git config --global --add safe.directory "${GITHUB_WORKSPACE}"
 
+      - name: Install GNU/Linux baseline build dependencies (glibc 2.35)
+        shell: bash
+        run: bash scripts/ci/install-gnu-linux-deps.sh --base-tools
+
       - name: Validate manifest version parity
         shell: bash
-        run: |
-          bash scripts/sync-version.sh --check
-          PKG_VER="$(bash scripts/sync-version.sh --print)"
-          EXPECTED_VER="${{ inputs.version }}"
-          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
-            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
-            exit 1
-          fi
-          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+        run: bash scripts/ci/verify-release-version.sh --expected "${{ inputs.version }}" --github-env
 
       - name: Configure deterministic reproducible build environment
         shell: bash
@@ -188,6 +168,10 @@ jobs:
         shell: bash
         run: pnpm install --frozen-lockfile
 
+      - name: Generate SvelteKit runtime types and manifest
+        shell: bash
+        run: pnpm run sync
+
       - name: Build and collect GNU/Linux bundles (AppImage & DEB)
         shell: bash
         run: bash scripts/ci/build-gnu-linux.sh appimage,deb raw-artifacts
@@ -224,15 +208,7 @@ jobs:
 
       - name: Validate manifest version parity
         shell: bash
-        run: |
-          bash scripts/sync-version.sh --check
-          PKG_VER="$(bash scripts/sync-version.sh --print)"
-          EXPECTED_VER="${{ inputs.version }}"
-          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
-            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
-            exit 1
-          fi
-          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+        run: bash scripts/ci/verify-release-version.sh --expected "${{ inputs.version }}" --github-env
 
       - name: Configure deterministic reproducible build environment
         shell: bash
@@ -274,6 +250,10 @@ jobs:
         shell: bash
         run: pnpm install --frozen-lockfile
 
+      - name: Generate SvelteKit runtime types and manifest
+        shell: bash
+        run: pnpm run sync
+
       - name: Build and collect GNU/Linux bundles (AppImage & DEB)
         shell: bash
         run: bash scripts/ci/build-gnu-linux.sh appimage,deb raw-artifacts
@@ -303,15 +283,7 @@ jobs:
 
       - name: Validate manifest version parity
         shell: bash
-        run: |
-          bash scripts/sync-version.sh --check
-          PKG_VER="$(bash scripts/sync-version.sh --print)"
-          EXPECTED_VER="${{ inputs.version }}"
-          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
-            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
-            exit 1
-          fi
-          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+        run: bash scripts/ci/verify-release-version.sh --expected "${{ inputs.version }}" --github-env
 
       - name: Configure deterministic reproducible build environment
         shell: bash
@@ -351,7 +323,7 @@ jobs:
 
       - name: Verify/install GNU/Linux and Flatpak dependencies
         shell: bash
-        run: bash scripts/ci/install-gnu-linux-deps.sh --flatpak
+        run: bash scripts/ci/install-gnu-linux-deps.sh --flatpak --ci-flatpak-userns
 
       - name: Ensure Flatpak GNOME 51 runtime and SDK
         shell: bash
@@ -365,6 +337,10 @@ jobs:
         shell: bash
         run: pnpm install --frozen-lockfile
 
+      - name: Generate SvelteKit runtime types and manifest
+        shell: bash
+        run: pnpm run sync
+
       - name: Build Tauri release binary
         shell: bash
         run: pnpm tauri build --no-bundle -- --locked
@@ -374,14 +350,7 @@ jobs:
         run: |
           mkdir -p raw-artifacts
           bash scripts/ci/build-flatpak.sh "${RELEASE_VERSION}" src-tauri/target/release/typing_freex raw-artifacts x86_64
-          cargo tree --manifest-path src-tauri/Cargo.toml --locked --prefix none > raw-artifacts/SBOM-rust.txt
-
-          {
-            echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
-            echo "RUSTC_VERSION=$(rustc --version)"
-            echo "NODE_VERSION=$(node --version)"
-            echo "PNPM_VERSION=$(pnpm --version)"
-          } > raw-artifacts/BUILD_META-gnu-linux-flatpak.env
+          bash scripts/ci/collect-build-meta.sh gnu-linux-flatpak raw-artifacts
 
       - name: Upload Flatpak artifact
         uses: https://code.forgejo.org/forgejo/upload-artifact@v4

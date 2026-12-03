@@ -75,9 +75,11 @@ jobs:
       DEBIAN_FRONTEND: noninteractive
 
     steps:
-      - name: Install GNU/Linux baseline build dependencies (glibc 2.35)
+      - name: Bootstrap minimal container prerequisites for Git checkout
         shell: bash
-        run: bash scripts/ci/install-gnu-linux-deps.sh --base-tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git
 
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -89,47 +91,22 @@ jobs:
         shell: bash
         run: git config --global --add safe.directory "${GITHUB_WORKSPACE}"
 
+      - name: Install GNU/Linux baseline build dependencies (glibc 2.35)
+        shell: bash
+        run: bash scripts/ci/install-gnu-linux-deps.sh --base-tools
+
       - name: Validate manifest version parity
         shell: bash
-        run: |
-          bash scripts/sync-version.sh --check
-          PKG_VER="$(bash scripts/sync-version.sh --print)"
-          EXPECTED_VER="${{ inputs.version }}"
-          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
-            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
-            exit 1
-          fi
-          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+        run: bash scripts/ci/verify-release-version.sh --expected "${{ inputs.version }}" --github-env
 
       - name: Configure deterministic reproducible build environment
         shell: bash
         run: bash scripts/ci/configure-build-env.sh x86_64-unknown-linux-gnu --github-env
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - name: Setup PNPM, Node.js, Rust, and frontend sync
+        uses: ./.github/actions/setup-toolchain
         with:
-          node-version-file: '.node-version'
-          cache: 'pnpm'
-
-      - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Cargo artifacts
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: './src-tauri -> target'
-          prefix-key: 'gnu-linux-appimage-deb'
-
-      - name: Install frontend dependencies
-        shell: bash
-        run: pnpm install --frozen-lockfile
-
-      - name: Generate SvelteKit runtime types and manifest
-        shell: bash
-        run: pnpm run sync
+          cache_prefix: 'gnu-linux-appimage-deb'
 
       - name: Build Tauri GNU/Linux bundles, SBOM, and metadata
         shell: bash
@@ -160,55 +137,28 @@ jobs:
 
       - name: Validate manifest version parity
         shell: bash
-        run: |
-          bash scripts/sync-version.sh --check
-          PKG_VER="$(bash scripts/sync-version.sh --print)"
-          EXPECTED_VER="${{ inputs.version }}"
-          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
-            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
-            exit 1
-          fi
-          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+        run: bash scripts/ci/verify-release-version.sh --expected "${{ inputs.version }}" --github-env
 
       - name: Configure deterministic reproducible build environment
         shell: bash
         run: bash scripts/ci/configure-build-env.sh x86_64-unknown-linux-gnu --github-env
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - name: Setup PNPM, Node.js, Rust, and frontend sync
+        uses: ./.github/actions/setup-toolchain
         with:
-          node-version-file: '.node-version'
-          cache: 'pnpm'
+          cache_prefix: 'gnu-linux-flatpak'
 
-      - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Cargo artifacts
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: './src-tauri -> target'
-          prefix-key: 'gnu-linux-flatpak'
-
-      - name: Install GNU/Linux and Flatpak dependencies
+      - name: Install GNU/Linux, Flatpak dependencies, and Ubuntu 24.04 userns support
         shell: bash
-        run: bash scripts/ci/install-gnu-linux-deps.sh --base-tools --flatpak
+        run: bash scripts/ci/install-gnu-linux-deps.sh --base-tools --flatpak --ci-flatpak-userns
 
       - name: Install Flatpak GNOME 51 runtime and SDK
         shell: bash
         run: |
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
-
-      - name: Install frontend dependencies
-        shell: bash
-        run: pnpm install --frozen-lockfile
-
-      - name: Generate SvelteKit runtime types and manifest
-        shell: bash
-        run: pnpm run sync
+          if ! flatpak info --user org.gnome.Platform//51 >/dev/null 2>&1 || ! flatpak info --user org.gnome.Sdk//51 >/dev/null 2>&1; then
+            flatpak install --user -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
+          fi
 
       - name: Build Tauri release binary
         shell: bash
@@ -219,14 +169,7 @@ jobs:
         run: |
           mkdir -p raw-artifacts
           bash scripts/ci/build-flatpak.sh "${RELEASE_VERSION}" src-tauri/target/release/typing_freex raw-artifacts x86_64
-          cargo tree --manifest-path src-tauri/Cargo.toml --locked --prefix none > raw-artifacts/SBOM-rust.txt
-
-          {
-            echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
-            echo "RUSTC_VERSION=$(rustc --version)"
-            echo "NODE_VERSION=$(node --version)"
-            echo "PNPM_VERSION=$(pnpm --version)"
-          } > raw-artifacts/BUILD_META-gnu-linux-flatpak.env
+          bash scripts/ci/collect-build-meta.sh gnu-linux-flatpak raw-artifacts
 
       - name: Upload Flatpak artifact
         uses: actions/upload-artifact@v7

@@ -1,0 +1,76 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# Shared Composite Action: PNPM + Node.js + Rust + Cargo Cache + Frontend Sync.
+# Single Source of Truth for GitHub Actions build & quality-gate environments.
+
+name: Setup Typing FreeX Toolchain
+description: Installs PNPM, Node.js (.node-version + cache), Rust toolchain, Cargo cache, frontend dependencies, and SvelteKit sync.
+
+inputs:
+  cache_prefix:
+    description: Cargo cache prefix key
+    required: true
+  rust_targets:
+    description: Optional comma-separated Rust target triples
+    required: false
+    default: ''
+  rust_components:
+    description: Optional comma-separated Rust components (e.g. clippy, rustfmt)
+    required: false
+    default: ''
+  install_frontend:
+    description: Run pnpm install --frozen-lockfile
+    required: false
+    default: 'true'
+  run_sync:
+    description: Run pnpm run sync (svelte-kit sync)
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Install pnpm
+      uses: pnpm/action-setup@v6
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version-file: '.node-version'
+        cache: 'pnpm'
+
+    - name: Setup Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: ${{ inputs.rust_targets }}
+        components: ${{ inputs.rust_components }}
+
+    - name: Cache Cargo artifacts
+      uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: './src-tauri -> target'
+        prefix-key: ${{ inputs.cache_prefix }}
+
+    - name: Install frontend dependencies
+      if: inputs.install_frontend == 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    - name: Generate SvelteKit runtime types and manifest
+      if: inputs.run_sync == 'true'
+      shell: bash
+      run: pnpm run sync

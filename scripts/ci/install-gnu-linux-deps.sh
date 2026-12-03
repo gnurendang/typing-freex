@@ -20,12 +20,13 @@
 # (preventing passwordless sudo failures on pre-provisioned self-hosted runners).
 #
 # Usage:
-#   scripts/ci/install-gnu-linux-deps.sh [--base-tools] [--flatpak]
+#   scripts/ci/install-gnu-linux-deps.sh [--base-tools] [--flatpak] [--ci-flatpak-userns]
 
 set -euo pipefail
 
 WITH_BASE_TOOLS=false
 WITH_FLATPAK=false
+CI_FLATPAK_USERNS=false
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -37,8 +38,12 @@ while [[ $# -gt 0 ]]; do
       WITH_FLATPAK=true
       shift
       ;;
+    --ci-flatpak-userns)
+      CI_FLATPAK_USERNS=true
+      shift
+      ;;
     -h|--help)
-      echo "Usage: $0 [--base-tools] [--flatpak]"
+      echo "Usage: $0 [--base-tools] [--flatpak] [--ci-flatpak-userns]"
       exit 0
       ;;
     *)
@@ -64,7 +69,7 @@ has_all_deps() {
 
   if [[ "$WITH_BASE_TOOLS" == "true" ]]; then
     local tool
-    for tool in curl wget file git; do
+    for tool in curl wget file git xz xdg-open; do
       command -v "$tool" >/dev/null 2>&1 || return 1
     done
   fi
@@ -77,8 +82,25 @@ has_all_deps() {
   return 0
 }
 
+configure_ci_flatpak_userns() {
+  if [[ "$CI_FLATPAK_USERNS" != "true" ]]; then
+    return 0
+  fi
+  if [[ -r /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]] && \
+     [[ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns)" == "1" ]]; then
+    if [[ "$(id -u)" -eq 0 ]]; then
+      sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+    elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+      sudo -n sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+    else
+      echo "WARNING: kernel.apparmor_restrict_unprivileged_userns=1 detected and passwordless sudo unavailable; flatpak-builder bwrap may fail." >&2
+    fi
+  fi
+}
+
 if has_all_deps; then
   echo "OK: All required GNU/Linux Tauri v2 & CPAL dependencies are already present."
+  configure_ci_flatpak_userns
   exit 0
 fi
 
@@ -97,7 +119,7 @@ PACKAGES=(
 )
 
 if [[ "$WITH_BASE_TOOLS" == "true" ]]; then
-  PACKAGES+=(ca-certificates curl wget file git)
+  PACKAGES+=(ca-certificates curl wget file git xz-utils xdg-utils)
 fi
 
 if [[ "$WITH_FLATPAK" == "true" ]]; then
@@ -119,3 +141,4 @@ fi
 export DEBIAN_FRONTEND=noninteractive
 "${APT_PREFIX[@]}" apt-get update
 "${APT_PREFIX[@]}" apt-get install -y --no-install-recommends "${PACKAGES[@]}"
+configure_ci_flatpak_userns

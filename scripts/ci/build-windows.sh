@@ -51,11 +51,14 @@ if [[ -d src-tauri/target/release/bundle/msi ]]; then
   find src-tauri/target/release/bundle/msi -type f -name "*.msi" -exec cp -p {} "${OUTPUT_DIR}/" \;
 fi
 
-cargo tree --manifest-path src-tauri/Cargo.toml --locked --prefix none > "${OUTPUT_DIR}/SBOM-rust.txt"
+if ! find "$OUTPUT_DIR" -maxdepth 1 -type f -name "*-setup.exe" | grep -q .; then
+  echo "ERROR: Expected NSIS *-setup.exe artifact was not produced in ${OUTPUT_DIR}." >&2
+  exit 1
+fi
 
-{
-  echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-unknown}"
-  echo "RUSTC_VERSION=$(rustc --version)"
-  echo "NODE_VERSION=$(node --version)"
-  echo "PNPM_VERSION=$(pnpm --version)"
-} > "${OUTPUT_DIR}/BUILD_META-windows.env"
+if ! find "$OUTPUT_DIR" -maxdepth 1 -type f -name "*.msi" | grep -q .; then
+  echo "ERROR: Expected Windows .msi artifact was not produced in ${OUTPUT_DIR}." >&2
+  exit 1
+fi
+
+bash "${SCRIPT_DIR}/collect-build-meta.sh" windows "$OUTPUT_DIR"

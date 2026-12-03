@@ -136,20 +136,20 @@ gh workflow run release.yml -f prerelease=true
 ## 3. Apa yang Dikerjakan Pipeline Secara Otomatis?
 
 1. **Stage 0 (`resolve-release`)**: Memanggil `scripts/ci/resolve-release.sh` untuk mengecek konsistensi versi (`sync-version.sh --check`), membaca versi aplikasi dari `package.json`, lalu menentukan tag kanonikal `v<version>` dan commit SHA target secara deterministik.
-2. **Stage 1 (`quality-gate`)**: Menjalankan [`quality-gate.yml`](../.github/workflows/quality-gate.yml) pada commit target (lockfile guard, AGPL-3.0 header check via `scripts/ci/check-license.sh`, validasi sintaks `bash -n scripts/ci/*.sh`, version parity, lint, typecheck dengan auto-`svelte-kit sync`, i18n parity, Vitest, Rust clippy & test, Vite build, dan strict bundle budget `check:budget:ci`). Jika ada 1 kegagalan, proses berhenti sebelum membangun installer.
+2. **Stage 1 (`quality-gate`)**: Menjalankan [`quality-gate.yml`](../.github/workflows/quality-gate.yml) pada commit target (lockfile guard, AGPL-3.0 header check via `scripts/ci/check-license.sh`, validasi sintaks `bash -n scripts/ci/*.sh` + kontrak workflow `scripts/ci/verify-workflows.mjs`, version parity, lint, typecheck dengan auto-`svelte-kit sync`, i18n parity, Vitest, Rust clippy & test, Vite build, dan strict bundle budget `check:budget:ci`). Jika ada 1 kegagalan, proses berhenti sebelum membangun installer.
 3. **Stage 2 (Per-OS Modular Builders via `workflow_call`)**: Berjalan paralel sesuai modul OS masing-masing:
    - **[`gnu-linux-release.yml`](../.github/workflows/gnu-linux-release.yml)**:
-     - Membangun `.AppImage` & `.deb` di dalam container `ubuntu:22.04` pada runner `ubuntu-24.04` (`glibc 2.35+`, `bundleMediaFramework: false`), serta menghasilkan `SBOM-rust.txt` (`cargo tree --locked`).
-     - Membangun `.flatpak` GNOME 51 di runner `ubuntu-24.04` via `scripts/ci/build-flatpak.sh`.
+     - Membangun `.AppImage` & `.deb` di dalam container `ubuntu:22.04` pada runner `ubuntu-24.04` (bootstrap `ca-certificates git` → checkout → `install-gnu-linux-deps.sh --base-tools`, `glibc 2.35+`, `bundleMediaFramework: false`), serta menghasilkan `SBOM-rust.txt` (`cargo tree --locked`).
+     - Membangun `.flatpak` GNOME 51 di runner `ubuntu-24.04` (`--ci-flatpak-userns`) via `scripts/ci/build-flatpak.sh`.
    - **[`windows-release.yml`](../.github/workflows/windows-release.yml)**:
      - Membangun NSIS `-setup.exe` (`lzma` + WebView2 `offlineInstaller`) dan `.msi` di runner `windows-2025`.
    - **[`macos-release.yml`](../.github/workflows/macos-release.yml)**:
-     - Membangun `.dmg` native terpisah di `macos-15` (`aarch64-apple-darwin`) dan `macos-15-intel` (`x86_64-apple-darwin`) dengan *ad-hoc signing* (`"-"`).
+     - Membangun `.dmg` terpisah untuk `aarch64-apple-darwin` & `x86_64-apple-darwin` di `macos-15` dengan Spotlight/DMG lock guard dan *ad-hoc signing* (`"-"`).
 4. **Stage 3 (`publish-release`)**:
    - Menormalisasi seluruh nama berkas menjadi `TypingFreeX-{VERSION}-{os}-{arch}.{ext}` melalui `scripts/ci/rename-artifacts.sh`.
    - Menghasilkan `SHA256SUMS.txt` dan `SHA512SUMS.txt` terurut secara deterministik (`scripts/ci/generate-checksums.sh`).
    - Menandatangani berkas checksum secara GPG (`.asc`) jika secret GPG tersedia.
-   - Menghasilkan attestasi SLSA build provenance (`actions/attest@v4`).
+   - Menghasilkan attestasi SLSA build provenance (`actions/attest@v4`, aktif otomatis pada repositori publik).
    - Mengekstrak changelog dari `CHANGELOG.md` dan merakit halaman GitHub Release lengkap via `scripts/ci/generate-release-notes.sh`.
 
 ---

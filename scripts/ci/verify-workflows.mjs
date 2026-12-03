@@ -1,0 +1,246 @@
+#!/usr/bin/env node
+/**
+ * Typing FreeX — Offline Typing Test Engine
+ * Copyright (C) 2026 Typing FreeX Contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/**
+ * Static CI/CD Workflow & UNIX Pipe Contract Verifier.
+ * Zero external dependencies. Enforces anti-regression invariants across
+ * .github/workflows/, .github/actions/, .forgejo/workflows/, and scripts/ci/.
+ *
+ * Usage:
+ *   node scripts/ci/verify-workflows.mjs
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '../..');
+
+const errors = [];
+const passed = [];
+
+function check(cond, okMsg, errMsg) {
+  if (cond) {
+    passed.push(okMsg);
+  } else {
+    errors.push(errMsg);
+  }
+}
+
+function listYamlFiles(dirRel) {
+  const fullDir = path.join(ROOT, dirRel);
+  if (!fs.existsSync(fullDir)) return [];
+  return fs
+    .readdirSync(fullDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && (entry.name.endsWith('.yml') || entry.name.endsWith('.yaml')))
+    .map((entry) => path.join(dirRel, entry.name))
+    .sort();
+}
+
+function readText(relPath) {
+  return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+}
+
+// 1. Verify required CI scripts exist & carry AGPL-3.0 header
+const requiredScripts = [
+  'scripts/ci/resolve-release.sh',
+  'scripts/ci/verify-release-version.sh',
+  'scripts/ci/configure-build-env.sh',
+  'scripts/ci/install-gnu-linux-deps.sh',
+  'scripts/ci/collect-build-meta.sh',
+  'scripts/ci/run-quality-gate.sh',
+  'scripts/ci/build-gnu-linux.sh',
+  'scripts/ci/build-windows.sh',
+  'scripts/ci/build-macos.sh',
+  'scripts/ci/compile-macos-icon.sh',
+  'scripts/ci/build-flatpak.sh',
+  'scripts/ci/check-license.sh',
+  'scripts/ci/rename-artifacts.sh',
+  'scripts/ci/generate-checksums.sh',
+  'scripts/ci/sign-checksums.sh',
+  'scripts/ci/generate-release-notes.sh',
+  'scripts/ci/extract-changelog.sh',
+  'scripts/ci/publish-forgejo-release.sh',
+  'scripts/ci/verify-workflows.mjs',
+];
+
+for (const scriptPath of requiredScripts) {
+  const exists = fs.existsSync(path.join(ROOT, scriptPath));
+  check(exists, `CI script present: ${scriptPath}`, `Missing required CI script: ${scriptPath}`);
+  if (exists) {
+    const content = readText(scriptPath);
+    check(
+      content.includes('GNU Affero General Public License'),
+      `AGPL-3.0 header present: ${scriptPath}`,
+      `Missing AGPL-3.0 header in ${scriptPath}`,
+    );
+  }
+}
+
+// 2. Verify GitHub composite action
+const compositeAction = '.github/actions/setup-toolchain/action.yml';
+check(
+  fs.existsSync(path.join(ROOT, compositeAction)),
+  `Composite action present: ${compositeAction}`,
+  `Missing composite action: ${compositeAction}`,
+);
+
+// 3. Expected 2026 pinned major versions for GitHub Actions
+const expectedGitHubActionVersions = [
+  ['actions/checkout', '@v7'],
+  ['actions/setup-node', '@v7'],
+  ['actions/setup-go', '@v7'],
+  ['actions/upload-artifact', '@v7'],
+  ['actions/download-artifact', '@v8'],
+  ['actions/attest', '@v4'],
+  ['pnpm/action-setup', '@v6'],
+  ['dtolnay/rust-toolchain', '@stable'],
+  ['Swatinem/rust-cache', '@v2'],
+  ['softprops/action-gh-release', '@v3'],
+  ['github/codeql-action/init', '@v4'],
+  ['github/codeql-action/analyze', '@v4'],
+];
+
+const githubWorkflows = listYamlFiles('.github/workflows');
+check(githubWorkflows.length >= 7, `Found ${githubWorkflows.length} GitHub workflows`, 'Missing expected .github/workflows/*.yml files');
+
+for (const wf of [...githubWorkflows, ...(fs.existsSync(path.join(ROOT, compositeAction)) ? [compositeAction] : [])]) {
+  const content = readText(wf);
+  const base = path.basename(wf);
+
+  // Manual trigger enforcement (only codeql.yml may schedule)
+  if (wf.startsWith('.github/workflows/')) {
+    const hasForbiddenTrigger = /^\s*(push|pull_request|pull_request_target)\s*:/m.test(content);
+    check(
+      !hasForbiddenTrigger,
+      `Manual-only trigger verified: ${wf}`,
+      `Forbidden auto-trigger (push/pull_request) in ${wf}`,
+    );
+    if (base !== 'codeql.yml') {
+      check(
+        /^\s*(workflow_dispatch|workflow_call)\s*:/m.test(content),
+        `Explicit workflow_dispatch/workflow_call present: ${wf}`,
+        `Missing workflow_dispatch/workflow_call in ${wf}`,
+      );
+    }
+  }
+
+  // Enforce PNPM only (no npm/npx/yarn invocations in run steps)
+  const hasForeignPkgMgr = /^\s*(run:.*\b(npm|npx|yarn)\s+|\b(npm|npx|yarn)\s+(install|ci|run|exec)\b)/m.test(content);
+  check(
+    !hasForeignPkgMgr,
+    `PNPM-only workflow verified: ${wf}`,
+    `Forbidden npm/npx/yarn invocation detected in ${wf}`,
+  );
+
+  // Enforce 2026 action major versions
+  for (const [actionName, expectedRef] of expectedGitHubActionVersions) {
+    const regex = new RegExp(`uses:\\s*${actionName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(@[^\\s#]+)`, 'g');
+    let match;
+    while ((match = regex.exec(content)) !== null) {
+      check(
+        match[1] === expectedRef,
+        `${wf}: ${actionName}${expectedRef}`,
+        `${wf}: expected ${actionName}${expectedRef}, found ${actionName}${match[1]}`,
+      );
+    }
+  }
+
+  // Enforce container pre-checkout ordering in gnu-linux-release.yml
+  if (wf === '.github/workflows/gnu-linux-release.yml') {
+    const containerBlockEnd = content.indexOf('  build-flatpak:');
+    const containerJob = containerBlockEnd > 0 ? content.slice(0, containerBlockEnd) : content;
+    const checkoutIdx = containerJob.indexOf('actions/checkout@v7');
+    const depsIdx = containerJob.indexOf('scripts/ci/install-gnu-linux-deps.sh');
+    check(
+      checkoutIdx > 0 && depsIdx > checkoutIdx,
+      `${wf}: container checkout precedes scripts/ci/install-gnu-linux-deps.sh`,
+      `${wf}: scripts/ci/install-gnu-linux-deps.sh MUST run AFTER actions/checkout@v7 inside container job`,
+    );
+    const preCheckout = checkoutIdx > 0 ? containerJob.slice(0, checkoutIdx) : '';
+    check(
+      preCheckout.includes('git') && preCheckout.includes('ca-certificates'),
+      `${wf}: container pre-checkout bootstraps git & ca-certificates`,
+      `${wf}: container pre-checkout must install ca-certificates and git before actions/checkout`,
+    );
+  }
+
+  // Enforce public-repo guard on actions/attest@v4 in release.yml
+  if (wf === '.github/workflows/release.yml') {
+    check(
+      content.includes('github.event.repository.private == false'),
+      `${wf}: actions/attest@v4 guarded for public repositories`,
+      `${wf}: actions/attest@v4 must be guarded with github.event.repository.private == false`,
+    );
+  }
+}
+
+// 4. Verify Forgejo workflows parity & constraints
+const forgejoWorkflows = listYamlFiles('.forgejo/workflows');
+check(forgejoWorkflows.length >= 7, `Found ${forgejoWorkflows.length} Forgejo workflows`, 'Missing expected .forgejo/workflows/*.yml files');
+
+for (const wf of forgejoWorkflows) {
+  const content = readText(wf);
+  const hasForbiddenTrigger = /^\s*(push|pull_request|pull_request_target)\s*:/m.test(content);
+  check(!hasForbiddenTrigger, `Manual-only trigger verified: ${wf}`, `Forbidden auto-trigger in ${wf}`);
+
+  const hasUpstreamArtifact = /uses:\s*actions\/(upload|download)-artifact/.test(content);
+  check(
+    !hasUpstreamArtifact,
+    `Forgejo artifact fork used: ${wf}`,
+    `${wf}: must use https://code.forgejo.org/forgejo/{upload,download}-artifact@v4`,
+  );
+
+  const hasBareGithubAction = /uses:\s*(pnpm\/action-setup|dtolnay\/rust-toolchain|Swatinem\/rust-cache)/.test(content);
+  check(
+    !hasBareGithubAction,
+    `Forgejo full https://github.com/ URLs used: ${wf}`,
+    `${wf}: third-party GitHub actions in .forgejo/workflows must include https://github.com/ prefix`,
+  );
+
+  const hasSetupNodePnpmCache = /cache:\s*['"]?pnpm['"]?/.test(content);
+  check(
+    !hasSetupNodePnpmCache,
+    `Forgejo decoupled pnpm store cache verified: ${wf}`,
+    `${wf}: do not use cache: 'pnpm' in setup-node on Forgejo`,
+  );
+
+  if (wf === '.forgejo/workflows/gnu-linux-release.yml') {
+    const containerBlockEnd = content.indexOf('  build-appimage-deb-host:');
+    const containerJob = containerBlockEnd > 0 ? content.slice(0, containerBlockEnd) : content;
+    const checkoutIdx = containerJob.indexOf('checkout@v6');
+    const depsIdx = containerJob.indexOf('scripts/ci/install-gnu-linux-deps.sh');
+    check(
+      checkoutIdx > 0 && depsIdx > checkoutIdx,
+      `${wf}: container checkout precedes scripts/ci/install-gnu-linux-deps.sh`,
+      `${wf}: scripts/ci/install-gnu-linux-deps.sh MUST run AFTER checkout inside container job`,
+    );
+  }
+}
+
+if (errors.length > 0) {
+  console.error(`Workflow verification FAILED (${errors.length} error(s), ${passed.length} passed):`);
+  for (const err of errors) {
+    console.error(`  [FAIL] ${err}`);
+  }
+  process.exit(1);
+}
+
+console.log(`Workflow verification PASSED (${passed.length} checks).`);
