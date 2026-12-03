@@ -59,12 +59,25 @@ cleanup_macos_icon() {
 }
 trap cleanup_macos_icon EXIT
 
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-11.0}"
+  if command -v xcrun >/dev/null 2>&1; then
+    SDKROOT_VAL="$(xcrun --sdk macosx --show-sdk-path 2>/dev/null || true)"
+    if [[ -n "$SDKROOT_VAL" ]]; then
+      export SDKROOT="$SDKROOT_VAL"
+    fi
+  fi
+fi
+
 if [[ "${CI:-}" == "true" && "$(uname -s)" == "Darwin" ]]; then
   sudo -n mdutil -a -i off >/dev/null 2>&1 || true
   while IFS= read -r vol_dev; do
     [[ -n "$vol_dev" ]] && hdiutil detach "$vol_dev" -force >/dev/null 2>&1 || true
   done < <(hdiutil info 2>/dev/null | awk '/\/Volumes\// {print $1}' || true)
 fi
+
+rm -rf "$OUTPUT_DIR"
+mkdir -p "$OUTPUT_DIR"
 
 COMPILED_OVERLAY="$(bash scripts/ci/compile-macos-icon.sh "$LIQUID_GLASS_OVERLAY" || true)"
 if [[ -n "$COMPILED_OVERLAY" && -f "$COMPILED_OVERLAY" ]]; then

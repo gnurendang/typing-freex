@@ -144,7 +144,7 @@ gh workflow run release.yml -f prerelease=true
    - **[`windows-release.yml`](../.github/workflows/windows-release.yml)**:
      - Membangun NSIS `-setup.exe` (`lzma` + WebView2 `offlineInstaller`) dan `.msi` di runner `windows-2025`.
    - **[`macos-release.yml`](../.github/workflows/macos-release.yml)**:
-     - Membangun `.dmg` terpisah untuk `aarch64-apple-darwin` & `x86_64-apple-darwin` di `macos-15` dengan Spotlight/DMG lock guard dan *ad-hoc signing* (`"-"`).
+     - Membangun `.dmg` `aarch64-apple-darwin` & `x86_64-apple-darwin` pada 1 akuisisi runner per percobaan via `.github/actions/build-macos-dual` dengan rantai fallback otomatis `macos-26` → `macos-15-intel` → `macos-15`, `SDKROOT` export, Spotlight/DMG lock guard, dan *ad-hoc signing* (`"-"`).
 4. **Stage 3 (`publish-release`)**:
    - Menormalisasi seluruh nama berkas menjadi `TypingFreeX-{VERSION}-{os}-{arch}.{ext}` melalui `scripts/ci/rename-artifacts.sh`.
    - Menghasilkan `SHA256SUMS.txt` dan `SHA512SUMS.txt` terurut secara deterministik (`scripts/ci/generate-checksums.sh`).

@@ -48,6 +48,11 @@ on:
         required: false
         type: boolean
         default: true
+      require_all_targets:
+        description: 'Fail Stage 3 if any enabled OS target fails (false keeps succeeded OS builds for Draft)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -127,10 +132,20 @@ jobs:
       ${{ always() &&
       needs.resolve-release.result == 'success' &&
       needs.quality-gate.result == 'success' &&
-      (needs.gnu-linux-release.result == 'success' || needs.gnu-linux-release.result == 'skipped') &&
-      (needs.windows-release.result == 'success' || needs.windows-release.result == 'skipped') &&
-      (needs.macos-release.result == 'success' || needs.macos-release.result == 'skipped') &&
-      (inputs.build_gnu_linux || inputs.build_windows || inputs.build_macos) }}
+      (
+        needs.gnu-linux-release.result == 'success' ||
+        needs.windows-release.result == 'success' ||
+        needs.macos-release.result == 'success' ||
+        needs.macos-release.outputs.macos_built == 'true'
+      ) &&
+      (
+        !inputs.require_all_targets ||
+        (
+          (needs.gnu-linux-release.result == 'success' || needs.gnu-linux-release.result == 'skipped') &&
+          (needs.windows-release.result == 'success' || needs.windows-release.result == 'skipped') &&
+          (needs.macos-release.result == 'success' || needs.macos-release.result == 'skipped' || needs.macos-release.outputs.macos_built == 'true')
+        )
+      ) }}
     needs: [resolve-release, quality-gate, gnu-linux-release, windows-release, macos-release]
     runs-on: ubuntu-24.04
     permissions:
@@ -180,7 +195,27 @@ jobs:
 
       - name: Assemble FOSS-grade Release Notes
         shell: bash
-        run: bash scripts/ci/generate-release-notes.sh "${RELEASE_VERSION}" release-assets incoming-artifacts RELEASE_BODY.md
+        run: |
+          bash scripts/ci/generate-release-notes.sh "${RELEASE_VERSION}" release-assets incoming-artifacts RELEASE_BODY.md
+          MISSING_TARGETS=""
+          if [[ "${{ inputs.build_gnu_linux }}" == "true" && "${{ needs.gnu-linux-release.result }}" != "success" ]]; then
+            MISSING_TARGETS="${MISSING_TARGETS} GNU/Linux"
+          fi
+          if [[ "${{ inputs.build_windows }}" == "true" && "${{ needs.windows-release.result }}" != "success" ]]; then
+            MISSING_TARGETS="${MISSING_TARGETS} Windows"
+          fi
+          if [[ "${{ inputs.build_macos }}" == "true" && "${{ needs.macos-release.result }}" != "success" && "${{ needs.macos-release.outputs.macos_built }}" != "true" ]]; then
+            MISSING_TARGETS="${MISSING_TARGETS} macOS"
+          fi
+          if [[ -n "$MISSING_TARGETS" ]]; then
+            {
+              echo ""
+              echo "---"
+              echo ""
+              echo "> [!WARNING]"
+              echo "> Partial build notice: The following requested platform build(s) did not complete in this workflow run due to runner availability or build failure:${MISSING_TARGETS}."
+            } >> RELEASE_BODY.md
+          fi
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3

@@ -94,13 +94,22 @@ for (const scriptPath of requiredScripts) {
   }
 }
 
-// 2. Verify GitHub composite action
-const compositeAction = '.github/actions/setup-toolchain/action.yml';
-check(
-  fs.existsSync(path.join(ROOT, compositeAction)),
-  `Composite action present: ${compositeAction}`,
-  `Missing composite action: ${compositeAction}`,
-);
+// 2. Verify GitHub composite actions
+const compositeActions = [
+  '.github/actions/setup-toolchain/action.yml',
+  '.github/actions/build-macos-dual/action.yml',
+];
+for (const compositeAction of compositeActions) {
+  const exists = fs.existsSync(path.join(ROOT, compositeAction));
+  check(exists, `Composite action present: ${compositeAction}`, `Missing composite action: ${compositeAction}`);
+  if (exists) {
+    check(
+      readText(compositeAction).includes('GNU Affero General Public License'),
+      `AGPL-3.0 header present: ${compositeAction}`,
+      `Missing AGPL-3.0 header in ${compositeAction}`,
+    );
+  }
+}
 
 // 3. Expected 2026 pinned major versions for GitHub Actions
 const expectedGitHubActionVersions = [
@@ -121,7 +130,11 @@ const expectedGitHubActionVersions = [
 const githubWorkflows = listYamlFiles('.github/workflows');
 check(githubWorkflows.length >= 7, `Found ${githubWorkflows.length} GitHub workflows`, 'Missing expected .github/workflows/*.yml files');
 
-for (const wf of [...githubWorkflows, ...(fs.existsSync(path.join(ROOT, compositeAction)) ? [compositeAction] : [])]) {
+const existingCompositeActions = compositeActions.filter((actionPath) =>
+  fs.existsSync(path.join(ROOT, actionPath)),
+);
+
+for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
   const content = readText(wf);
   const base = path.basename(wf);
 
@@ -195,6 +208,15 @@ for (const wf of [...githubWorkflows, ...(fs.existsSync(path.join(ROOT, composit
       content.includes('github.event.repository.private == false'),
       `${wf}: actions/attest@v4 guarded for public repositories`,
       `${wf}: actions/attest@v4 must be guarded with github.event.repository.private == false`,
+    );
+  }
+
+  // Enforce resilient multi-pool fallback contract in macos-release.yml
+  if (wf === '.github/workflows/macos-release.yml') {
+    check(
+      content.includes('macos_built:') && content.includes('build-macos-dual'),
+      `${wf}: exposes macos_built output and uses build-macos-dual composite action`,
+      `${wf}: must expose macos_built output and use ./.github/actions/build-macos-dual`,
     );
   }
 }
