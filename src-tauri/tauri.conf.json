@@ -38,17 +38,39 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "category": "Education",
+    "shortDescription": "Offline zero-latency desktop typing test engine",
+    "longDescription": "Typing FreeX is a modern, high-performance, strictly offline desktop typing application built with Tauri v2, Rust, and Svelte 5.",
     "license": "AGPL-3.0-only",
     "icon": [
-      "icons/32x32.png",
-      "icons/128x128.png",
+      "icons/icon.png",
       "icons/128x128@2x.png",
+      "icons/128x128.png",
+      "icons/64x64.png",
+      "icons/48x48.png",
+      "icons/32x32.png",
+      "icons/16x16.png",
       "icons/icon.icns",
       "icons/icon.ico"
     ],
     "linux": {
+      "deb": {
+        "desktopTemplate": "linux/typing-freex.desktop",
+        "files": {
+          "/usr/share/icons/hicolor/scalable/apps/typing_freex.svg": "icons/icon.svg"
+        }
+      },
+      "rpm": {
+        "desktopTemplate": "linux/typing-freex.desktop",
+        "files": {
+          "/usr/share/icons/hicolor/scalable/apps/typing_freex.svg": "icons/icon.svg"
+        }
+      },
       "appimage": {
-        "bundleMediaFramework": false
+        "bundleMediaFramework": false,
+        "files": {
+          "/usr/share/icons/hicolor/scalable/apps/typing_freex.svg": "icons/icon.svg"
+        }
       }
     },
     "windows": {
@@ -57,7 +79,8 @@
       },
       "nsis": {
         "compression": "lzma",
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico"
       }
     },
     "macOS": {

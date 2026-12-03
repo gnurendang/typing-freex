@@ -1,0 +1,12 @@
+[Desktop Entry]
+Categories={{categories}}
+Comment={{comment}}
+Exec={{exec}}
+GenericName=Offline Typing Test Engine
+Icon={{icon}}
+Keywords=typing;keyboard;wpm;touch-typing;offline;practice;
+Name={{name}}
+StartupNotify=true
+StartupWMClass={{exec}}
+Terminal=false
+Type=Application

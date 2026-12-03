@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <defs>
+    <linearGradient id="sm-base" x1="16" y1="2" x2="16" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#142C56" />
+      <stop offset="100%" stop-color="#071022" />
+    </linearGradient>
+    <linearGradient id="sm-rim" x1="16" y1="2" x2="16" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0.40" />
+    </linearGradient>
+    <linearGradient id="sm-cyan" x1="10" y1="20" x2="22" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A84FF" />
+      <stop offset="100%" stop-color="#7DD3FC" />
+    </linearGradient>
+  </defs>
+
+  <!-- Full-proportion optical squircle for 16px-32px legibility -->
+  <rect x="2" y="2" width="28" height="28" rx="7" fill="url(#sm-base)" stroke="url(#sm-rim)" stroke-width="1.25" />
+
+  <!-- Sculpted inner keycap dish -->
+  <rect x="6" y="5.5" width="20" height="19" rx="4.5" fill="#102448" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="1" />
+
+  <!-- Bold Interlocking X Strokes -->
+  <path d="M 10.5 19.5 L 21.5 10.5" stroke="url(#sm-cyan)" stroke-width="3.4" stroke-linecap="round" />
+  <path d="M 14.2 13.5 L 17.8 16.5" stroke="#061022" stroke-opacity="0.6" stroke-width="4.4" stroke-linecap="round" />
+  <path d="M 10.5 10.5 L 21.5 19.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" />
+
+  <!-- Crisp Caret Lightbar -->
+  <rect x="11.5" y="26.2" width="9" height="1.8" rx="0.9" fill="#38BDF8" />
+</svg>

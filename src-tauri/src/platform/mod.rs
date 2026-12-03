@@ -19,3 +19,4 @@
 #[cfg(any(target_os = "linux", test))]
 pub mod linux_webview;
 pub mod window_chrome;
+pub mod window_icon;

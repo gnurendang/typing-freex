@@ -24,6 +24,7 @@
    */
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { fullscreenStore } from '#lib/shared/utils/fullscreen.svelte.js';
+  import { AppBrandMark } from '#lib/shared/ui/index.js';
   import type {
     LearningNavLayoutMode,
     LearningSubTab,
@@ -90,12 +91,7 @@
     </div>
   {:else}
     <div class="flex items-center gap-2.5 shrink-0 min-w-0">
-      <div
-        class="w-7 h-7 rounded-lg flex items-center justify-center text-status-blue bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 shadow-xs shrink-0"
-        aria-hidden="true"
-      >
-        <span class="font-bold text-xs tracking-wider text-status-blue">TF</span>
-      </div>
+      <AppBrandMark class="w-6 h-6" variant="emblem" />
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="font-bold text-xs tracking-tight text-tt-text whitespace-nowrap">
           {t('app.name')}

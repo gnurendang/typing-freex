@@ -27,6 +27,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check:i18n": "node scripts/check-i18n-parity.mjs",
+    "check:icons": "node scripts/brand/verify-icons.mjs",
+    "brand:icons": "bash scripts/brand/build-icons.sh",
     "check:budget": "node scripts/check-bundle-budget.mjs",
     "check:budget:ci": "node scripts/check-bundle-budget.mjs --require-dist",
     "gate:frontend": "pnpm lint && pnpm typecheck && pnpm run check:i18n && pnpm test && pnpm build && pnpm run check:budget:ci",

@@ -17,6 +17,7 @@
  */
 
 export { default as AppButton } from './AppButton.svelte';
+export { default as AppBrandMark } from './AppBrandMark.svelte';
 export { default as AppCard } from './AppCard.svelte';
 export { default as AppDialog } from './AppDialog.svelte';
 export { default as AppConfirmDialog } from './AppConfirmDialog.svelte';

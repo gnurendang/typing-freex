@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none">
+  <defs>
+    <!-- Apple macOS Continuous-Curvature Squircle (824x824 centered in 1024x1024) -->
+    <clipPath id="macos-squircle">
+      <path d="M 285.4 100
+               H 738.6
+               C 841.67 100, 924 182.33, 924 285.4
+               V 738.6
+               C 924 841.67, 841.67 924, 738.6 924
+               H 285.4
+               C 182.33 924, 100 841.67, 100 738.6
+               V 285.4
+               C 100 182.33, 182.33 100, 285.4 100 Z" />
+    </clipPath>
+
+    <!-- Keycap Dish Inner Clip -->
+    <clipPath id="keycap-outer-clip">
+      <rect x="236" y="232" width="552" height="560" rx="134" />
+    </clipPath>
+
+    <!-- Soft Vertical Top-Down Ambient & Contact Shadow -->
+    <filter id="squircle-shadow" x="-14%" y="-10%" width="128%" height="132%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#020612" flood-opacity="0.38" />
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#020612" flood-opacity="0.22" />
+    </filter>
+
+    <!-- Deep Obsidian-Sapphire Optical Glass Base -->
+    <linearGradient id="glass-base" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#13294E" />
+      <stop offset="46%" stop-color="#0B1933" />
+      <stop offset="100%" stop-color="#060D1C" />
+    </linearGradient>
+
+    <!-- Top-Down Optical Refraction Bloom -->
+    <radialGradient id="glass-refraction" cx="512" cy="240" r="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.34" />
+      <stop offset="42%" stop-color="#0A84FF" stop-opacity="0.20" />
+      <stop offset="100%" stop-color="#060D1C" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Lower Bounce Caustic -->
+    <radialGradient id="bottom-caustic" cx="512" cy="870" r="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0A84FF" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Outer Specular Edge Rim -->
+    <linearGradient id="outer-rim-stroke" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72" />
+      <stop offset="22%" stop-color="#BAE6FD" stop-opacity="0.32" />
+      <stop offset="72%" stop-color="#38BDF8" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0.34" />
+    </linearGradient>
+
+    <!-- Frosted Crystal Keycap Skirt -->
+    <linearGradient id="keycap-skirt-fill" x1="512" y1="232" x2="512" y2="792" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24" />
+      <stop offset="35%" stop-color="#93C5FD" stop-opacity="0.11" />
+      <stop offset="100%" stop-color="#0F2347" stop-opacity="0.58" />
+    </linearGradient>
+
+    <linearGradient id="keycap-skirt-stroke" x1="512" y1="232" x2="512" y2="792" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.68" />
+      <stop offset="45%" stop-color="#BAE6FD" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.28" />
+    </linearGradient>
+
+    <!-- Sculpted Keycap Top Dish -->
+    <linearGradient id="keycap-dish-fill" x1="512" y1="262" x2="512" y2="718" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A3668" stop-opacity="0.88" />
+      <stop offset="55%" stop-color="#0E2042" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#16315E" stop-opacity="0.94" />
+    </linearGradient>
+
+    <linearGradient id="keycap-dish-stroke" x1="512" y1="262" x2="512" y2="718" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.46" />
+      <stop offset="40%" stop-color="#93C5FD" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.32" />
+    </linearGradient>
+
+    <!-- Glass Top Gloss Crescent -->
+    <linearGradient id="top-sheen" x1="512" y1="100" x2="512" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- X-Glyph Refractive Sapphire-Cyan Beam -->
+    <linearGradient id="x-cyan-beam" x1="376" y1="596" x2="648" y2="376" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A84FF" />
+      <stop offset="55%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#A5F3FC" />
+    </linearGradient>
+
+    <!-- X-Glyph Pure Crystalline White Blade -->
+    <linearGradient id="x-white-blade" x1="382" y1="376" x2="642" y2="596" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#F0F9FF" />
+      <stop offset="100%" stop-color="#BAE6FD" />
+    </linearGradient>
+
+    <!-- Lower Keycap Caret Lightbar -->
+    <linearGradient id="caret-lightbar" x1="436" y1="748" x2="588" y2="748" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A84FF" />
+      <stop offset="50%" stop-color="#7DD3FC" />
+      <stop offset="100%" stop-color="#0A84FF" />
+    </linearGradient>
+  </defs>
+
+  <!-- Main Squircle Body -->
+  <g filter="url(#squircle-shadow)">
+    <g clip-path="url(#macos-squircle)">
+      <!-- Base Optical Substrate -->
+      <rect x="100" y="100" width="824" height="824" fill="url(#glass-base)" />
+      <rect x="100" y="100" width="824" height="824" fill="url(#glass-refraction)" />
+      <rect x="100" y="100" width="824" height="824" fill="url(#bottom-caustic)" />
+
+      <!-- Soft Top Optical Sheen -->
+      <ellipse cx="512" cy="148" rx="410" ry="205" fill="url(#top-sheen)" />
+
+      <!-- Sculpted Translucent Keycap Prism -->
+      <g clip-path="url(#keycap-outer-clip)">
+        <rect x="236" y="232" width="552" height="560" rx="134" fill="url(#keycap-skirt-fill)" />
+        <!-- Inner Upper Bevel Specular Highlight -->
+        <ellipse cx="512" cy="242" rx="220" ry="44" fill="#FFFFFF" fill-opacity="0.22" />
+      </g>
+      <rect
+        x="237.5"
+        y="233.5"
+        width="549"
+        height="557"
+        rx="132.5"
+        stroke="url(#keycap-skirt-stroke)"
+        stroke-width="3"
+      />
+
+      <!-- Recessed Concave Keycap Top Dish -->
+      <rect
+        x="280"
+        y="262"
+        width="464"
+        height="454"
+        rx="102"
+        fill="url(#keycap-dish-fill)"
+        stroke="url(#keycap-dish-stroke)"
+        stroke-width="2.5"
+      />
+      <!-- Subtle Dish Specular Arc -->
+      <path
+        d="M 344 274 H 680"
+        stroke="#FFFFFF"
+        stroke-opacity="0.26"
+        stroke-width="3"
+        stroke-linecap="round"
+      />
+
+      <!-- Interlocking X Velocity & Caret Emblem -->
+      <!-- Beam 1: Sapphire-Cyan Refractive Stroke (BL -> TR) -->
+      <path
+        d="M 392 592 L 632 384"
+        stroke="url(#x-cyan-beam)"
+        stroke-width="64"
+        stroke-linecap="round"
+      />
+      <!-- Internal Specular Ribbon on Cyan Beam -->
+      <path
+        d="M 398 584 L 626 388"
+        stroke="#E0F2FE"
+        stroke-opacity="0.42"
+        stroke-width="12"
+        stroke-linecap="round"
+      />
+
+      <!-- Interlocking Depth Separation Shadow -->
+      <path
+        d="M 464 446 L 560 530"
+        stroke="#050C1B"
+        stroke-opacity="0.46"
+        stroke-width="82"
+        stroke-linecap="round"
+      />
+
+      <!-- Beam 2: Pure Crystalline White Blade (TL -> BR) -->
+      <path
+        d="M 392 384 L 632 592"
+        stroke="url(#x-white-blade)"
+        stroke-width="64"
+        stroke-linecap="round"
+      />
+
+      <!-- Lower Keycap Lightbar Accent (Typing Caret Bar) -->
+      <rect x="440" y="742" width="144" height="14" rx="7" fill="url(#caret-lightbar)" />
+      <rect x="466" y="745" width="92" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.72" />
+    </g>
+
+    <!-- Crisp Outer Liquid Glass Specular Rim -->
+    <path
+      d="M 285.4 102
+         H 738.6
+         C 840.57 102, 922 183.43, 922 285.4
+         V 738.6
+         C 922 840.57, 840.57 922, 738.6 922
+         H 285.4
+         C 183.43 922, 102 840.57, 102 738.6
+         V 285.4
+         C 102 183.43, 183.43 102, 285.4 102 Z"
+      stroke="url(#outer-rim-stroke)"
+      stroke-width="4"
+    />
+  </g>
+</svg>

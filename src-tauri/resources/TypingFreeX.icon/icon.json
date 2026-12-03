@@ -1,0 +1,75 @@
+{
+  "fill": {
+    "linear-gradient": [
+      [
+        "srgb:0.07451,0.16078,0.30588,1.0",
+        "srgb:0.02353,0.05098,0.10980,1.0"
+      ]
+    ],
+    "orientation": {
+      "start": { "x": 0.5, "y": 0.0 },
+      "stop": { "x": 0.5, "y": 1.0 }
+    }
+  },
+  "fill-specializations": [
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          [
+            "srgb:0.05098,0.10588,0.20784,1.0",
+            "srgb:0.01569,0.03529,0.07843,1.0"
+          ]
+        ]
+      }
+    },
+    {
+      "appearance": "tinted",
+      "value": {
+        "automatic-gradient": "srgb:0.06,0.12,0.24,1.0"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "bg-glass.svg",
+          "name": "optical-substrate"
+        },
+        {
+          "glass": true,
+          "image-name": "keycap-prism.svg",
+          "name": "keycap-prism",
+          "position": {
+            "scale": 1.0,
+            "translation-in-points": [0, 0]
+          }
+        },
+        {
+          "glass": true,
+          "image-name": "glyph-x-caret.svg",
+          "name": "glyph-x-caret",
+          "position": {
+            "scale": 1.0,
+            "translation-in-points": [0, 0]
+          }
+        }
+      ],
+      "lighting": "individual",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.42
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.68
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": ["macOS"]
+  }
+}

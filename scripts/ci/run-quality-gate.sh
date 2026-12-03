@@ -77,11 +77,12 @@ run_meta_stage() {
   bash -n scripts/podman-dev.sh
   bash -n scripts/podman-env.sh
   local script_file
-  for script_file in scripts/podman/*.sh scripts/ci/*.sh; do
+  for script_file in scripts/podman/*.sh scripts/ci/*.sh scripts/brand/*.sh; do
     bash -n "$script_file"
   done
 
   bash scripts/sync-version.sh --check
+  pnpm run check:icons
 
   if [[ "$SKIP_LICENSE" != "true" ]]; then
     bash scripts/ci/check-license.sh --check

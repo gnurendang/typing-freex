@@ -50,7 +50,21 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 cd "$ROOT_DIR"
 
-pnpm tauri build --target "$TARGET_TRIPLE" --bundles dmg -- --locked
+LIQUID_GLASS_OVERLAY="${ROOT_DIR}/src-tauri/tauri.conf.macos-liquid-glass.json"
+cleanup_macos_icon() {
+  rm -f \
+    "$LIQUID_GLASS_OVERLAY" \
+    "${ROOT_DIR}/src-tauri/resources/Assets.car" \
+    "${ROOT_DIR}/src-tauri/resources/assetcatalog_generated_info.plist"
+}
+trap cleanup_macos_icon EXIT
+
+COMPILED_OVERLAY="$(bash scripts/ci/compile-macos-icon.sh "$LIQUID_GLASS_OVERLAY" || true)"
+if [[ -n "$COMPILED_OVERLAY" && -f "$COMPILED_OVERLAY" ]]; then
+  pnpm tauri build --target "$TARGET_TRIPLE" --bundles dmg --config "$COMPILED_OVERLAY" -- --locked
+else
+  pnpm tauri build --target "$TARGET_TRIPLE" --bundles dmg -- --locked
+fi
 
 mkdir -p "$OUTPUT_DIR"
 

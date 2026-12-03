@@ -55,8 +55,13 @@ OUT_BUNDLE="${ABS_OUTPUT_DIR}/TypingFreeX-${VERSION}-gnu-linux-${ARCH}.flatpak"
 cleanup() {
   rm -rf \
     "${FLATPAK_DIR}/typing_freex" \
+    "${FLATPAK_DIR}/icon-32.png" \
+    "${FLATPAK_DIR}/icon-48.png" \
+    "${FLATPAK_DIR}/icon-64.png" \
     "${FLATPAK_DIR}/icon-128.png" \
     "${FLATPAK_DIR}/icon-256.png" \
+    "${FLATPAK_DIR}/icon-512.png" \
+    "${FLATPAK_DIR}/icon.svg" \
     "${FLATPAK_DIR}/repo" \
     "${FLATPAK_DIR}/build-dir" \
     "${FLATPAK_DIR}/.flatpak-builder"
@@ -65,8 +70,13 @@ trap cleanup EXIT
 
 cp "$BINARY_PATH" "${FLATPAK_DIR}/typing_freex"
 chmod +x "${FLATPAK_DIR}/typing_freex"
+cp "${ROOT_DIR}/src-tauri/icons/32x32.png" "${FLATPAK_DIR}/icon-32.png"
+cp "${ROOT_DIR}/src-tauri/icons/48x48.png" "${FLATPAK_DIR}/icon-48.png"
+cp "${ROOT_DIR}/src-tauri/icons/64x64.png" "${FLATPAK_DIR}/icon-64.png"
 cp "${ROOT_DIR}/src-tauri/icons/128x128.png" "${FLATPAK_DIR}/icon-128.png"
 cp "${ROOT_DIR}/src-tauri/icons/128x128@2x.png" "${FLATPAK_DIR}/icon-256.png"
+cp "${ROOT_DIR}/src-tauri/icons/icon.png" "${FLATPAK_DIR}/icon-512.png"
+cp "${ROOT_DIR}/src-tauri/icons/icon.svg" "${FLATPAK_DIR}/icon.svg"
 
 (
   cd "$FLATPAK_DIR"

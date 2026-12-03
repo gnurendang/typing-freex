@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none">
+  <defs>
+    <linearGradient id="ig-base" x1="512" y1="0" x2="512" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#142C56" />
+      <stop offset="52%" stop-color="#0B1933" />
+      <stop offset="100%" stop-color="#060D1C" />
+    </linearGradient>
+    <radialGradient id="ig-bloom" cx="512" cy="180" r="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.36" />
+      <stop offset="48%" stop-color="#0A84FF" stop-opacity="0.20" />
+      <stop offset="100%" stop-color="#060D1C" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <!-- Full-bleed unmasked background for macOS 26 Tahoe Icon Composer -->
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#ig-base)" />
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#ig-bloom)" />
+</svg>

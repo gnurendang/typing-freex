@@ -113,6 +113,7 @@ pub fn run() {
             app.manage(audio_engine);
 
             platform::window_chrome::apply_initial_window_chrome(app.handle());
+            platform::window_icon::apply_runtime_window_icon(app.handle());
 
             let reveal_state = WindowRevealState::new();
             let reveal_guard = reveal_state.clone();

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none">
+  <defs>
+    <linearGradient id="ig-cyan" x1="360" y1="612" x2="664" y2="362" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A84FF" />
+      <stop offset="55%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#A5F3FC" />
+    </linearGradient>
+    <linearGradient id="ig-white" x1="364" y1="362" x2="660" y2="612" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#BAE6FD" />
+    </linearGradient>
+  </defs>
+  <path d="M 368 612 L 656 364" stroke="url(#ig-cyan)" stroke-width="76" stroke-linecap="round" />
+  <path d="M 454 438 L 570 538" stroke="#050C1B" stroke-opacity="0.45" stroke-width="96" stroke-linecap="round" />
+  <path d="M 368 364 L 656 612" stroke="url(#ig-white)" stroke-width="76" stroke-linecap="round" />
+</svg>

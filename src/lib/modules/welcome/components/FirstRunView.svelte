@@ -22,12 +22,13 @@
   import { useProfileStore } from '#lib/modules/profile/stores/profile.store.svelte.js';
   import { useSettingsStore } from '#lib/modules/settings/stores/settings.store.svelte.js';
   import {
+    AppBrandMark,
     AppCard,
     AppButton,
     AppSegmented,
     AppSegmentedButton,
   } from '#lib/shared/ui/index.js';
-  import { ShieldCheck, Sparkle, Globe, User } from 'phosphor-svelte';
+  import { ShieldCheck, Globe, User } from 'phosphor-svelte';
 
   const { t, setLocale } = useI18n();
   const profileStore = useProfileStore();
@@ -82,8 +83,8 @@
   >
     <!-- Icon & Welcome Header -->
     <div class="flex justify-center">
-      <div class="w-16 h-16 rounded-2xl bg-tt-primary/10 border border-tt-primary/20 flex items-center justify-center text-tt-primary">
-        <Sparkle class="w-8 h-8" />
+      <div class="w-16 h-16 rounded-2xl bg-tt-surface-2 flex items-center justify-center">
+        <AppBrandMark class="w-12 h-12" variant="emblem" />
       </div>
     </div>
 
@@ -95,8 +96,8 @@
     </div>
 
     <!-- Privacy & Offline Guarantee Badge -->
-    <div class="flex items-center gap-2.5 p-3 rounded-xl bg-ios-green/10 border border-ios-green/20 text-ios-green text-xs text-left">
-      <ShieldCheck class="w-5 h-5 shrink-0" />
+    <div class="flex items-center gap-2.5 p-3 rounded-xl bg-tt-surface-2 text-tt-text text-xs text-left">
+      <ShieldCheck class="w-5 h-5 shrink-0 text-status-green" />
       <span>{t('firstRun.privacyNotice')}</span>
     </div>
 
@@ -144,7 +145,7 @@
 
     <!-- Error Message if any -->
     {#if errorMessage}
-      <div class="text-xs text-ios-red font-medium">
+      <div class="text-xs text-status-red font-medium">
         {errorMessage}
       </div>
     {/if}

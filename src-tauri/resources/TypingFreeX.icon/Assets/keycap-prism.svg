@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none">
+  <defs>
+    <linearGradient id="ig-skirt" x1="512" y1="180" x2="512" y2="844" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.26" />
+      <stop offset="40%" stop-color="#93C5FD" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#0F2347" stop-opacity="0.58" />
+    </linearGradient>
+    <linearGradient id="ig-skirt-edge" x1="512" y1="180" x2="512" y2="844" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.70" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.30" />
+    </linearGradient>
+    <linearGradient id="ig-dish" x1="512" y1="216" x2="512" y2="758" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A3668" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#0E2042" stop-opacity="0.95" />
+    </linearGradient>
+    <linearGradient id="ig-bar" x1="428" y1="794" x2="596" y2="794" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A84FF" />
+      <stop offset="50%" stop-color="#7DD3FC" />
+      <stop offset="100%" stop-color="#0A84FF" />
+    </linearGradient>
+  </defs>
+  <rect x="180" y="180" width="664" height="664" rx="156" fill="url(#ig-skirt)" stroke="url(#ig-skirt-edge)" stroke-width="4" />
+  <rect x="232" y="216" width="560" height="542" rx="122" fill="url(#ig-dish)" stroke="#FFFFFF" stroke-opacity="0.36" stroke-width="3" />
+  <rect x="428" y="786" width="168" height="16" rx="8" fill="url(#ig-bar)" />
+</svg>

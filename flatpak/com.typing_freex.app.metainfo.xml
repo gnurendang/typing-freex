@@ -27,6 +27,13 @@
     <category>Utility</category>
   </categories>
   <content_rating type="oars-1.1" />
+  <branding>
+    <color type="primary" scheme_preference="light">#007AFF</color>
+    <color type="primary" scheme_preference="dark">#0B1220</color>
+  </branding>
+  <developer id="com.typing_freex">
+    <name>Typing FreeX Contributors</name>
+  </developer>
   <releases>
     <release version="0.1.0" date="2026-09-30">
       <description>

@@ -53,7 +53,7 @@ jobs:
           bash -n scripts/sync-version.sh
           bash -n scripts/podman-dev.sh
           bash -n scripts/podman-env.sh
-          for f in scripts/podman/*.sh scripts/ci/*.sh; do
+          for f in scripts/podman/*.sh scripts/ci/*.sh scripts/brand/*.sh; do
             bash -n "$f"
           done
 
@@ -124,6 +124,10 @@ jobs:
       - name: Install frontend dependencies
         shell: bash
         run: pnpm install --frozen-lockfile
+
+      - name: Verify cross-OS app icons and desktop integration
+        shell: bash
+        run: pnpm run check:icons
 
       - name: Frontend linting
         shell: bash

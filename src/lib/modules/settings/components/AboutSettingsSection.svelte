@@ -24,8 +24,8 @@
    */
 
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
-  import { AppCard, AppBadge, AppSectionHeader } from '#lib/shared/ui/index.js';
-  import { Info, Keyboard, Scales, Cpu, ShieldCheck } from 'phosphor-svelte';
+  import { AppCard, AppBadge, AppBrandMark, AppSectionHeader } from '#lib/shared/ui/index.js';
+  import { Info, Scales, Cpu, ShieldCheck } from 'phosphor-svelte';
 
   const { t } = useI18n();
 
@@ -50,8 +50,8 @@
     <!-- Brand Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-surface-200-800">
       <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-tt-primary/10 flex items-center justify-center text-tt-primary shrink-0 border border-tt-primary/20">
-          <Keyboard class="w-6 h-6" />
+        <div class="w-12 h-12 rounded-2xl bg-tt-surface-2 flex items-center justify-center shrink-0">
+          <AppBrandMark class="w-9 h-9" variant="emblem" />
         </div>
         <div>
           <div class="flex items-center gap-2.5 flex-wrap">

@@ -24,7 +24,7 @@
    */
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { fullscreenStore } from '#lib/shared/utils/fullscreen.svelte.js';
-  import { AppBadge, AppSelect, type SelectOption } from '#lib/shared/ui/index.js';
+  import { AppBadge, AppBrandMark, AppSelect, type SelectOption } from '#lib/shared/ui/index.js';
   import {
     ArrowLeft,
     ArrowsClockwise,
@@ -77,12 +77,7 @@
   <!-- Left: Brand Monogram (non-custom chrome only) + Clean Exit to Curriculum -->
   <div class="flex items-center gap-2 shrink-0">
     {#if !hasCustomWindowChrome}
-      <div
-        class="w-7 h-7 rounded-lg hidden sm:flex items-center justify-center text-status-blue bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 shadow-xs shrink-0"
-        aria-hidden="true"
-      >
-        <span class="font-bold text-xs tracking-wider text-status-blue">TF</span>
-      </div>
+      <AppBrandMark class="w-6 h-6 hidden sm:block" variant="emblem" />
     {/if}
 
     <button
