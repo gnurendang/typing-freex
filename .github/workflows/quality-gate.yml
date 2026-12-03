@@ -1,0 +1,153 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Reusable Quality Gate workflow (UNIX single-responsibility module).
+# Called by ci.yml and release.yml via workflow_call.
+
+name: Quality Gate
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref (branch, tag, or commit SHA) to checkout'
+        required: false
+        type: string
+        default: ''
+      runner:
+        description: 'GitHub Actions runner OS label'
+        required: false
+        type: string
+        default: 'ubuntu-24.04'
+      run_license_check:
+        description: 'Enforce AGPL-3.0 license header validation via google/addlicense'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Quality Gate (${{ inputs.runner }})
+    runs-on: ${{ inputs.runner }}
+    env:
+      CARGO_TERM_COLOR: always
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Fail on foreign lockfiles (PNPM only)
+        shell: bash
+        run: |
+          if [ -f "package-lock.json" ] || [ -f "yarn.lock" ]; then
+            echo "::error::Foreign lockfile found! Typing FreeX strictly requires PNPM."
+            exit 1
+          fi
+
+      - name: Setup Go (for google/addlicense)
+        if: inputs.run_license_check && runner.os == 'Linux'
+        uses: actions/setup-go@v7
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - name: Install google/addlicense
+        if: inputs.run_license_check && runner.os == 'Linux'
+        shell: bash
+        run: go install github.com/google/addlicense@v1.2.0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+
+      - name: Verify AGPL-3.0 license headers
+        if: inputs.run_license_check && runner.os == 'Linux'
+        shell: bash
+        run: bash scripts/ci/check-license.sh --check
+
+      - name: Verify shell script syntax (scripts/ci/*.sh & sync-version.sh)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          bash -n scripts/sync-version.sh
+          for f in scripts/ci/*.sh; do
+            bash -n "$f"
+          done
+
+      - name: Verify version consistency across manifests
+        shell: bash
+        run: bash scripts/sync-version.sh --check
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          prefix-key: 'quality-gate-${{ runner.os }}'
+
+      - name: Install GNU/Linux system dependencies (Tauri v2 + CPAL audio)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libgtk-3-dev \
+            libxdo-dev \
+            libasound2-dev \
+            libpulse-dev \
+            pkg-config \
+            libssl-dev
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Frontend linting
+        shell: bash
+        run: pnpm lint
+
+      - name: TypeScript and Svelte type checking
+        shell: bash
+        run: pnpm typecheck
+
+      - name: i18n parity check
+        shell: bash
+        run: pnpm run check:i18n
+
+      - name: Frontend unit tests
+        shell: bash
+        run: pnpm test
+
+      - name: Rust check, Clippy, and unit tests
+        working-directory: ./src-tauri
+        shell: bash
+        run: |
+          cargo check --locked
+          cargo clippy --locked -- -D warnings
+          cargo test --locked
+
+      - name: Frontend production build
+        shell: bash
+        run: pnpm build
+
+      - name: Bundle budget enforcement
+        shell: bash
+        run: pnpm run check:budget

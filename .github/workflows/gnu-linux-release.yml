@@ -1,0 +1,276 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Modular GNU/Linux Release Pipeline (UNIX single-responsibility module).
+# Supports both reusable `workflow_call` (from release.yml)
+# and standalone manual `workflow_dispatch` execution (AppImage/DEB and/or Flatpak).
+#
+# Targets:
+#   - AppImage + DEB inside ubuntu:22.04 container on ubuntu-24.04 (glibc 2.35+ portable)
+#   - Flatpak (org.gnome.Platform//51) on native ubuntu-24.04 host
+
+name: GNU/Linux Release
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref or commit SHA to build'
+        required: false
+        type: string
+        default: ''
+      version:
+        description: 'Expected SemVer version (validated against package.json)'
+        required: false
+        type: string
+        default: ''
+      build_appimage_deb:
+        description: 'Build portable AppImage and Debian (.deb) packages'
+        required: false
+        type: boolean
+        default: true
+      build_flatpak:
+        description: 'Build Flatpak single-file bundle (GNOME 51)'
+        required: false
+        type: boolean
+        default: true
+
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Git ref to build (defaults to current branch)'
+        required: false
+        type: string
+        default: ''
+      build_appimage_deb:
+        description: 'Build portable AppImage and Debian (.deb) packages'
+        required: false
+        type: boolean
+        default: true
+      build_flatpak:
+        description: 'Build Flatpak single-file bundle (GNOME 51)'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gnu-linux-release-${{ inputs.ref || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-appimage-deb:
+    name: GNU/Linux x86_64 (AppImage & DEB)
+    if: ${{ inputs.build_appimage_deb != false && inputs.build_appimage_deb != 'false' }}
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:22.04
+      options: --security-opt seccomp=unconfined
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+      DEBIAN_FRONTEND: noninteractive
+
+    steps:
+      - name: Install GNU/Linux baseline build dependencies (glibc 2.35)
+        shell: bash
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates \
+            curl \
+            wget \
+            file \
+            git \
+            build-essential \
+            pkg-config \
+            libssl-dev \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libgtk-3-dev \
+            libxdo-dev \
+            libasound2-dev \
+            libpulse-dev \
+            patchelf
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Mark workspace safe for Git inside container
+        shell: bash
+        run: git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+
+      - name: Validate manifest version parity
+        shell: bash
+        run: |
+          bash scripts/sync-version.sh --check
+          PKG_VER="$(bash scripts/sync-version.sh --print)"
+          EXPECTED_VER="${{ inputs.version }}"
+          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
+            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
+            exit 1
+          fi
+          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+
+      - name: Configure deterministic reproducible build environment
+        shell: bash
+        run: bash scripts/ci/configure-build-env.sh x86_64-unknown-linux-gnu --github-env
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          prefix-key: 'gnu-linux-appimage-deb'
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Tauri GNU/Linux bundles (AppImage & DEB)
+        shell: bash
+        run: pnpm tauri build --bundles appimage,deb -- --locked
+
+      - name: Collect GNU/Linux artifacts, SBOM, and build metadata
+        shell: bash
+        run: |
+          mkdir -p raw-artifacts
+          find src-tauri/target/release/bundle/appimage -type f -name "*.AppImage" -exec cp -p {} raw-artifacts/ \;
+          find src-tauri/target/release/bundle/deb -type f -name "*.deb" -exec cp -p {} raw-artifacts/ \;
+
+          cargo tree --manifest-path src-tauri/Cargo.toml --locked --prefix none > raw-artifacts/SBOM-rust.txt
+
+          {
+            echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
+            echo "RUSTC_VERSION=$(rustc --version)"
+            echo "NODE_VERSION=$(node --version)"
+            echo "PNPM_VERSION=$(pnpm --version)"
+          } > raw-artifacts/BUILD_META-gnu-linux.env
+
+      - name: Upload GNU/Linux AppImage & DEB artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: raw-artifacts-gnu-linux-x86_64
+          path: raw-artifacts/
+          if-no-files-found: error
+          retention-days: 7
+
+  build-flatpak:
+    name: GNU/Linux x86_64 (Flatpak GNOME 51)
+    if: ${{ inputs.build_flatpak != false && inputs.build_flatpak != 'false' }}
+    runs-on: ubuntu-24.04
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Validate manifest version parity
+        shell: bash
+        run: |
+          bash scripts/sync-version.sh --check
+          PKG_VER="$(bash scripts/sync-version.sh --print)"
+          EXPECTED_VER="${{ inputs.version }}"
+          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
+            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
+            exit 1
+          fi
+          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+
+      - name: Configure deterministic reproducible build environment
+        shell: bash
+        run: bash scripts/ci/configure-build-env.sh x86_64-unknown-linux-gnu --github-env
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          prefix-key: 'gnu-linux-flatpak'
+
+      - name: Install GNU/Linux and Flatpak dependencies
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libgtk-3-dev \
+            libxdo-dev \
+            libasound2-dev \
+            libpulse-dev \
+            pkg-config \
+            libssl-dev \
+            flatpak \
+            flatpak-builder
+
+      - name: Install Flatpak GNOME 51 runtime and SDK
+        shell: bash
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Tauri release binary
+        shell: bash
+        run: pnpm tauri build --no-bundle -- --locked
+
+      - name: Package Flatpak bundle and build metadata
+        shell: bash
+        run: |
+          mkdir -p raw-artifacts
+          bash scripts/ci/build-flatpak.sh "${RELEASE_VERSION}" src-tauri/target/release/typing_freex raw-artifacts x86_64
+
+          {
+            echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
+            echo "RUSTC_VERSION=$(rustc --version)"
+            echo "NODE_VERSION=$(node --version)"
+            echo "PNPM_VERSION=$(pnpm --version)"
+          } > raw-artifacts/BUILD_META-gnu-linux-flatpak.env
+
+      - name: Upload Flatpak artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: raw-artifacts-gnu-linux-flatpak-x86_64
+          path: raw-artifacts/
+          if-no-files-found: error
+          retention-days: 7

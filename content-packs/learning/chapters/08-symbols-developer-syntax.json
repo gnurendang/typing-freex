@@ -1,0 +1,145 @@
+{
+  "id": "ch08_symbols_developer_syntax",
+  "order": 8,
+  "titleKey": "learning.chapters.ch08.title",
+  "descriptionKey": "learning.chapters.ch08.description",
+  "postureTipKey": "learning.chapters.ch08.postureTip",
+  "focusKeys": ["!", "@", "#", "$", "%", "^", "&", "*", "[", "]", "{", "}", "=", "+"],
+  "prerequisiteChapterId": "ch07_numbers_numeric_reach",
+  "levels": [
+    {
+      "id": "ch08_lv01_shift_numbers_left",
+      "chapterId": "ch08_symbols_developer_syntax",
+      "order": 1,
+      "archetype": "key_intro",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch08.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch08.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch08.levels.lv01.tip",
+      "focusKeys": ["!", "@", "#", "$", "%"],
+      "unlockedKeys": ["!","@","#","$","%","0","1","2","3","4","5","6","7","8","9","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",",","."],
+      "prerequisiteLevelId": "ch07_lv07_numbers_exam",
+      "criteria": { "minAccuracy": 93, "minWpm": 24, "starWpm": [24, 34, 48], "starAccuracy": [93, 96, 99], "targetWordCount": 32 },
+      "drills": {
+        "pattern": "symbol_left",
+        "en": ["!1 @2 #3 $4 %5 alert! user@host #tag $199 95% #100 $45.50 100% done! @admin #todo"],
+        "id": ["!1 @2 #3 $4 %5 awas! akun@domain #label $199 95% #100 $45.50 100% tuntas! @admin #tugas"]
+      }
+    },
+    {
+      "id": "ch08_lv02_shift_numbers_right",
+      "chapterId": "ch08_symbols_developer_syntax",
+      "order": 2,
+      "archetype": "key_intro",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch08.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch08.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch08.levels.lv02.tip",
+      "focusKeys": ["^", "&", "*", "(", ")"],
+      "unlockedKeys": ["!","@","#","$","%","^","&","*","(",")","0","1","2","3","4","5","6","7","8","9","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",",","."],
+      "prerequisiteLevelId": "ch08_lv01_shift_numbers_left",
+      "criteria": { "minAccuracy": 93, "minWpm": 24, "starWpm": [24, 34, 48], "starAccuracy": [93, 96, 99], "targetWordCount": 32 },
+      "drills": {
+        "pattern": "symbol_right",
+        "en": ["^6 &7 *8 (9 )0 (a & b) *ptr 2^8 (x * y) read & write (100% * 2) ^start"],
+        "id": ["^6 &7 *8 (9 )0 (a & b) *ptr 2^8 (x * y) baca & tulis (100% * 2) ^awal"]
+      }
+    },
+    {
+      "id": "ch08_lv03_brackets_angles",
+      "chapterId": "ch08_symbols_developer_syntax",
+      "titleKey": "learning.chapters.ch08.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch08.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch08.levels.lv03.tip",
+      "order": 3,
+      "archetype": "key_intro",
+      "supportsLanguage": false,
+      "focusKeys": ["[", "]", "{", "}", "<", ">"],
+      "unlockedKeys": ["[","]","{","}","<",">","(",")","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","0","1","2","3","4","5","6","7","8","9",",",".",";",":"],
+      "prerequisiteLevelId": "ch08_lv02_shift_numbers_right",
+      "criteria": { "minAccuracy": 93, "minWpm": 25, "starWpm": [25, 36, 50], "starAccuracy": [93, 96, 99], "targetWordCount": 34 },
+      "drills": {
+        "pattern": "brackets_angles",
+        "en": ["[0, 1] {id: 42} <T> Vec<u32> array[i] { ok: true } <div>tag</div> map[key] { status: 200 }"],
+        "id": ["[0, 1] {id: 42} <T> Vec<u32> larik[i] { ok: true } <div>label</div> peta[kunci] { status: 200 }"]
+      }
+    },
+    {
+      "id": "ch08_lv04_operators_slashes",
+      "chapterId": "ch08_symbols_developer_syntax",
+      "titleKey": "learning.chapters.ch08.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch08.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch08.levels.lv04.tip",
+      "order": 4,
+      "archetype": "key_intro",
+      "supportsLanguage": false,
+      "focusKeys": ["=", "+", "_", "-", "/", "\\", "|", "~"],
+      "unlockedKeys": ["=","+","_","-","/","\\","|","~","[","]","{","}","<",">","(",")","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","0","1","2","3","4","5","6","7","8","9",",",".",";",":"],
+      "prerequisiteLevelId": "ch08_lv03_brackets_angles",
+      "criteria": { "minAccuracy": 93, "minWpm": 25, "starWpm": [25, 36, 50], "starAccuracy": [93, 96, 99], "targetWordCount": 34 },
+      "drills": {
+        "pattern": "operators",
+        "en": ["total_count += 1; a === b || c !== d; path/to/file C:\\Users\\dev ~/workspace x = y + z;"],
+        "id": ["jumlah_total += 1; a === b || c !== d; jalur/ke/berkas C:\\Users\\dev ~/proyek x = y + z;"]
+      }
+    },
+    {
+      "id": "ch08_lv05_urls_emails_paths",
+      "chapterId": "ch08_symbols_developer_syntax",
+      "titleKey": "learning.chapters.ch08.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch08.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch08.levels.lv05.tip",
+      "order": 5,
+      "archetype": "word_drill",
+      "supportsLanguage": false,
+      "focusKeys": ["@", "/", ":", ".", "-", "_", "?"],
+      "unlockedKeys": ["!","@","#","$","%","^","&","*","(",")","[","]","{","}","<",">","=","+","_","-","/","\\","|","~",",",".","'","\"","?",":",";","0","1","2","3","4","5","6","7","8","9","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"],
+      "prerequisiteLevelId": "ch08_lv04_operators_slashes",
+      "criteria": { "minAccuracy": 94, "minWpm": 28, "starWpm": [28, 40, 56], "starAccuracy": [94, 97, 99], "targetWordCount": 36 },
+      "drills": {
+        "pattern": "technical_identifiers",
+        "en": ["dev@typing-freex.local https://localhost:1420/learning?chapter=8&level=5 ~/.config/typing_freex/profile.db"],
+        "id": ["dev@typing-freex.local https://localhost:1420/learning?bab=8&level=5 ~/.config/typing_freex/profil.db"]
+      }
+    },
+    {
+      "id": "ch08_lv06_code_expressions",
+      "chapterId": "ch08_symbols_developer_syntax",
+      "titleKey": "learning.chapters.ch08.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch08.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch08.levels.lv06.tip",
+      "order": 6,
+      "archetype": "sentence_flow",
+      "supportsLanguage": false,
+      "focusKeys": ["{", "}", "(", ")", "=", ">", ";", "\""],
+      "unlockedKeys": ["!","@","#","$","%","^","&","*","(",")","[","]","{","}","<",">","=","+","_","-","/","\\","|","~",",",".","'","\"","?",":",";","0","1","2","3","4","5","6","7","8","9","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"],
+      "prerequisiteLevelId": "ch08_lv05_urls_emails_paths",
+      "criteria": { "minAccuracy": 94, "minWpm": 28, "starWpm": [28, 42, 58], "starAccuracy": [94, 97, 99], "targetWordCount": 40 },
+      "drills": {
+        "pattern": "code_syntax",
+        "en": ["const score = items.filter((x) => x.accuracy >= 95).map((x) => x.wpm); return { ok: true, count: score.length };"],
+        "id": ["const nilai = data.filter((x) => x.akurasi >= 95).map((x) => x.wpm); return { sah: true, jumlah: nilai.length };"]
+      }
+    },
+    {
+      "id": "ch08_lv07_symbols_exam",
+      "chapterId": "ch08_symbols_developer_syntax",
+      "titleKey": "learning.chapters.ch08.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch08.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch08.levels.lv07.tip",
+      "order": 7,
+      "archetype": "chapter_exam",
+      "supportsLanguage": false,
+      "focusKeys": ["!", "@", "#", "$", "%", "^", "&", "*", "[", "]", "{", "}", "=", "+"],
+      "unlockedKeys": ["!","@","#","$","%","^","&","*","(",")","[","]","{","}","<",">","=","+","_","-","/","\\","|","~",",",".","'","\"","?",":",";","0","1","2","3","4","5","6","7","8","9","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"],
+      "prerequisiteLevelId": "ch08_lv06_code_expressions",
+      "criteria": { "minAccuracy": 95, "minWpm": 30, "starWpm": [30, 44, 60], "starAccuracy": [95, 97, 99], "targetWordCount": 44 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": ["[INFO] user@node-04: sync_rate=99.5% && latency<=12ms; check {status: \"healthy\"} || retry(3)! #ops"],
+        "id": ["[INFO] akun@simpul-04: rasio_sinkron=99.5% && latensi<=12ms; cek {status: \"sehat\"} || ulangi(3)! #ops"]
+      }
+    }
+  ]
+}
+

@@ -1,0 +1,142 @@
+{
+  "id": "ch07_numbers_numeric_reach",
+  "order": 7,
+  "titleKey": "learning.chapters.ch07.title",
+  "descriptionKey": "learning.chapters.ch07.description",
+  "postureTipKey": "learning.chapters.ch07.postureTip",
+  "focusKeys": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+  "prerequisiteChapterId": "ch06_punctuation_grammar",
+  "levels": [
+    {
+      "id": "ch07_lv01_left_numbers_1_to_5",
+      "chapterId": "ch07_numbers_numeric_reach",
+      "order": 1,
+      "archetype": "key_intro",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch07.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch07.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch07.levels.lv01.tip",
+      "focusKeys": ["1", "2", "3", "4", "5"],
+      "unlockedKeys": ["1","2","3","4","5","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",",","."],
+      "prerequisiteLevelId": "ch06_lv07_punctuation_exam",
+      "criteria": { "minAccuracy": 94, "minWpm": 26, "starWpm": [26, 38, 52], "starAccuracy": [94, 97, 99], "targetWordCount": 34 },
+      "drills": {
+        "pattern": "number_reach_left",
+        "en": ["11 22 33 44 55 12 23 34 45 51 14 25 31 42 53 123 234 345 451 512 135 241 352 413 524 1234 2345 4321 5432"],
+        "id": ["11 22 33 44 55 12 23 34 45 51 14 25 31 42 53 123 234 345 451 512 135 241 352 413 524 1234 2345 4321 5432"]
+      }
+    },
+    {
+      "id": "ch07_lv02_right_numbers_6_to_0",
+      "chapterId": "ch07_numbers_numeric_reach",
+      "order": 2,
+      "archetype": "key_intro",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch07.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch07.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch07.levels.lv02.tip",
+      "focusKeys": ["6", "7", "8", "9", "0"],
+      "unlockedKeys": ["1","2","3","4","5","6","7","8","9","0","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",",","."],
+      "prerequisiteLevelId": "ch07_lv01_left_numbers_1_to_5",
+      "criteria": { "minAccuracy": 94, "minWpm": 26, "starWpm": [26, 38, 52], "starAccuracy": [94, 97, 99], "targetWordCount": 34 },
+      "drills": {
+        "pattern": "number_reach_right",
+        "en": ["66 77 88 99 00 67 78 89 90 60 70 80 96 87 69 678 789 890 906 680 790 8090 9760 2006 1960 8765 9076"],
+        "id": ["66 77 88 99 00 67 78 89 90 60 70 80 96 87 69 678 789 890 906 680 790 8090 9760 2006 1960 8765 9076"]
+      }
+    },
+    {
+      "id": "ch07_lv03_dates_and_years",
+      "chapterId": "ch07_numbers_numeric_reach",
+      "order": 3,
+      "archetype": "word_drill",
+      "titleKey": "learning.chapters.ch07.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch07.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch07.levels.lv03.tip",
+      "focusKeys": ["0", "1", "2", "4", "6", "9", "-", "/"],
+      "unlockedKeys": ["0","1","2","3","4","5","6","7","8","9","-","/","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",","."],
+      "prerequisiteLevelId": "ch07_lv02_right_numbers_6_to_0",
+      "criteria": { "minAccuracy": 94, "minWpm": 28, "starWpm": [28, 40, 54], "starAccuracy": [94, 97, 99], "targetWordCount": 36 },
+      "drills": {
+        "pattern": "dates_times",
+        "en": ["2026-04-15, 1998-11-03, 08/24/2025, 14:30, 09:45, Q1 2024, Q4 2026, August 17, 1945, July 20, 1969."],
+        "id": ["2026-04-15, 1998-11-03, 17/08/1945, 14:30, 09:45, Triwulan 1 2024, 28 Oktober 1928, 10 November 1945."]
+      }
+    },
+    {
+      "id": "ch07_lv04_prices_measurements",
+      "chapterId": "ch07_numbers_numeric_reach",
+      "order": 4,
+      "archetype": "word_drill",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch07.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch07.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch07.levels.lv04.tip",
+      "focusKeys": ["0", "3", "5", "7", "8", ".", ","],
+      "unlockedKeys": ["0","1","2","3","4","5","6","7","8","9",",",".","-","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"],
+      "prerequisiteLevelId": "ch07_lv03_dates_and_years",
+      "criteria": { "minAccuracy": 94, "minWpm": 28, "starWpm": [28, 40, 55], "starAccuracy": [94, 97, 99], "targetWordCount": 38 },
+      "drills": {
+        "pattern": "measurements",
+        "en": ["12.50 kg, 3.14159, 48,000 Hz, 1920x1080 px, 99.85%, 240 ms, 75.5 km, 1,250 MB, 64-bit, 16 GB."],
+        "id": ["12,50 kg, 3,14159, 48.000 Hz, 1920x1080 px, 99,85%, 240 ms, 75,5 km, 1.250 MB, 64-bit, 16 GB."]
+      }
+    },
+    {
+      "id": "ch07_lv05_alphanumeric_codes",
+      "chapterId": "ch07_numbers_numeric_reach",
+      "order": 5,
+      "archetype": "word_drill",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch07.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch07.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch07.levels.lv05.tip",
+      "focusKeys": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
+      "unlockedKeys": ["0","1","2","3","4","5","6","7","8","9","-","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",","."],
+      "prerequisiteLevelId": "ch07_lv04_prices_measurements",
+      "criteria": { "minAccuracy": 94, "minWpm": 28, "starWpm": [28, 42, 56], "starAccuracy": [94, 97, 99], "targetWordCount": 38 },
+      "drills": {
+        "pattern": "alphanumeric_ids",
+        "en": ["INV-2026-049, SHA-256, TCP-8080, Node-18, Build-4096, Ticket-931, Box-7B, Gate-12A, Route-66, Unit-504."],
+        "id": ["FKT-2026-049, SHA-256, Jalur-8080, Node-18, Rilis-4096, Tiket-931, Blok-7B, Gerbang-12A, Rute-66, Unit-504."]
+      }
+    },
+    {
+      "id": "ch07_lv06_data_entry_flow",
+      "chapterId": "ch07_numbers_numeric_reach",
+      "order": 6,
+      "archetype": "sentence_flow",
+      "titleKey": "learning.chapters.ch07.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch07.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch07.levels.lv06.tip",
+      "focusKeys": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+      "unlockedKeys": ["0","1","2","3","4","5","6","7","8","9",",",".","-","/","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",":",";","(",")"],
+      "prerequisiteLevelId": "ch07_lv05_alphanumeric_codes",
+      "criteria": { "minAccuracy": 95, "minWpm": 32, "starWpm": [32, 46, 62], "starAccuracy": [95, 97, 99], "targetWordCount": 44 },
+      "drills": {
+        "pattern": "data_entry_prose",
+        "en": ["Server 04 handled 18,450 requests in 60 seconds with 99.94% uptime. Latency stayed under 12 ms between 08:30 and 17:45 UTC."],
+        "id": ["Peladen 04 memproses 18.450 permintaan dalam 60 detik dengan keandalan 99,94%. Latensi bertahan di bawah 12 ms antara pukul 08:30 hingga 17:45 WIB."]
+      }
+    },
+    {
+      "id": "ch07_lv07_numbers_exam",
+      "chapterId": "ch07_numbers_numeric_reach",
+      "order": 7,
+      "archetype": "chapter_exam",
+      "titleKey": "learning.chapters.ch07.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch07.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch07.levels.lv07.tip",
+      "focusKeys": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+      "unlockedKeys": ["0","1","2","3","4","5","6","7","8","9",",",".","-","/","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",":",";","(",")"],
+      "prerequisiteLevelId": "ch07_lv06_data_entry_flow",
+      "criteria": { "minAccuracy": 95, "minWpm": 34, "starWpm": [34, 48, 65], "starAccuracy": [95, 98, 99], "targetWordCount": 48 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": ["Report 2026-09: 375 days logged, 42,890 words typed across 68 lessons. Return each finger cleanly from the top number row to home position."],
+        "id": ["Laporan 2026-09: 375 hari tercatat, 42.890 kata diketik dalam 68 pelajaran. Kembalikan setiap jari dengan rapi dari baris angka ke baris tengah."]
+      }
+    }
+  ]
+}
+

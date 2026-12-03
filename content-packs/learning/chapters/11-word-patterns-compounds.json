@@ -1,0 +1,210 @@
+{
+  "id": "ch11_word_patterns_compounds",
+  "order": 11,
+  "titleKey": "learning.chapters.ch11.title",
+  "descriptionKey": "learning.chapters.ch11.description",
+  "postureTipKey": "learning.chapters.ch11.postureTip",
+  "focusKeys": ["e", "l", "s", "t", "r", "n", "i", "g", "-"],
+  "prerequisiteChapterId": "ch10_grand_mastery_certification",
+  "levels": [
+    {
+      "id": "ch11_lv01_double_letter_locks",
+      "chapterId": "ch11_word_patterns_compounds",
+      "order": 1,
+      "archetype": "word_drill",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch11.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch11.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch11.levels.lv01.tip",
+      "focusKeys": ["l", "s", "e", "o", "t", "f", "p", "r"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"],
+      "prerequisiteLevelId": "ch10_lv06_grandmaster_final_exam",
+      "criteria": { "minAccuracy": 95, "minWpm": 38, "starWpm": [38, 52, 68], "starAccuracy": [95, 97, 99], "targetWordCount": 36 },
+      "drills": {
+        "pattern": "double_letters",
+        "en": [
+          "bell still skill tall small full cool pool feel keep sleep tree green speed letter better matter little apple happy mirror arrow carry",
+          "book look good wood coffee office effort offer suffer classic lesson session success address press cross glass grass pass"
+        ],
+        "id": [
+          "saat maaf taat minggu tunggu panggil tinggal sanggup tanggung tinggi singgah canggih unggul anggaran penggal",
+          "koor massa kooperatif koordinasi sanksi tunggu tanggal panggung bangga tangga langganan sungguh tangguh"
+        ]
+      }
+    },
+    {
+      "id": "ch11_lv02_prefix_launchers",
+      "chapterId": "ch11_word_patterns_compounds",
+      "order": 2,
+      "archetype": "word_drill",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch11.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch11.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch11.levels.lv02.tip",
+      "focusKeys": ["r", "e", "u", "n", "p", "c", "o", "d"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"],
+      "prerequisiteLevelId": "ch11_lv01_double_letter_locks",
+      "criteria": { "minAccuracy": 95, "minWpm": 40, "starWpm": [40, 54, 70], "starAccuracy": [95, 97, 99], "targetWordCount": 38 },
+      "drills": {
+        "pattern": "prefixes",
+        "en": [
+          "review return rebuild refine reset unlock unfold untie input inside index discover display design prepare predict prevent project process provide connect control combine",
+          "react replay recover reload reform unfair unseen unclear intend install inspect disable discard dismiss preview precise proceed progress confirm compact compose"
+        ],
+        "id": [
+          "berjalan bekerja berlatih bersama terbang terbuka tersedia terjaga mengetik membaca menulis menyusun pengajar penulis pelatih pembangun seimbang sekilas",
+          "berubah bergerak bertumbuh terukur tersusun terpadu mencatat mengukur menyimak pengukur pemandu pelari seragam selaras sejalan"
+        ]
+      }
+    },
+    {
+      "id": "ch11_lv03_suffix_builders",
+      "chapterId": "ch11_word_patterns_compounds",
+      "order": 3,
+      "archetype": "word_drill",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch11.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch11.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch11.levels.lv03.tip",
+      "focusKeys": ["i", "n", "g", "t", "o", "m", "a", "b"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"],
+      "prerequisiteLevelId": "ch11_lv02_prefix_launchers",
+      "criteria": { "minAccuracy": 95, "minWpm": 42, "starWpm": [42, 56, 72], "starAccuracy": [95, 97, 99], "targetWordCount": 38 },
+      "drills": {
+        "pattern": "suffixes",
+        "en": [
+          "typing running moving making coding action motion nation station moment element comment darkness brightness kindness reliable capable portable light bright night",
+          "building learning training testing option section mission creation payment statement agreement freshness calmness sharpness durable readable flexible sight flight right"
+        ],
+        "id": [
+          "latihan tulisan bacaan gerakan ketikan jalankan tuliskan pastikan berikan bukunya jarinya suaranya waktunya otomatis praktis strategis sistematis dinamis",
+          "catatan panduan tujuan capaian siapkan rapikan tentukan selesaikan langkahnya polanya iramanya kuncinya harmonis realistis optimis"
+        ]
+      }
+    },
+    {
+      "id": "ch11_lv04_left_right_pingpong",
+      "chapterId": "ch11_word_patterns_compounds",
+      "order": 4,
+      "archetype": "word_drill",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch11.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch11.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch11.levels.lv04.tip",
+      "focusKeys": ["a", "n", "d", "i", "s", "l", "e", "o"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"],
+      "prerequisiteLevelId": "ch11_lv03_suffix_builders",
+      "criteria": { "minAccuracy": 95, "minWpm": 45, "starWpm": [45, 60, 78], "starAccuracy": [95, 97, 99], "targetWordCount": 40 },
+      "drills": {
+        "pattern": "pingpong_alternation",
+        "en": [
+          "and hand island land field handle world work fork sign signal panel angle social focus form goal wish fish dish rock clock title",
+          "make mantle shape shake flame blame town down gown turn burn dusk tusk crisp prism visual ritual audit magic logic problem"
+        ],
+        "id": [
+          "jari hari lari dari mari paku siku buku laku tamu jamu lagu sagu padu maju laju tuju bahu tahu malu lalu palu kaju",
+          "tani kami nama lama sama rama dama kala jala bala pala sala mana sana dana wana pana rana lada pada nada dada"
+        ]
+      }
+    },
+    {
+      "id": "ch11_lv05_tricky_adjacent_rolls",
+      "chapterId": "ch11_word_patterns_compounds",
+      "order": 5,
+      "archetype": "weak_spot_clinic",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch11.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch11.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch11.levels.lv05.tip",
+      "focusKeys": ["e", "r", "u", "i", "o", "p", "w", "q"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"],
+      "prerequisiteLevelId": "ch11_lv04_left_right_pingpong",
+      "criteria": { "minAccuracy": 95, "minWpm": 42, "starWpm": [42, 56, 72], "starAccuracy": [95, 97, 99], "targetWordCount": 40 },
+      "drills": {
+        "pattern": "adjacent_rolls",
+        "en": [
+          "require inquire acquire quiet quite power tower lower flower point joint open option people popular proper sport desert dessert",
+          "where there were here every error server reserve build guild fruit fluid suit quietest pioneer opinion operate support"
+        ],
+        "id": [
+          "perlu seru baru guru biru tiru juara suara muara puas luas kuas poin koin operasi populer porsi porselen pesan kesan",
+          "seperti negeri materi potensi posisi kondisi solusi energi sinergi memori teori kategori prestasi proteksi"
+        ]
+      }
+    },
+    {
+      "id": "ch11_lv06_homophones_lookalikes",
+      "chapterId": "ch11_word_patterns_compounds",
+      "order": 6,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch11.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch11.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch11.levels.lv06.tip",
+      "focusKeys": ["t", "h", "e", "r", "a", "n", "q", "u"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",","."],
+      "prerequisiteLevelId": "ch11_lv05_tricky_adjacent_rolls",
+      "criteria": { "minAccuracy": 95, "minWpm": 44, "starWpm": [44, 58, 76], "starAccuracy": [95, 97, 99], "targetWordCount": 44 },
+      "drills": {
+        "pattern": "homophones",
+        "en": [
+          "Their team arrived there earlier than expected, then reviewed every form from the quiet studio before it became quite busy.",
+          "Your calm breath can affect the final effect of each lesson, whether you accept new advice or adapt to the weather."
+        ],
+        "id": [
+          "Saat masa kerja tiba, massa warga mulai menyusun daftar syarat secara cermat agar tidak terjadi salah paham di ruang rapat.",
+          "Selain itu, sang pengajar meninjau ulang berkas tugas dari para peserta sebelum hasil akhir dibagikan secara resmi."
+        ]
+      }
+    },
+    {
+      "id": "ch11_lv07_compound_word_chains",
+      "chapterId": "ch11_word_patterns_compounds",
+      "order": 7,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch11.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch11.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch11.levels.lv07.tip",
+      "focusKeys": ["-", "k", "y", "b", "w", "f", "m", "n"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","-"],
+      "prerequisiteLevelId": "ch11_lv06_homophones_lookalikes",
+      "criteria": { "minAccuracy": 95, "minWpm": 46, "starWpm": [46, 62, 80], "starAccuracy": [95, 97, 99], "targetWordCount": 48 },
+      "drills": {
+        "pattern": "compounds",
+        "en": [
+          "Real-time feedback builds long-term muscle memory across every keyboard layout. Well-paced workflows keep high-speed typing stress-free and crystal-clear.",
+          "Step-by-step practice transforms short-term gains into rock-solid fluency. Eye-ahead reading makes multi-word phrasing feel natural."
+        ],
+        "id": [
+          "Latihan bertahap membangun kerja sama jari yang rapi di sepanjang papan ketik. Langkah-demi-langkah yang terarah mengubah kebiasaan lama menjadi kelancaran jangka-panjang.",
+          "Umpan-balik waktu-nyata membantu pengetik menjaga akurasi tinggi dan irama bebas-ragu di setiap sesi."
+        ]
+      }
+    },
+    {
+      "id": "ch11_lv08_word_patterns_exam",
+      "chapterId": "ch11_word_patterns_compounds",
+      "order": 8,
+      "archetype": "chapter_exam",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch11.levels.lv08.title",
+      "objectiveKey": "learning.chapters.ch11.levels.lv08.objective",
+      "tipKey": "learning.chapters.ch11.levels.lv08.tip",
+      "focusKeys": ["e", "l", "s", "t", "r", "n", "i", "g", "-"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","-"],
+      "prerequisiteLevelId": "ch11_lv07_compound_word_chains",
+      "criteria": { "minAccuracy": 96, "minWpm": 50, "starWpm": [50, 66, 86], "starAccuracy": [96, 98, 99], "targetWordCount": 56 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": [
+          "Consistent skill development relies on smooth prefix transitions, confident double-letter rebounds, and steady suffix endings. When fingers anticipate common word patterns instead of isolated letters, long-form writing flows with effortless rhythm and crisp precision."
+        ],
+        "id": [
+          "Pengembangan kemahiran mengetik bertumpu pada transisi awalan yang halus, pantulan huruf ganda yang mantap, serta akhiran kata yang teratur. Ketika jari mengenali pola kata utuh alih-alih mengeja huruf satu per satu, penulisan panjang mengalir penuh kepastian."
+        ]
+      }
+    }
+  ]
+}
+

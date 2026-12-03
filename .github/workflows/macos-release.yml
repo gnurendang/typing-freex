@@ -1,0 +1,130 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Modular macOS Release Pipeline (UNIX single-responsibility module).
+# Supports both reusable `workflow_call` (from release.yml) and standalone `workflow_dispatch`.
+# Builds native per-architecture offline DMG bundles on macos-15 (arm64) and macos-15-intel (x86_64)
+# with ad-hoc signing (`-`) or optional APPLE_SIGNING_IDENTITY secret.
+
+name: macOS Release
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref or commit SHA to build'
+        required: false
+        type: string
+        default: ''
+      version:
+        description: 'Expected SemVer version (validated against package.json)'
+        required: false
+        type: string
+        default: ''
+
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Git ref to build (defaults to current branch)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-release-${{ inputs.ref || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-macos:
+    name: macOS (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: aarch64-apple-darwin
+            arch: arm64
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+            arch: x86_64
+
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Validate manifest version parity
+        shell: bash
+        run: |
+          bash scripts/sync-version.sh --check
+          PKG_VER="$(bash scripts/sync-version.sh --print)"
+          EXPECTED_VER="${{ inputs.version }}"
+          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
+            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
+            exit 1
+          fi
+          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+
+      - name: Configure deterministic reproducible build environment
+        shell: bash
+        run: bash scripts/ci/configure-build-env.sh "${{ matrix.target }}" --github-env
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          prefix-key: 'macos-${{ matrix.arch }}'
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Tauri macOS DMG bundle
+        shell: bash
+        run: pnpm tauri build --target "${{ matrix.target }}" --bundles dmg -- --locked
+
+      - name: Collect macOS artifacts and build metadata
+        shell: bash
+        run: |
+          mkdir -p raw-artifacts
+          find "src-tauri/target/${{ matrix.target }}/release/bundle/dmg" -type f -name "*.dmg" -exec cp -p {} raw-artifacts/ \;
+
+          {
+            echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
+            echo "RUSTC_VERSION=$(rustc --version)"
+            echo "NODE_VERSION=$(node --version)"
+            echo "PNPM_VERSION=$(pnpm --version)"
+          } > "raw-artifacts/BUILD_META-macos-${{ matrix.arch }}.env"
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: raw-artifacts-macos-${{ matrix.arch }}
+          path: raw-artifacts/
+          if-no-files-found: error
+          retention-days: 7

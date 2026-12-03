@@ -1,0 +1,222 @@
+/**
+ * Typing FreeX — Offline Typing Test Engine
+ * Copyright (C) 2026 Typing FreeX Contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+.lho-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  contain: layout style;
+}
+
+/* Crisp 2x HD rendering for 312x416 fine-pixel sprite slices */
+.lho-sprite-image {
+  image-rendering: auto;
+}
+
+/* Calm GPU-composited hand reach motion; instant 0ms strike response on keydown */
+.lho-hand-motion {
+  transition: transform 95ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.lho-hand-sprite-layer {
+  transition: opacity 110ms ease-out;
+}
+
+.lho-hand-motion.lho-finger-pressed,
+.lho-hand-motion.lho-finger-error {
+  transition: none;
+}
+
+/* Clear, well-defined anti-occlusion translucency so hand details AND keycaps stay sharp */
+.lho-mode-overlay .lho-hand-resting {
+  opacity: 0.60;
+}
+
+.lho-mode-overlay .lho-hand-active {
+  opacity: 0.78;
+}
+
+/* Full rich opacity in standalone Hand Guide Preview */
+.lho-mode-standalone .lho-hand-resting {
+  opacity: 0.96;
+}
+
+.lho-mode-standalone .lho-hand-active {
+  opacity: 1;
+}
+
+/* ============================================================================
+   Knuckle-Base Finger Keycap Labels (Minimal Translucent Card, WCAG 2.2 AA)
+   ============================================================================ */
+
+.lho-base-label {
+  transition: opacity 70ms ease-out;
+}
+
+.lho-base-label.lho-label-pressed,
+.lho-base-label.lho-label-error {
+  transition: none;
+}
+
+.lho-base-label-pill {
+  stroke-width: 0.020;
+}
+
+.lho-label-emphasized .lho-base-label-pill {
+  stroke-width: 0.026;
+}
+
+.lho-base-label-text {
+  font-family: var(--tt-font-typing);
+  font-size: 0.255px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.lho-base-label-text-compact {
+  font-size: 0.195px;
+}
+
+.lho-label-calm {
+  opacity: 0.88;
+}
+
+.lho-label-emphasized {
+  opacity: 1;
+}
+
+.lho-label-idle .lho-base-label-pill {
+  fill: var(--tt-lhand-label-idle-bg);
+  stroke: var(--tt-lhand-label-idle-stroke);
+}
+
+.lho-label-idle .lho-base-label-text {
+  fill: var(--tt-lhand-label-idle-fg);
+}
+
+.lho-label-target .lho-base-label-pill {
+  fill: var(--tt-lhand-label-target-bg);
+  stroke: var(--tt-lhand-label-target-stroke);
+}
+
+.lho-label-target .lho-base-label-text {
+  fill: var(--tt-lhand-label-target-fg);
+}
+
+.lho-label-shift .lho-base-label-pill {
+  fill: var(--tt-lhand-label-shift-bg);
+  stroke: var(--tt-lhand-label-shift-stroke);
+}
+
+.lho-label-shift .lho-base-label-text {
+  fill: var(--tt-lhand-label-shift-fg);
+}
+
+.lho-label-pressed .lho-base-label-pill {
+  fill: var(--tt-lhand-label-pressed-bg);
+  stroke: var(--tt-lhand-label-pressed-stroke);
+}
+
+.lho-label-pressed .lho-base-label-text {
+  fill: var(--tt-lhand-label-pressed-fg);
+}
+
+.lho-label-error .lho-base-label-pill {
+  fill: var(--tt-lhand-label-error-bg);
+  stroke: var(--tt-lhand-label-error-stroke);
+}
+
+.lho-label-error .lho-base-label-text {
+  fill: var(--tt-lhand-label-error-fg);
+}
+
+/* ============================================================================
+   Interactive Proportional Per-Fingertip Glow Indicators
+   ============================================================================ */
+
+.lho-tip-node {
+  transition: opacity 85ms ease-out;
+}
+
+.lho-tip-node.lho-finger-pressed,
+.lho-tip-node.lho-finger-error {
+  transition: none;
+}
+
+.lho-tip-resting .lho-tip-halo {
+  opacity: 0.45;
+}
+
+.lho-tip-resting .lho-tip-core {
+  fill: var(--tt-text);
+  opacity: 0.20;
+}
+
+.lho-tip-active .lho-tip-halo {
+  opacity: 0.96;
+}
+
+.lho-tip-active .lho-tip-core {
+  opacity: 0.92;
+}
+
+.lho-tip-active.lho-finger-target .lho-tip-core {
+  fill: var(--tt-primary);
+}
+
+.lho-tip-active.lho-finger-target .lho-tip-ring {
+  stroke: var(--tt-primary);
+  opacity: 0.54;
+}
+
+.lho-tip-active.lho-finger-shift .lho-tip-core {
+  fill: var(--color-status-orange);
+}
+
+.lho-tip-active.lho-finger-shift .lho-tip-ring {
+  stroke: var(--color-status-orange);
+  opacity: 0.52;
+}
+
+.lho-tip-active.lho-finger-pressed .lho-tip-core {
+  fill: var(--color-status-green);
+}
+
+.lho-tip-active.lho-finger-pressed .lho-tip-ring {
+  stroke: var(--color-status-green);
+  opacity: 0.58;
+}
+
+.lho-tip-active.lho-finger-error .lho-tip-core {
+  fill: var(--color-status-red);
+}
+
+.lho-tip-active.lho-finger-error .lho-tip-ring {
+  stroke: var(--color-status-red);
+  opacity: 0.62;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lho-hand-motion,
+  .lho-hand-sprite-layer,
+  .lho-base-label,
+  .lho-tip-node {
+    transition: none;
+  }
+}

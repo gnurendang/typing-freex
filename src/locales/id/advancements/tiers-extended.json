@@ -1,0 +1,88 @@
+{
+  "ranks": {
+    "bronze": "Perunggu",
+    "silver": "Perak",
+    "gold": "Emas",
+    "platinum": "Platina",
+    "diamond": "Berlian",
+    "heroic": "Heroik",
+    "eliteHeroic": "Heroik Elit",
+    "master": "Master",
+    "eliteMaster": "Master Elit",
+    "grandmaster": "Grandmaster"
+  },
+  "units": {
+    "min": "menit",
+    "hr": "jam"
+  },
+  "templates": {
+    "sprint_sessions": {
+      "title": "Spesialis Sprint",
+      "desc": "Selesaikan {target} tes sprint Time 15 detik dengan 80+ WPM"
+    },
+    "expert_high_speed": {
+      "title": "Velositas Tinggi Expert",
+      "desc": "Selesaikan {target} tes kompetitif dengan 100+ WPM pada kesulitan Expert"
+    },
+    "master_high_speed": {
+      "title": "Velositas Tinggi Master",
+      "desc": "Selesaikan {target} tes tanpa kesalahan dengan 90+ WPM pada kesulitan Master"
+    },
+    "flawless_sessions": {
+      "title": "Presisi Tanpa Cela",
+      "desc": "Selesaikan {target} tes kompetitif dengan akurasi 100%"
+    },
+    "zero_backspace_volume": {
+      "title": "Penguasaan Tanpa Koreksi",
+      "desc": "Selesaikan {target} tes kompetitif dengan 0 backspace dan akurasi 98%+"
+    },
+    "master_flawless_words": {
+      "title": "Leksikon Sempurna Master",
+      "desc": "Ketik total {target} kata tanpa kesalahan pada kesulitan Master"
+    },
+    "marathon_sessions": {
+      "title": "Pelari Maraton",
+      "desc": "Selesaikan {target} tes kompetitif berdurasi 60 detik atau lebih"
+    },
+    "expert_endurance": {
+      "title": "Ketahanan Expert",
+      "desc": "Selesaikan {target} tes kompetitif berdurasi 60 detik+ pada kesulitan Expert"
+    },
+    "zen_time_spent": {
+      "title": "Ketekunan Zen",
+      "desc": "Habiskan total {target} waktu mengetik aktif di mode Zen"
+    },
+    "metronome_volume": {
+      "title": "Disiplin Metronom",
+      "desc": "Selesaikan {target} tes kompetitif dengan konsistensi 92%+"
+    },
+    "expert_consistency": {
+      "title": "Irama Expert",
+      "desc": "Selesaikan {target} tes kompetitif dengan konsistensi 88%+ pada kesulitan Expert"
+    },
+    "master_consistency": {
+      "title": "Irama Master",
+      "desc": "Selesaikan {target} tes tanpa kesalahan dengan konsistensi 90%+ pada kesulitan Master"
+    },
+    "punctuation_sessions": {
+      "title": "Keahlian Tanda Baca",
+      "desc": "Selesaikan {target} tes mode Time atau Words dengan Tanda Baca aktif"
+    },
+    "numbers_sessions": {
+      "title": "Keahlian Numerik",
+      "desc": "Selesaikan {target} tes mode Time atau Words dengan Angka aktif"
+    },
+    "normal_sessions": {
+      "title": "Standar Normal",
+      "desc": "Selesaikan {target} tes kompetitif pada kesulitan Normal"
+    },
+    "daily_streak_best": {
+      "title": "Rentetan Harian",
+      "desc": "Pertahankan rentetan latihan mengetik harian selama {target} hari berturut-turut"
+    },
+    "hardcore_streak": {
+      "title": "Rentetan Hardcore",
+      "desc": "Selesaikan {target} tes Expert atau Master berturut-turut tanpa gagal"
+    }
+  }
+}

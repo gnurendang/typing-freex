@@ -1,0 +1,912 @@
+{
+  "learning": {
+    "curriculum": {
+      "title": "Learning Academy",
+      "subtitle": "Structured 16-chapter touch-typing curriculum with live biomechanics telemetry"
+    },
+    "header": {
+      "modeLabel": "Learning",
+      "backToCurriculum": "Curriculum",
+      "backToModes": "Modes",
+      "navAriaLabel": "Learning sections",
+      "mobileNavAriaLabel": "Learning mobile navigation",
+      "starsAriaLabel": "{earned} of {max} stars earned",
+      "freeExploreBadge": "Free Explore",
+      "freeExploreAria": "Free Explore active: no star progress recorded",
+      "languageSelectAria": "Select curriculum language"
+    },
+    "tabs": {
+      "curriculum": "Curriculum",
+      "mastery": "TypingMeter",
+      "certificates": "Certificates",
+      "settings": "Settings"
+    },
+    "sidebar": {
+      "freeExploreLabel": "Free Explore",
+      "freeExploreHint": "Practice freely without recording stars",
+      "chapterListAria": "Curriculum chapters",
+      "chapterPrefix": "Chapter {order}",
+      "levelProgress": "{completed}/{total} lessons",
+      "stageAndStarProgress": "{completedLevels}/{totalLevels} lessons · {completedStages}/{totalStages} screens",
+      "lessonsCountOnly": "{total} lessons"
+    },
+    "chapterDetail": {
+      "postureLabel": "Posture & Technique",
+      "focusKeysLabel": "Focus Keys",
+      "continueLesson": "Continue Lesson",
+      "exploreChapter": "Practice First Lesson",
+      "chapterLanguageLabel": "Chapter Language",
+      "languageMenuScopeHybrid": "Applies to {langCount} language lessons · {universalCount} key lessons stay universal",
+      "languageMenuScopeAll": "Applies to all {total} language lessons in this chapter",
+      "universalChapterBadge": "Universal Mechanics",
+      "levelsSectionTitle": "Chapter Lessons ({count})",
+      "levelsListAria": "Chapter lessons"
+    },
+    "archetypes": {
+      "key_intro": "Key Intro",
+      "word_drill": "Word Drill",
+      "sentence_flow": "Sentence Flow",
+      "weak_spot_clinic": "Smart Clinic",
+      "chapter_exam": "Chapter Exam"
+    },
+    "levelCard": {
+      "starsAria": "{stars} out of 3 stars",
+      "starsSyncAria": "{earned} out of {max} stage stars earned",
+      "targetLabel": "Pass: {wpm} {unit} · {acc}%",
+      "freeGoalLabel": "Goal: {wpm} {unit} · {acc}%",
+      "bestLabel": "Best: {wpm} {unit} · {acc}%",
+      "practiceAgain": "Practice",
+      "freePractice": "Practice",
+      "start": "Start",
+      "locked": "Locked",
+      "recommendedBadge": "Recommended",
+      "universalBadge": "Universal Keys",
+      "levelLanguageAria": "Select language for this lesson",
+      "languageMenuScopeHybrid": "{langCount} word/sentence stages · {universalCount} key drills stay universal",
+      "languageMenuScopeAll": "Applies to all {total} word & sentence stages",
+      "clearedOtherLangBadge": "Cleared in {count} lang",
+      "clearedOtherLangAria": "All stages completed in {count} language option; next lesson stays unlocked"
+    },
+    "mastery": {
+      "matrixTitle": "Per-Key Mastery Matrix",
+      "matrixSubtitle": "Interactive 60-key diagnostic board — switch lenses or click any key for curriculum guidance",
+      "tiers": {
+        "mastered": "Mastered",
+        "learning": "Developing",
+        "weak": "Needs Work",
+        "untested": "Untested"
+      }
+    },
+    "typingMeter": {
+      "overviewAria": "TypingMeter biomechanics summary",
+      "kpi": {
+        "masteredKeys": "Keys Mastered",
+        "testedSubtext": "{tested} of {total} tested",
+        "avgReaction": "Avg. Latency",
+        "weightedAccuracy": "Overall Accuracy",
+        "attemptsSubtext": "{count} keystrokes recorded",
+        "handBalance": "Hand Symmetry"
+      },
+      "noDataHint": "Finish a lesson to record telemetry",
+      "distributionTitle": "Key Mastery Overview",
+      "distributionSubtitle": "Proficiency spread across all {total} tracked keys",
+      "coverageBadge": "{pct}% Mastered",
+      "handDominance": {
+        "balanced": "Balanced L/R cadence",
+        "left_faster": "Left hand faster",
+        "right_faster": "Right hand faster",
+        "insufficient_data": "Need ≥5 hits per hand"
+      },
+      "fingersTitle": "Finger Performance",
+      "fingersSubtitle": "Per-finger mastery scores and reaction times",
+      "clickToFilterHint": "Click to filter",
+      "fingerColumnAria": "{finger}: mastery score {score}",
+      "leftHandSummary": "Left Hand Avg",
+      "rightHandSummary": "Right Hand Avg",
+      "fingerShort": {
+        "l_pinky": "L. Pinky",
+        "l_ring": "L. Ring",
+        "l_middle": "L. Mid",
+        "l_index": "L. Index",
+        "thumbs": "Thumbs",
+        "r_index": "R. Index",
+        "r_middle": "R. Mid",
+        "r_ring": "R. Ring",
+        "r_pinky": "R. Pinky"
+      },
+      "fingerFull": {
+        "l_pinky": "Left Pinky",
+        "l_ring": "Left Ring",
+        "l_middle": "Left Middle",
+        "l_index": "Left Index",
+        "thumbs": "Thumbs (Space)",
+        "r_index": "Right Index",
+        "r_middle": "Right Middle",
+        "r_ring": "Right Ring",
+        "r_pinky": "Right Pinky"
+      },
+      "rowZonesTitle": "Row Coverage",
+      "rowZonesSubtitle": "Mastery breakdown by keyboard row",
+      "rowCoverage": "{mastered}/{total} mastered",
+      "rowAccuracyLabel": "Accuracy",
+      "rowZones": {
+        "home": "Home Row",
+        "top": "Top Row",
+        "bottom": "Bottom Row",
+        "number": "Numbers & Symbols"
+      },
+      "lensGroupAria": "Diagnostic heatmap lens",
+      "lenses": {
+        "mastery": "Mastery",
+        "error_rate": "Error Rate",
+        "latency": "Latency"
+      },
+      "legends": {
+        "masteryGood": "82–100 Proficient",
+        "masteryWarn": "58–81 Improving",
+        "masteryBad": "<58 Weak",
+        "errorGood": "<5% Error",
+        "errorWarn": "5–15% Error",
+        "errorBad": ">15% Error",
+        "latencyGood": "≤180ms Fast",
+        "latencyWarn": "181–320ms Steady",
+        "latencyBad": ">320ms Slow"
+      },
+      "activeFingerFilter": "Finger: {finger}",
+      "activeRowFilter": "Zone: {row}",
+      "clearFilter": "Clear",
+      "inspector": {
+        "masteryScore": "Mastery",
+        "latency": "Reaction"
+      },
+      "practiceLesson": "Practice: {lesson}",
+      "viewInChapter": "View Chapter {chapter}"
+    },
+    "arena": {
+      "wpmLabel": "WPM",
+      "accuracyLabel": "Accuracy",
+      "wordsLabel": "Words",
+      "targetShort": "Min {value}",
+      "focusAreaAria": "Typing lesson area, click to focus",
+      "hiddenInputAria": "Lesson typing input",
+      "capsLockOn": "Caps Lock is active",
+      "clickToFocus": "Click here to resume typing",
+      "toggleHands": "Hands",
+      "toggleKeyboard": "Keymap",
+      "toggleSound": "Sound",
+      "openSettings": "Settings",
+      "restartShortcut": "Restart (Tab)",
+      "keyboardDeckAria": "Interactive keyboard and hand placement guide",
+      "keyboardHiddenHint": "On-screen keyboard is hidden — click Keymap above to show it again.",
+      "coachToggle": {
+        "groupAria": "Visual typing guide display mode",
+        "both": "Keys + Hands",
+        "keymap": "Keys",
+        "hands": "Hands",
+        "off": "Off",
+        "customizeAria": "Customize keyboard and hands"
+      },
+      "quickSettings": {
+        "closeAria": "Close keyboard settings",
+        "coachDisplayLabel": "Visual Guide Mode",
+        "handStyleLabel": "Hand Blueprint Style",
+        "styleRobot": "ORCA Mech",
+        "styleCyber": "X-Ray Bio",
+        "styleMinimal": "Wireframe",
+        "handsSideLabel": "Active Hands",
+        "handsBoth": "Both Hands",
+        "handsLeft": "Left Only",
+        "handsRight": "Right Only",
+        "tipGlowLabel": "Fingertip Target Glow",
+        "fingerLabelsLabel": "Finger Base Labels",
+        "geometryLabel": "Keyboard Geometry",
+        "scopeLabel": "Visible Keys",
+        "scopeFull": "Full",
+        "scopeNumrow": "Alpha + Num",
+        "scopeMinimal": "Alpha Only",
+        "keymapScaleLabel": "Keymap Scale",
+        "handScaleLabel": "Hand Guide Scale",
+        "unifiedScaleLabel": "Keyboard & Hand Scale",
+        "openFullSettings": "All Learning Preferences"
+      },
+      "shortcuts": {
+        "press": "Press",
+        "restart": "to restart stage",
+        "continue": "to confirm / continue",
+        "exitCurriculum": "to curriculum"
+      }
+    },
+    "result": {
+      "passedTitle": "Lesson Passed",
+      "retryTitle": "Keep Practicing",
+      "freeExploreTitle": "Free Practice Complete",
+      "freeExploreNotice": "Free Explore mode is active — no star or certificate progress was recorded.",
+      "nextStarHint": "Next star target: {wpm} {unit} and {acc}% accuracy",
+      "starTierTarget": "{wpm}+ {unit} · {acc}%",
+      "levelStarsSummary": "Stage {stage}/{total} · Lesson Stars: {earned}/{max}",
+      "perfectStarsBadge": "3-Star Mastery Achieved",
+      "certificateEarned": "View Chapter Certificate",
+      "certificateEarnedWithTier": "Chapter Certificate: {tier}",
+      "consistencyLabel": "Consistency",
+      "durationLabel": "Duration",
+      "focusKeysBreakdown": "Focus Key Performance",
+      "retryButton": "Retry (Tab)",
+      "nextLevelButton": "Next Lesson (Enter)"
+    },
+    "settings": {
+      "title": "Learning Preferences",
+      "subtitle": "Isolated configuration for Learning Academy — never overrides Classic Mode settings.",
+      "isolationBadge": "Independent Scope",
+      "sections": {
+        "languageMode": "Default Language & Curriculum Mode",
+        "arena": "Arena & Caret",
+        "coach": "Visual Coach (Keymap & Hands)",
+        "keymap": "Visual Keymap",
+        "handGuide": "Hand Guide",
+        "sound": "Typing Sound",
+        "data": "Preferences & Progress"
+      },
+      "curriculumLanguage": "Default Word Drill Language",
+      "curriculumLanguageDesc": "Default human language for word and sentence lessons (pure key/symbol drills stay universal, and each language keeps isolated progress).",
+      "freeExploreMode": "Free Explore Mode",
+      "freeExploreModeDesc": "Unlock every chapter for ungraded practice without modifying By-Level stars.",
+      "speedUnit": "Primary Speed Unit",
+      "speedUnitDesc": "Display speed and target benchmarks in WPM (Words per Minute) or CPM (Characters per Minute).",
+      "caretStyle": "Caret Style",
+      "caretStyleDesc": "Visual cursor shape inside lesson drills.",
+      "caretStyles": {
+        "line": "Line",
+        "block": "Block",
+        "underline": "Underline",
+        "outline": "Outline"
+      },
+      "smoothCaret": "Smooth Caret Motion",
+      "smoothCaretDesc": "Animate cursor transitions smoothly between characters.",
+      "showLiveTargets": "Show Live Target Gauges",
+      "showLiveTargetsDesc": "Display WPM, accuracy targets, and progress bar above the lesson stream.",
+      "coachDisplay": "Coach Layout",
+      "coachDisplayDesc": "Choose which visual guides appear below the typing area.",
+      "coachModes": {
+        "keymap_and_hands": "Keymap + Hands",
+        "keymap_only": "Keymap Only",
+        "hands_only": "Hands Only",
+        "off": "Hidden"
+      },
+      "keymapMode": "Keymap Behavior Mode",
+      "keymapModeDesc": "Choose how keys illuminate while typing in Learning Arena.",
+      "keymapModes": {
+        "static": "Static",
+        "react": "React",
+        "next": "Next Key"
+      },
+      "keymapStyle": "Keyboard Geometry",
+      "keymapStyleDesc": "Physical layout shape used by the Learning Keymap.",
+      "keymapStyles": {
+        "staggered": "Staggered",
+        "alice": "Alice",
+        "matrix": "Matrix",
+        "split": "Split",
+        "split_matrix": "Split Matrix",
+        "steno": "Steno",
+        "steno_matrix": "Steno Matrix"
+      },
+      "keymapLegend": "Keycap Labels",
+      "keymapLegendDesc": "Character casing or hint style printed on keycaps.",
+      "keymapLegends": {
+        "lowercase": "Lowercase",
+        "uppercase": "Uppercase",
+        "dynamic": "Dynamic Shift",
+        "blank": "Blank"
+      },
+      "keymapShowKeys": "Visible Key Scope",
+      "keymapShowKeysDesc": "Choose between compact alpha keys or full keyboard modifiers.",
+      "keymapScopes": {
+        "minimal": "Letters Only",
+        "minimal_numrow": "Letters + Numbers",
+        "full": "Full Keyboard"
+      },
+      "keymapSize": "Keymap & Hand Scale",
+      "keymapSizeDesc": "Synchronized 1:1 scale for both the on-screen keyboard and hand guide (0.5x to 2.0x).",
+      "keymapPreview": "Live Keymap Preview",
+      "keymapPreviewStates": {
+        "static": "Static layout",
+        "react": "Highlights pressed key",
+        "next": "Highlights next target key"
+      },
+      "keymapShiftPreview": {
+        "ariaLabel": "Hold Shift to preview Dynamic legends",
+        "holdHint": "Hold Shift",
+        "active": "Shift Active"
+      },
+      "handGuideMode": "Hand Guide Mode",
+      "handGuideModeDesc": "Control how fingers respond during lesson drills.",
+      "handGuideModes": {
+        "static": "Static",
+        "react": "React",
+        "next": "Next Key"
+      },
+      "handGuideStyle": "Hand Guide Style",
+      "handGuideStyleDesc": "Visual sprite aesthetic for finger placement.",
+      "handStyles": {
+        "robot": "Robot",
+        "minimal": "Minimal",
+        "cyber": "Cyber"
+      },
+      "handGuideLegend": "Finger Callouts",
+      "handGuideLegendDesc": "Label displayed above the active finger during drills.",
+      "handLegends": {
+        "dynamic": "Next Key",
+        "keys": "Home Keys",
+        "finger_name": "Finger Name",
+        "blank": "None"
+      },
+      "handGuideHands": "Visible Hands",
+      "handGuideHandsDesc": "Display both hands or focus on a single hand.",
+      "handHands": {
+        "both": "Both Hands",
+        "left": "Left Hand",
+        "right": "Right Hand"
+      },
+      "handGuideTipGlow": "Fingertip Target Glow",
+      "handGuideTipGlowDesc": "Display a proportional interactive glow on every fingertip that highlights the target finger for the upcoming key.",
+      "handGuideFingerLabels": "Finger Base Keycap Labels",
+      "handGuideFingerLabelsDesc": "Display crisp keycap character badges at the base of each finger showing upcoming keys to type.",
+      "handGuideSize": "Hand Guide & Keymap Scale",
+      "handGuideSizeDesc": "Locked 1:1 with the keyboard scale so fingers stay aligned over every keycap (0.5x to 2.0x).",
+      "handGuidePreview": "Live Hand Guide Preview",
+      "handGuidePreviewStates": {
+        "static": "Resting home position",
+        "react": "Animates pressed finger",
+        "next": "Guides target finger & key"
+      },
+      "soundEnabled": "Learning Keystroke Audio",
+      "soundEnabledDesc": "Play mechanical click and error sounds during lessons independently of Classic Mode.",
+      "soundIsolationBadge": "Independent Profile",
+      "resetPreferences": "Reset Learning Preferences",
+      "resetPreferencesDesc": "Restore all Learning Mode visual and arena settings to factory defaults.",
+      "resetPreferencesButton": "Reset Preferences",
+      "resetProgress": "Reset Curriculum Progress",
+      "resetProgressDesc": "Clear stars, lesson history, key mastery, and certificates for the current language.",
+      "resetProgressButton": "Reset Progress",
+      "resetProgressConfirmTitle": "Reset Learning Progress?",
+      "resetProgressConfirmMessage": "This permanently deletes all By-Level stars, key mastery scores, and certificates for the selected language. This cannot be undone.",
+      "resetProgressConfirmAction": "Reset Data",
+      "statusSaved": "Saved",
+      "statusResetDone": "Learning preferences restored to defaults."
+    },
+    "certificates": {
+      "modalTitle": "Official Chapter Certificate",
+      "academyHeading": "Typing FreeX Academy",
+      "documentTitle": "Certificate of Proficiency",
+      "documentAria": "{tier} proficiency certificate for {chapter}",
+      "tierRankBadge": "Tier {rank} · {tier}",
+      "tierStarsAria": "{stars} out of 3 certificate mastery stars",
+      "awardedTo": "Proudly Awarded To",
+      "certifiesThat": "This is to certify that",
+      "completedLead": "has successfully completed all lessons and stages of",
+      "statement": "For successfully completing every lesson and stage of {chapter} with verified touch-typing speed and accuracy.",
+      "starsAchievedShort": "{earned}/{max}★",
+      "issuedLabel": "Issued",
+      "authorizedBy": "Curriculum Verification Board",
+      "verificationIdLabel": "Certificate ID",
+      "serialLabel": "Certificate ID: {id}",
+      "emptyTitle": "No Certificates Yet",
+      "emptyDescription": "Complete 100% of lessons and stages in any chapter to earn your official tiered chapter certificate.",
+      "goToCurriculum": "Browse Curriculum",
+      "viewButton": "Inspect",
+      "printButton": "Print / Save PDF",
+      "defaultLearner": "Learner",
+      "tierLegendTitle": "Chapter Certificate Tiers",
+      "tierLegendDesc": "Complete 100% of a chapter's stages to earn a certificate. Improving stars across any level automatically upgrades your tier.",
+      "statsTotal": "{count} Earned",
+      "maxTierAchieved": "Maximum tier achieved — 3★ mastered on every stage of this chapter.",
+      "maxTierShort": "Perfect 3★ chapter mastery achieved",
+      "upgradeHintGold": "Earn {stars} more stars across this chapter to upgrade to Tier II · Gold Honors.",
+      "upgradeHintDistinction": "Earn {stars} more stars across this chapter to unlock Tier III · Distinction.",
+      "upgradeShortGold": "+{stars}★ to upgrade to Gold",
+      "upgradeShortDistinction": "+{stars}★ to unlock Distinction",
+      "tiers": {
+        "silver": "Silver Pass",
+        "gold": "Gold Honors",
+        "distinction": "Distinction"
+      },
+      "tierTaglines": {
+        "silver": "Verified Chapter Completion",
+        "gold": "High-Proficiency Chapter Honors",
+        "distinction": "Flawless 3-Star Chapter Mastery"
+      },
+      "sealSubtitles": {
+        "silver": "Tier I Seal",
+        "gold": "Tier II Seal",
+        "distinction": "Master Seal"
+      },
+      "tierCriteriaShort": {
+        "silver": "100% stages passed (1★+ all)",
+        "gold": "100% passed · 50%+ chapter stars",
+        "distinction": "100% passed · 3★ on every stage"
+      },
+      "tierCriteria": {
+        "silver": "Awarded when 100% of levels and stages in a chapter are completed with at least 1 star each (under 50% of total chapter stars).",
+        "gold": "Awarded when 100% of chapter stages are completed and total earned stars reach at least 50% (including 2 stars across all stages).",
+        "distinction": "Highest honor awarded when every single level and stage in the chapter achieves a perfect 3-star rating (100% of chapter stars)."
+      }
+    },
+    "chapters": {
+      "ch01": {
+        "title": "Home Row Foundation",
+        "description": "Establish effortless anchor posture on the center row before reaching upward or downward.",
+        "postureTip": "Rest left fingers gently on A-S-D-F and right fingers on J-K-L-; with thumbs poised above Space.",
+        "levels": {
+          "lv01": { "title": "Index Anchors: F & J", "objective": "Locate the tactile bumps on F and J without looking down.", "tip": "Keep both index fingers anchored on F and J; tap Space lightly with your thumb." },
+          "lv02": { "title": "Middle Fingers: D & K", "objective": "Add the middle fingers on D and K with balanced rhythm.", "tip": "Move only the middle finger when pressing D or K while keeping F and J anchored." },
+          "lv03": { "title": "Ring Fingers: S & L", "objective": "Train independent ring-finger movement on S and L.", "tip": "Avoid lifting your pinky when depressing S or L; keep wrists level." },
+          "lv04": { "title": "Pinky Anchors: A & ;", "objective": "Strengthen outer pinky control on A and semicolon.", "tip": "Use a crisp, vertical tap with your pinky instead of twisting your wrist." },
+          "lv05": { "title": "Center Reach: G & H", "objective": "Stretch index fingers inward to G and H, then snap back.", "tip": "Left index reaches G, right index reaches H, and both immediately return to F and J." },
+          "lv06": { "title": "Home Row Words", "objective": "Combine all 10 home-row keys into natural words and cadence.", "tip": "Read one word ahead so finger transitions stay smooth and relaxed." },
+          "lv07": { "title": "Home Row Certification Exam", "objective": "Demonstrate mastery across the entire home row at steady speed.", "tip": "Prioritize 95%+ accuracy; clean rhythm naturally produces speed." }
+        }
+      },
+      "ch02": {
+        "title": "Top Row Core",
+        "description": "Extend upward from home position to master E, I, R, U, W, O, Q, P, T, and Y.",
+        "postureTip": "Reach upward with individual fingers while keeping neighboring fingers hovering close to the home row.",
+        "levels": {
+          "lv01": { "title": "Core Vowels: E & I", "objective": "Reach straight up with your middle fingers for E and I.", "tip": "D reaches up to E; K reaches up to I—return immediately to home." },
+          "lv02": { "title": "Index Reach: R & U", "objective": "Master high-frequency R and U reaches using index fingers.", "tip": "F reaches up to R; J reaches up to U with minimal hand drift." },
+          "lv03": { "title": "Ring Reach: W & O", "objective": "Develop smooth ring-finger reaches for W and O.", "tip": "S reaches up to W; L reaches up to O without tensing your shoulders." },
+          "lv04": { "title": "Outer & Center: Q, P, T, Y", "objective": "Complete the top letter row with pinky and inner-index reaches.", "tip": "A→Q, ;→P, F→T, J→Y. Keep the opposite hand calm and stationary." },
+          "lv05": { "title": "Top & Home Word Flow", "objective": "Type real vocabulary blending the home and top rows.", "tip": "Keep your wrists floating neutrally instead of resting heavily on the desk." },
+          "lv06": { "title": "Upper-Row Sentence Cadence", "objective": "Build continuous sentence rhythm across 20 unlocked keys.", "tip": "Focus on uniform timing between spaces and vowel transitions." },
+          "lv07": { "title": "Top Row Certification Exam", "objective": "Pass the upper-row proficiency assessment with high accuracy.", "tip": "Trust your home-row tactile anchors whenever a reach feels uncertain." }
+        }
+      },
+      "ch03": {
+        "title": "Bottom Row Core",
+        "description": "Train clean downward finger curls for Z, X, C, V, B, N, M, comma, period, and slash.",
+        "postureTip": "Curl the active finger downward without pulling your entire forearm backward.",
+        "levels": {
+          "lv01": { "title": "Index Curl: V & M", "objective": "Curl index fingers downward to V and M.", "tip": "F curls down to V; J curls down to M—keep knuckles relaxed." },
+          "lv02": { "title": "Center Curl: B & N", "objective": "Master the diagonal inward curl to B and N.", "tip": "Left index reaches B; right index reaches N cleanly." },
+          "lv03": { "title": "Middle Curl: C & Comma", "objective": "Combine C and comma transitions inside flowing phrases.", "tip": "D curls down to C; K curls down to comma without pausing." },
+          "lv04": { "title": "Outer Bottom: X, ., Z, /", "objective": "Complete the alphabet with ring and pinky downward reaches.", "tip": "S→X, L→period, A→Z, ;→slash. Use subtle wrist alignment if needed." },
+          "lv05": { "title": "Cross-Row Jump Drills", "objective": "Handle tricky top-to-bottom finger transitions cleanly.", "tip": "Keep transitions light when the same finger switches between top and bottom rows." },
+          "lv06": { "title": "Full Keyboard Prose Flow", "objective": "Type complete sentences spanning all three letter rows.", "tip": "Maintain even spacing and let your eyes lead your fingers." },
+          "lv07": { "title": "Bottom Row Certification Exam", "objective": "Verify full-alphabet control across all three rows.", "tip": "Stay composed on rare letters like Z and X to preserve your accuracy." }
+        }
+      },
+      "ch04": {
+        "title": "Full Alphabet Fluency",
+        "description": "Eliminate letter-by-letter thinking through high-frequency bigrams, trigrams, and hand alternation.",
+        "postureTip": "Think in whole syllables and word shapes rather than single isolated characters.",
+        "levels": {
+          "lv01": { "title": "High-Frequency Bigrams", "objective": "Accelerate common two-letter pairs like th, he, er, and an.", "tip": "Anticipate the second letter of each pair before striking the first." },
+          "lv02": { "title": "Trigrams & Syllables", "objective": "Flow smoothly through common three-letter endings like -ing and -tion.", "tip": "Treat frequent suffixes as single fluid muscle gestures." },
+          "lv03": { "title": "Alternating-Hand Speed", "objective": "Maximize rhythm on words that alternate left and right hands.", "tip": "Position the next hand's finger while the active hand finishes its stroke." },
+          "lv04": { "title": "Same-Hand Isolation", "objective": "Build independence on words typed primarily by one hand.", "tip": "Keep keystrokes crisp and avoid rushing consecutive same-finger sequences." },
+          "lv05": { "title": "Core Vocabulary Fluency", "objective": "Sustain 95%+ accuracy on everyday high-frequency words.", "tip": "Aim for whisper-quiet, uniform keypress timing." },
+          "lv06": { "title": "Sustained Paragraph Flow", "objective": "Maintain focus and cadence across multi-sentence paragraphs.", "tip": "Read two words ahead so your rhythm never stalls at word boundaries." },
+          "lv07": { "title": "Alphabet Fluency Exam", "objective": "Certify fluent, eyes-free command of the full A–Z alphabet.", "tip": "Keep breathing steady and avoid correcting errors mid-word with panic." }
+        }
+      },
+      "ch05": {
+        "title": "Shift Key & Capitalization",
+        "description": "Master the opposite-hand Shift rule for effortless capitalization, proper nouns, and mixed-case syntax.",
+        "postureTip": "Always hold Shift with the pinky opposite the hand typing the target letter.",
+        "levels": {
+          "lv01": { "title": "Right Shift for Left Hand", "objective": "Hold Right Shift while typing uppercase left-hand letters.", "tip": "Anchor right pinky on Right Shift; release immediately after the capital letter." },
+          "lv02": { "title": "Left Shift for Right Hand", "objective": "Hold Left Shift while typing uppercase right-hand letters.", "tip": "Anchor left pinky on Left Shift without shifting your right hand out of position." },
+          "lv03": { "title": "Proper Nouns & Cities", "objective": "Transition cleanly from capitalized initials back into lowercase flow.", "tip": "Release Shift briskly so the second letter never becomes accidentally capitalized." },
+          "lv04": { "title": "Acronyms & CamelCase", "objective": "Handle consecutive uppercase acronyms and mixed-case identifiers.", "tip": "Keep Shift held steadily during multi-letter acronyms before releasing." },
+          "lv05": { "title": "Sentence Openings", "objective": "Combine period, space, and opposite-Shift sentence starters seamlessly.", "tip": "Anticipate the Shift press as soon as your finger strikes the period." },
+          "lv06": { "title": "Mixed-Case Prose", "objective": "Type realistic articles containing names, titles, and places.", "tip": "Maintain smooth rhythm across every capitalization boundary." },
+          "lv07": { "title": "Capitalization Certification Exam", "objective": "Prove balanced two-handed Shift coordination under exam standards.", "tip": "Never use Caps Lock for single capitals; rely on opposite-hand Shift." }
+        }
+      },
+      "ch06": {
+        "title": "Punctuation & Grammar",
+        "description": "Integrate periods, commas, quotes, question marks, dashes, colons, and parentheses naturally.",
+        "postureTip": "Most punctuation sits on the right pinky zone—keep your right hand aligned to avoid over-stretching.",
+        "levels": {
+          "lv01": { "title": "Period & Comma Cadence", "objective": "Keep sentence pauses crisp without breaking typing momentum.", "tip": "Strike comma and period lightly with middle and ring fingers." },
+          "lv02": { "title": "Apostrophes & Quotes", "objective": "Reach cleanly to the Quote key for contractions and dialogue.", "tip": "Use Left Shift + right pinky for double quotes while keeping left fingers calm." },
+          "lv03": { "title": "Question & Exclamation", "objective": "Combine opposite-hand Shift with ? and ! at sentence endings.", "tip": "Left Shift + / for ?; Right Shift + 1 for !." },
+          "lv04": { "title": "Hyphens, Colons & Semicolons", "objective": "Master compound words and structured clause separators.", "tip": "Right pinky reaches up to hyphen; Left Shift + ; produces colon." },
+          "lv05": { "title": "Parentheses & Enclosures", "objective": "Type paired parentheses cleanly inside explanatory prose.", "tip": "Use Left Shift + 9 and 0 with your right ring and pinky fingers." },
+          "lv06": { "title": "Dialogue & Literary Flow", "objective": "Blend dialogue tags, quotes, questions, and parentheses fluidly.", "tip": "Read punctuation marks as part of each word so they never surprise you." },
+          "lv07": { "title": "Punctuation Certification Exam", "objective": "Pass comprehensive punctuation fluency at 95%+ accuracy.", "tip": "Reset right pinky back to semicolon immediately after every outer reach." }
+        }
+      },
+      "ch07": {
+        "title": "Number Row Mastery",
+        "description": "Reach the top number row 1–0 by touch for dates, measurements, prices, and data entry.",
+        "postureTip": "Keep at least one anchor finger resting lightly near home row so you always find your way back.",
+        "levels": {
+          "lv01": { "title": "Left Numbers: 1–5", "objective": "Map left-hand reaches from Q-W-E-R-T upward to 1-2-3-4-5.", "tip": "Pinky→1, Ring→2, Middle→3, Index→4 and 5." },
+          "lv02": { "title": "Right Numbers: 6–0", "objective": "Map right-hand reaches from Y-U-I-O-P upward to 6-7-8-9-0.", "tip": "Index→6 and 7, Middle→8, Ring→9, Pinky→0." },
+          "lv03": { "title": "Dates, Times & Years", "objective": "Type formatted calendar dates and timestamps accurately.", "tip": "Pause a fraction of a beat before jumping from letters to numbers." },
+          "lv04": { "title": "Decimals & Measurements", "objective": "Combine numbers with decimals, commas, and unit labels.", "tip": "Keep your eyes on the target digits rather than glancing at the number row." },
+          "lv05": { "title": "Alphanumeric Codes", "objective": "Alternate rapidly between uppercase prefixes, hyphens, and digits.", "tip": "Return fingers cleanly to home row between code segments." },
+          "lv06": { "title": "Numeric Data Entry Flow", "objective": "Type realistic statistical reports containing mixed numbers and text.", "tip": "Consistency across numeric clusters matters more than rushing single digits." },
+          "lv07": { "title": "Number Row Certification Exam", "objective": "Certify touch-typing precision across the entire 0–9 number row.", "tip": "Prioritize clean accuracy on 5, 6, and 0—the most common reach errors." }
+        }
+      },
+      "ch08": {
+        "title": "Symbols & Developer Syntax",
+        "description": "Command shifted symbols, brackets, operators, URLs, and real source code expressions.",
+        "postureTip": "Use deliberate opposite-hand Shift discipline whenever reaching top-row symbols.",
+        "levels": {
+          "lv01": { "title": "Left Symbols: ! @ # $ %", "objective": "Pair Right Shift with left-hand reaches for !, @, #, $, and %.", "tip": "Hold Right Shift firmly before stretching your left fingers to 1–5." },
+          "lv02": { "title": "Right Symbols: ^ & * ( )", "objective": "Pair Left Shift with right-hand reaches for ^, &, *, (, and ).", "tip": "Hold Left Shift firmly while right fingers reach 6–0." },
+          "lv03": { "title": "Brackets & Angle Braces", "objective": "Master right-pinky reaches for [ ], { }, and < >.", "tip": "Keep your right wrist straight when reaching BracketLeft and BracketRight." },
+          "lv04": { "title": "Operators & File Paths", "objective": "Type =, +, _, -, /, \\, |, and ~ cleanly in technical expressions.", "tip": "Practice returning to J-K-L-; immediately after each right-pinky operator." },
+          "lv05": { "title": "Emails, URLs & CLI Paths", "objective": "Type real web addresses, emails, and filesystem paths without errors.", "tip": "Slow slightly on consecutive punctuation like :// or ~/." },
+          "lv06": { "title": "Code Expressions", "objective": "Chain brackets, arrow functions, and object literals fluidly.", "tip": "Recognize common syntax pairs like ()=> and {} as unified patterns." },
+          "lv07": { "title": "Developer Syntax Exam", "objective": "Pass the full symbol & technical syntax certification.", "tip": "Maintain 95%+ accuracy across mixed symbols, numbers, and identifiers." }
+        }
+      },
+      "ch09": {
+        "title": "Speed, Rhythm & Stamina",
+        "description": "Refine metronome consistency, eliminate weak-finger bottlenecks, and sustain high velocity.",
+        "postureTip": "Relax your shoulders and use minimum actuation force to prevent fatigue during long sprints.",
+        "levels": {
+          "lv01": { "title": "Metronome Consistency", "objective": "Type with even inter-key timing instead of erratic bursts.", "tip": "Aim for steady cadence on both easy and awkward letter combinations." },
+          "lv02": { "title": "Weak-Finger Precision Clinic", "objective": "Target your weakest keys using TypingMeter adaptive diagnostics.", "tip": "Give slightly more attention to outer pinky and ring-finger strikes." },
+          "lv03": { "title": "Burst Speed: 45+ WPM", "objective": "Accelerate high-frequency word recognition and rapid transitions.", "tip": "Look two words ahead and keep your fingers hovering close to the keycaps." },
+          "lv04": { "title": "Velocity Flow: 50+ WPM", "objective": "Sustain brisk speed across punctuated multi-clause sentences.", "tip": "Avoid bottoming out keys forcefully; light touches unlock faster rebounds." },
+          "lv05": { "title": "Endurance Run: 55+ WPM", "objective": "Preserve form and 95%+ accuracy over an extended paragraph.", "tip": "Breathe steadily and reset any hand tension between sentences." },
+          "lv06": { "title": "Stamina & Speed Exam", "objective": "Prove sustained high-speed accuracy under chapter exam rules.", "tip": "Consistent 96%+ accuracy beats risky sprinting with frequent backspaces." }
+        }
+      },
+      "ch10": {
+        "title": "Grand Mastery Certification",
+        "description": "Prove comprehensive touch-typing mastery across diagnostic warmups and tiered certification exams.",
+        "postureTip": "Maintain upright posture, neutral wrists, and calm visual focus ahead of the caret.",
+        "levels": {
+          "lv01": { "title": "Diagnostic Warmup Clinic", "objective": "Calibrate weak spots across letters, digits, and punctuation before exams.", "tip": "Use this warmup to settle into a composed, accurate rhythm." },
+          "lv02": { "title": "Foundation Certification", "objective": "Demonstrate clean, rapid command of alphabetic prose.", "tip": "Keep your hands anchored and let muscle memory lead." },
+          "lv03": { "title": "Intermediate Fluency Exam", "objective": "Certify fluid control of capitalization and literary punctuation.", "tip": "Keep Shift releases sharp and punctuation transitions smooth." },
+          "lv04": { "title": "Professional Office Exam", "objective": "Handle business reports mixing prose, percentages, and dates.", "tip": "Transition cleanly between the alpha block and top number row." },
+          "lv05": { "title": "Technical Syntax Exam", "objective": "Certify high accuracy on code structures, brackets, and operators.", "tip": "Prioritize precision on nested brackets and quoted strings." },
+          "lv06": { "title": "Grandmaster Final Certification", "objective": "Complete the ultimate Typing FreeX proficiency exam across all keys.", "tip": "Combine calm posture, 97%+ accuracy, and 60+ WPM to earn top honors." }
+        }
+      },
+      "ch11": {
+        "title": "Word Patterns & Compounds",
+        "description": "Build explosive word-level speed through double letters, prefixes, suffixes, hand ping-pong, and homophones.",
+        "postureTip": "Read whole syllables and word roots at a glance while keeping your wrists floating lightly.",
+        "levels": {
+          "lv01": { "title": "Double-Letter Precision", "objective": "Rebound cleanly on repeated letters like ll, ss, ee, oo, and tt.", "tip": "Release the first key completely before bouncing down for the second strike." },
+          "lv02": { "title": "High-Speed Prefixes", "objective": "Launch words faster using common prefixes like re-, un-, pre-, and con-.", "tip": "Treat each prefix as a single fluid rhythm burst." },
+          "lv03": { "title": "Fluid Suffix Endings", "objective": "Finish words cleanly with -ing, -tion, -ment, -ness, and -able.", "tip": "Keep your cadence steady into the final letter so endings never trail off." },
+          "lv04": { "title": "Ping-Pong Hand Alternation", "objective": "Maximize velocity across words that bounce strictly left-to-right.", "tip": "Pre-position your opposite hand while the active finger finishes its tap." },
+          "lv05": { "title": "Adjacent Finger Rolls", "objective": "Smooth out awkward neighbor-finger pairs like er, ui, op, and sd.", "tip": "Use a gentle rolling motion instead of stiffening adjacent fingers." },
+          "lv06": { "title": "Homophones & Look-Alikes", "objective": "Avoid spell-memory slips on confusable pairs like their/there and form/from.", "tip": "Read one word ahead so visual context guides your finger pattern." },
+          "lv07": { "title": "Compound & Hyphenated Flow", "objective": "Chain hyphenated compounds cleanly without breaking typing momentum.", "tip": "Reach up lightly with your right pinky for the hyphen and snap back." },
+          "lv08": { "title": "Word Patterns Exam", "objective": "Certify high-speed pattern recognition across compounds and word roots.", "tip": "Stay relaxed and let syllable muscle memory lead your pace." }
+        }
+      },
+      "ch12": {
+        "title": "Numeric & Data Entry",
+        "description": "Master high-precision numeric typing, formulas, invoices, IP timestamps, and financial tables.",
+        "postureTip": "Keep one anchor finger lightly near home row whenever jumping to the number row.",
+        "levels": {
+          "lv01": { "title": "Center Digits: 4, 5, 6 & 0", "objective": "Lock in index and pinky anchors for 4, 5, 6, and 0 clusters.", "tip": "Left index covers 4 and 5; right index reaches 6 while right pinky taps 0." },
+          "lv02": { "title": "Upper Digits: 7, 8 & 9", "objective": "Combine right-hand reaches for 7, 8, and 9 with center digits.", "tip": "Keep your right elbow relaxed so 7, 8, and 9 stay aligned." },
+          "lv03": { "title": "Lower Digits: 1, 2, 3 & Decimal", "objective": "Complete full 0–9 touch control paired with clean decimal points.", "tip": "Check decimal placement mentally before shifting back to home row." },
+          "lv04": { "title": "Arithmetic & Formulas", "objective": "Type +, -, *, /, =, and % fluidly inside numeric expressions.", "tip": "Use opposite-hand Shift cleanly for +, *, and %." },
+          "lv05": { "title": "Currency & Invoices", "objective": "Process prices, discounts, and formatted ledger amounts accurately.", "tip": "Pause a micro-beat before currency symbols to keep 95%+ accuracy." },
+          "lv06": { "title": "Serials, IPs & Timestamps", "objective": "Enter dotted IPv4 addresses, ISO timestamps, and hardware serial codes.", "tip": "Read grouped segments between colons and hyphens as small chunks." },
+          "lv07": { "title": "Financial & Telemetry Flow", "objective": "Type dense statistical summaries blending prose and metrics.", "tip": "Maintain even tempo across letter-to-number transitions." },
+          "lv08": { "title": "Data Entry Certification", "objective": "Pass the comprehensive numeric and ledger precision exam.", "tip": "Consistent digit accuracy beats frantic bursts with costly corrections." }
+        }
+      },
+      "ch13": {
+        "title": "Tech Readiness & Digital",
+        "description": "Type modern hardware, OS shortcuts, networking, cybersecurity, cloud DevOps, and diagnostic logs fluently.",
+        "postureTip": "Anticipate slashes, colons, and hyphens ahead of time so technical terms never stall your flow.",
+        "levels": {
+          "lv01": { "title": "Hardware & Peripherals", "objective": "Build fluid speed on core computing and architecture vocabulary.", "tip": "Keep hyphenated compounds like solid-state smooth and unbroken." },
+          "lv02": { "title": "OS & Filesystem Paths", "objective": "Type keyboard shortcuts and UNIX/system paths effortlessly.", "tip": "Anchor your right hand cleanly for / and ~ reaches." },
+          "lv03": { "title": "Networking & Protocols", "objective": "Handle uppercase protocol acronyms like HTTPS, TLS, and TCP/IP.", "tip": "Hold opposite-hand Shift steadily during short protocol acronyms." },
+          "lv04": { "title": "Cybersecurity Hygiene", "objective": "Type encryption, authentication, and security terms with high precision.", "tip": "Keep calm on mixed numbers and hyphens like SHA-256." },
+          "lv05": { "title": "Cloud, Containers & CI/CD", "objective": "Master modern DevOps vocabulary and deployment pipeline phrases.", "tip": "Flow through slash pairs like CI/CD without pausing." },
+          "lv06": { "title": "AI & Data Engineering", "objective": "Type technical machine learning and telemetry prose cleanly.", "tip": "Maintain crisp rhythm around parenthetical metrics like (p95)." },
+          "lv07": { "title": "System Diagnostics Logs", "objective": "Enter bracketed log tags and key=value status flags accurately.", "tip": "Keep your right pinky poised near [ ] and = without twisting your wrist." },
+          "lv08": { "title": "Tech Readiness Exam", "objective": "Certify digital literacy and technical documentation speed.", "tip": "Blend accurate acronyms, paths, and clear prose at 50+ WPM." }
+        }
+      },
+      "ch14": {
+        "title": "Career Prep & Executive",
+        "description": "Excel in professional emails, sprint agendas, KPI proposals, compliance clauses, and executive briefings.",
+        "postureTip": "Treat colons, parentheses, and quotation marks as natural phrasing cues rather than interruptions.",
+        "levels": {
+          "lv01": { "title": "Professional Email Etiquette", "objective": "Draft clear subjects, greetings, and timestamped action requests.", "tip": "Release Shift briskly after greeting initials and timestamps." },
+          "lv02": { "title": "Meeting Minutes & Agendas", "objective": "Capture structured sprint notes, owners, and action items.", "tip": "Use clean pinky reaches for colons and semicolons between items." },
+          "lv03": { "title": "Project Proposals & OKRs", "objective": "Communicate measurable percentages, budgets, and milestone goals.", "tip": "Keep number transitions light so prose momentum stays unbroken." },
+          "lv04": { "title": "Customer Support Empathy", "objective": "Deliver warm, accurate troubleshooting replies with contractions.", "tip": "Tap apostrophes cleanly with your right pinky without breaking stride." },
+          "lv05": { "title": "Legal & Compliance Clauses", "objective": "Type formal license clauses, quotes, and parenthetical citations.", "tip": "Slow slightly on quoted legal terms to preserve 96%+ accuracy." },
+          "lv06": { "title": "Scientific & Research Prose", "objective": "Handle empirical summaries, sample counts, and decimal findings.", "tip": "Keep your eyes two words ahead across parenthetical numbers." },
+          "lv07": { "title": "Executive Briefing Script", "objective": "Type persuasive keynote dialogue with expressive punctuation.", "tip": "Combine opposite-hand Shift cleanly for quotation marks and dashes." },
+          "lv08": { "title": "Career Prep Certification", "objective": "Pass the executive business writing proficiency exam.", "tip": "Maintain 96%+ precision across structured memos and metrics." }
+        }
+      },
+      "ch15": {
+        "title": "Coding Essentials",
+        "description": "Command HTML5, CSS4, TypeScript/Svelte, JSON, Rust pattern matching, SQL queries, and UNIX pipelines.",
+        "postureTip": "Keep your right hand centered on J-K-L-; so frequent brackets, braces, and semicolons stay effortless.",
+        "levels": {
+          "lv01": { "title": "HTML5 Tags & Attributes", "objective": "Type semantic angle-bracket tags, attributes, and quoted values.", "tip": "Use Left Shift + comma/period for < and > without looking down." },
+          "lv02": { "title": "CSS Selectors & Flexbox", "objective": "Master curly braces, colons, semicolons, and CSS custom properties.", "tip": "Keep right-pinky reaches to { } and ; crisp and vertical." },
+          "lv03": { "title": "TypeScript & Runes Syntax", "objective": "Type reactive $state/$derived declarations and strict type signatures.", "tip": "Pair Right Shift + 4 for $ cleanly before typing rune names." },
+          "lv04": { "title": "Arrays & Arrow Pipelines", "objective": "Chain .filter(), .map(), square brackets, and arrow operators =>.", "tip": "Recognize ()=> and [] as unified two-key muscle gestures." },
+          "lv05": { "title": "JSON & Object Destructuring", "objective": "Handle nested braces, quoted keys, colons, and arrays cleanly.", "tip": "Keep consistent cadence across double quotes and colons." },
+          "lv06": { "title": "Rust Result & Match Arms", "objective": "Type Rust references &str, generic types <T, E>, and match arms.", "tip": "Practice smooth transitions between ::, ->, and =>." },
+          "lv07": { "title": "SQL & UNIX Shell Pipes", "objective": "Write uppercase SQL clauses, single-quoted filters, and && pipes.", "tip": "Hold opposite-hand Shift steadily for SQL keywords and | pipes." },
+          "lv08": { "title": "Coding Essentials Exam", "objective": "Certify multi-language source-code fluency at 96%+ accuracy.", "tip": "Accuracy on delimiters prevents syntax errors far more than raw speed." }
+        }
+      },
+      "ch16": {
+        "title": "Elite Rhythm Gauntlet",
+        "description": "Push beyond 70+ WPM with tongue twisters, A–Z pangrams, pinky fortifiers, and full-stack polymath sprints.",
+        "postureTip": "Drop your shoulders, actuate keys with minimal force, and keep your gaze two words ahead.",
+        "levels": {
+          "lv01": { "title": "Alliteration & Tongue Twisters", "objective": "Stay composed when repeated initial consonants challenge finger reset.", "tip": "Avoid tensing up on rapid s/p/b/w repetitions." },
+          "lv02": { "title": "A–Z Pangram Speed Circuit", "objective": "Strike every letter of the alphabet cleanly inside fast flowing sentences.", "tip": "Stay alert for rare letters like q, x, and z without breaking tempo." },
+          "lv03": { "title": "Pinky & Ring Fortifier", "objective": "Eliminate outer-finger bottlenecks across q, a, z, p, ;, and /.", "tip": "Keep your wrists level so outer fingers strike vertically." },
+          "lv04": { "title": "Zero-Hesitation Metronome", "objective": "Sustain uniform inter-key spacing across long fluid prose.", "tip": "Aim for silky, even keystroke rhythm rather than erratic bursts." },
+          "lv05": { "title": "Dialogue & Punctuation Blitz", "objective": "Type expressive literary dialogue at 60+ WPM without slowing for quotes.", "tip": "Read punctuation as part of each word's visual shape." },
+          "lv06": { "title": "Polyglot & Hybrid Vocabulary", "objective": "Navigate dense technical and cross-disciplinary words smoothly.", "tip": "Break unfamiliar long words into clean syllable chunks." },
+          "lv07": { "title": "Full-Stack Polymath Sprint", "objective": "Switch seamlessly between prose, metrics, backticks, and symbols at 65+ WPM.", "tip": "Keep your posture anchored during rapid mode-switches inside sentences." },
+          "lv08": { "title": "Apex Legend Final Certification", "objective": "Complete the ultimate 16-chapter Typing FreeX mastery challenge at 70+ WPM.", "tip": "97%+ accuracy and calm breathing unlock the highest distinction." }
+        }
+      }
+    },
+    "sublevels": {
+      "badgeTotalOnly": "{total} screens",
+      "badgeProgress": "{completed}/{total} screens",
+      "arenaBadge": "Screen {order}/{total}",
+      "nextSubLevelButton": "Continue (Enter)",
+      "lessonProgressTitle": "Lesson Progress",
+      "screensCompletedCount": "{completed}/{total} Screens Completed",
+      "tooltipTitle": "{title} - {order}",
+      "screenTypes": {
+        "intro": "Intro",
+        "standard": "Standard",
+        "exam": "Assessment"
+      },
+      "stepper": {
+        "listAria": "Lesson screen progression",
+        "statusLocked": "Locked",
+        "statusReady": "Ready",
+        "statusCompleted": "Completed with {stars} stars",
+        "stepAria": "Screen {order} of {total}: {kind}. {status}",
+        "scopeUniversal": "Universal key drill",
+        "scopeLanguage": "Language vocabulary drill"
+      },
+      "kinds": {
+        "key_discovery": {
+          "title": "Key Discovery",
+          "objective": "Locate and strike the new keys cleanly from your home-row anchor."
+        },
+        "alternation_cadence": {
+          "title": "Hand Alternation",
+          "objective": "Build balanced left-right hand rhythm without wrist drift."
+        },
+        "bigram_trigram": {
+          "title": "Letter Pairs",
+          "objective": "Smooth out common two- and three-key transitions."
+        },
+        "word_foundation": {
+          "title": "Word Builder",
+          "objective": "Apply the focus keys inside real short words."
+        },
+        "word_fluency": {
+          "title": "Word Fluency",
+          "objective": "Chain varied vocabulary seamlessly across unlocked keys."
+        },
+        "phrase_rhythm": {
+          "title": "Phrase Rhythm",
+          "objective": "Connect short phrases with crisp Spacebar timing."
+        },
+        "sentence_precision": {
+          "title": "Sentence Flow",
+          "objective": "Type complete natural sentences with accurate punctuation."
+        },
+        "speed_stamina": {
+          "title": "Speed & Stamina",
+          "objective": "Sustain crisp rhythm as word density and pace increase."
+        },
+        "clinic_isolation": {
+          "title": "Clinic Isolation",
+          "objective": "Isolate and stabilize your lowest-accuracy keys."
+        },
+        "mastery_check": {
+          "title": "Mastery Check",
+          "objective": "Pass the full target WPM and accuracy benchmark for this lesson."
+        }
+      }
+    },
+    "mascot": {
+      "name": "Kibo · Coach",
+      "regionAria": "Interactive typing coach guidance",
+      "collapseAria": "Hide coach message",
+      "expandAria": "Show coach message",
+      "chapterTone": {
+        "ch01": "Home Row Anchor",
+        "ch02": "Top Row Reach",
+        "ch03": "Bottom Row Curl",
+        "ch04": "Full Alphabet Flow",
+        "ch05": "Opposite-Hand Shift",
+        "ch06": "Punctuation Cadence",
+        "ch07": "Numeric Precision",
+        "ch08": "Developer Syntax",
+        "ch09": "Velocity & Stamina",
+        "ch10": "Grand Certification",
+        "ch11": "Word Patterns",
+        "ch12": "Numeric Precision",
+        "ch13": "Tech Readiness",
+        "ch14": "Career Executive",
+        "ch15": "Coding Essentials",
+        "ch16": "Apex Gauntlet"
+      },
+      "stageHeadline": {
+        "warmup": "Stage {step}/{total} · Warmup",
+        "step": "Stage {step}/{total} · Build Up",
+        "final": "Stage {step}/{total} · Final Check"
+      },
+      "moods": {
+        "briefing": "Ready",
+        "focused": "Steady Focus",
+        "streak": "Clean Rhythm",
+        "recovery": "Slow Down & Aim",
+        "milestone": "Final Push",
+        "celebrating": "Stage Cleared"
+      },
+      "subLevelBrief": {
+        "key_discovery": "Feel the bumps on F and J first, then tap {keys} lightly without glancing down. Goal: {wpm} WPM at {acc}% accuracy.",
+        "alternation_cadence": "Alternate left and right hands evenly across {keys}. Keep wrists level while one hand rests on home row.",
+        "bigram_trigram": "Read each 2- to 3-letter cluster as a single smooth finger roll around {keys}.",
+        "word_foundation": "Connect {keys} into real short words. Release each key cleanly before striking the next.",
+        "word_fluency": "Keep your eyes one word ahead of the caret so {keys} flow naturally at {wpm} WPM.",
+        "phrase_rhythm": "Link short phrases with an even thumb tap on Space—no pauses between words.",
+        "sentence_precision": "Type full sentences smoothly. Anchor your pinkies for Shift and end punctuation.",
+        "speed_stamina": "Stage {step} of {total}: sustain {wpm} WPM and {acc}% accuracy with light, relaxed keystrokes.",
+        "clinic_isolation": "Focus on clean landings for {keys}. Accuracy builds speed faster than rushing.",
+        "mastery_check": "Final stage {step}/{total}! Hit {wpm} WPM with at least {acc}% accuracy to master this lesson."
+      },
+      "dynamic": {
+        "cleanFlow": "Great cadence at {wpm} WPM with {acc}% accuracy! Keep your shoulders relaxed.",
+        "recovery": "Accuracy dipped to {acc}% (goal {targetAcc}%). Ease off slightly on {keys} and return to home row.",
+        "finalStretch": "{pct}% complete at {wpm} WPM — stay calm through the final words to hit {targetWpm} WPM.",
+        "stageCleared": "Stage {step}/{total} complete: {wpm} WPM at {acc}% accuracy!",
+        "stageRetry": "Reached {wpm} WPM ({acc}%). Target is {targetWpm} WPM and {targetAcc}%—try one calm pass."
+      },
+      "fingers": {
+        "l_pinky": "Left Pinky",
+        "l_ring": "Left Ring",
+        "l_middle": "Left Middle",
+        "l_index": "Left Index",
+        "l_thumb": "Left Thumb",
+        "r_thumb": "Right Thumb",
+        "r_index": "Right Index",
+        "r_middle": "Right Middle",
+        "r_ring": "Right Ring",
+        "r_pinky": "Right Pinky"
+      },
+      "shift": {
+        "left": "Left Shift",
+        "right": "Right Shift"
+      }
+    },
+    "stageInstruction": {
+      "startTypingCallout": "Start Typing!",
+      "keyboardSettingsButton": "Keyboard Settings",
+      "redoButton": "Redo",
+      "typeKeyPrefix": "Type the",
+      "typeKeySuffix": "key",
+      "holdShiftPrefix": "Hold",
+      "spaceKeyLabel": "Space",
+      "enterKeyLabel": "Enter",
+      "tilePageProgress": "Block {current} of {total}",
+      "introGate": {
+        "youFoundIt": "You Found It!",
+        "rememberKey": "Remember where that {key} key is, because we're going to practice it now!",
+        "pressEnterPrefix": "Press",
+        "pressEnterSuffix": "to continue",
+        "wrongKeyHint": "You pressed {pressed} — locate the {expected} key highlighted below."
+      },
+      "greetings": {
+        "discovery": "Howdy!",
+        "ready": "Ready!",
+        "active": "Steady!",
+        "great": "Nice flow!",
+        "recovery": "Take a breath!",
+        "exam": "Exam Ready!"
+      },
+      "leads": {
+        "home_anchor": "Rest your fingers on the home row and use your {finger} to:",
+        "top_reach": "Reach up smoothly from {anchor} with your {finger} to:",
+        "bottom_curl": "Curl down lightly from {anchor} with your {finger} to:",
+        "center_reach": "Stretch inward from {anchor} with your {finger} to:",
+        "number_reach": "Reach up to the number row from {anchor} with your {finger} to:",
+        "symbol_reach": "Use opposite-hand Shift and your {finger} from {anchor} to:",
+        "thumb_space": "Tap the spacebar lightly with your {finger} to:",
+        "default": "Use your {finger} to:",
+        "kind_key_discovery": "Feel the home-row bumps first, then tap {keys}:",
+        "kind_alternation_cadence": "Alternate left and right hands evenly across {keys}:",
+        "kind_bigram_trigram": "Roll smoothly through each letter cluster on {keys}:",
+        "kind_word_foundation": "Connect {keys} into short real words:",
+        "kind_word_fluency": "Keep your eyes one word ahead at {wpm} WPM:",
+        "kind_phrase_rhythm": "Link short phrases with an even thumb tap on Space:",
+        "kind_sentence_precision": "Flow through complete sentences at {acc}% accuracy:",
+        "kind_speed_stamina": "Sustain {wpm} WPM with light, relaxed keystrokes:",
+        "kind_clinic_isolation": "Focus on clean landings across {keys}:",
+        "kind_mastery_check": "Final mastery check — hit {wpm} WPM and {acc}% accuracy:"
+      },
+      "subtexts": {
+        "kinds": {
+          "key_discovery": "Keep your eyes on the screen and return your finger gently to the home row. Goal: {wpm} WPM · {acc}%.",
+          "alternation_cadence": "Alternate left and right hands across {keys} without moving your wrists.",
+          "bigram_trigram": "Read each 2- to 3-letter pattern around {keys} as a single smooth finger roll.",
+          "word_foundation": "Connect {keys} into short real words — lift each finger cleanly after pressing.",
+          "word_fluency": "Look slightly ahead of the active letter so {keys} flow naturally toward {wpm} WPM.",
+          "phrase_rhythm": "Keep a steady rhythm between words with a light thumb tap on Space.",
+          "sentence_precision": "Flow through complete sentences; anchor pinkies for Shift and punctuation ({acc}% goal).",
+          "speed_stamina": "Maintain light touches and steady breathing to hold {wpm} WPM at {acc}% accuracy.",
+          "clinic_isolation": "Target {keys} deliberately — crisp accuracy builds speed faster than rushing.",
+          "mastery_check": "Final stage! Combine calm posture, {wpm} WPM speed, and {acc}% accuracy to master this lesson."
+        },
+        "domains": {
+          "shift": {
+            "word_foundation": "Hold opposite-hand Shift cleanly for capital initials before releasing back to lowercase ({wpm} WPM).",
+            "word_fluency": "Keep Shift presses crisp and brief so uppercase letters never trigger double-capitals.",
+            "phrase_rhythm": "Pair proper nouns and phrase openings with smooth opposite-hand Shift coordination.",
+            "sentence_precision": "Anticipate Shift immediately after every period to start sentences at {acc}% accuracy.",
+            "speed_stamina": "Sustain {wpm} WPM across mixed-case flows without ever touching Caps Lock.",
+            "mastery_check": "Final Shift check! Hit {wpm} WPM and {acc}% accuracy using balanced two-handed Shift control."
+          },
+          "numeric": {
+            "word_foundation": "Reach up cleanly to the target digits ({keys}) and return your anchor finger to home row.",
+            "word_fluency": "Read digit clusters in groups of two or three while keeping {acc}% precision.",
+            "phrase_rhythm": "Maintain steady cadence when jumping between numeric clusters, decimals, and text.",
+            "sentence_precision": "Double-check decimals, dates, and currency marks mentally to hold {acc}% accuracy.",
+            "speed_stamina": "Sustain {wpm} WPM across dense tabular data without glancing down at the number row.",
+            "mastery_check": "Final numeric audit! Lock in {wpm} WPM and {acc}% accuracy across all digits and formulas."
+          },
+          "coding": {
+            "word_foundation": "Isolate brackets and syntax tokens ({keys}) with crisp right-pinky and opposite-Shift control.",
+            "word_fluency": "Treat common code tokens like =>, (), and {} as single fluid muscle gestures.",
+            "phrase_rhythm": "Flow cleanly across attributes, properties, and operators without breaking momentum.",
+            "sentence_precision": "Anchor J-K-L-; so delimiters, quotes, and semicolons land at {acc}% accuracy.",
+            "speed_stamina": "Sustain {wpm} WPM on real source-code expressions with zero syntax typos.",
+            "mastery_check": "Final code exam! Achieve {wpm} WPM and {acc}% precision across syntax delimiters."
+          },
+          "career": {
+            "word_foundation": "Build crisp professional vocabulary ({keys}) with light, relaxed keystrokes.",
+            "word_fluency": "Read one phrase ahead so business and technical terms flow effortlessly at {wpm} WPM.",
+            "phrase_rhythm": "Connect structured clauses, colons, and parentheses with natural executive cadence.",
+            "sentence_precision": "Deliver clean correspondence and metrics with {acc}% accuracy across punctuation.",
+            "speed_stamina": "Hold {wpm} WPM across dense reports while keeping shoulders dropped and wrists neutral.",
+            "mastery_check": "Final career assessment! Certify {wpm} WPM and {acc}% accuracy on executive prose."
+          },
+          "elite": {
+            "word_foundation": "Sharpen finger rebounds on {keys} — clean landings unlock elite top-end velocity.",
+            "word_fluency": "Chain complex syllables effortlessly while keeping your gaze two words ahead ({wpm} WPM).",
+            "phrase_rhythm": "Keep metronome-like inter-key timing across rapid phrases without erratic bursts.",
+            "sentence_precision": "Command full punctuation, numbers, and symbols at {acc}% precision under high speed.",
+            "speed_stamina": "Push endurance at {wpm} WPM with minimal actuation force and calm steady breathing.",
+            "mastery_check": "Ultimate Mastery Check! Prove {wpm} WPM velocity and {acc}% precision to claim top stars."
+          }
+        },
+        "archetypes": {
+          "key_intro": "Locate {keys} by touch from the home row without looking down.",
+          "word_drill": "Type real words steadily at {wpm} WPM and {acc}% accuracy.",
+          "sentence_flow": "Keep continuous reading rhythm across full sentences.",
+          "weak_spot_clinic": "Stabilize accuracy on {keys} before pushing speed.",
+          "chapter_exam": "Chapter Exam: reach {wpm} WPM with at least {acc}% accuracy."
+        }
+      }
+    }
+  }
+}
+

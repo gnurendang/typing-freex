@@ -1,0 +1,392 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Modular GNU/Linux Release Pipeline for Codeberg / Forgejo Actions.
+# Supports both reusable `workflow_call` (from release.yml) and standalone
+# manual `workflow_dispatch`. Uses `gnu-linux` canonical naming throughout.
+#
+# Targets:
+#   - AppImage + DEB inside ubuntu:22.04 container (glibc 2.35+ portable) OR host fallback
+#   - Flatpak single-file bundle (org.gnome.Platform//51) via scripts/ci/build-flatpak.sh
+
+name: GNU/Linux Release (Codeberg)
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref or commit SHA to build'
+        required: false
+        type: string
+        default: ''
+      version:
+        description: 'Expected SemVer version (validated against package.json)'
+        required: false
+        type: string
+        default: ''
+      build_appimage_deb:
+        description: 'Build portable AppImage and Debian (.deb) packages'
+        required: false
+        type: boolean
+        default: true
+      build_flatpak:
+        description: 'Build Flatpak single-file bundle (GNOME 51)'
+        required: false
+        type: boolean
+        default: true
+      use_portable_container:
+        description: 'Build AppImage/DEB inside ubuntu:22.04 container for glibc 2.35+ portability'
+        required: false
+        type: boolean
+        default: true
+      docker_runner:
+        description: 'Docker-capable Forgejo runner label for ubuntu:22.04 container builds'
+        required: false
+        type: string
+        default: 'ubuntu-24.04'
+      host_runner:
+        description: 'Self-hosted GNU/Linux runner label for Flatpak and host fallback builds'
+        required: false
+        type: string
+        default: 'self-hosted'
+
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Git ref to build (defaults to current branch)'
+        required: false
+        type: string
+        default: ''
+      build_appimage_deb:
+        description: 'Build portable AppImage and Debian (.deb) packages'
+        required: false
+        type: boolean
+        default: true
+      build_flatpak:
+        description: 'Build Flatpak single-file bundle (GNOME 51)'
+        required: false
+        type: boolean
+        default: true
+      use_portable_container:
+        description: 'Build AppImage/DEB inside ubuntu:22.04 container for glibc 2.35+ portability'
+        required: false
+        type: boolean
+        default: true
+      docker_runner:
+        description: 'Docker-capable Forgejo runner label for ubuntu:22.04 container builds'
+        required: false
+        type: string
+        default: 'ubuntu-24.04'
+      host_runner:
+        description: 'Self-hosted GNU/Linux runner label for Flatpak and host fallback builds'
+        required: false
+        type: string
+        default: 'self-hosted'
+
+concurrency:
+  group: gnu-linux-release-${{ inputs.ref || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-appimage-deb-container:
+    name: GNU/Linux x86_64 (AppImage & DEB — glibc 2.35 Container)
+    if: >-
+      ${{ inputs.build_appimage_deb != false && inputs.build_appimage_deb != 'false' &&
+      inputs.use_portable_container != false && inputs.use_portable_container != 'false' }}
+    runs-on: ${{ inputs.docker_runner }}
+    container:
+      image: ubuntu:22.04
+      options: --security-opt seccomp=unconfined
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+      DEBIAN_FRONTEND: noninteractive
+
+    steps:
+      - name: Install GNU/Linux baseline build dependencies (glibc 2.35)
+        shell: bash
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates \
+            curl \
+            wget \
+            file \
+            git \
+            build-essential \
+            pkg-config \
+            libssl-dev \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libgtk-3-dev \
+            libxdo-dev \
+            libasound2-dev \
+            libpulse-dev \
+            patchelf
+
+      - name: Checkout repository
+        uses: https://data.forgejo.org/actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Mark workspace safe for Git inside container
+        shell: bash
+        run: git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+
+      - name: Validate manifest version parity
+        shell: bash
+        run: |
+          bash scripts/sync-version.sh --check
+          PKG_VER="$(bash scripts/sync-version.sh --print)"
+          EXPECTED_VER="${{ inputs.version }}"
+          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
+            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
+            exit 1
+          fi
+          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+
+      - name: Configure deterministic reproducible build environment
+        shell: bash
+        run: bash scripts/ci/configure-build-env.sh x86_64-unknown-linux-gnu --github-env
+
+      - name: Install pnpm
+        uses: https://github.com/pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: https://data.forgejo.org/actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Resolve pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "dir=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store (optional)
+        uses: https://data.forgejo.org/actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ steps.pnpm-store.outputs.dir }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      - name: Setup Rust toolchain
+        uses: https://github.com/dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts (optional)
+        uses: https://github.com/Swatinem/rust-cache@v2
+        continue-on-error: true
+        with:
+          workspaces: './src-tauri -> target'
+          prefix-key: 'forgejo-gnu-linux-appimage-deb'
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and collect GNU/Linux bundles (AppImage & DEB)
+        shell: bash
+        run: bash scripts/ci/build-gnu-linux.sh appimage,deb raw-artifacts
+
+      - name: Upload GNU/Linux AppImage & DEB artifacts
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: raw-artifacts-gnu-linux-x86_64
+          path: raw-artifacts/
+          if-no-files-found: error
+          retention-days: 7
+
+  build-appimage-deb-host:
+    name: GNU/Linux x86_64 (AppImage & DEB — Host Fallback)
+    if: >-
+      ${{ inputs.build_appimage_deb != false && inputs.build_appimage_deb != 'false' &&
+      (inputs.use_portable_container == false || inputs.use_portable_container == 'false') }}
+    runs-on: ${{ inputs.host_runner }}
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: https://data.forgejo.org/actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Verify/install GNU/Linux system dependencies
+        shell: bash
+        run: bash scripts/ci/install-gnu-linux-deps.sh --base-tools
+
+      - name: Validate manifest version parity
+        shell: bash
+        run: |
+          bash scripts/sync-version.sh --check
+          PKG_VER="$(bash scripts/sync-version.sh --print)"
+          EXPECTED_VER="${{ inputs.version }}"
+          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
+            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
+            exit 1
+          fi
+          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+
+      - name: Configure deterministic reproducible build environment
+        shell: bash
+        run: bash scripts/ci/configure-build-env.sh x86_64-unknown-linux-gnu --github-env
+
+      - name: Install pnpm
+        uses: https://github.com/pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: https://data.forgejo.org/actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Resolve pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "dir=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store (optional)
+        uses: https://data.forgejo.org/actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ steps.pnpm-store.outputs.dir }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      - name: Setup Rust toolchain
+        uses: https://github.com/dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts (optional)
+        uses: https://github.com/Swatinem/rust-cache@v2
+        continue-on-error: true
+        with:
+          workspaces: './src-tauri -> target'
+          prefix-key: 'forgejo-gnu-linux-appimage-deb-host'
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and collect GNU/Linux bundles (AppImage & DEB)
+        shell: bash
+        run: bash scripts/ci/build-gnu-linux.sh appimage,deb raw-artifacts
+
+      - name: Upload GNU/Linux AppImage & DEB artifacts
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: raw-artifacts-gnu-linux-x86_64
+          path: raw-artifacts/
+          if-no-files-found: error
+          retention-days: 7
+
+  build-flatpak:
+    name: GNU/Linux x86_64 (Flatpak GNOME 51)
+    if: ${{ inputs.build_flatpak != false && inputs.build_flatpak != 'false' }}
+    runs-on: ${{ inputs.host_runner }}
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+
+    steps:
+      - name: Checkout repository
+        uses: https://data.forgejo.org/actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Validate manifest version parity
+        shell: bash
+        run: |
+          bash scripts/sync-version.sh --check
+          PKG_VER="$(bash scripts/sync-version.sh --print)"
+          EXPECTED_VER="${{ inputs.version }}"
+          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
+            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
+            exit 1
+          fi
+          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+
+      - name: Configure deterministic reproducible build environment
+        shell: bash
+        run: bash scripts/ci/configure-build-env.sh x86_64-unknown-linux-gnu --github-env
+
+      - name: Install pnpm
+        uses: https://github.com/pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: https://data.forgejo.org/actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Resolve pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "dir=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store (optional)
+        uses: https://data.forgejo.org/actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ steps.pnpm-store.outputs.dir }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      - name: Setup Rust toolchain
+        uses: https://github.com/dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts (optional)
+        uses: https://github.com/Swatinem/rust-cache@v2
+        continue-on-error: true
+        with:
+          workspaces: './src-tauri -> target'
+          prefix-key: 'forgejo-gnu-linux-flatpak'
+
+      - name: Verify/install GNU/Linux and Flatpak dependencies
+        shell: bash
+        run: bash scripts/ci/install-gnu-linux-deps.sh --flatpak
+
+      - name: Ensure Flatpak GNOME 51 runtime and SDK
+        shell: bash
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          if ! flatpak info --user org.gnome.Platform//51 >/dev/null 2>&1 || ! flatpak info --user org.gnome.Sdk//51 >/dev/null 2>&1; then
+            flatpak install --user -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
+          fi
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Tauri release binary
+        shell: bash
+        run: pnpm tauri build --no-bundle -- --locked
+
+      - name: Package Flatpak bundle and build metadata
+        shell: bash
+        run: |
+          mkdir -p raw-artifacts
+          bash scripts/ci/build-flatpak.sh "${RELEASE_VERSION}" src-tauri/target/release/typing_freex raw-artifacts x86_64
+          cargo tree --manifest-path src-tauri/Cargo.toml --locked --prefix none > raw-artifacts/SBOM-rust.txt
+
+          {
+            echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
+            echo "RUSTC_VERSION=$(rustc --version)"
+            echo "NODE_VERSION=$(node --version)"
+            echo "PNPM_VERSION=$(pnpm --version)"
+          } > raw-artifacts/BUILD_META-gnu-linux-flatpak.env
+
+      - name: Upload Flatpak artifact
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: raw-artifacts-gnu-linux-flatpak-x86_64
+          path: raw-artifacts/
+          if-no-files-found: error
+          retention-days: 7

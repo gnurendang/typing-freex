@@ -1,0 +1,120 @@
+{
+  "id": "ch09_speed_endurance_rhythm",
+  "order": 9,
+  "titleKey": "learning.chapters.ch09.title",
+  "descriptionKey": "learning.chapters.ch09.description",
+  "postureTipKey": "learning.chapters.ch09.postureTip",
+  "focusKeys": ["a", "e", "i", "o", "u", "r", "s", "t", "n", "l"],
+  "prerequisiteChapterId": "ch08_symbols_developer_syntax",
+  "levels": [
+    {
+      "id": "ch09_lv01_metronome_consistency",
+      "chapterId": "ch09_speed_endurance_rhythm",
+      "order": 1,
+      "archetype": "sentence_flow",
+      "titleKey": "learning.chapters.ch09.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch09.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch09.levels.lv01.tip",
+      "focusKeys": ["a", "e", "i", "o", "u"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","'","\"","?","!","-",":",";","(",")","0","1","2","3","4","5","6","7","8","9"],
+      "prerequisiteLevelId": "ch08_lv07_symbols_exam",
+      "criteria": { "minAccuracy": 96, "minWpm": 38, "starWpm": [38, 52, 68], "starAccuracy": [96, 98, 99], "targetWordCount": 48 },
+      "drills": {
+        "pattern": "metronome_cadence",
+        "en": ["Equal spacing between keystrokes creates effortless momentum. Instead of sprinting on easy words and stalling on hard ones, aim for a calm, unbroken cadence across the entire line."],
+        "id": ["Jarak waktu yang merata antar ketukan menciptakan momentum tanpa beban. Alih-alih mengebut pada kata mudah lalu tersendat pada kata sulit, jaga tempo tenang dan stabil di sepanjang baris."]
+      }
+    },
+    {
+      "id": "ch09_lv02_weak_finger_clinic",
+      "chapterId": "ch09_speed_endurance_rhythm",
+      "order": 2,
+      "archetype": "weak_spot_clinic",
+      "titleKey": "learning.chapters.ch09.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch09.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch09.levels.lv02.tip",
+      "focusKeys": ["q", "z", "p", "x", "w", "b", "y"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",",","."],
+      "prerequisiteLevelId": "ch09_lv01_metronome_consistency",
+      "criteria": { "minAccuracy": 95, "minWpm": 36, "starWpm": [36, 48, 64], "starAccuracy": [95, 97, 99], "targetWordCount": 42 },
+      "drills": {
+        "pattern": "weak_spot_adaptive",
+        "en": ["quiz plaza exact puzzle oxygen zebra bronze equip quick axiom pixel wobble banquet"],
+        "id": ["zaman pajak ekspor kualitas wajib proyek obyek zamrud pulih syarat teknik cermat"]
+      }
+    },
+    {
+      "id": "ch09_lv03_burst_speed_45",
+      "chapterId": "ch09_speed_endurance_rhythm",
+      "order": 3,
+      "archetype": "word_drill",
+      "titleKey": "learning.chapters.ch09.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch09.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch09.levels.lv03.tip",
+      "focusKeys": ["t", "h", "e", "a", "n", "d", "r"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",",","."],
+      "prerequisiteLevelId": "ch09_lv02_weak_finger_clinic",
+      "criteria": { "minAccuracy": 95, "minWpm": 45, "starWpm": [45, 60, 78], "starAccuracy": [95, 97, 99], "targetWordCount": 50 },
+      "drills": {
+        "pattern": "speed_burst",
+        "en": ["clear sharp quick light sound frame track point drive build scale clean smart direct focus rapid steady motion"],
+        "id": ["cepat tepat jelas halus ringan fokus mantap kuat teratur lancar cerdas stabil gerak tangkas terarah"]
+      }
+    },
+    {
+      "id": "ch09_lv04_velocity_flow_55",
+      "chapterId": "ch09_speed_endurance_rhythm",
+      "order": 4,
+      "archetype": "sentence_flow",
+      "titleKey": "learning.chapters.ch09.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch09.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch09.levels.lv04.tip",
+      "focusKeys": ["s", "t", "r", "e", "a", "m"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","'","\"","?","!","-",":",";","(",")"],
+      "prerequisiteLevelId": "ch09_lv03_burst_speed_45",
+      "criteria": { "minAccuracy": 95, "minWpm": 50, "starWpm": [50, 65, 85], "starAccuracy": [95, 97, 99], "targetWordCount": 55 },
+      "drills": {
+        "pattern": "velocity_prose",
+        "en": ["When your fingers trust their home anchors, words begin to flow as unified patterns rather than isolated letters. Look ahead, breathe evenly, and let muscle memory carry each phrase forward."],
+        "id": ["Ketika jari sudah percaya pada posisi jangkar, kata mengalir sebagai satu kesatuan pola, bukan lagi huruf terpisah. Pandang ke depan, bernapaslah teratur, dan biarkan memori otot bekerja."]
+      }
+    },
+    {
+      "id": "ch09_lv05_endurance_65",
+      "chapterId": "ch09_speed_endurance_rhythm",
+      "order": 5,
+      "archetype": "sentence_flow",
+      "titleKey": "learning.chapters.ch09.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch09.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch09.levels.lv05.tip",
+      "focusKeys": ["a", "s", "d", "f", "j", "k", "l"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","'","\"","?","!","-",":",";","(",")","0","1","2","3","4","5","6","7","8","9"],
+      "prerequisiteLevelId": "ch09_lv04_velocity_flow_55",
+      "criteria": { "minAccuracy": 95, "minWpm": 55, "starWpm": [55, 72, 92], "starAccuracy": [95, 98, 99], "targetWordCount": 65 },
+      "drills": {
+        "pattern": "endurance_prose",
+        "en": ["Sustained typing stamina is built through relaxed efficiency. Keep your elbows near ninety degrees, avoid bottoming out keycaps with excess force, and reset micro-tension on every pause between paragraphs. High-speed typists conserve energy on every stroke."],
+        "id": ["Ketahanan mengetik jangka panjang dibangun melalui efisiensi gerak yang rileks. Jaga siku mendekati sudut sembilan puluh derajat, hindari menekan tombol terlalu keras, dan lepaskan ketegangan di setiap jeda antar paragraf. Pengetik cepat menghemat energi pada setiap ketukan."]
+      }
+    },
+    {
+      "id": "ch09_lv06_stamina_exam",
+      "chapterId": "ch09_speed_endurance_rhythm",
+      "order": 6,
+      "archetype": "chapter_exam",
+      "titleKey": "learning.chapters.ch09.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch09.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch09.levels.lv06.tip",
+      "focusKeys": ["a", "e", "i", "o", "u", "r", "s", "t", "n"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","'","\"","?","!","-",":",";","(",")","0","1","2","3","4","5","6","7","8","9"],
+      "prerequisiteLevelId": "ch09_lv05_endurance_65",
+      "criteria": { "minAccuracy": 96, "minWpm": 58, "starWpm": [58, 75, 95], "starAccuracy": [96, 98, 99], "targetWordCount": 70 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": ["True velocity emerges when accuracy becomes automatic. Across 2026 benchmarks, consistent typists outperform erratic sprinters because fewer backspaces preserve forward flow. Stay light, anticipate the next syllable, and finish strong."],
+        "id": ["Kecepatan sejati muncul ketika akurasi sudah menjadi refleks otomatis. Pada berbagai tolok ukur tahun 2026, pengetik yang konsisten selalu mengungguli pelari cepat yang sering salah karena lebih sedikit koreksi menjaga arus ketikan tetap mulus."]
+      }
+    }
+  ]
+}
+

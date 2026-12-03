@@ -1,0 +1,110 @@
+[
+    {
+        "text": "Every good work of software starts by scratching a developer's personal itch.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: The Mail Must Get Through (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s02.html)"
+    },
+    {
+        "text": "Good programmers know what to write. Great ones know what to rewrite (and reuse).",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: The Mail Must Get Through (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s02.html)"
+    },
+    {
+        "text": "If you have the right attitude, interesting problems will find you.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: The Mail Must Get Through (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s02.html)"
+    },
+    {
+        "text": "When you lose interest in a program, your last duty to it is to hand it off to a competent successor.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: The Mail Must Get Through (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s02.html)"
+    },
+    {
+        "text": "Treating your users as co-developers is your least-hassle route to rapid code improvement and effective debugging.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: The Importance of Having Users (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s03.html)"
+    },
+    {
+        "text": "Release early. Release often. And listen to your customers.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: Release Early, Release Often (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s04.html)"
+    },
+    {
+        "text": "Given enough eyeballs, all bugs are shallow.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: Release Early, Release Often (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s04.html)"
+    },
+    {
+        "text": "Smart data structures and dumb code works a lot better than the other way around.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: When Is a Rose Not a Rose? (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s06.html)"
+    },
+    {
+        "text": "If you treat your beta-testers as if they're your most valuable resource, they will respond by becoming your most valuable resource.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: When Is a Rose Not a Rose? (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s06.html)"
+    },
+    {
+        "text": "The next best thing to having good ideas is recognizing good ideas from your users. Sometimes the latter is better.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: Popclient becomes Fetchmail (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s07.html)"
+    },
+    {
+        "text": "Often, the most striking and innovative solutions come from realizing that your concept of the problem was wrong.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: Popclient becomes Fetchmail (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s07.html)"
+    },
+    {
+        "text": "Any tool should be useful in the expected way, but a truly great tool lends itself to uses you never expected.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: Fetchmail Grows Up (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s08.html)"
+    },
+    {
+        "text": "To solve an interesting problem, start by finding a problem that is interesting to you.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: The Social Context of Open-Source Software (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s11.html)"
+    },
+    {
+        "text": "Provided the development coordinator has a communications medium at least as good as the Internet, and knows how to lead without coercion, many heads are inevitably better than one.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Section: The Social Context of Open-Source Software (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s11.html)"
+    },
+    {
+        "text": "The basic difference is this: hackers build things, crackers break them.",
+        "source": "Eric S. Raymond — How To Become A Hacker, Section: What Is a Hacker? (http://www.catb.org/~esr/faqs/hacker-howto.html)"
+    },
+    {
+        "text": "The world is full of fascinating problems waiting to be solved.",
+        "source": "Eric S. Raymond — How To Become A Hacker, Section: The Hacker Attitude (http://www.catb.org/~esr/faqs/hacker-howto.html)"
+    },
+    {
+        "text": "No problem should ever have to be solved twice.",
+        "source": "Eric S. Raymond — How To Become A Hacker, Section: The Hacker Attitude (http://www.catb.org/~esr/faqs/hacker-howto.html)"
+    },
+    {
+        "text": "Boredom and drudgery are evil.",
+        "source": "Eric S. Raymond — How To Become A Hacker, Section: The Hacker Attitude (http://www.catb.org/~esr/faqs/hacker-howto.html)"
+    },
+    {
+        "text": "Attitude is no substitute for competence.",
+        "source": "Eric S. Raymond — How To Become A Hacker, Section: The Hacker Attitude (http://www.catb.org/~esr/faqs/hacker-howto.html)"
+    },
+    {
+        "text": "Lisp is worth learning for a different reason—the profound enlightenment experience you will have when you finally get it. That experience will make you a better programmer for the rest of your days, even if you never actually use Lisp itself a lot.",
+        "source": "Eric S. Raymond — How To Become A Hacker, Section: Basic Hacking Skills (http://www.catb.org/~esr/faqs/hacker-howto.html)"
+    },
+    {
+        "text": "Rule of Clarity: Clarity is better than cleverness.",
+        "source": "Eric S. Raymond — The Art of Unix Programming (2003), Chapter 1: Basics of the Unix Philosophy (http://www.catb.org/esr/writings/taoup/html/index.html)"
+    },
+    {
+        "text": "Rule of Simplicity: Design for simplicity; add complexity only where you must.",
+        "source": "Eric S. Raymond — The Art of Unix Programming (2003), Chapter 1: Basics of the Unix Philosophy (http://www.catb.org/esr/writings/taoup/html/index.html)"
+    },
+    {
+        "text": "Rule of Economy: Programmer time is expensive; conserve it in preference to machine time.",
+        "source": "Eric S. Raymond — The Art of Unix Programming (2003), Chapter 1: Basics of the Unix Philosophy (http://www.catb.org/esr/writings/taoup/html/index.html)"
+    },
+    {
+        "text": "Rule of Optimization: Prototype before polishing. Get it working before you optimize it.",
+        "source": "Eric S. Raymond — The Art of Unix Programming (2003), Chapter 1: Basics of the Unix Philosophy (http://www.catb.org/esr/writings/taoup/html/index.html)"
+    },
+    {
+        "text": "Rule of Extensibility: Design for the future, because it will be here sooner than you think.",
+        "source": "Eric S. Raymond — The Art of Unix Programming (2003), Chapter 1: Basics of the Unix Philosophy (http://www.catb.org/esr/writings/taoup/html/index.html)"
+    },
+    {
+        "text": "A language that makes it hard to write elegant code makes it hard to write good code.",
+        "source": "Eric S. Raymond — Why Python?, Linux Journal, April 30, 2000 (https://www.linuxjournal.com/article/3882)"
+    },
+    {
+        "text": "Never assume you are entitled to an answer. You are not; you aren't, after all, paying for the service.",
+        "source": "Eric S. Raymond — How To Ask Questions The Smart Way, Section: Before You Ask (http://www.catb.org/~esr/faqs/smart-questions.html)"
+    }
+]

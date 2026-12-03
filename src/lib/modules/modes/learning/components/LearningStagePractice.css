@@ -1,0 +1,103 @@
+/**
+ * Typing FreeX — Offline Typing Test Engine
+ * Copyright (C) 2026 Typing FreeX Contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+@keyframes tf-tile-shake-a {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-3px, 0, 0); }
+  75% { transform: translate3d(3px, 0, 0); }
+}
+
+@keyframes tf-tile-shake-b {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-3px, 0, 0); }
+  75% { transform: translate3d(3px, 0, 0); }
+}
+
+.tf-tile-error-shake,
+.tf-tile-error-shake-a {
+  animation: tf-tile-shake-a 160ms ease-in-out 1;
+}
+
+.tf-tile-error-shake-b {
+  animation: tf-tile-shake-b 160ms ease-in-out 1;
+}
+
+@keyframes tf-char-shake-anim-a {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-2px, 0, 0); }
+  75% { transform: translate3d(2px, 0, 0); }
+}
+
+@keyframes tf-char-shake-anim-b {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-2px, 0, 0); }
+  75% { transform: translate3d(2px, 0, 0); }
+}
+
+.tf-char-shake,
+.tf-char-shake-a {
+  animation: tf-char-shake-anim-a 150ms ease-in-out 1;
+}
+
+.tf-char-shake-b {
+  animation: tf-char-shake-anim-b 150ms ease-in-out 1;
+}
+
+/* Dynamic Sub-Level Stage Typography (WCAG 2.2 AA fluid rem+clamp tokens) */
+.tf-intro-lead {
+  font-size: var(--stage-intro-lead, clamp(0.875rem, 1.2vw, 1.0625rem));
+  line-height: 1.45;
+}
+
+.tf-intro-title {
+  font-size: var(--stage-intro-title, clamp(1.5rem, 2.4vw, 2.125rem));
+  line-height: 1.25;
+}
+
+.tf-intro-keycap {
+  font-size: var(--stage-intro-key-font, clamp(1.625rem, 2.6vw, 2.25rem));
+  height: var(--stage-intro-key-h, clamp(3.125rem, 4.8vw, 4.25rem));
+  min-width: var(--stage-intro-key-h, clamp(3.125rem, 4.8vw, 4.25rem));
+  line-height: 1;
+}
+
+.tf-stage-tile-strip {
+  gap: var(--stage-tile-gap, 0.625rem);
+}
+
+.tf-stage-tile {
+  width: var(--stage-tile-size, clamp(3.25rem, 7.2vw, 5.5rem));
+  height: var(--stage-tile-size, clamp(3.25rem, 7.2vw, 5.5rem));
+  font-size: var(--stage-tile-font, clamp(1.75rem, 4vw, 3rem));
+  line-height: 1.15;
+}
+
+.tf-word-strip-chip {
+  font-size: var(--stage-word-font, clamp(1.5rem, 3vw, 2.5rem));
+  line-height: var(--stage-word-lh, clamp(2.15rem, 4.3vw, 3.55rem));
+  padding: var(--stage-chip-py, 0.5rem) var(--stage-chip-px, 0.95rem);
+  letter-spacing: 0.04em;
+}
+
+.tf-word-strip-space {
+  width: var(--stage-space-w, clamp(2.125rem, 2.8vw, 2.875rem));
+  height: var(--stage-space-h, clamp(2.5rem, 3.4vw, 3.5rem));
+  font-size: var(--stage-space-font, clamp(1rem, 1.4vw, 1.375rem));
+  line-height: 1;
+}
+

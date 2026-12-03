@@ -1,0 +1,138 @@
+{
+  "id": "ch06_punctuation_grammar",
+  "order": 6,
+  "titleKey": "learning.chapters.ch06.title",
+  "descriptionKey": "learning.chapters.ch06.description",
+  "postureTipKey": "learning.chapters.ch06.postureTip",
+  "focusKeys": [".", ",", "'", "\"", "?", "!", "-", ":", ";", "(", ")"],
+  "prerequisiteChapterId": "ch05_capitalization_shift",
+  "levels": [
+    {
+      "id": "ch06_lv01_period_comma_cadence",
+      "chapterId": "ch06_punctuation_grammar",
+      "order": 1,
+      "archetype": "sentence_flow",
+      "titleKey": "learning.chapters.ch06.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch06.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch06.levels.lv01.tip",
+      "focusKeys": [".", ","],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",","."],
+      "prerequisiteLevelId": "ch05_lv07_capitalization_exam",
+      "criteria": { "minAccuracy": 95, "minWpm": 34, "starWpm": [34, 48, 64], "starAccuracy": [95, 97, 99], "targetWordCount": 38 },
+      "drills": {
+        "pattern": "punctuation_cadence",
+        "en": ["First, check your posture. Second, relax both shoulders. Third, keep your eyes on the screen, not on the keys. Smooth rhythm follows clarity."],
+        "id": ["Pertama, periksa posisi duduk. Kedua, rilekskan kedua bahu. Ketiga, arahkan pandangan ke layar, bukan ke papan tombol. Irama lahir dari ketenangan."]
+      }
+    },
+    {
+      "id": "ch06_lv02_apostrophe_quotes",
+      "chapterId": "ch06_punctuation_grammar",
+      "order": 2,
+      "archetype": "key_intro",
+      "titleKey": "learning.chapters.ch06.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch06.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch06.levels.lv02.tip",
+      "focusKeys": ["'", "\""],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","'","\""],
+      "prerequisiteLevelId": "ch06_lv01_period_comma_cadence",
+      "criteria": { "minAccuracy": 94, "minWpm": 32, "starWpm": [32, 46, 62], "starAccuracy": [94, 97, 99], "targetWordCount": 38 },
+      "drills": {
+        "pattern": "quotes_apostrophe",
+        "en": ["Don't rush what you're learning. \"Precision is speed's quiet partner,\" she said. It's easier when you don't force it."],
+        "id": ["\"Jangan tergesa dalam berlatih,\" ujarnya tenang. \"Ketepatan adalah fondasi kecepatan,\" tambah pelatih itu dengan yakin."]
+      }
+    },
+    {
+      "id": "ch06_lv03_question_exclamation",
+      "chapterId": "ch06_punctuation_grammar",
+      "titleKey": "learning.chapters.ch06.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch06.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch06.levels.lv03.tip",
+      "order": 3,
+      "archetype": "key_intro",
+      "focusKeys": ["?", "!"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","'","\"","?","!"],
+      "prerequisiteLevelId": "ch06_lv02_apostrophe_quotes",
+      "criteria": { "minAccuracy": 94, "minWpm": 32, "starWpm": [32, 46, 62], "starAccuracy": [94, 97, 99], "targetWordCount": 38 },
+      "drills": {
+        "pattern": "interrogative_exclamatory",
+        "en": ["Ready to test your reach? Keep your pinky light! How fast can you recover? Stay calm, stay sharp, and strike cleanly!"],
+        "id": ["Siap menguji jangkauan jari? Pertahankan tempo tetap ringan! Seberapa cepat Anda kembali ke baris tengah? Tetap tenang dan fokus!"]
+      }
+    },
+    {
+      "id": "ch06_lv04_hyphen_semicolon_colon",
+      "chapterId": "ch06_punctuation_grammar",
+      "titleKey": "learning.chapters.ch06.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch06.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch06.levels.lv04.tip",
+      "order": 4,
+      "archetype": "key_intro",
+      "focusKeys": ["-", ":", ";"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","'","\"","?","!","-",":",";"],
+      "prerequisiteLevelId": "ch06_lv03_question_exclamation",
+      "criteria": { "minAccuracy": 94, "minWpm": 32, "starWpm": [32, 45, 60], "starAccuracy": [94, 97, 99], "targetWordCount": 40 },
+      "drills": {
+        "pattern": "compound_punctuation",
+        "en": ["Goal: zero-error accuracy; method: well-paced practice. Long-term progress beats short-lived sprints; step-by-step mastery endures."],
+        "id": ["Target: akurasi bebas salah; metode: latihan terstruktur. Kerja sama tim terus-menerus membuahkan hasil; langkah demi langkah membawa kemajuan."]
+      }
+    },
+    {
+      "id": "ch06_lv05_parentheses_brackets",
+      "chapterId": "ch06_punctuation_grammar",
+      "titleKey": "learning.chapters.ch06.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch06.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch06.levels.lv05.tip",
+      "order": 5,
+      "archetype": "key_intro",
+      "focusKeys": ["(", ")"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","'","\"","?","!","-",":",";","(",")"],
+      "prerequisiteLevelId": "ch06_lv04_hyphen_semicolon_colon",
+      "criteria": { "minAccuracy": 93, "minWpm": 32, "starWpm": [32, 44, 58], "starAccuracy": [93, 96, 99], "targetWordCount": 40 },
+      "drills": {
+        "pattern": "enclosure_pairs",
+        "en": ["Touch typing (without looking down) builds real fluency. Every key (left or right) has a home finger (check the guide)."],
+        "id": ["Mengetik buta (tanpa melihat tombol) membangun kelancaran nyata. Setiap tombol (kiri maupun kanan) memiliki tugas jari masing-masing (lihat panduan)."]
+      }
+    },
+    {
+      "id": "ch06_lv06_dialogue_prose",
+      "chapterId": "ch06_punctuation_grammar",
+      "titleKey": "learning.chapters.ch06.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch06.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch06.levels.lv06.tip",
+      "order": 6,
+      "archetype": "sentence_flow",
+      "focusKeys": [".", ",", "'", "\"", "?", "!", "-"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","'","\"","?","!","-",":",";","(",")"],
+      "prerequisiteLevelId": "ch06_lv05_parentheses_brackets",
+      "criteria": { "minAccuracy": 95, "minWpm": 36, "starWpm": [36, 50, 68], "starAccuracy": [95, 97, 99], "targetWordCount": 46 },
+      "drills": {
+        "pattern": "dialogue_flow",
+        "en": ["\"Did you notice the difference?\" asked Leo. \"Yes! My hands stay anchored now (even on long sentences),\" replied Aria with a smile."],
+        "id": ["\"Apakah kamu merasakan bedanya?\" tanya Raka. \"Ya! Tanganku tetap stabil sekarang (bahkan pada kalimat panjang),\" jawab Sinta penuh semangat."]
+      }
+    },
+    {
+      "id": "ch06_lv07_punctuation_exam",
+      "chapterId": "ch06_punctuation_grammar",
+      "titleKey": "learning.chapters.ch06.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch06.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch06.levels.lv07.tip",
+      "order": 7,
+      "archetype": "chapter_exam",
+      "focusKeys": [".", ",", "'", "\"", "?", "!", "-", ":", ";", "(", ")"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","'","\"","?","!","-",":",";","(",")"],
+      "prerequisiteLevelId": "ch06_lv06_dialogue_prose",
+      "criteria": { "minAccuracy": 95, "minWpm": 38, "starWpm": [38, 52, 70], "starAccuracy": [95, 98, 99], "targetWordCount": 50 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": ["Note: real-world writing isn't plain lowercase! Can you handle quotes, dashes, and parentheses (seamlessly)? Keep your rhythm unbroken; every mark counts!"],
+        "id": ["Catatan: tulisan nyata tidak sekadar huruf kecil! Mampukah Anda mengetik tanda kutip, hubung, dan kurung (dengan mulus)? Jaga irama agar tidak terputus!"]
+      }
+    }
+  ]
+}
+

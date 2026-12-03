@@ -1,0 +1,110 @@
+[
+    {
+        "text": "Setiap karya perangkat lunak yang baik dimulai dari keinginan seorang pengembang untuk mengatasi masalah pribadinya sendiri.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: The Mail Must Get Through (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s02.html)"
+    },
+    {
+        "text": "Pemrogram yang baik tahu apa yang harus ditulis. Pemrogram yang hebat tahu apa yang harus ditulis ulang (dan digunakan kembali).",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: The Mail Must Get Through (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s02.html)"
+    },
+    {
+        "text": "Jika Anda memiliki sikap yang tepat, masalah-masalah menarik akan datang mencari Anda.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: The Mail Must Get Through (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s02.html)"
+    },
+    {
+        "text": "Ketika Anda kehilangan minat pada sebuah program, kewajiban terakhir Anda terhadapnya adalah menyerahkannya kepada penerus yang kompeten.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: The Mail Must Get Through (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s02.html)"
+    },
+    {
+        "text": "Memperlakukan pengguna Anda sebagai rekan pengembang adalah jalur paling mudah menuju perbaikan kode yang cepat dan debugging yang efektif.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: The Importance of Having Users (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s03.html)"
+    },
+    {
+        "text": "Rilis lebih awal. Rilis sesering mungkin. Dan dengarkan pelanggan Anda.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: Release Early, Release Often (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s04.html)"
+    },
+    {
+        "text": "Dengan cukup banyak mata yang mengawasi, semua bug menjadi dangkal.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: Release Early, Release Often (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s04.html)"
+    },
+    {
+        "text": "Struktur data yang cerdas dan kode yang sederhana bekerja jauh lebih baik daripada sebaliknya.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: When Is a Rose Not a Rose? (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s06.html)"
+    },
+    {
+        "text": "Jika Anda memperlakukan penguji beta Anda seolah-olah mereka adalah sumber daya Anda yang paling berharga, mereka akan membalasnya dengan benar-benar menjadi sumber daya Anda yang paling berharga.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: When Is a Rose Not a Rose? (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s06.html)"
+    },
+    {
+        "text": "Hal terbaik berikutnya setelah memiliki ide-ide bagus adalah mengenali ide-ide bagus dari pengguna Anda. Terkadang yang terakhir itu lebih baik.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: Popclient becomes Fetchmail (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s07.html)"
+    },
+    {
+        "text": "Sering kali, solusi yang paling mencolok dan inovatif datang dari kesadaran bahwa konsep Anda tentang masalah tersebut ternyata keliru.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: Popclient becomes Fetchmail (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s07.html)"
+    },
+    {
+        "text": "Setiap alat seharusnya berguna sesuai cara yang diharapkan, tetapi alat yang benar-benar hebat mampu digunakan untuk hal-hal yang tidak pernah Anda duga sebelumnya.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: Fetchmail Grows Up (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s08.html)"
+    },
+    {
+        "text": "Untuk memecahkan masalah yang menarik, mulailah dengan menemukan masalah yang menarik bagi Anda.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: The Social Context of Open-Source Software (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s11.html)"
+    },
+    {
+        "text": "Asalkan koordinator pengembangan memiliki media komunikasi yang setidaknya sebaik Internet, dan tahu cara memimpin tanpa paksaan, banyak kepala pasti lebih baik daripada satu.",
+        "source": "Eric S. Raymond — The Cathedral and the Bazaar (1997), Bagian: The Social Context of Open-Source Software (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s11.html)"
+    },
+    {
+        "text": "Perbedaan mendasarnya adalah ini: hacker membangun sesuatu, cracker merusaknya.",
+        "source": "Eric S. Raymond — How To Become A Hacker, Bagian: What Is a Hacker? (http://www.catb.org/~esr/faqs/hacker-howto.html)"
+    },
+    {
+        "text": "Dunia ini penuh dengan masalah-masalah menarik yang menunggu untuk dipecahkan.",
+        "source": "Eric S. Raymond — How To Become A Hacker, Bagian: The Hacker Attitude (http://www.catb.org/~esr/faqs/hacker-howto.html)"
+    },
+    {
+        "text": "Tidak ada masalah yang seharusnya harus dipecahkan dua kali.",
+        "source": "Eric S. Raymond — How To Become A Hacker, Bagian: The Hacker Attitude (http://www.catb.org/~esr/faqs/hacker-howto.html)"
+    },
+    {
+        "text": "Kebosanan dan pekerjaan rutin yang membosankan adalah kejahatan.",
+        "source": "Eric S. Raymond — How To Become A Hacker, Bagian: The Hacker Attitude (http://www.catb.org/~esr/faqs/hacker-howto.html)"
+    },
+    {
+        "text": "Sikap tidak dapat menggantikan kompetensi.",
+        "source": "Eric S. Raymond — How To Become A Hacker, Bagian: The Hacker Attitude (http://www.catb.org/~esr/faqs/hacker-howto.html)"
+    },
+    {
+        "text": "Lisp layak dipelajari karena alasan yang berbeda—pengalaman pencerahan mendalam yang akan Anda rasakan ketika akhirnya memahaminya. Pengalaman itu akan menjadikan Anda pemrogram yang lebih baik sepanjang hidup Anda, bahkan jika Anda tidak pernah benar-benar sering menggunakan Lisp itu sendiri.",
+        "source": "Eric S. Raymond — How To Become A Hacker, Bagian: Basic Hacking Skills (http://www.catb.org/~esr/faqs/hacker-howto.html)"
+    },
+    {
+        "text": "Aturan Kejelasan: Kejelasan lebih baik daripada kepintaran yang rumit.",
+        "source": "Eric S. Raymond — The Art of Unix Programming (2003), Bab 1: Basics of the Unix Philosophy (http://www.catb.org/esr/writings/taoup/html/index.html)"
+    },
+    {
+        "text": "Aturan Kesederhanaan: Rancanglah untuk kesederhanaan; tambahkan kompleksitas hanya di tempat yang memang mengharuskannya.",
+        "source": "Eric S. Raymond — The Art of Unix Programming (2003), Bab 1: Basics of the Unix Philosophy (http://www.catb.org/esr/writings/taoup/html/index.html)"
+    },
+    {
+        "text": "Aturan Ekonomi: Waktu pemrogram itu mahal; hematlah waktu tersebut lebih dari waktu mesin.",
+        "source": "Eric S. Raymond — The Art of Unix Programming (2003), Bab 1: Basics of the Unix Philosophy (http://www.catb.org/esr/writings/taoup/html/index.html)"
+    },
+    {
+        "text": "Aturan Optimasi: Buat prototipe sebelum menyempurnakannya. Pastikan berfungsi terlebih dahulu sebelum mengoptimalkannya.",
+        "source": "Eric S. Raymond — The Art of Unix Programming (2003), Bab 1: Basics of the Unix Philosophy (http://www.catb.org/esr/writings/taoup/html/index.html)"
+    },
+    {
+        "text": "Aturan Ekstensibilitas: Rancanglah untuk masa depan, karena masa depan akan tiba lebih cepat dari yang Anda kira.",
+        "source": "Eric S. Raymond — The Art of Unix Programming (2003), Bab 1: Basics of the Unix Philosophy (http://www.catb.org/esr/writings/taoup/html/index.html)"
+    },
+    {
+        "text": "Bahasa pemrograman yang membuat penulisan kode yang elegan menjadi sulit akan membuat penulisan kode yang baik menjadi sulit pula.",
+        "source": "Eric S. Raymond — Why Python?, Linux Journal, 30 April 2000 (https://www.linuxjournal.com/article/3882)"
+    },
+    {
+        "text": "Jangan pernah berasumsi bahwa Anda berhak mendapatkan jawaban. Anda tidak berhak; lagipula Anda tidak membayar untuk layanan tersebut.",
+        "source": "Eric S. Raymond — How To Ask Questions The Smart Way, Bagian: Before You Ask (http://www.catb.org/~esr/faqs/smart-questions.html)"
+    }
+]

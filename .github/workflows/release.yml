@@ -1,0 +1,204 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Manual Desktop Release Orchestrator (workflow_dispatch ONLY).
+# Architecture: 4-Stage Modular UNIX Pipeline
+#   Stage 0: resolve-release   (scripts/ci/resolve-release.sh)
+#   Stage 1: quality-gate      (reusable ./.github/workflows/quality-gate.yml)
+#   Stage 2: per-OS builders   (reusable gnu-linux-release.yml, windows-release.yml, macos-release.yml)
+#   Stage 3: publish-release   (rename, SHA256/SHA512, GPG sign, SLSA attest@v4, release notes, GH Release)
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional Git tag override (leave empty to auto-detect v<version> from package.json)'
+        required: false
+        type: string
+        default: ''
+      prerelease:
+        description: 'Mark GitHub Release as pre-release'
+        required: false
+        type: boolean
+        default: false
+      draft:
+        description: 'Create GitHub Release as draft (recommended: review before publishing)'
+        required: false
+        type: boolean
+        default: true
+      run_license_check:
+        description: 'Enforce AGPL-3.0 license header check in quality gate'
+        required: false
+        type: boolean
+        default: true
+      build_gnu_linux:
+        description: 'Build GNU/Linux x86_64 bundles (AppImage, DEB, Flatpak)'
+        required: false
+        type: boolean
+        default: true
+      build_windows:
+        description: 'Build Windows x86_64 offline installers (NSIS & MSI)'
+        required: false
+        type: boolean
+        default: true
+      build_macos:
+        description: 'Build macOS offline DMG bundles (arm64 & x86_64)'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  resolve-release:
+    name: Stage 0 — Resolve Release Version & Tag
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+      checkout_ref: ${{ steps.resolve.outputs.checkout_ref }}
+      commit_sha: ${{ steps.resolve.outputs.commit_sha }}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+
+      - name: Resolve release version, tag, and commit SHA
+        id: resolve
+        shell: bash
+        run: |
+          if [[ -n "${{ inputs.tag }}" ]]; then
+            bash scripts/ci/resolve-release.sh --tag "${{ inputs.tag }}" --github-output
+          else
+            bash scripts/ci/resolve-release.sh --github-output
+          fi
+
+  quality-gate:
+    name: Stage 1 — Pre-Release Quality Gate
+    needs: [resolve-release]
+    uses: ./.github/workflows/quality-gate.yml
+    with:
+      ref: ${{ needs.resolve-release.outputs.commit_sha }}
+      runner: ubuntu-24.04
+      run_license_check: ${{ inputs.run_license_check }}
+
+  gnu-linux-release:
+    name: Stage 2a — GNU/Linux Release Build
+    if: ${{ inputs.build_gnu_linux }}
+    needs: [resolve-release, quality-gate]
+    uses: ./.github/workflows/gnu-linux-release.yml
+    with:
+      ref: ${{ needs.resolve-release.outputs.commit_sha }}
+      version: ${{ needs.resolve-release.outputs.version }}
+      build_appimage_deb: true
+      build_flatpak: true
+
+  windows-release:
+    name: Stage 2b — Windows Release Build
+    if: ${{ inputs.build_windows }}
+    needs: [resolve-release, quality-gate]
+    uses: ./.github/workflows/windows-release.yml
+    with:
+      ref: ${{ needs.resolve-release.outputs.commit_sha }}
+      version: ${{ needs.resolve-release.outputs.version }}
+
+  macos-release:
+    name: Stage 2c — macOS Release Build
+    if: ${{ inputs.build_macos }}
+    needs: [resolve-release, quality-gate]
+    uses: ./.github/workflows/macos-release.yml
+    with:
+      ref: ${{ needs.resolve-release.outputs.commit_sha }}
+      version: ${{ needs.resolve-release.outputs.version }}
+
+  publish-release:
+    name: Stage 3 — Checksums, Provenance & Publish Release
+    if: >-
+      ${{ always() &&
+      needs.resolve-release.result == 'success' &&
+      needs.quality-gate.result == 'success' &&
+      (needs.gnu-linux-release.result == 'success' || needs.gnu-linux-release.result == 'skipped') &&
+      (needs.windows-release.result == 'success' || needs.windows-release.result == 'skipped') &&
+      (needs.macos-release.result == 'success' || needs.macos-release.result == 'skipped') &&
+      (inputs.build_gnu_linux || inputs.build_windows || inputs.build_macos) }}
+    needs: [resolve-release, quality-gate, gnu-linux-release, windows-release, macos-release]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout release commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve-release.outputs.commit_sha }}
+
+      - name: Download all OS release artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: incoming-artifacts
+
+      - name: Normalize artifact filenames and collect SBOM
+        shell: bash
+        run: |
+          VERSION="${{ needs.resolve-release.outputs.version }}"
+          echo "RELEASE_VERSION=${VERSION}" >> "$GITHUB_ENV"
+          bash scripts/ci/rename-artifacts.sh "${VERSION}" incoming-artifacts release-assets
+
+          SBOM_SRC="$(find incoming-artifacts -type f -name 'SBOM-rust.txt' | head -n 1 || true)"
+          if [[ -n "$SBOM_SRC" ]]; then
+            cp -p "$SBOM_SRC" release-assets/SBOM-rust.txt
+          fi
+
+      - name: Generate SHA256 and SHA512 checksums
+        shell: bash
+        run: bash scripts/ci/generate-checksums.sh release-assets
+
+      - name: Sign checksum files with GPG (optional)
+        if: ${{ secrets.GPG_PRIVATE_KEY != '' }}
+        shell: bash
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          if [[ -n "${GPG_PASSPHRASE:-}" ]]; then
+            gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+              --armor --detach-sign release-assets/SHA256SUMS.txt
+            gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+              --armor --detach-sign release-assets/SHA512SUMS.txt
+          else
+            gpg --batch --yes --armor --detach-sign release-assets/SHA256SUMS.txt
+            gpg --batch --yes --armor --detach-sign release-assets/SHA512SUMS.txt
+          fi
+
+      - name: Attest build provenance (SLSA)
+        uses: actions/attest@v4
+        with:
+          subject-path: 'release-assets/TypingFreeX-*'
+
+      - name: Assemble FOSS-grade Release Notes
+        shell: bash
+        run: bash scripts/ci/generate-release-notes.sh "${RELEASE_VERSION}" release-assets incoming-artifacts RELEASE_BODY.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.resolve-release.outputs.tag }}
+          target_commitish: ${{ needs.resolve-release.outputs.commit_sha }}
+          name: Typing FreeX ${{ needs.resolve-release.outputs.tag }}
+          body_path: RELEASE_BODY.md
+          draft: ${{ inputs.draft }}
+          prerelease: ${{ inputs.prerelease }}
+          files: release-assets/*

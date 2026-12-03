@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "curriculumId": "typing_freex_touch_mastery",
+  "titleKey": "learning.curriculum.title",
+  "subtitleKey": "learning.curriculum.subtitle",
+  "supportedCuratedLanguages": ["en", "id"],
+  "chapters": [
+    { "id": "ch01_home_row", "order": 1, "file": "chapters/01-home-row.json" },
+    { "id": "ch02_top_row_core", "order": 2, "file": "chapters/02-top-row-core.json" },
+    { "id": "ch03_bottom_row_core", "order": 3, "file": "chapters/03-bottom-row-core.json" },
+    { "id": "ch04_full_alpha_fluency", "order": 4, "file": "chapters/04-full-alpha-fluency.json" },
+    { "id": "ch05_capitalization_shift", "order": 5, "file": "chapters/05-capitalization-shift.json" },
+    { "id": "ch06_punctuation_grammar", "order": 6, "file": "chapters/06-punctuation-grammar.json" },
+    { "id": "ch07_numbers_numeric_reach", "order": 7, "file": "chapters/07-numbers-numeric-reach.json" },
+    { "id": "ch08_symbols_developer_syntax", "order": 8, "file": "chapters/08-symbols-developer-syntax.json" },
+    { "id": "ch09_speed_endurance_rhythm", "order": 9, "file": "chapters/09-speed-endurance-rhythm.json" },
+    { "id": "ch10_grand_mastery_certification", "order": 10, "file": "chapters/10-grand-mastery-certification.json" },
+    { "id": "ch11_word_patterns_compounds", "order": 11, "file": "chapters/11-word-patterns-compounds.json" },
+    { "id": "ch12_numeric_keypad_data_entry", "order": 12, "file": "chapters/12-numeric-keypad-data-entry.json" },
+    { "id": "ch13_tech_readiness_digital", "order": 13, "file": "chapters/13-tech-readiness-digital.json" },
+    { "id": "ch14_career_prep_executive", "order": 14, "file": "chapters/14-career-prep-executive.json" },
+    { "id": "ch15_coding_essentials_web_software", "order": 15, "file": "chapters/15-coding-essentials-web-software.json" },
+    { "id": "ch16_elite_rhythm_gauntlet", "order": 16, "file": "chapters/16-elite-rhythm-gauntlet.json" }
+  ]
+}

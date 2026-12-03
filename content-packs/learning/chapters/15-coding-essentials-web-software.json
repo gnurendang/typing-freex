@@ -1,0 +1,199 @@
+{
+  "id": "ch15_coding_essentials_web_software",
+  "order": 15,
+  "titleKey": "learning.chapters.ch15.title",
+  "descriptionKey": "learning.chapters.ch15.description",
+  "postureTipKey": "learning.chapters.ch15.postureTip",
+  "focusKeys": ["<", ">", "{", "}", "[", "]", "(", ")", "=", ";", "$", "|"],
+  "prerequisiteChapterId": "ch14_career_prep_executive",
+  "levels": [
+    {
+      "id": "ch15_lv01_html_tags_attributes",
+      "chapterId": "ch15_coding_essentials_web_software",
+      "order": 1,
+      "archetype": "word_drill",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch15.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch15.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch15.levels.lv01.tip",
+      "focusKeys": ["<", ">", "/", "=", "\""],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","<",">","/","=","\"","-"],
+      "prerequisiteLevelId": "ch14_lv08_career_prep_exam",
+      "criteria": { "minAccuracy": 95, "minWpm": 36, "starWpm": [36, 50, 68], "starAccuracy": [95, 97, 99], "targetWordCount": 36 },
+      "drills": {
+        "pattern": "code_tokens",
+        "en": [
+          "<main class=\"stage\"> <section id=\"hero\"> <header> <h1>Typing FreeX</h1> </header> <button type=\"button\" aria-label=\"Start\">Play</button> </section> </main>",
+          "<nav aria-label=\"Primary\"> <a href=\"/learning\">Academy</a> <img src=\"/badge.svg\" alt=\"Badge\" /> <ul> <li>Lesson</li> </ul> </nav>"
+        ],
+        "id": [
+          "<main class=\"stage\"> <section id=\"hero\"> <header> <h1>Typing FreeX</h1> </header> <button type=\"button\" aria-label=\"Start\">Play</button> </section> </main>",
+          "<nav aria-label=\"Primary\"> <a href=\"/learning\">Academy</a> <img src=\"/badge.svg\" alt=\"Badge\" /> <ul> <li>Lesson</li> </ul> </nav>"
+        ]
+      }
+    },
+    {
+      "id": "ch15_lv02_css_selectors_flexbox",
+      "chapterId": "ch15_coding_essentials_web_software",
+      "order": 2,
+      "archetype": "word_drill",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch15.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch15.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch15.levels.lv02.tip",
+      "focusKeys": ["{", "}", ":", ";", "-", "."],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","{","}",":",";","-",".","(",")","#","%"],
+      "prerequisiteLevelId": "ch15_lv01_html_tags_attributes",
+      "criteria": { "minAccuracy": 95, "minWpm": 36, "starWpm": [36, 50, 68], "starAccuracy": [95, 97, 99], "targetWordCount": 36 },
+      "drills": {
+        "pattern": "code_tokens",
+        "en": [
+          ".arena-deck { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; contain: layout style; color: var(--tt-primary); }",
+          ".star-slot { transform: scale(1.15); transition: opacity 220ms ease-out; border-radius: 0.75rem; padding: 0.5rem 1rem; }"
+        ],
+        "id": [
+          ".arena-deck { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; contain: layout style; color: var(--tt-primary); }",
+          ".star-slot { transform: scale(1.15); transition: opacity 220ms ease-out; border-radius: 0.75rem; padding: 0.5rem 1rem; }"
+        ]
+      }
+    },
+    {
+      "id": "ch15_lv03_js_ts_variables_functions",
+      "chapterId": "ch15_coding_essentials_web_software",
+      "order": 3,
+      "archetype": "sentence_flow",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch15.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch15.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch15.levels.lv03.tip",
+      "focusKeys": ["$", "(", ")", "=", ">", ";"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","$","(",")","=",">",";",":","{","}",".","*","|","?","<"],
+      "prerequisiteLevelId": "ch15_lv02_css_selectors_flexbox",
+      "criteria": { "minAccuracy": 95, "minWpm": 38, "starWpm": [38, 54, 72], "starAccuracy": [95, 97, 99], "targetWordCount": 40 },
+      "drills": {
+        "pattern": "code_syntax",
+        "en": [
+          "const count = $state(0); const doubled = $derived(count * 2); export function clampStars(raw: number): 0 | 1 | 2 | 3 { return raw >= 3 ? 3 : raw <= 0 ? 0 : 1; }"
+        ],
+        "id": [
+          "const count = $state(0); const doubled = $derived(count * 2); export function clampStars(raw: number): 0 | 1 | 2 | 3 { return raw >= 3 ? 3 : raw <= 0 ? 0 : 1; }"
+        ]
+      }
+    },
+    {
+      "id": "ch15_lv04_control_flow_arrays",
+      "chapterId": "ch15_coding_essentials_web_software",
+      "order": 4,
+      "archetype": "sentence_flow",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch15.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch15.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch15.levels.lv04.tip",
+      "focusKeys": ["[", "]", "(", ")", "=", ">"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","[","]","(",")","=",">",";",":","{","}",".","+","&","!"],
+      "prerequisiteLevelId": "ch15_lv03_js_ts_variables_functions",
+      "criteria": { "minAccuracy": 95, "minWpm": 40, "starWpm": [40, 56, 74], "starAccuracy": [95, 97, 99], "targetWordCount": 42 },
+      "drills": {
+        "pattern": "code_syntax",
+        "en": [
+          "const earnedIds = stages.filter((s) => s.stars >= 1 && !s.locked).map((s) => s.id); for (const cue of schedule) { if (cue.delayMs > 0) queueCue(cue); }"
+        ],
+        "id": [
+          "const earnedIds = stages.filter((s) => s.stars >= 1 && !s.locked).map((s) => s.id); for (const cue of schedule) { if (cue.delayMs > 0) queueCue(cue); }"
+        ]
+      }
+    },
+    {
+      "id": "ch15_lv05_json_objects_destruct",
+      "chapterId": "ch15_coding_essentials_web_software",
+      "order": 5,
+      "archetype": "word_drill",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch15.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch15.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch15.levels.lv05.tip",
+      "focusKeys": ["{", "}", "\"", ":", "[", "]"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","{","}","\"",":","[","]",",","=","(",")",";","-","."],
+      "prerequisiteLevelId": "ch15_lv04_control_flow_arrays",
+      "criteria": { "minAccuracy": 95, "minWpm": 40, "starWpm": [40, 56, 74], "starAccuracy": [95, 97, 99], "targetWordCount": 40 },
+      "drills": {
+        "pattern": "code_tokens",
+        "en": [
+          "const { id, stars, passed } = payload; const manifest = { \"schemaVersion\": 1, \"chapters\": [\"ch11\", \"ch15\"], \"offline\": true, \"license\": \"AGPL-3.0-only\" };"
+        ],
+        "id": [
+          "const { id, stars, passed } = payload; const manifest = { \"schemaVersion\": 1, \"chapters\": [\"ch11\", \"ch15\"], \"offline\": true, \"license\": \"AGPL-3.0-only\" };"
+        ]
+      }
+    },
+    {
+      "id": "ch15_lv06_rust_pattern_matching",
+      "chapterId": "ch15_coding_essentials_web_software",
+      "order": 6,
+      "archetype": "sentence_flow",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch15.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch15.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch15.levels.lv06.tip",
+      "focusKeys": [":", "&", "=", ">", "{", "}"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9",":","&","=",">","{","}","(",")","<",">",";",",","-","_"],
+      "prerequisiteLevelId": "ch15_lv05_json_objects_destruct",
+      "criteria": { "minAccuracy": 96, "minWpm": 42, "starWpm": [42, 58, 76], "starAccuracy": [96, 98, 99], "targetWordCount": 44 },
+      "drills": {
+        "pattern": "code_syntax",
+        "en": [
+          "pub fn dispatch_cue(id: &str, vol: f32) -> Result<usize, AppError> { match engine.play(id, vol) { Ok(voices) => Ok(voices), Err(e) => Err(AppError::Audio(e)) } }"
+        ],
+        "id": [
+          "pub fn dispatch_cue(id: &str, vol: f32) -> Result<usize, AppError> { match engine.play(id, vol) { Ok(voices) => Ok(voices), Err(e) => Err(AppError::Audio(e)) } }"
+        ]
+      }
+    },
+    {
+      "id": "ch15_lv07_sql_cli_unix_pipes",
+      "chapterId": "ch15_coding_essentials_web_software",
+      "order": 7,
+      "archetype": "sentence_flow",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch15.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch15.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch15.levels.lv07.tip",
+      "focusKeys": ["|", "&", "=", "'", ";"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","|","&","=","'",";","(",")",",",".","-","_"],
+      "prerequisiteLevelId": "ch15_lv06_rust_pattern_matching",
+      "criteria": { "minAccuracy": 96, "minWpm": 44, "starWpm": [44, 60, 78], "starAccuracy": [96, 98, 99], "targetWordCount": 46 },
+      "drills": {
+        "pattern": "code_syntax",
+        "en": [
+          "SELECT level_id, MAX(stars) AS top_stars FROM learning_progress WHERE language = 'en' GROUP BY level_id; pnpm typecheck && pnpm lint && pnpm test"
+        ],
+        "id": [
+          "SELECT level_id, MAX(stars) AS top_stars FROM learning_progress WHERE language = 'en' GROUP BY level_id; pnpm typecheck && pnpm lint && pnpm test"
+        ]
+      }
+    },
+    {
+      "id": "ch15_lv08_coding_essentials_exam",
+      "chapterId": "ch15_coding_essentials_web_software",
+      "order": 8,
+      "archetype": "chapter_exam",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch15.levels.lv08.title",
+      "objectiveKey": "learning.chapters.ch15.levels.lv08.objective",
+      "tipKey": "learning.chapters.ch15.levels.lv08.tip",
+      "focusKeys": ["<", ">", "{", "}", "[", "]", "=", "$", "|", ";"],
+      "unlockedKeys": ["!","@","#","$","%","^","&","*","(",")","[","]","{","}","<",">","=","+","_","-","/","\\","|","~","`",",",".","'","\"","?",":",";","0","1","2","3","4","5","6","7","8","9","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"],
+      "prerequisiteLevelId": "ch15_lv07_sql_cli_unix_pipes",
+      "criteria": { "minAccuracy": 96, "minWpm": 46, "starWpm": [46, 64, 84], "starAccuracy": [96, 98, 99], "targetWordCount": 54 },
+      "drills": {
+        "pattern": "code_syntax",
+        "en": [
+          "export const buildStarPipeline = (stars: 0 | 1 | 2 | 3) => [1, 2, 3].filter((n) => n <= stars).map((n) => ({ id: `star-${n}`, delayMs: 220 + (n - 1) * 340 }));"
+        ],
+        "id": [
+          "export const buildStarPipeline = (stars: 0 | 1 | 2 | 3) => [1, 2, 3].filter((n) => n <= stars).map((n) => ({ id: `star-${n}`, delayMs: 220 + (n - 1) * 340 }));"
+        ]
+      }
+    }
+  ]
+}

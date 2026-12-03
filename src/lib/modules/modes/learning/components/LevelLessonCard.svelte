@@ -1,0 +1,316 @@
+<!--
+  Typing FreeX — Offline Typing Test Engine
+  Copyright (C) 2026 Typing FreeX Contributors
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU Affero General Public License for more details.
+
+  You should have received a copy of the GNU Affero General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+
+<script lang="ts">
+  import type { SpeedUnit } from '@/core/typing-engine';
+  import type { LearningProgressDto } from '@/core/ipc/contracts';
+  import type {
+    LearningLevelDef,
+    LearningSubLevelDef,
+    LevelSubLevelSummary,
+  } from '@/core/learning';
+  import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
+  import {
+    AppBadge,
+    AppButton,
+    AppCard,
+    AppSelect,
+    type SelectOption,
+  } from '#lib/shared/ui/index.js';
+  import { LockSimple, Play, Star, Trophy } from 'phosphor-svelte';
+  import {
+    convertLearningSpeed,
+    resolveSpeedUnitLabelKey,
+  } from '../logic/learning-speed-format.js';
+  import { buildLevelCardViewModel } from '../logic/learning-ui-presenter.js';
+  import SubLevelStepper from './SubLevelStepper.svelte';
+
+  interface Props {
+    level: LearningLevelDef;
+    progress: LearningProgressDto | undefined;
+    subSummary: LevelSubLevelSummary | undefined;
+    isUnlocked: boolean;
+    isRecommended: boolean;
+    freeExploreEnabled: boolean;
+    levelLanguage: string;
+    languageOptions: SelectOption[];
+    completedLanguages?: readonly string[];
+    subLevelProgressById: Readonly<Record<string, LearningProgressDto>>;
+    subLevelUnlockMap: Readonly<Record<string, boolean>>;
+    speedUnit?: SpeedUnit;
+    onlevellanguagechange: (levelId: string, lang: string) => void;
+    onstartlevel: (level: LearningLevelDef) => void;
+    onstartsublevel: (level: LearningLevelDef, subLevel: LearningSubLevelDef) => void;
+  }
+
+  let {
+    level,
+    progress,
+    subSummary,
+    isUnlocked,
+    isRecommended,
+    freeExploreEnabled,
+    levelLanguage,
+    languageOptions,
+    completedLanguages = [],
+    subLevelProgressById,
+    subLevelUnlockMap,
+    speedUnit = 'wpm',
+    onlevellanguagechange,
+    onstartlevel,
+    onstartsublevel,
+  }: Props = $props();
+
+  const { t } = useI18n();
+
+  let isLangMenuOpen = $state(false);
+
+  const vm = $derived(
+    buildLevelCardViewModel({
+      level,
+      progress,
+      subSummary,
+      isUnlocked,
+      isRecommended,
+      freeExploreEnabled,
+      activeLanguage: levelLanguage,
+      completedLanguages,
+    }),
+  );
+
+  const showLanguageSelector = $derived(vm.languageScopeMode !== 'universal_only');
+
+  const levelLangMenuHeader = $derived.by(() => {
+    if (!showLanguageSelector) return undefined;
+    if (vm.languageScopeMode === 'hybrid') {
+      return t('learning.levelCard.languageMenuScopeHybrid', {
+        langCount: vm.languageSubLevelCount,
+        universalCount: vm.universalSubLevelCount,
+      });
+    }
+    return t('learning.levelCard.languageMenuScopeAll', {
+      total: vm.languageSubLevelCount,
+    });
+  });
+</script>
+
+<div role="listitem" class={['relative', isLangMenuOpen ? 'z-30' : 'z-0'].join(' ')}>
+  <AppCard
+    padding="p-4 sm:p-5"
+    class={[
+      '[contain:layout_style] motion-safe:transition-colors',
+      isLangMenuOpen ? 'relative z-30' : '',
+      vm.isRecommended ? 'ring-2 ring-tt-primary/70' : '',
+      !vm.unlocked && !isLangMenuOpen ? 'opacity-80' : '',
+    ].filter(Boolean).join(' ')}
+  >
+    <div class="flex flex-col gap-3.5">
+      <!-- Row 1: Identity, Metadata Badges, Language Selector, Stars, Primary Action -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+          <span
+            class={[
+              'w-10 h-10 rounded-xl flex items-center justify-center text-sm font-mono font-bold shrink-0',
+              vm.isRecommended
+                ? 'bg-tt-primary text-white'
+                : 'bg-tt-surface-2 text-tt-text',
+            ].join(' ')}
+          >
+            {vm.orderLabel}
+          </span>
+
+          <div class="flex flex-col gap-1 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h3 class="text-base font-bold text-tt-text leading-snug mr-1">
+                {t(level.titleKey)}
+              </h3>
+
+              {#if vm.isRecommended}
+                <AppBadge variant="primary" size="sm">
+                  {t('learning.levelCard.recommendedBadge')}
+                </AppBadge>
+              {/if}
+
+              <AppBadge variant={vm.archetypeVariant} size="sm">
+                {t(`learning.archetypes.${level.archetype}`)}
+              </AppBadge>
+
+              <AppBadge variant="muted" size="sm">
+                {freeExploreEnabled
+                  ? t('learning.sublevels.badgeTotalOnly', { total: vm.totalSubLevels })
+                  : t('learning.sublevels.badgeProgress', {
+                      completed: vm.completedSubLevels,
+                      total: vm.totalSubLevels,
+                    })}
+              </AppBadge>
+
+              {#if !showLanguageSelector}
+                <AppBadge variant="muted" size="sm">
+                  {t('learning.levelCard.universalBadge')}
+                </AppBadge>
+              {:else if vm.unlockedViaOtherLanguage}
+                <AppBadge
+                  variant="success"
+                  size="sm"
+                  aria-label={t('learning.levelCard.clearedOtherLangAria', {
+                    count: vm.completedLanguageCount,
+                  })}
+                >
+                  {t('learning.levelCard.clearedOtherLangBadge', {
+                    count: vm.completedLanguageCount,
+                  })}
+                </AppBadge>
+              {/if}
+            </div>
+
+            <p class="text-xs sm:text-sm text-tt-text-secondary leading-relaxed">
+              {t(level.objectiveKey)}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0 lg:justify-end">
+          {#if showLanguageSelector}
+            <div class="w-48 sm:w-52 shrink-0">
+              <AppSelect
+                value={levelLanguage}
+                options={languageOptions}
+                size="sm"
+                block={true}
+                align="right"
+                menuHeader={levelLangMenuHeader}
+                ariaLabel={t('learning.levelCard.levelLanguageAria')}
+                onchange={(val) => onlevellanguagechange(level.id, String(val))}
+                onopenchange={(open) => (isLangMenuOpen = open)}
+              />
+            </div>
+          {/if}
+
+          {#if !freeExploreEnabled}
+            <div
+              class="flex items-center gap-2 px-3 min-h-[44px] rounded-xl bg-tt-surface-2 shrink-0 tabular-nums"
+              role="status"
+              aria-label={t('learning.levelCard.starsSyncAria', {
+                earned: vm.earnedSubLevelStars,
+                max: vm.maxSubLevelStars,
+              })}
+            >
+              <div class="flex items-center gap-0.5" aria-hidden="true">
+                {#each [1, 2, 3] as starIdx (starIdx)}
+                  <Star
+                    class={[
+                      'w-3.5 h-3.5',
+                      starIdx <= vm.stars ? 'text-status-yellow' : 'text-tt-text-secondary/40',
+                    ].join(' ')}
+                    weight={starIdx <= vm.stars ? 'fill' : 'regular'}
+                  />
+                {/each}
+              </div>
+              <span class="text-xs font-mono font-semibold text-tt-text">
+                {vm.earnedSubLevelStars}/{vm.maxSubLevelStars}
+              </span>
+            </div>
+          {/if}
+
+          {#if vm.unlocked}
+            <AppButton
+              variant={vm.ctaVariant}
+              inline={true}
+              class="min-h-[44px] px-4 shrink-0 whitespace-nowrap"
+              onclick={() => onstartlevel(level)}
+            >
+              <Play class="w-3.5 h-3.5" weight="fill" aria-hidden="true" />
+              <span>
+                {#if vm.ctaMode === 'free'}
+                  {t('learning.levelCard.freePractice')}
+                {:else if vm.ctaMode === 'practice'}
+                  {t('learning.levelCard.practiceAgain')}
+                {:else}
+                  {t('learning.levelCard.start')}
+                {/if}
+              </span>
+            </AppButton>
+          {:else}
+            <AppButton
+              variant="tonal"
+              inline={true}
+              disabled={true}
+              class="min-h-[44px] px-4 shrink-0 whitespace-nowrap"
+            >
+              <LockSimple class="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+              <span>{t('learning.levelCard.locked')}</span>
+            </AppButton>
+          {/if}
+        </div>
+      </div>
+
+      <!-- Row 2: Focus Keys & Pass / Best Benchmarks -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5">
+        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+          {#each level.focusKeys.slice(0, 10) as k (k)}
+            <span class="px-2 py-0.5 rounded-md bg-tt-surface-2 text-xs font-mono font-semibold text-tt-text">
+              {k}
+            </span>
+          {/each}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-tt-text-secondary shrink-0">
+          <span>
+            {freeExploreEnabled
+              ? t('learning.levelCard.freeGoalLabel', {
+                  wpm: convertLearningSpeed(level.criteria.minWpm, speedUnit),
+                  unit: t(resolveSpeedUnitLabelKey(speedUnit)),
+                  acc: level.criteria.minAccuracy,
+                })
+              : t('learning.levelCard.targetLabel', {
+                  wpm: convertLearningSpeed(level.criteria.minWpm, speedUnit),
+                  unit: t(resolveSpeedUnitLabelKey(speedUnit)),
+                  acc: level.criteria.minAccuracy,
+                })}
+          </span>
+
+          {#if vm.hasAttempts}
+            <span class="text-tt-text font-semibold inline-flex items-center gap-1">
+              <Trophy class="w-3.5 h-3.5 text-status-blue shrink-0" weight="fill" aria-hidden="true" />
+              {t('learning.levelCard.bestLabel', {
+                wpm: convertLearningSpeed(vm.bestWpm, speedUnit),
+                unit: t(resolveSpeedUnitLabelKey(speedUnit)),
+                acc: vm.bestAccuracy,
+              })}
+            </span>
+          {/if}
+        </div>
+      </div>
+
+      <!-- Row 3: Minimalist Segmented Sub-Level Bar (Typing.com Parity) -->
+      <div class="pt-1.5 border-t border-tt-separator/30">
+        <SubLevelStepper
+          subLevels={level.subLevels}
+          levelTitle={t(level.titleKey)}
+          activeSubLevelId={vm.activeSubLevelId}
+          {subLevelProgressById}
+          {subLevelUnlockMap}
+          {freeExploreEnabled}
+          variant="card"
+          onselectsublevel={(sub) => onstartsublevel(level, sub)}
+        />
+      </div>
+    </div>
+  </AppCard>
+</div>
+

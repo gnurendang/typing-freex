@@ -1,0 +1,195 @@
+/**
+ * Typing FreeX — Offline Typing Test Engine
+ * Copyright (C) 2026 Typing FreeX Contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+import eslint from "@eslint/js";
+import tseslint from "typescript-eslint";
+import pluginSvelte from "eslint-plugin-svelte";
+import boundaries from "eslint-plugin-boundaries";
+import svelteParser from "svelte-eslint-parser";
+import globals from "globals";
+
+export default tseslint.config(
+  eslint.configs.recommended,
+  ...tseslint.configs.recommended,
+  ...pluginSvelte.configs["flat/recommended"],
+  {
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
+    },
+  },
+  {
+    files: ["**/*.ts", "**/*.svelte.ts"],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: {
+        sourceType: "module",
+      },
+    },
+  },
+  {
+    files: ["*.svelte", "**/*.svelte"],
+    languageOptions: {
+      parser: svelteParser,
+      parserOptions: {
+        parser: tseslint.parser,
+        sourceType: "module",
+        extraFileExtensions: [".svelte"],
+      },
+    },
+  },
+  {
+    plugins: {
+      boundaries,
+    },
+    settings: {
+      "boundaries/elements": [
+        { type: "core", pattern: "src/core/**", partialMatch: false },
+        { type: "mode-classic", pattern: "src/lib/modules/modes/classic/**", partialMatch: false },
+        { type: "mode-learning", pattern: "src/lib/modules/modes/learning/**", partialMatch: false },
+        { type: "mode-shared", pattern: "src/lib/modules/typing-shared/**", partialMatch: false },
+        { type: "games", pattern: "src/lib/modules/games/**", partialMatch: false },
+        { type: "lib", pattern: "src/lib/**", partialMatch: false },
+        { type: "routes", pattern: "src/routes/**", partialMatch: false },
+      ],
+    },
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
+      "boundaries/dependencies": [
+        "error",
+        {
+          default: "disallow",
+          policies: [
+            { from: { element: { type: "core" } }, allow: [{ to: { element: { type: "core" } } }] },
+            {
+              from: { element: { type: "mode-classic" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "mode-classic" } } },
+                { to: { element: { type: "mode-shared" } } },
+                { to: { element: { type: "lib" } } },
+              ],
+            },
+            {
+              from: { element: { type: "mode-learning" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "mode-learning" } } },
+                { to: { element: { type: "mode-shared" } } },
+                { to: { element: { type: "lib" } } },
+              ],
+            },
+            {
+              from: { element: { type: "mode-shared" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "mode-shared" } } },
+                { to: { element: { type: "lib" } } },
+              ],
+            },
+            {
+              from: { element: { type: "games" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "games" } } },
+                { to: { element: { type: "mode-shared" } } },
+                { to: { element: { type: "lib" } } },
+              ],
+            },
+            {
+              from: { element: { type: "lib" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "lib" } } },
+                { to: { element: { type: "mode-shared" } } },
+                { to: { element: { type: "mode-classic" } } },
+              ],
+            },
+            {
+              from: { element: { type: "routes" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "lib" } } },
+                { to: { element: { type: "mode-shared" } } },
+                { to: { element: { type: "mode-classic" } } },
+                { to: { element: { type: "mode-learning" } } },
+                { to: { element: { type: "games" } } },
+                { to: { element: { type: "routes" } } },
+              ],
+            },
+          ],
+        },
+      ],
+      "no-control-regex": "off",
+      "svelte/no-at-html-tags": "warn",
+      "svelte/no-navigation-without-resolve": "off",
+    },
+  },
+  {
+    files: ["src/core/**/*.ts", "src/lib/**/logic/**/*.ts"],
+    ignores: [
+      "**/*.test.ts",
+      "**/*.svelte.ts",
+      "src/core/ipc/client.ts",
+      "src/core/ipc/mock.ts",
+      "src/core/ipc/mock/**/*.ts",
+      "src/core/sound/**/*.ts",
+      "src/lib/modules/typing-shared/logic/tape-dom-reader.ts",
+      "src/lib/modules/custom-text/logic/gutter-dom-reader.ts",
+      "src/lib/modules/analytics/logic/analytics-events.ts",
+      "src/lib/shell/logic/scroll-reset.ts",
+      "src/lib/modules/modes/learning/logic/hand-sprite-preloader.ts",
+    ],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        { name: "window", message: "Pure core/logic modules must stay DOM-free (UNIX Rule of Separation)." },
+        { name: "document", message: "Pure core/logic modules must stay DOM-free (UNIX Rule of Separation)." },
+        { name: "HTMLElement", message: "Pure core/logic modules must stay DOM-free (UNIX Rule of Separation)." },
+      ],
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["svelte", "svelte/*"], message: "Pure core/logic modules must stay Svelte-free." },
+            { group: ["#lib/*", "#modules/*", "#shell/*", "@/lib/*"], message: "Do not couple pure core/logic modules to UI/store modules." },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    ignores: [
+      ".svelte-kit/**",
+      "dist/**",
+      "node_modules/**",
+      "src-tauri/**",
+      "coverage/**",
+      "*.config.*",
+      "scripts/**",
+      "static/**",
+      "public/**",
+    ],
+  }
+);

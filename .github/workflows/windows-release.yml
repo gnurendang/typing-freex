@@ -1,0 +1,116 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Modular Microsoft Windows Release Pipeline (UNIX single-responsibility module).
+# Supports both reusable `workflow_call` (from release.yml) and standalone `workflow_dispatch`.
+# Builds strictly offline NSIS (LZMA + WebView2 offlineInstaller) and MSI installers.
+
+name: Windows Release
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref or commit SHA to build'
+        required: false
+        type: string
+        default: ''
+      version:
+        description: 'Expected SemVer version (validated against package.json)'
+        required: false
+        type: string
+        default: ''
+
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Git ref to build (defaults to current branch)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-release-${{ inputs.ref || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    name: Windows x86_64 (Offline NSIS & MSI)
+    runs-on: windows-2025
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Validate manifest version parity
+        shell: bash
+        run: |
+          bash scripts/sync-version.sh --check
+          PKG_VER="$(bash scripts/sync-version.sh --print)"
+          EXPECTED_VER="${{ inputs.version }}"
+          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
+            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
+            exit 1
+          fi
+          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+
+      - name: Configure deterministic reproducible build environment
+        shell: bash
+        run: bash scripts/ci/configure-build-env.sh x86_64-pc-windows-msvc --github-env
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          prefix-key: 'windows-x86_64'
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Tauri Windows offline bundles (NSIS & MSI)
+        shell: bash
+        run: pnpm tauri build --bundles nsis,msi -- --locked
+
+      - name: Collect Windows artifacts and build metadata
+        shell: bash
+        run: |
+          mkdir -p raw-artifacts
+          find src-tauri/target/release/bundle/nsis -type f -name "*-setup.exe" -exec cp -p {} raw-artifacts/ \;
+          find src-tauri/target/release/bundle/msi -type f -name "*.msi" -exec cp -p {} raw-artifacts/ \;
+
+          {
+            echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
+            echo "RUSTC_VERSION=$(rustc --version)"
+            echo "NODE_VERSION=$(node --version)"
+            echo "PNPM_VERSION=$(pnpm --version)"
+          } > raw-artifacts/BUILD_META-windows.env
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: raw-artifacts-windows-x86_64
+          path: raw-artifacts/
+          if-no-files-found: error
+          retention-days: 7

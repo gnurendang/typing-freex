@@ -1,0 +1,88 @@
+{
+  "ranks": {
+    "bronze": "Bronze",
+    "silver": "Silver",
+    "gold": "Gold",
+    "platinum": "Platinum",
+    "diamond": "Diamond",
+    "heroic": "Heroic",
+    "eliteHeroic": "Elite Heroic",
+    "master": "Master",
+    "eliteMaster": "Elite Master",
+    "grandmaster": "Grandmaster"
+  },
+  "units": {
+    "min": "min",
+    "hr": "hr"
+  },
+  "templates": {
+    "sprint_sessions": {
+      "title": "Sprint Specialist",
+      "desc": "Complete {target} Time 15s sprint tests at 80+ WPM"
+    },
+    "expert_high_speed": {
+      "title": "Expert High Velocity",
+      "desc": "Complete {target} competitive tests at 100+ WPM on Expert difficulty"
+    },
+    "master_high_speed": {
+      "title": "Master High Velocity",
+      "desc": "Complete {target} zero-mistake tests at 90+ WPM on Master difficulty"
+    },
+    "flawless_sessions": {
+      "title": "Flawless Precision",
+      "desc": "Complete {target} competitive tests with 100% accuracy"
+    },
+    "zero_backspace_volume": {
+      "title": "Zero-Correction Mastery",
+      "desc": "Complete {target} competitive tests with 0 backspaces and 98%+ accuracy"
+    },
+    "master_flawless_words": {
+      "title": "Master Flawless Lexicon",
+      "desc": "Type {target} cumulative words flawlessly on Master difficulty"
+    },
+    "marathon_sessions": {
+      "title": "Marathon Runner",
+      "desc": "Complete {target} competitive tests lasting 60 seconds or longer"
+    },
+    "expert_endurance": {
+      "title": "Expert Endurance",
+      "desc": "Complete {target} competitive tests lasting 60s+ on Expert difficulty"
+    },
+    "zen_time_spent": {
+      "title": "Zen Sanctuary",
+      "desc": "Spend {target} total active typing time in Zen mode"
+    },
+    "metronome_volume": {
+      "title": "Metronome Discipline",
+      "desc": "Complete {target} competitive tests with 92%+ consistency"
+    },
+    "expert_consistency": {
+      "title": "Expert Cadence",
+      "desc": "Complete {target} competitive tests with 88%+ consistency on Expert difficulty"
+    },
+    "master_consistency": {
+      "title": "Master Cadence",
+      "desc": "Complete {target} zero-mistake tests with 90%+ consistency on Master difficulty"
+    },
+    "punctuation_sessions": {
+      "title": "Punctuation Craft",
+      "desc": "Complete {target} Time or Words tests with Punctuation enabled"
+    },
+    "numbers_sessions": {
+      "title": "Numeric Craft",
+      "desc": "Complete {target} Time or Words tests with Numbers enabled"
+    },
+    "normal_sessions": {
+      "title": "Normal Standard",
+      "desc": "Complete {target} competitive tests on Normal difficulty"
+    },
+    "daily_streak_best": {
+      "title": "Daily Cadence Streak",
+      "desc": "Maintain a consecutive daily typing streak of {target} days"
+    },
+    "hardcore_streak": {
+      "title": "Hardcore Unbroken",
+      "desc": "Complete {target} consecutive Expert or Master tests without failing"
+    }
+  }
+}

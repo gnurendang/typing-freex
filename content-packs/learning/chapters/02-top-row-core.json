@@ -1,0 +1,220 @@
+{
+  "id": "ch02_top_row_core",
+  "order": 2,
+  "titleKey": "learning.chapters.ch02.title",
+  "descriptionKey": "learning.chapters.ch02.description",
+  "postureTipKey": "learning.chapters.ch02.postureTip",
+  "focusKeys": ["e", "i", "r", "u", "w", "o", "q", "p", "t", "y"],
+  "prerequisiteChapterId": "ch01_home_row",
+  "levels": [
+    {
+      "id": "ch02_lv01_ei_vowels",
+      "chapterId": "ch02_top_row_core",
+      "order": 1,
+      "archetype": "key_intro",
+      "titleKey": "learning.chapters.ch02.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch02.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch02.levels.lv01.tip",
+      "focusKeys": ["e", "i"],
+      "unlockedKeys": ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";", "e", "i"],
+      "prerequisiteLevelId": "ch01_lv07_home_row_exam",
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 18,
+        "starWpm": [18, 28, 38],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 28
+      },
+      "drills": {
+        "pattern": "top_row_reach",
+        "en": [
+          "ded kik ded kik feel like hide side life file slide glide ideal field shield diesel sailed"
+        ],
+        "id": [
+          "ded kik ded kik jika lidi sisi gigi asli hasil kelahi selagi jelajah dedikasi kasih sedih"
+        ]
+      }
+    },
+    {
+      "id": "ch02_lv02_ru_index",
+      "chapterId": "ch02_top_row_core",
+      "order": 2,
+      "archetype": "key_intro",
+      "titleKey": "learning.chapters.ch02.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch02.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch02.levels.lv02.tip",
+      "focusKeys": ["r", "u"],
+      "unlockedKeys": ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";", "e", "i", "r", "u"],
+      "prerequisiteLevelId": "ch02_lv01_ei_vowels",
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 20,
+        "starWpm": [20, 30, 42],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 30
+      },
+      "drills": {
+        "pattern": "top_row_reach",
+        "en": [
+          "frf juj frf juj user sure rule full rush rail fair girl fire guard figure regular gradual"
+        ],
+        "id": [
+          "frf juj frf juj guru juri lurus luar hari diri huruf ukur jalur sukur ragu segar kuliah"
+        ]
+      }
+    },
+    {
+      "id": "ch02_lv03_wo_ring",
+      "chapterId": "ch02_top_row_core",
+      "order": 3,
+      "archetype": "key_intro",
+      "titleKey": "learning.chapters.ch02.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch02.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch02.levels.lv03.tip",
+      "focusKeys": ["w", "o"],
+      "unlockedKeys": ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";", "e", "i", "r", "u", "w", "o"],
+      "prerequisiteLevelId": "ch02_lv02_ru_index",
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 20,
+        "starWpm": [20, 32, 44],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 30
+      },
+      "drills": {
+        "pattern": "top_row_reach",
+        "en": [
+          "sws lol sws lol word work slow flow glow wood gold wish loud shoulder hollow world follow"
+        ],
+        "id": [
+          "sws lol sws lol awal awak olah sosok koki roda sore warga wajar filosofi jadwal kosa olahraga"
+        ]
+      }
+    },
+    {
+      "id": "ch02_lv04_qpty_outer_center",
+      "chapterId": "ch02_top_row_core",
+      "order": 4,
+      "archetype": "key_intro",
+      "titleKey": "learning.chapters.ch02.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch02.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch02.levels.lv04.tip",
+      "focusKeys": ["q", "p", "t", "y"],
+      "unlockedKeys": [
+        "a", "s", "d", "f", "g", "h", "j", "k", "l", ";",
+        "q", "w", "e", "r", "t", "y", "u", "i", "o", "p"
+      ],
+      "prerequisiteLevelId": "ch02_lv03_wo_ring",
+      "criteria": {
+        "minAccuracy": 93,
+        "minWpm": 22,
+        "starWpm": [22, 32, 44],
+        "starAccuracy": [93, 96, 99],
+        "targetWordCount": 32
+      },
+      "drills": {
+        "pattern": "top_row_reach",
+        "en": [
+          "aqa ;p; ftf jyj type play quit post quiet power pilot today style equity quality pretty"
+        ],
+        "id": [
+          "aqa ;p; ftf jyj tepat jauh rapat kata raya gaya kaya pulau pihak syarat kualitas properti"
+        ]
+      }
+    },
+    {
+      "id": "ch02_lv05_top_home_words",
+      "chapterId": "ch02_top_row_core",
+      "order": 5,
+      "archetype": "word_drill",
+      "titleKey": "learning.chapters.ch02.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch02.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch02.levels.lv05.tip",
+      "focusKeys": ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+      "unlockedKeys": [
+        "a", "s", "d", "f", "g", "h", "j", "k", "l", ";",
+        "q", "w", "e", "r", "t", "y", "u", "i", "o", "p"
+      ],
+      "prerequisiteLevelId": "ch02_lv04_qpty_outer_center",
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 24,
+        "starWpm": [24, 34, 46],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 34
+      },
+      "drills": {
+        "pattern": "filtered_words",
+        "en": [
+          "write good reports daily; quiet people keep steady work; try higher quality typewriters today"
+        ],
+        "id": [
+          "para pekerja terus giat; setiap hari selalu rapi; tulis kata tepat waktu pagi hari"
+        ]
+      }
+    },
+    {
+      "id": "ch02_lv06_top_sentence_flow",
+      "chapterId": "ch02_top_row_core",
+      "order": 6,
+      "archetype": "sentence_flow",
+      "titleKey": "learning.chapters.ch02.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch02.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch02.levels.lv06.tip",
+      "focusKeys": ["e", "r", "t", "u", "i", "o", "p"],
+      "unlockedKeys": [
+        "a", "s", "d", "f", "g", "h", "j", "k", "l", ";",
+        "q", "w", "e", "r", "t", "y", "u", "i", "o", "p"
+      ],
+      "prerequisiteLevelId": "ch02_lv05_top_home_words",
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 25,
+        "starWpm": [25, 36, 48],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 36
+      },
+      "drills": {
+        "pattern": "sentence_flow",
+        "en": [
+          "steady players look ahead; your quiet efforts help raise real speed; keep light wrists while your digits glide upward"
+        ],
+        "id": [
+          "setiap usaha teliti pasti lahir laju teratur; jaga posisi jari tetap dekat garis jalur supaya gerak selalu kuat"
+        ]
+      }
+    },
+    {
+      "id": "ch02_lv07_top_row_exam",
+      "chapterId": "ch02_top_row_core",
+      "order": 7,
+      "archetype": "chapter_exam",
+      "titleKey": "learning.chapters.ch02.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch02.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch02.levels.lv07.tip",
+      "focusKeys": ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+      "unlockedKeys": [
+        "a", "s", "d", "f", "g", "h", "j", "k", "l", ";",
+        "q", "w", "e", "r", "t", "y", "u", "i", "o", "p"
+      ],
+      "prerequisiteLevelId": "ch02_lv06_top_sentence_flow",
+      "criteria": {
+        "minAccuracy": 95,
+        "minWpm": 26,
+        "starWpm": [26, 38, 52],
+        "starAccuracy": [95, 97, 99],
+        "targetWordCount": 40
+      },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": [
+          "true quality requires quiet effort; pilots prepare flight routes while reporters draft early stories; keep your posture tall as you type all rows"
+        ],
+        "id": [
+          "kualitas kerja lahir dari tekad teratur; para petugas tulis daftar rapi tepat waktu; jaga garis jari supaya tetap halus serta akurat"
+        ]
+      }
+    }
+  ]
+}
+

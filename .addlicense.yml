@@ -1,0 +1,76 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# Canonical ignore patterns for google/addlicense.
+# Keep synchronized with package.json (license:check / license:add) and
+# CI workflows (.github/workflows/license-check.yml & quality-gate.yml).
+# Note: `.svelte` component files are skipped by google/addlicense@v1.2.0 and
+# are verified/updated automatically by scripts/license-svelte.mjs.
+
+header_file: license-header.txt
+license_spdx: AGPL-3.0-only
+tool_version: v1.2.0
+
+ignore:
+  # Build outputs and package dependencies
+  - "**/node_modules/**"
+  - "**/dist/**"
+  - "**/target/**"
+  - "**/.svelte-kit/**"
+  - "**/build/**"
+  - "**/coverage/**"
+
+  # Data, lockfiles, and documentation (no code license headers)
+  - "**/*.json"
+  - "**/*.jsonc"
+  - "**/*.json5"
+  - "**/*.md"
+  - "**/*.txt"
+  - "**/*.lock"
+  - "**/*.lockb"
+  - "**/pnpm-lock.yaml"
+
+  # Binary and media assets
+  - "**/*.png"
+  - "**/*.ico"
+  - "**/*.icns"
+  - "**/*.svg"
+  - "**/*.webp"
+  - "**/*.woff"
+  - "**/*.woff2"
+  - "**/*.ttf"
+  - "**/*.otf"
+  - "**/*.wav"
+
+  # Tooling metadata and non-source directories
+  - ".git/**"
+  - ".codegraph/**"
+  - ".agents/**"
+  - ".agent/**"
+  - "content-packs/**"
+  - "docs/**"
+  - "flatpak/*.xml"
+  - "flatpak/*.desktop"
+
+  # Dotfiles and plain-text config files
+  - ".node-version"
+  - ".gitignore"
+  - ".gitattributes"
+  - ".editorconfig"
+  - ".prettierrc"
+  - ".prettierignore"
+  - ".eslintrc*"
+  - "rust-toolchain.toml"

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.typing_freex.app</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <name>Typing FreeX</name>
+  <summary>Strictly offline, zero-latency desktop typing test engine</summary>
+  <description>
+    <p>
+      Typing FreeX is a modern, high-performance, strictly offline desktop typing
+      application built with Tauri v2, Rust, and Svelte 5. It runs completely locally
+      with zero telemetry and zero external network dependencies.
+    </p>
+    <ul>
+      <li>Multi-mode typing practice: Time, Words, Quote, Tech, Code, Zen, Learning, and Custom Text</li>
+      <li>Sub-millisecond caret rendering, native Rust CPAL typing sound engine, and visual Hand Guide</li>
+      <li>Per-profile SQLite databases with deterministic backup and restore</li>
+      <li>Full English and Bahasa Indonesia localization</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">com.typing_freex.app.desktop</launchable>
+  <provides>
+    <binary>typing_freex</binary>
+  </provides>
+  <categories>
+    <category>Education</category>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="0.1.0" date="2026-09-30">
+      <description>
+        <p>Initial release of Typing FreeX offline desktop typing engine.</p>
+      </description>
+    </release>
+  </releases>
+</component>

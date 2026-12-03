@@ -1,0 +1,74 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Manual CI workflow for Codeberg / Forgejo Actions (workflow_dispatch ONLY).
+# Delegates all validation logic to the reusable `.forgejo/workflows/quality-gate.yml` module.
+
+name: CI Quality Gate (Codeberg)
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for running CI on Codeberg'
+        required: false
+        type: string
+        default: 'Manual Codeberg CI run'
+      gnu_linux_runner:
+        description: 'Self-hosted GNU/Linux runner label'
+        required: false
+        type: string
+        default: 'self-hosted'
+      run_windows:
+        description: 'Also run quality gate on self-hosted Windows runner'
+        required: false
+        type: boolean
+        default: false
+      windows_runner:
+        description: 'Self-hosted Windows runner label'
+        required: false
+        type: string
+        default: 'windows-x86_64'
+      run_macos:
+        description: 'Also run quality gate on self-hosted macOS runner'
+        required: false
+        type: boolean
+        default: false
+      macos_runner:
+        description: 'Self-hosted macOS runner label'
+        required: false
+        type: string
+        default: 'macos-arm64'
+      run_license_check:
+        description: 'Verify AGPL-3.0 license headers via google/addlicense'
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: codeberg-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate-gnu-linux:
+    name: GNU/Linux Quality Gate
+    uses: ./.forgejo/workflows/quality-gate.yml
+    with:
+      runner: ${{ inputs.gnu_linux_runner }}
+      run_license_check: ${{ inputs.run_license_check == true || inputs.run_license_check == 'true' }}
+
+  quality-gate-windows:
+    name: Windows Quality Gate
+    if: ${{ inputs.run_windows == true || inputs.run_windows == 'true' }}
+    uses: ./.forgejo/workflows/quality-gate.yml
+    with:
+      runner: ${{ inputs.windows_runner }}
+      run_license_check: false
+
+  quality-gate-macos:
+    name: macOS Quality Gate
+    if: ${{ inputs.run_macos == true || inputs.run_macos == 'true' }}
+    uses: ./.forgejo/workflows/quality-gate.yml
+    with:
+      runner: ${{ inputs.macos_runner }}
+      run_license_check: false

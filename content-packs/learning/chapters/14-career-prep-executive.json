@@ -1,0 +1,196 @@
+{
+  "id": "ch14_career_prep_executive",
+  "order": 14,
+  "titleKey": "learning.chapters.ch14.title",
+  "descriptionKey": "learning.chapters.ch14.description",
+  "postureTipKey": "learning.chapters.ch14.postureTip",
+  "focusKeys": ["ShiftLeft", "ShiftRight", ",", ".", ":", ";", "\"", "(", ")"],
+  "prerequisiteChapterId": "ch13_tech_readiness_digital",
+  "levels": [
+    {
+      "id": "ch14_lv01_professional_email_etiquette",
+      "chapterId": "ch14_career_prep_executive",
+      "order": 1,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch14.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch14.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch14.levels.lv01.tip",
+      "focusKeys": [":", ",", ".", "-", "D", "R"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9",":",",",".","-","'"],
+      "prerequisiteLevelId": "ch13_lv08_tech_readiness_exam",
+      "criteria": { "minAccuracy": 95, "minWpm": 48, "starWpm": [48, 65, 84], "starAccuracy": [95, 97, 99], "targetWordCount": 46 },
+      "drills": {
+        "pattern": "career_email",
+        "en": [
+          "Subject: Q4 Launch Readiness. Dear Team, thank you for completing the final design review ahead of Friday's milestone. Please confirm your release sign-off by 16:00 tomorrow."
+        ],
+        "id": [
+          "Subjek: Kesiapan Rilis Q4. Rekan-rekan Tim, terima kasih telah menuntaskan tinjauan desain akhir sebelum tenggat hari Jumat. Mohon konfirmasi persetujuan rilis paling lambat pukul 16:00 besok."
+        ]
+      }
+    },
+    {
+      "id": "ch14_lv02_meeting_minutes_agendas",
+      "chapterId": "ch14_career_prep_executive",
+      "order": 2,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch14.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch14.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch14.levels.lv02.tip",
+      "focusKeys": [":", ";", "(", ")", "-"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9",":",";","(",")","-",".",","],
+      "prerequisiteLevelId": "ch14_lv01_professional_email_etiquette",
+      "criteria": { "minAccuracy": 95, "minWpm": 48, "starWpm": [48, 66, 86], "starAccuracy": [95, 97, 99], "targetWordCount": 48 },
+      "drills": {
+        "pattern": "career_minutes",
+        "en": [
+          "Sprint Sync Notes (09:30): Action Item #1 — finalize API docs (Owner: Maya); Action Item #2 — benchmark database queries (Owner: Arif). Next check-in scheduled for Wednesday."
+        ],
+        "id": [
+          "Catatan Rapat Sprint (09:30): Tugas #1 — rampungkan dokumentasi API (PIC: Maya); Tugas #2 — uji kecepatan kueri basis data (PIC: Arif). Pertemuan berikut dijadwalkan hari Rabu."
+        ]
+      }
+    },
+    {
+      "id": "ch14_lv03_project_proposals_kpis",
+      "chapterId": "ch14_career_prep_executive",
+      "order": 3,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch14.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch14.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch14.levels.lv03.tip",
+      "focusKeys": ["%", "$", "-", "."],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","%","$","-",",",".",":","(",")"],
+      "prerequisiteLevelId": "ch14_lv02_meeting_minutes_agendas",
+      "criteria": { "minAccuracy": 95, "minWpm": 50, "starWpm": [50, 68, 88], "starAccuracy": [95, 97, 99], "targetWordCount": 50 },
+      "drills": {
+        "pattern": "career_kpi",
+        "en": [
+          "Proposal OKR-2026: Increase learner completion rate from 72% to 90%, cut onboarding friction by 35%, and keep desktop memory footprint below 120 MB across all supported platforms."
+        ],
+        "id": [
+          "Proposal OKR-2026: Tingkatkan rasio ketuntasan pelajar dari 72% menjadi 90%, pangkas hambatan awal sebesar 35%, dan jaga penggunaan memori desktop di bawah 120 MB pada semua platform."
+        ]
+      }
+    },
+    {
+      "id": "ch14_lv04_customer_support_empathy",
+      "chapterId": "ch14_career_prep_executive",
+      "order": 4,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch14.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch14.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch14.levels.lv04.tip",
+      "focusKeys": ["'", "!", ",", "."],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","'","!",",",".",":","-"],
+      "prerequisiteLevelId": "ch14_lv03_project_proposals_kpis",
+      "criteria": { "minAccuracy": 96, "minWpm": 50, "starWpm": [50, 68, 88], "starAccuracy": [96, 98, 99], "targetWordCount": 48 },
+      "drills": {
+        "pattern": "career_support",
+        "en": [
+          "Thank you for reaching out! We've verified your profile export and restored your missing settings. Please let us know if everything works smoothly on your end now."
+        ],
+        "id": [
+          "Terima kasih telah menghubungi kami! Kami sudah memverifikasi ekspor profil Anda dan memulihkan pengaturan yang sempat hilang. Kabari kami jika semuanya sudah berjalan lancar."
+        ]
+      }
+    },
+    {
+      "id": "ch14_lv05_legal_compliance_clauses",
+      "chapterId": "ch14_career_prep_executive",
+      "order": 5,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch14.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch14.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch14.levels.lv05.tip",
+      "focusKeys": ["(", ")", "\"", "-", ";"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","(",")","\"","-",";",",","."],
+      "prerequisiteLevelId": "ch14_lv04_customer_support_empathy",
+      "criteria": { "minAccuracy": 96, "minWpm": 48, "starWpm": [48, 66, 86], "starAccuracy": [96, 98, 99], "targetWordCount": 50 },
+      "drills": {
+        "pattern": "career_legal",
+        "en": [
+          "Pursuant to Section 4(b) of the AGPL-3.0-only License, \"Corresponding Source\" includes all build scripts and interface definitions required to compile, install, and verify the software offline."
+        ],
+        "id": [
+          "Berdasarkan Pasal 4(b) Lisensi AGPL-3.0-only, istilah \"Kode Sumber Terkait\" mencakup seluruh skrip kompilasi dan definisi antarmuka yang diperlukan untuk membangun serta memverifikasi perangkat lunak secara luring."
+        ]
+      }
+    },
+    {
+      "id": "ch14_lv06_scientific_medical_abstracts",
+      "chapterId": "ch14_career_prep_executive",
+      "order": 6,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch14.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch14.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch14.levels.lv06.tip",
+      "focusKeys": ["(", ")", "-", "%", "."],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","(",")","-","%",",","."],
+      "prerequisiteLevelId": "ch14_lv05_legal_compliance_clauses",
+      "criteria": { "minAccuracy": 96, "minWpm": 48, "starWpm": [48, 66, 86], "starAccuracy": [96, 98, 99], "targetWordCount": 50 },
+      "drills": {
+        "pattern": "career_science",
+        "en": [
+          "Controlled ergonomic trials (n = 240) showed that neutral wrist alignment and sub-10ms tactile feedback reduced repetitive strain indicators by 41.2% while improving net accuracy."
+        ],
+        "id": [
+          "Uji ergonomi terkendali (n = 240) membuktikan bahwa posisi pergelangan netral dan umpan balik taktil di bawah 10 ms menurunkan gejala kelelahan otot sebesar 41,2% sekaligus menaikkan akurasi."
+        ]
+      }
+    },
+    {
+      "id": "ch14_lv07_executive_briefing_flow",
+      "chapterId": "ch14_career_prep_executive",
+      "order": 7,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch14.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch14.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch14.levels.lv07.tip",
+      "focusKeys": ["\"", "?", "!", ":", ","],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","\"","?","!",":",",",".","-","'"],
+      "prerequisiteLevelId": "ch14_lv06_scientific_medical_abstracts",
+      "criteria": { "minAccuracy": 96, "minWpm": 52, "starWpm": [52, 70, 90], "starAccuracy": [96, 98, 99], "targetWordCount": 54 },
+      "drills": {
+        "pattern": "career_briefing",
+        "en": [
+          "\"Why does execution clarity matter?\" asked our director. Because clear writing turns complex engineering work into shared confidence — concise, measurable, and ready for action!"
+        ],
+        "id": [
+          "\"Mengapa kejelasan eksekusi sangat menentukan?\" tanya direktur kami. Karena tulisan yang jernih mengubah pekerjaan rekayasa yang rumit menjadi keyakinan bersama — ringkas, terukur, dan siap dijalankan!"
+        ]
+      }
+    },
+    {
+      "id": "ch14_lv08_career_prep_exam",
+      "chapterId": "ch14_career_prep_executive",
+      "order": 8,
+      "archetype": "chapter_exam",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch14.levels.lv08.title",
+      "objectiveKey": "learning.chapters.ch14.levels.lv08.objective",
+      "tipKey": "learning.chapters.ch14.levels.lv08.tip",
+      "focusKeys": [":", ";", "\"", "(", ")", "%"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9",":",";","\"","(",")","%",",",".","-","'","!","?"],
+      "prerequisiteLevelId": "ch14_lv07_executive_briefing_flow",
+      "criteria": { "minAccuracy": 96, "minWpm": 54, "starWpm": [54, 72, 92], "starAccuracy": [96, 98, 99], "targetWordCount": 60 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": [
+          "Executive Summary (Memo #2026-14): Productivity gains reached 28.5% across four departments; turnaround times improved by 42%; and client satisfaction hit 98.7%. Thank you all for maintaining high craft, transparent reporting, and reliable delivery!"
+        ],
+        "id": [
+          "Ringkasan Eksekutif (Memo #2026-14): Peningkatan produktivitas mencapai 28,5% di empat divisi; waktu penyelesaian membaik 42%; serta kepuasan klien menyentuh 98,7%. Terima kasih telah menjaga mutu kerja, pelaporan transparan, dan ketepatan pengiriman!"
+        ]
+      }
+    }
+  ]
+}
+

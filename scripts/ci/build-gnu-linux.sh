@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# Shared GNU/Linux Tauri v2 release packager (UNIX single-responsibility module).
+# Builds specified bundles (e.g. appimage,deb), collects artifacts, generates
+# SBOM-rust.txt, and writes BUILD_META-gnu-linux.env.
+#
+# Usage:
+#   scripts/ci/build-gnu-linux.sh <bundles> <output_dir>
+
+set -euo pipefail
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  echo "Usage: $0 <bundles> <output_dir>"
+  exit 0
+fi
+
+if [[ $# -ne 2 ]]; then
+  echo "Usage: $0 <bundles> <output_dir>" >&2
+  exit 1
+fi
+
+BUNDLES="$1"
+OUTPUT_DIR="$2"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+cd "$ROOT_DIR"
+
+pnpm tauri build --bundles "$BUNDLES" -- --locked
+
+mkdir -p "$OUTPUT_DIR"
+
+if [[ -d src-tauri/target/release/bundle/appimage ]]; then
+  find src-tauri/target/release/bundle/appimage -type f -name "*.AppImage" -exec cp -p {} "${OUTPUT_DIR}/" \;
+fi
+
+if [[ -d src-tauri/target/release/bundle/deb ]]; then
+  find src-tauri/target/release/bundle/deb -type f -name "*.deb" -exec cp -p {} "${OUTPUT_DIR}/" \;
+fi
+
+cargo tree --manifest-path src-tauri/Cargo.toml --locked --prefix none > "${OUTPUT_DIR}/SBOM-rust.txt"
+
+{
+  echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-unknown}"
+  echo "RUSTC_VERSION=$(rustc --version)"
+  echo "NODE_VERSION=$(node --version)"
+  echo "PNPM_VERSION=$(pnpm --version)"
+} > "${OUTPUT_DIR}/BUILD_META-gnu-linux.env"

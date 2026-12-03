@@ -1,0 +1,156 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Reusable Quality Gate workflow for Codeberg / Forgejo Actions (UNIX module).
+# Invoked via `workflow_call` by `.forgejo/workflows/ci.yml` and `release.yml`.
+
+name: Quality Gate (Codeberg)
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref (branch, tag, or commit SHA) to checkout'
+        required: false
+        type: string
+        default: ''
+      runner:
+        description: 'Forgejo Actions runner label'
+        required: false
+        type: string
+        default: 'self-hosted'
+      run_license_check:
+        description: 'Enforce AGPL-3.0 license header validation via google/addlicense'
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  validate:
+    name: Quality Gate (${{ inputs.runner }})
+    runs-on: ${{ inputs.runner }}
+    env:
+      CARGO_TERM_COLOR: always
+
+    steps:
+      - name: Checkout repository
+        uses: https://data.forgejo.org/actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Fail on foreign lockfiles (PNPM only)
+        shell: bash
+        run: |
+          if [ -f "package-lock.json" ] || [ -f "yarn.lock" ]; then
+            echo "::error::Foreign lockfile found! Typing FreeX strictly requires PNPM."
+            exit 1
+          fi
+
+      - name: Verify shell script syntax (scripts/ci/*.sh & sync-version.sh)
+        if: ${{ runner.os == 'Linux' }}
+        shell: bash
+        run: |
+          bash -n scripts/sync-version.sh
+          for f in scripts/ci/*.sh; do
+            bash -n "$f"
+          done
+
+      - name: Verify version consistency across manifests
+        shell: bash
+        run: bash scripts/sync-version.sh --check
+
+      - name: Setup Go (for google/addlicense if missing)
+        if: ${{ inputs.run_license_check != false && inputs.run_license_check != 'false' && runner.os == 'Linux' }}
+        uses: https://data.forgejo.org/actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - name: Ensure google/addlicense is installed
+        if: ${{ inputs.run_license_check != false && inputs.run_license_check != 'false' && runner.os == 'Linux' }}
+        shell: bash
+        run: |
+          if ! command -v addlicense >/dev/null 2>&1; then
+            go install github.com/google/addlicense@v1.2.0
+            echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Install pnpm
+        uses: https://github.com/pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: https://data.forgejo.org/actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Resolve pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "dir=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store (optional)
+        uses: https://data.forgejo.org/actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ steps.pnpm-store.outputs.dir }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      - name: Verify AGPL-3.0 license headers
+        if: ${{ inputs.run_license_check != false && inputs.run_license_check != 'false' && runner.os == 'Linux' }}
+        shell: bash
+        run: bash scripts/ci/check-license.sh --check
+
+      - name: Setup Rust toolchain
+        uses: https://github.com/dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache Cargo artifacts (optional)
+        uses: https://github.com/Swatinem/rust-cache@v2
+        continue-on-error: true
+        with:
+          workspaces: './src-tauri -> target'
+          prefix-key: 'forgejo-quality-gate-${{ runner.os }}'
+
+      - name: Verify/install GNU/Linux system dependencies (Tauri v2 + CPAL)
+        if: ${{ runner.os == 'Linux' }}
+        shell: bash
+        run: bash scripts/ci/install-gnu-linux-deps.sh
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Frontend linting
+        shell: bash
+        run: pnpm lint
+
+      - name: TypeScript and Svelte type checking
+        shell: bash
+        run: pnpm typecheck
+
+      - name: i18n parity check
+        shell: bash
+        run: pnpm run check:i18n
+
+      - name: Frontend unit tests
+        shell: bash
+        run: pnpm test
+
+      - name: Rust check, Clippy, and unit tests
+        working-directory: ./src-tauri
+        shell: bash
+        run: |
+          cargo check --locked
+          cargo clippy --locked -- -D warnings
+          cargo test --locked
+
+      - name: Frontend production build
+        shell: bash
+        run: pnpm build
+
+      - name: Bundle budget enforcement
+        shell: bash
+        run: pnpm run check:budget

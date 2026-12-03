@@ -1,0 +1,912 @@
+{
+  "learning": {
+    "curriculum": {
+      "title": "Akademi Belajar",
+      "subtitle": "Kurikulum mengetik sepuluh jari 16 bab dengan telemetri biomekanika langsung"
+    },
+    "header": {
+      "modeLabel": "Belajar",
+      "backToCurriculum": "Kurikulum",
+      "backToModes": "Mode",
+      "navAriaLabel": "Bagian pembelajaran",
+      "mobileNavAriaLabel": "Navigasi seluler Akademi Belajar",
+      "starsAriaLabel": "{earned} dari {max} bintang diraih",
+      "freeExploreBadge": "Eksplorasi Bebas",
+      "freeExploreAria": "Eksplorasi Bebas aktif: progres bintang tidak disimpan",
+      "languageSelectAria": "Pilih bahasa kurikulum"
+    },
+    "tabs": {
+      "curriculum": "Kurikulum",
+      "mastery": "TypingMeter",
+      "certificates": "Sertifikat",
+      "settings": "Pengaturan"
+    },
+    "sidebar": {
+      "freeExploreLabel": "Eksplorasi Bebas",
+      "freeExploreHint": "Latihan bebas tanpa menyimpan bintang",
+      "chapterListAria": "Daftar bab kurikulum",
+      "chapterPrefix": "Bab {order}",
+      "levelProgress": "{completed}/{total} pelajaran",
+      "stageAndStarProgress": "{completedLevels}/{totalLevels} pelajaran · {completedStages}/{totalStages} layar",
+      "lessonsCountOnly": "{total} pelajaran"
+    },
+    "chapterDetail": {
+      "postureLabel": "Postur & Teknik",
+      "focusKeysLabel": "Tombol Fokus",
+      "continueLesson": "Lanjutkan Latihan",
+      "exploreChapter": "Latih Pelajaran Pertama",
+      "chapterLanguageLabel": "Bahasa Bab",
+      "languageMenuScopeHybrid": "Berlaku untuk {langCount} pelajaran bahasa · {universalCount} pelajaran tombol tetap universal",
+      "languageMenuScopeAll": "Berlaku untuk seluruh {total} pelajaran bahasa di bab ini",
+      "universalChapterBadge": "Mekanik Universal",
+      "levelsSectionTitle": "Pelajaran Bab ({count})",
+      "levelsListAria": "Daftar pelajaran bab"
+    },
+    "archetypes": {
+      "key_intro": "Pengenalan Tombol",
+      "word_drill": "Latihan Kata",
+      "sentence_flow": "Alur Kalimat",
+      "weak_spot_clinic": "Klinik Adaptif",
+      "chapter_exam": "Ujian Bab"
+    },
+    "levelCard": {
+      "starsAria": "{stars} dari 3 bintang",
+      "starsSyncAria": "{earned} dari {max} bintang tahap diraih",
+      "targetLabel": "Lulus: {wpm} {unit} · {acc}%",
+      "freeGoalLabel": "Target: {wpm} {unit} · {acc}%",
+      "bestLabel": "Terbaik: {wpm} {unit} · {acc}%",
+      "practiceAgain": "Latih Lagi",
+      "freePractice": "Latih",
+      "start": "Mulai",
+      "locked": "Terkunci",
+      "recommendedBadge": "Disarankan",
+      "universalBadge": "Tombol Universal",
+      "levelLanguageAria": "Pilih bahasa untuk pelajaran ini",
+      "languageMenuScopeHybrid": "{langCount} tahap kata/kalimat · {universalCount} latihan tombol tetap universal",
+      "languageMenuScopeAll": "Berlaku untuk seluruh {total} tahap kata & kalimat",
+      "clearedOtherLangBadge": "Lulus {count} bahasa",
+      "clearedOtherLangAria": "Seluruh tahap selesai di {count} opsi bahasa; pelajaran berikutnya tetap terbuka"
+    },
+    "mastery": {
+      "matrixTitle": "Matriks Penguasaan Tombol",
+      "matrixSubtitle": "Papan diagnostik interaktif 60 tombol — ganti lensa atau klik tombol untuk panduan kurikulum",
+      "tiers": {
+        "mastered": "Dikuasai",
+        "learning": "Berkembang",
+        "weak": "Perlu Latihan",
+        "untested": "Belum Diuji"
+      }
+    },
+    "typingMeter": {
+      "overviewAria": "Ringkasan biomekanika TypingMeter",
+      "kpi": {
+        "masteredKeys": "Tombol Terkuasai",
+        "testedSubtext": "{tested} dari {total} teruji",
+        "avgReaction": "Rata-rata Latensi",
+        "weightedAccuracy": "Akurasi Keseluruhan",
+        "attemptsSubtext": "{count} ketukan terekam",
+        "handBalance": "Simetri Tangan"
+      },
+      "noDataHint": "Selesaikan pelajaran untuk merekam data",
+      "distributionTitle": "Ikhtisar Penguasaan Tombol",
+      "distributionSubtitle": "Sebaran penguasaan di {total} tombol yang dilacak",
+      "coverageBadge": "{pct}% Dikuasai",
+      "handDominance": {
+        "balanced": "Irama Kiri/Kanan seimbang",
+        "left_faster": "Tangan kiri lebih cepat",
+        "right_faster": "Tangan kanan lebih cepat",
+        "insufficient_data": "Butuh ≥5 ketukan tiap tangan"
+      },
+      "fingersTitle": "Performa Jari",
+      "fingersSubtitle": "Skor penguasaan dan waktu reaksi per jari",
+      "clickToFilterHint": "Klik untuk menyaring",
+      "fingerColumnAria": "{finger}: skor penguasaan {score}",
+      "leftHandSummary": "Rata-rata Tangan Kiri",
+      "rightHandSummary": "Rata-rata Tangan Kanan",
+      "fingerShort": {
+        "l_pinky": "Kr. Klgk",
+        "l_ring": "Kr. Mns",
+        "l_middle": "Kr. Tgh",
+        "l_index": "Kr. Tlj",
+        "thumbs": "Ibu Jari",
+        "r_index": "Kn. Tlj",
+        "r_middle": "Kn. Tgh",
+        "r_ring": "Kn. Mns",
+        "r_pinky": "Kn. Klgk"
+      },
+      "fingerFull": {
+        "l_pinky": "Kelingking Kiri",
+        "l_ring": "Jari Manis Kiri",
+        "l_middle": "Jari Tengah Kiri",
+        "l_index": "Telunjuk Kiri",
+        "thumbs": "Ibu Jari (Spasi)",
+        "r_index": "Telunjuk Kanan",
+        "r_middle": "Jari Tengah Kanan",
+        "r_ring": "Jari Manis Kanan",
+        "r_pinky": "Kelingking Kanan"
+      },
+      "rowZonesTitle": "Cakupan Baris",
+      "rowZonesSubtitle": "Rincian penguasaan per baris keyboard",
+      "rowCoverage": "{mastered}/{total} dikuasai",
+      "rowAccuracyLabel": "Akurasi",
+      "rowZones": {
+        "home": "Baris Tengah (Home)",
+        "top": "Baris Atas",
+        "bottom": "Baris Bawah",
+        "number": "Angka & Simbol"
+      },
+      "lensGroupAria": "Pilihan lensa peta diagnostik",
+      "lenses": {
+        "mastery": "Penguasaan",
+        "error_rate": "Tingkat Salah",
+        "latency": "Latensi"
+      },
+      "legends": {
+        "masteryGood": "82–100 Mahir",
+        "masteryWarn": "58–81 Meningkat",
+        "masteryBad": "<58 Lemah",
+        "errorGood": "<5% Salah",
+        "errorWarn": "5–15% Salah",
+        "errorBad": ">15% Salah",
+        "latencyGood": "≤180ms Cepat",
+        "latencyWarn": "181–320ms Stabil",
+        "latencyBad": ">320ms Lambat"
+      },
+      "activeFingerFilter": "Jari: {finger}",
+      "activeRowFilter": "Zona: {row}",
+      "clearFilter": "Hapus Filter",
+      "inspector": {
+        "masteryScore": "Skor",
+        "latency": "Reaksi"
+      },
+      "practiceLesson": "Latih: {lesson}",
+      "viewInChapter": "Lihat Bab {chapter}"
+    },
+    "arena": {
+      "wpmLabel": "WPM",
+      "accuracyLabel": "Akurasi",
+      "wordsLabel": "Kata",
+      "targetShort": "Min {value}",
+      "focusAreaAria": "Area latihan mengetik, klik untuk fokus",
+      "hiddenInputAria": "Input latihan mengetik",
+      "capsLockOn": "Caps Lock sedang aktif",
+      "clickToFocus": "Klik di sini untuk melanjutkan mengetik",
+      "toggleHands": "Panduan Jari",
+      "toggleKeyboard": "Peta Tombol",
+      "toggleSound": "Suara",
+      "openSettings": "Pengaturan",
+      "restartShortcut": "Ulangi (Tab)",
+      "keyboardDeckAria": "Keyboard interaktif dan panduan posisi jari",
+      "keyboardHiddenHint": "Keyboard di layar sedang disembunyikan — klik Peta Tombol di atas untuk menampilkannya lagi.",
+      "coachToggle": {
+        "groupAria": "Mode tampilan panduan mengetik visual",
+        "both": "Tombol + Jari",
+        "keymap": "Tombol",
+        "hands": "Jari",
+        "off": "Nonaktif",
+        "customizeAria": "Sesuaikan keyboard dan panduan jari"
+      },
+      "quickSettings": {
+        "closeAria": "Tutup pengaturan keyboard",
+        "coachDisplayLabel": "Mode Panduan Visual",
+        "handStyleLabel": "Gaya Blueprint Tangan",
+        "styleRobot": "ORCA Mekanik",
+        "styleCyber": "X-Ray Anatomi",
+        "styleMinimal": "Wireframe",
+        "handsSideLabel": "Tangan Aktif",
+        "handsBoth": "Kedua Tangan",
+        "handsLeft": "Kiri Saja",
+        "handsRight": "Kanan Saja",
+        "tipGlowLabel": "Glow Ujung Jari Target",
+        "fingerLabelsLabel": "Label Pangkal Jari",
+        "geometryLabel": "Geometri Keyboard",
+        "scopeLabel": "Cakupan Tombol",
+        "scopeFull": "Penuh",
+        "scopeNumrow": "Huruf + Angka",
+        "scopeMinimal": "Huruf Saja",
+        "keymapScaleLabel": "Skala Keymap",
+        "handScaleLabel": "Skala Panduan Jari",
+        "unifiedScaleLabel": "Skala Keyboard & Tangan",
+        "openFullSettings": "Semua Pengaturan Belajar"
+      },
+      "shortcuts": {
+        "press": "Tekan",
+        "restart": "untuk ulangi tahap",
+        "continue": "untuk konfirmasi / lanjut",
+        "exitCurriculum": "ke kurikulum"
+      }
+    },
+    "result": {
+      "passedTitle": "Pelajaran Lulus",
+      "retryTitle": "Perlu Latihan Lagi",
+      "freeExploreTitle": "Latihan Bebas Selesai",
+      "freeExploreNotice": "Mode Eksplorasi Bebas aktif — progres bintang dan sertifikat tidak disimpan.",
+      "nextStarHint": "Target bintang berikutnya: {wpm} {unit} dan akurasi {acc}%",
+      "starTierTarget": "{wpm}+ {unit} · {acc}%",
+      "levelStarsSummary": "Tahap {stage}/{total} · Bintang Pelajaran: {earned}/{max}",
+      "perfectStarsBadge": "Penguasaan 3 Bintang Tercapai",
+      "certificateEarned": "Lihat Sertifikat Bab",
+      "certificateEarnedWithTier": "Sertifikat Bab: {tier}",
+      "consistencyLabel": "Konsistensi",
+      "durationLabel": "Durasi",
+      "focusKeysBreakdown": "Performa Tombol Fokus",
+      "retryButton": "Ulangi (Tab)",
+      "nextLevelButton": "Pelajaran Berikutnya (Enter)"
+    },
+    "settings": {
+      "title": "Pengaturan Mode Belajar",
+      "subtitle": "Konfigurasi terisolasi untuk Akademi Belajar — tidak memengaruhi pengaturan Mode Classic.",
+      "isolationBadge": "Lingkup Independen",
+      "sections": {
+        "languageMode": "Bahasa Bawaan & Mode Kurikulum",
+        "arena": "Arena & Kursor",
+        "coach": "Panduan Visual (Peta Tombol & Jari)",
+        "keymap": "Peta Tombol (Keymap)",
+        "handGuide": "Panduan Jari",
+        "sound": "Suara Ketikan",
+        "data": "Preferensi & Progres"
+      },
+      "curriculumLanguage": "Bahasa Latihan Kata Bawaan",
+      "curriculumLanguageDesc": "Bahasa manusia bawaan untuk pelajaran kata & kalimat (latihan tombol/simbol murni bersifat universal, dan tiap bahasa menyimpan progres terpisah).",
+      "freeExploreMode": "Mode Eksplorasi Bebas",
+      "freeExploreModeDesc": "Buka seluruh bab untuk latihan bebas tanpa memengaruhi bintang By-Level.",
+      "speedUnit": "Satuan Kecepatan Utama",
+      "speedUnitDesc": "Tampilkan kecepatan dan target latihan dalam WPM (Kata per Menit) atau CPM (Karakter per Menit).",
+      "caretStyle": "Gaya Kursor",
+      "caretStyleDesc": "Bentuk penanda kursor ketikan selama latihan.",
+      "caretStyles": {
+        "line": "Garis",
+        "block": "Blok",
+        "underline": "Garis Bawah",
+        "outline": "Kerangka"
+      },
+      "smoothCaret": "Gerakan Kursor Halus",
+      "smoothCaretDesc": "Animasikan perpindahan kursor secara mulus antar karakter.",
+      "showLiveTargets": "Tampilkan Target Langsung",
+      "showLiveTargetsDesc": "Tampilkan target WPM, akurasi, dan bilah progres di atas teks latihan.",
+      "coachDisplay": "Tata Letak Panduan",
+      "coachDisplayDesc": "Pilih panduan visual yang tampil di bawah area mengetik.",
+      "coachModes": {
+        "keymap_and_hands": "Peta Tombol + Jari",
+        "keymap_only": "Hanya Peta Tombol",
+        "hands_only": "Hanya Panduan Jari",
+        "off": "Tersembunyi"
+      },
+      "keymapMode": "Mode Perilaku Peta Tombol",
+      "keymapModeDesc": "Atur cara tombol menyala saat mengetik di Arena Belajar.",
+      "keymapModes": {
+        "static": "Statis",
+        "react": "Reaktif",
+        "next": "Tombol Berikut"
+      },
+      "keymapStyle": "Geometri Keyboard",
+      "keymapStyleDesc": "Bentuk tata letak fisik papan tombol di Mode Belajar.",
+      "keymapStyles": {
+        "staggered": "Standar",
+        "alice": "Alice",
+        "matrix": "Matriks",
+        "split": "Terpisah",
+        "split_matrix": "Matriks Terpisah",
+        "steno": "Steno",
+        "steno_matrix": "Matriks Steno"
+      },
+      "keymapLegend": "Label Tombol",
+      "keymapLegendDesc": "Gaya huruf atau petunjuk yang tercetak pada tombol.",
+      "keymapLegends": {
+        "lowercase": "Huruf Kecil",
+        "uppercase": "Huruf Besar",
+        "dynamic": "Shift Dinamis",
+        "blank": "Kosong"
+      },
+      "keymapShowKeys": "Cakupan Tombol",
+      "keymapShowKeysDesc": "Pilih antara tombol huruf ringkas atau papan tombol penuh.",
+      "keymapScopes": {
+        "minimal": "Hanya Huruf",
+        "minimal_numrow": "Huruf + Baris Angka",
+        "full": "Keyboard Penuh"
+      },
+      "keymapSize": "Skala Keymap & Tangan",
+      "keymapSizeDesc": "Skala sinkron 1:1 untuk keyboard virtual dan panduan jari di Arena Belajar (0.5x hingga 2.0x).",
+      "keymapPreview": "Pratinjau Peta Tombol",
+      "keymapPreviewStates": {
+        "static": "Tata letak statis",
+        "react": "Menyorot tombol yang ditekan",
+        "next": "Menyorot tombol target berikutnya"
+      },
+      "keymapShiftPreview": {
+        "ariaLabel": "Tahan Shift untuk pratinjau legenda Dinamis",
+        "holdHint": "Tahan Shift",
+        "active": "Shift Aktif"
+      },
+      "handGuideMode": "Mode Panduan Jari",
+      "handGuideModeDesc": "Atur cara animasi jari merespons selama latihan.",
+      "handGuideModes": {
+        "static": "Statis",
+        "react": "Reaktif",
+        "next": "Tombol Berikut"
+      },
+      "handGuideStyle": "Gaya Panduan Jari",
+      "handGuideStyleDesc": "Tampilan visual sprite untuk penempatan sepuluh jari.",
+      "handStyles": {
+        "robot": "Robot",
+        "minimal": "Minimalis",
+        "cyber": "Siber"
+      },
+      "handGuideLegend": "Label Jari Aktif",
+      "handGuideLegendDesc": "Teks petunjuk yang tampil di atas jari target saat mengetik.",
+      "handLegends": {
+        "dynamic": "Tombol Berikutnya",
+        "keys": "Tombol Jangkar",
+        "finger_name": "Nama Jari",
+        "blank": "Tanpa Label"
+      },
+      "handGuideHands": "Tampilan Tangan",
+      "handGuideHandsDesc": "Tampilkan kedua tangan atau fokus pada satu sisi tangan.",
+      "handHands": {
+        "both": "Kedua Tangan",
+        "left": "Tangan Kiri",
+        "right": "Tangan Kanan"
+      },
+      "handGuideTipGlow": "Glow Ujung Jari Target",
+      "handGuideTipGlowDesc": "Tampilkan glow interaktif proporsional pada setiap ujung jari yang menyorot jari target untuk karakter yang akan diketik.",
+      "handGuideFingerLabels": "Label Karakter di Pangkal Jari",
+      "handGuideFingerLabelsDesc": "Tampilkan lencana karakter keycap yang rapi di pangkal setiap jari untuk menunjukkan tombol yang akan diketik.",
+      "handGuideSize": "Skala Panduan Jari & Keyboard",
+      "handGuideSizeDesc": "Terkunci sinkron 1:1 dengan skala keyboard agar jari selalu tepat di atas tombol (0.5x hingga 2.0x).",
+      "handGuidePreview": "Pratinjau Panduan Jari",
+      "handGuidePreviewStates": {
+        "static": "Posisi istirahat baris tengah",
+        "react": "Menganimasikan jari yang ditekan",
+        "next": "Menunjukkan jari & tombol target"
+      },
+      "soundEnabled": "Suara Ketikan Mode Belajar",
+      "soundEnabledDesc": "Putar suara ketikan mekanis dan kesalahan selama belajar secara terpisah dari Mode Classic.",
+      "soundIsolationBadge": "Terpisah dari Classic",
+      "resetPreferences": "Reset Pengaturan Belajar",
+      "resetPreferencesDesc": "Kembalikan seluruh tampilan arena dan panduan Mode Belajar ke bawaan.",
+      "resetPreferencesButton": "Reset Pengaturan",
+      "resetProgress": "Reset Progres Kurikulum",
+      "resetProgressDesc": "Hapus bintang, riwayat pelajaran, penguasaan tombol, dan sertifikat untuk bahasa aktif.",
+      "resetProgressButton": "Reset Progres",
+      "resetProgressConfirmTitle": "Reset Progres Belajar?",
+      "resetProgressConfirmMessage": "Tindakan ini menghapus permanen seluruh bintang By-Level, skor penguasaan tombol, dan sertifikat untuk bahasa yang dipilih. Tidak dapat dibatalkan.",
+      "resetProgressConfirmAction": "Reset Data",
+      "statusSaved": "Tersimpan",
+      "statusResetDone": "Pengaturan Mode Belajar dikembalikan ke bawaan."
+    },
+    "certificates": {
+      "modalTitle": "Sertifikat Resmi Bab",
+      "academyHeading": "Akademi Typing FreeX",
+      "documentTitle": "Sertifikat Kemahiran Mengetik",
+      "documentAria": "Sertifikat kemahiran {tier} untuk {chapter}",
+      "tierRankBadge": "Tingkat {rank} · {tier}",
+      "tierStarsAria": "{stars} dari 3 bintang tingkat sertifikat",
+      "awardedTo": "Dengan Bangga Diberikan Kepada",
+      "certifiesThat": "Dengan ini menyatakan bahwa",
+      "completedLead": "telah menuntaskan seluruh pelajaran dan tahap pada",
+      "statement": "Atas keberhasilan menuntaskan seluruh pelajaran dan tahap pada {chapter} dengan kecepatan serta akurasi terverifikasi.",
+      "starsAchievedShort": "{earned}/{max}★",
+      "issuedLabel": "Diterbitkan",
+      "authorizedBy": "Dewan Verifikasi Kurikulum",
+      "verificationIdLabel": "ID Sertifikat",
+      "serialLabel": "ID Sertifikat: {id}",
+      "emptyTitle": "Belum Ada Sertifikat",
+      "emptyDescription": "Selesaikan 100% pelajaran dan tahap pada bab mana pun untuk memperoleh sertifikat resmi bab bertingkat.",
+      "goToCurriculum": "Jelajahi Kurikulum",
+      "viewButton": "Lihat",
+      "printButton": "Cetak / Simpan PDF",
+      "defaultLearner": "Peserta",
+      "tierLegendTitle": "Tingkatan Sertifikat Bab",
+      "tierLegendDesc": "Tuntaskan 100% tahap pada suatu bab untuk meraih sertifikat. Meningkatkan bintang di level mana pun otomatis menaikkan tingkatan sertifikat Anda.",
+      "statsTotal": "{count} Diraih",
+      "maxTierAchieved": "Tingkat tertinggi tercapai — penguasaan 3★ sempurna di seluruh tahap bab ini.",
+      "maxTierShort": "Penguasaan 3★ sempurna bab tercapai",
+      "upgradeHintGold": "Raih {stars} bintang lagi di bab ini untuk naik ke Tingkat II · Kehormatan Emas.",
+      "upgradeHintDistinction": "Raih {stars} bintang lagi di bab ini untuk membuka Tingkat III · Predikat Istimewa.",
+      "upgradeShortGold": "+{stars}★ untuk naik ke Emas",
+      "upgradeShortDistinction": "+{stars}★ untuk membuka Istimewa",
+      "tiers": {
+        "silver": "Lulus Perak",
+        "gold": "Kehormatan Emas",
+        "distinction": "Predikat Istimewa"
+      },
+      "tierTaglines": {
+        "silver": "Penyelesaian Bab Terverifikasi",
+        "gold": "Kehormatan Kemahiran Tinggi",
+        "distinction": "Penguasaan Sempurna 3 Bintang"
+      },
+      "sealSubtitles": {
+        "silver": "Segel Tingkat I",
+        "gold": "Segel Tingkat II",
+        "distinction": "Segel Master"
+      },
+      "tierCriteriaShort": {
+        "silver": "100% tahap lulus (minimal 1★ semua)",
+        "gold": "100% lulus · ≥50% total bintang bab",
+        "distinction": "100% lulus · 3★ di seluruh tahap"
+      },
+      "tierCriteria": {
+        "silver": "Diberikan ketika 100% level dan tahap pada satu bab selesai minimal 1 bintang (di bawah 50% total bintang bab).",
+        "gold": "Diberikan ketika 100% tahap bab selesai dan total bintang mencapai minimal 50% (termasuk bintang 2 semua).",
+        "distinction": "Penghargaan tertinggi ketika seluruh level dan tahap pada bab meraih 3 bintang sempurna (100% total bintang bab)."
+      }
+    },
+    "chapters": {
+      "ch01": {
+        "title": "Fondasi Baris Tengah",
+        "description": "Bangun postur jangkar tanpa beban pada baris tengah sebelum menjangkau baris atas maupun bawah.",
+        "postureTip": "Letakkan jari kiri dengan ringan di A-S-D-F dan jari kanan di J-K-L-; dengan ibu jari siap di atas Spasi.",
+        "levels": {
+          "lv01": { "title": "Jangkar Telunjuk: F & J", "objective": "Kenali tonjolan taktil pada F dan J tanpa melihat keyboard.", "tip": "Pertahankan kedua jari telunjuk pada F dan J; tekan Spasi dengan ibu jari secara ringan." },
+          "lv02": { "title": "Jari Tengah: D & K", "objective": "Tambahkan gerak jari tengah pada D dan K dengan irama seimbang.", "tip": "Gerakkan hanya jari tengah saat menekan D atau K sementara F dan J tetap terjaga." },
+          "lv03": { "title": "Jari Manis: S & L", "objective": "Latih kemandirian gerak jari manis pada tombol S dan L.", "tip": "Hindari mengangkat jari kelingking saat menekan S atau L; jaga pergelangan tetap rata." },
+          "lv04": { "title": "Jangkar Kelingking: A & ;", "objective": "Perkuat kendali jari kelingking pada tombol A dan titik koma.", "tip": "Tekan secara vertikal dan tegas dengan kelingking tanpa memutar pergelangan tangan." },
+          "lv05": { "title": "Jangkauan Tengah: G & H", "objective": "Jangkau tombol tengah G dan H dengan telunjuk, lalu kembali seketika.", "tip": "Telunjuk kiri menekan G, telunjuk kanan menekan H, dan keduanya langsung kembali ke F serta J." },
+          "lv06": { "title": "Kata Baris Tengah", "objective": "Gabungkan seluruh 10 tombol baris tengah menjadi kata dan irama alami.", "tip": "Baca satu kata di depan agar perpindahan jari tetap halus dan santai." },
+          "lv07": { "title": "Ujian Sertifikasi Baris Tengah", "objective": "Tunjukkan penguasaan seluruh baris tengah dengan kecepatan stabil.", "tip": "Utamakan akurasi 95%+; irama yang bersih otomatis menghasilkan kecepatan." }
+        }
+      },
+      "ch02": {
+        "title": "Inti Baris Atas",
+        "description": "Perluas jangkauan ke atas dari posisi awal untuk menguasai E, I, R, U, W, O, Q, P, T, dan Y.",
+        "postureTip": "Jangkau ke atas dengan satu jari aktif sementara jari lain tetap dekat di atas baris tengah.",
+        "levels": {
+          "lv01": { "title": "Vokal Inti: E & I", "objective": "Jangkau lurus ke atas dengan jari tengah menuju E dan I.", "tip": "D menjangkau ke atas ke E; K menjangkau ke atas ke I—lalu langsung kembali ke rumah." },
+          "lv02": { "title": "Jangkauan Telunjuk: R & U", "objective": "Kuasai jangkauan frekuensi tinggi R dan U menggunakan telunjuk.", "tip": "F menjangkau ke R; J menjangkau ke U tanpa menggeser seluruh telapak tangan." },
+          "lv03": { "title": "Jangkauan Manis: W & O", "objective": "Bangun jangkauan jari manis yang halus untuk tombol W dan O.", "tip": "S menjangkau W; L menjangkau O tanpa menegangkan bahu." },
+          "lv04": { "title": "Sisi Luar & Tengah: Q, P, T, Y", "objective": "Lengkapi baris huruf atas dengan jangkauan kelingking dan telunjuk dalam.", "tip": "A→Q, ;→P, F→T, J→Y. Pertahankan tangan yang berlawanan tetap tenang." },
+          "lv05": { "title": "Alur Kata Atas & Tengah", "objective": "Ketik kosakata nyata yang memadukan baris tengah dan baris atas.", "tip": "Jaga pergelangan tetap mengambang netral alih-alih menekan meja terlalu keras." },
+          "lv06": { "title": "Irama Kalimat Baris Atas", "objective": "Bangun tempo kalimat berkelanjutan melintasi 20 tombol aktif.", "tip": "Fokus pada jeda yang merata di antara spasi dan transisi vokal." },
+          "lv07": { "title": "Ujian Sertifikasi Baris Atas", "objective": "Lulus evaluasi kemahiran baris atas dengan akurasi tinggi.", "tip": "Percayakan posisi tangan pada tonjolan F dan J setiap kali selesai menjangkau." }
+        }
+      },
+      "ch03": {
+        "title": "Inti Baris Bawah",
+        "description": "Latih tekukan jari ke bawah yang bersih untuk Z, X, C, V, B, N, M, koma, titik, dan garis miring.",
+        "postureTip": "Tekuk jari aktif ke bawah tanpa menarik seluruh lengan bawah ke belakang.",
+        "levels": {
+          "lv01": { "title": "Tekukan Telunjuk: V & M", "objective": "Tekuk jari telunjuk ke bawah menuju tombol V dan M.", "tip": "F menekuk ke bawah ke V; J menekuk ke bawah ke M—jaga sendi jari tetap rileks." },
+          "lv02": { "title": "Tekukan Tengah: B & N", "objective": "Kuasai tekukan diagonal ke dalam menuju tombol B dan N.", "tip": "Telunjuk kiri menjangkau B; telunjuk kanan menjangkau N dengan presisi." },
+          "lv03": { "title": "Jari Tengah: C & Koma", "objective": "Padukan transisi huruf C dan tanda koma di dalam frasa mengalir.", "tip": "D menekuk ke bawah ke C; K menekuk ke bawah ke koma tanpa jeda ragu." },
+          "lv04": { "title": "Sisi Luar Bawah: X, ., Z, /", "objective": "Lengkapi alfabet dengan jangkauan bawah jari manis dan kelingking.", "tip": "S→X, L→titik, A→Z, ;→garis miring. Gunakan penyesuaian pergelangan secukupnya." },
+          "lv05": { "title": "Latihan Lompatan Antar Baris", "objective": "Tangani perpindahan jari dari baris atas ke baris bawah secara bersih.", "tip": "Jaga ketukan tetap ringan saat jari yang sama berpindah dari baris atas ke bawah." },
+          "lv06": { "title": "Alur Kalimat Alfabet Penuh", "objective": "Ketik kalimat utuh yang menjangkau seluruh tiga baris huruf.", "tip": "Pertahankan jarak spasi yang rata dan biarkan mata memimpin gerakan jari." },
+          "lv07": { "title": "Ujian Sertifikasi Baris Bawah", "objective": "Buktikan kendali alfabet penuh di seluruh tiga baris tombol.", "tip": "Tetap tenang pada huruf jarang seperti Z dan X agar akurasi terjaga." }
+        }
+      },
+      "ch04": {
+        "title": "Kelancaran Alfabet Penuh",
+        "description": "Hilangkan kebiasaan mengeja huruf satu per satu lewat bigram, trigram, dan pergantian tangan.",
+        "postureTip": "Pikirkan dalam bentuk suku kata dan pola kata utuh, bukan karakter tunggal yang terpisah.",
+        "levels": {
+          "lv01": { "title": "Bigram Frekuensi Tinggi", "objective": "Percepat pasangan dua huruf umum agar refleks jari menyatu.", "tip": "Antisipasi huruf kedua dari setiap pasangan sebelum huruf pertama ditekan." },
+          "lv02": { "title": "Trigram & Suku Kata", "objective": "Alirkan imbuhan dan akhiran tiga huruf umum dalam satu gerakan halus.", "tip": "Perlakukan suku kata berulang sebagai satu kesatuan gerak otot." },
+          "lv03": { "title": "Kecepatan Bergantian Tangan", "objective": "Maksimalkan irama pada kata yang bergantian antara tangan kiri dan kanan.", "tip": "Siapkan jari tangan berikutnya tepat saat tangan aktif menyelesaikan ketukan." },
+          "lv04": { "title": "Isolasi Satu Tangan", "objective": "Bangun kemandirian pada kata yang didominasi oleh satu sisi tangan.", "tip": "Jaga ketukan tetap tegas dan hindari terburu-buru pada urutan jari yang sama." },
+          "lv05": { "title": "Kelancaran Kosakata Inti", "objective": "Pertahankan akurasi 95%+ pada kata-kata sehari-hari berfrekuensi tinggi.", "tip": "Targetkan suara ketikan yang tenang dan ritmis." },
+          "lv06": { "title": "Alur Paragraf Berkelanjutan", "objective": "Jaga fokus serta irama di sepanjang paragraf multi-kalimat.", "tip": "Baca dua kata di depan agar tempo tidak terhenti di batas kata." },
+          "lv07": { "title": "Ujian Kelancaran Alfabet", "objective": "Sertifikasi penguasaan alfabet A–Z tanpa melihat papan tombol.", "tip": "Atur napas secara stabil dan jangan panik saat terjadi kesalahan ketik." }
+        }
+      },
+      "ch05": {
+        "title": "Tombol Shift & Huruf Kapital",
+        "description": "Kuasai aturan Shift silang tangan untuk penulisan huruf kapital, nama diri, dan gaya campuran.",
+        "postureTip": "Selalu tahan tombol Shift menggunakan kelingking tangan yang berlawanan dengan huruf target.",
+        "levels": {
+          "lv01": { "title": "Shift Kanan untuk Tangan Kiri", "objective": "Tahan Shift Kanan saat mengetik huruf kapital tangan kiri.", "tip": "Tumpukan kelingking kanan pada Shift Kanan; lepaskan tepat setelah huruf kapital." },
+          "lv02": { "title": "Shift Kiri untuk Tangan Kanan", "objective": "Tahan Shift Kiri saat mengetik huruf kapital tangan kanan.", "tip": "Tumpukan kelingking kiri pada Shift Kiri tanpa menggeser tangan kanan." },
+          "lv03": { "title": "Nama Diri & Nama Kota", "objective": "Berpindah bersih dari inisial kapital kembali ke alur huruf kecil.", "tip": "Lepaskan Shift dengan cepat agar huruf kedua tidak ikut menjadi huruf besar." },
+          "lv04": { "title": "Akronim & CamelCase", "objective": "Tangani singkatan kapital beruntun dan pengenal huruf campuran.", "tip": "Pertahankan tekanan Shift secara stabil selama akronim multi-huruf." },
+          "lv05": { "title": "Pembuka Kalimat", "objective": "Padukan tanda titik, spasi, dan Shift silang di awal kalimat dengan mulus.", "tip": "Siapkan jari Shift segera setelah jari mengetik tanda titik." },
+          "lv06": { "title": "Prosa Campuran Kapital", "objective": "Ketik paragraf nyata berisi nama tokoh, gelar, dan nama wilayah.", "tip": "Pertahankan tempo merata di setiap peralihan huruf besar dan kecil." },
+          "lv07": { "title": "Ujian Sertifikasi Kapitalisasi", "objective": "Buktikan koordinasi dua tangan pada tombol Shift sesuai standar ujian.", "tip": "Hindari memakai Caps Lock untuk satu huruf; biasakan Shift silang tangan." }
+        }
+      },
+      "ch06": {
+        "title": "Tanda Baca & Tata Bahasa",
+        "description": "Integrasikan titik, koma, tanda kutip, tanda tanya, hubung, titik dua, dan kurung secara alami.",
+        "postureTip": "Sebagian besar tanda baca berada di zona kelingking kanan—jaga kesejajaran tangan kanan Anda.",
+        "levels": {
+          "lv01": { "title": "Irama Titik & Koma", "objective": "Jaga jeda antar kalimat tetap rapi tanpa memutus momentum ketik.", "tip": "Tekan koma dan titik dengan lembut memakai jari tengah dan jari manis." },
+          "lv02": { "title": "Apostrof & Tanda Kutip", "objective": "Jangkau tombol kutip dengan presisi untuk dialog dan kutipan langsung.", "tip": "Gunakan Shift Kiri + kelingking kanan untuk kutip ganda agar tangan kiri tetap tenang." },
+          "lv03": { "title": "Tanda Tanya & Seru", "objective": "Padukan Shift silang tangan untuk mengetik ? dan ! di akhir kalimat.", "tip": "Shift Kiri + / untuk tanda tanya; Shift Kanan + 1 untuk tanda seru." },
+          "lv04": { "title": "Tanda Hubung, Titik Dua & Titik Koma", "objective": "Kuasai kata ulang berhubung dan pemisah klausa terstruktur.", "tip": "Kelingking kanan menjangkau ke atas untuk tanda hubung; Shift Kiri + ; untuk titik dua." },
+          "lv05": { "title": "Tanda Kurung Pembuka & Penutup", "objective": "Ketik pasangan tanda kurung dengan bersih di dalam kalimat penjelas.", "tip": "Gunakan Shift Kiri + angka 9 dan 0 dengan jari manis serta kelingking kanan." },
+          "lv06": { "title": "Alur Dialog & Prosa", "objective": "Padukan tag dialog, kutipan, pertanyaan, dan kurung secara mengalir.", "tip": "Anggap tanda baca sebagai bagian dari kata agar jari tidak ragu." },
+          "lv07": { "title": "Ujian Sertifikasi Tanda Baca", "objective": "Lulus uji kelancaran tanda baca komprehensif dengan akurasi 95%+.", "tip": "Kembalikan kelingking kanan ke titik koma segera setelah jangkauan luar." }
+        }
+      },
+      "ch07": {
+        "title": "Penguasaan Baris Angka",
+        "description": "Jangkau baris angka 1–0 tanpa melihat tombol untuk tanggal, ukuran, harga, dan entri data.",
+        "postureTip": "Pertahankan minimal satu jari jangkar di dekat baris tengah agar tangan tidak kehilangan orientasi.",
+        "levels": {
+          "lv01": { "title": "Angka Kiri: 1–5", "objective": "Petakan jangkauan tangan kiri dari Q-W-E-R-T ke atas menuju 1-2-3-4-5.", "tip": "Kelingking→1, Manis→2, Tengah→3, Telunjuk→4 dan 5." },
+          "lv02": { "title": "Angka Kanan: 6–0", "objective": "Petakan jangkauan tangan kanan dari Y-U-I-O-P ke atas menuju 6-7-8-9-0.", "tip": "Telunjuk→6 dan 7, Tengah→8, Manis→9, Kelingking→0." },
+          "lv03": { "title": "Tanggal, Jam & Tahun", "objective": "Ketik format tanggal kalender dan penunjuk waktu secara akurat.", "tip": "Ambil jeda sangat singkat sebelum melompat dari blok huruf ke baris angka." },
+          "lv04": { "title": "Desimal & Satuan Ukur", "objective": "Padukan angka dengan koma desimal, titik ribuan, dan label satuan.", "tip": "Pertahankan pandangan pada angka target di layar alih-alih menoleh ke tombol." },
+          "lv05": { "title": "Kode Alfanumerik", "objective": "Bergantian cepat antara awalan kapital, tanda hubung, dan digit angka.", "tip": "Kembalikan jari ke baris tengah secara rapi di antara segmen kode." },
+          "lv06": { "title": "Alur Entri Data Numerik", "objective": "Ketik laporan statistik nyata yang memadukan angka dan narasi teks.", "tip": "Konsistensi pada gugus angka jauh lebih penting daripada mengebut satu digit." },
+          "lv07": { "title": "Ujian Sertifikasi Baris Angka", "objective": "Sertifikasi presisi mengetik buta di seluruh baris angka 0–9.", "tip": "Utamakan akurasi bersih pada angka 5, 6, dan 0 yang paling sering meleset." }
+        }
+      },
+      "ch08": {
+        "title": "Simbol & Sintaks Teknis",
+        "description": "Kuasai simbol Shift, kurung siku/kurawal, operator, URL, dan ekspresi kode nyata.",
+        "postureTip": "Terapkan disiplin Shift silang tangan dengan mantap setiap kali menjangkau simbol baris atas.",
+        "levels": {
+          "lv01": { "title": "Simbol Kiri: ! @ # $ %", "objective": "Padukan Shift Kanan dengan jangkauan tangan kiri untuk !, @, #, $, dan %.", "tip": "Tahan Shift Kanan dengan mantap sebelum jari kiri menjangkau angka 1–5." },
+          "lv02": { "title": "Simbol Kanan: ^ & * ( )", "objective": "Padukan Shift Kiri dengan jangkauan tangan kanan untuk ^, &, *, (, dan ).", "tip": "Tahan Shift Kiri dengan mantap saat jari kanan menjangkau angka 6–0." },
+          "lv03": { "title": "Kurung Siku, Kurawal & Sudut", "objective": "Kuasai jangkauan kelingking kanan untuk [ ], { }, serta < >.", "tip": "Jaga pergelangan kanan tetap lurus saat menjangkau BracketLeft dan BracketRight." },
+          "lv04": { "title": "Operator & Jalur Berkas", "objective": "Ketik =, +, _, -, /, \\, |, dan ~ secara bersih dalam ekspresi teknis.", "tip": "Latih pemulihan jari ke J-K-L-; segera setelah menekan operator kelingking kanan." },
+          "lv05": { "title": "Email, URL & Jalur CLI", "objective": "Ketik alamat web, surel, dan jalur direktori sistem tanpa kesalahan.", "tip": "Perlambat sedikit pada urutan tanda baca beruntun seperti :// atau ~/." },
+          "lv06": { "title": "Ekspresi Kode Program", "objective": "Rangkai tanda kurung, fungsi panah, dan objek literal dengan lancar.", "tip": "Kenali pasangan sintaks umum seperti ()=> dan {} sebagai satu pola terpadu." },
+          "lv07": { "title": "Ujian Sintaks Teknis", "objective": "Lulus sertifikasi penguasaan simbol lengkap dan sintaks pemrograman.", "tip": "Pertahankan akurasi 95%+ di seluruh campuran simbol, angka, dan pengenal." }
+        }
+      },
+      "ch09": {
+        "title": "Kecepatan, Ritme & Stamina",
+        "description": "Haluskan konsistensi metronom, atasi titik lemah jari, dan pertahankan kecepatan tinggi.",
+        "postureTip": "Rilekskan bahu dan gunakan tenaga tekan minimum agar jari tidak cepat lelah saat sprint.",
+        "levels": {
+          "lv01": { "title": "Konsistensi Metronom", "objective": "Ketik dengan jarak waktu antar ketukan yang merata tanpa tersendat.", "tip": "Kejar tempo konstan baik pada kombinasi huruf mudah maupun yang canggung." },
+          "lv02": { "title": "Klinik Presisi Jari Lemah", "objective": "Bidik tombol terlemah Anda menggunakan diagnostik adaptif TypingMeter.", "tip": "Berikan perhatian ekstra pada ketukan jari manis dan kelingking sisi luar." },
+          "lv03": { "title": "Ledakan Kecepatan: 45+ WPM", "objective": "Percepat pengenalan kata umum dan transisi antar kata secara sigap.", "tip": "Pandang dua kata ke depan dan pertahankan jari dekat permukaan tombol." },
+          "lv04": { "title": "Aliran Kecepatan: 50+ WPM", "objective": "Pertahankan kecepatan tinggi di sepanjang kalimat majemuk bertanda baca.", "tip": "Hindari menekan tombol terlalu dalam; sentuhan ringan mempercepat pantulan jari." },
+          "lv05": { "title": "Uji Ketahanan: 55+ WPM", "objective": "Jaga teknik dan akurasi 95%+ di sepanjang paragraf panjang.", "tip": "Bernapaslah dengan teratur dan lepaskan ketegangan tangan di setiap akhir kalimat." },
+          "lv06": { "title": "Ujian Stamina & Kecepatan", "objective": "Buktikan akurasi berkecepatan tinggi secara konsisten dalam aturan ujian.", "tip": "Akurasi 96%+ yang stabil selalu mengalahkan kecepatan tinggi yang penuh koreksi." }
+        }
+      },
+      "ch10": {
+        "title": "Sertifikasi Penguasaan Akhir",
+        "description": "Buktikan kemahiran mengetik sepuluh jari secara menyeluruh lewat pemanasan diagnostik dan ujian berjenjang.",
+        "postureTip": "Pertahankan postur tegak, pergelangan netral, dan fokus pandangan beberapa kata di depan kursor.",
+        "levels": {
+          "lv01": { "title": "Klinik Pemanasan Diagnostik", "objective": "Kalibrasi titik lemah di huruf, angka, dan tanda baca sebelum ujian.", "tip": "Gunakan pemanasan ini untuk menemukan irama yang tenang dan akurat." },
+          "lv02": { "title": "Sertifikasi Fondasi", "objective": "Tunjukkan penguasaan bersih dan cepat atas prosa alfabet penuh.", "tip": "Biarkan jangkar tangan memandu dan percayakan memori otot Anda." },
+          "lv03": { "title": "Ujian Kelancaran Menengah", "objective": "Sertifikasi kendali halus atas kapitalisasi dan tanda baca sastra.", "tip": "Jaga pelepasan Shift tetap tajam dan transisi tanda baca tetap mulus." },
+          "lv04": { "title": "Ujian Profesional Perkantoran", "objective": "Tangani laporan kerja yang memadukan narasi, persentase, dan tanggal.", "tip": "Berpindah dengan rapi antara blok huruf dan baris angka teratas." },
+          "lv05": { "title": "Ujian Sintaks Teknis", "objective": "Sertifikasi akurasi tinggi pada struktur kode, kurung, dan operator.", "tip": "Utamakan presisi pada kurung bersarang dan string bertanda kutip." },
+          "lv06": { "title": "Sertifikasi Akhir Grandmaster", "objective": "Tuntaskan ujian akhir tertinggi Typing FreeX mencakup seluruh tombol.", "tip": "Padukan postur tenang, akurasi 97%+, dan kecepatan 60+ WPM untuk predikat tertinggi." }
+        }
+      },
+      "ch11": {
+        "title": "Pola Kata & Kata Majemuk",
+        "description": "Bangun kecepatan kata yang eksplosif lewat huruf ganda, awalan, akhiran, ayunan tangan ping-pong, dan homofon.",
+        "postureTip": "Baca suku kata dan akar kata secara sekilas sambil menjaga pergelangan tetap melayang ringan.",
+        "levels": {
+          "lv01": { "title": "Presisi Huruf Ganda", "objective": "Pantulkan jari dengan bersih pada huruf ganda seperti aa, nn, gg, dan ll.", "tip": "Lepaskan ketukan pertama secara tuntas sebelum memantul turun untuk ketukan kedua." },
+          "lv02": { "title": "Awalan Kata Berkecepatan Tinggi", "objective": "Mulai kata lebih cepat lewat awalan umum seperti ber-, ter-, me-, pe-, dan re-.", "tip": "Anggap setiap awalan sebagai satu ayunan ritme yang utuh." },
+          "lv03": { "title": "Akhiran Kata yang Mengalir", "objective": "Tutup kata dengan rapi pada akhiran -kan, -nya, -an, -ing, dan -tion.", "tip": "Jaga irama tetap mantap hingga huruf terakhir agar akhiran tidak meleset." },
+          "lv04": { "title": "Ayunan Tangan Ping-Pong", "objective": "Maksimalkan kecepatan pada kata yang memantul bergantian antara tangan kiri dan kanan.", "tip": "Siapkan jari tangan lawan selagi jari aktif menuntaskan ketukannya." },
+          "lv05": { "title": "Guliran Jari Bersebelahan", "objective": "Haluskan transisi jari bersebelahan yang menantang seperti er, ui, op, dan sd.", "tip": "Gunakan gerakan bergulir yang luwes daripada menegangkan jari bersebelahan." },
+          "lv06": { "title": "Homofon & Kata Mirip", "objective": "Hindari salah ketik akibat kemiripan bentuk seperti masa/massa dan than/then.", "tip": "Baca satu kata di depan agar konteks visual memandu pola jari Anda." },
+          "lv07": { "title": "Aliran Kata Majemuk & Tanda Hubung", "objective": "Rangkai kata majemuk bertanda hubung dengan mulus tanpa memutus momentum.", "tip": "Jangkau tanda hubung dengan ringan memakai kelingking kanan lalu kembali segera." },
+          "lv08": { "title": "Ujian Pola Kata", "objective": "Sertifikasi pengenalan pola kata berkecepatan tinggi di seluruh variasi kata.", "tip": "Tetap rileks dan biarkan memori otot suku kata memimpin tempo Anda." }
+        }
+      },
+      "ch12": {
+        "title": "Angka & Entri Data Presisi",
+        "description": "Kuasai pengetikan angka presisi tinggi, rumus hitung, faktur, stempel waktu IP, dan tabel keuangan.",
+        "postureTip": "Pertahankan satu jari jangkar tetap dekat dengan baris utama saat menjangkau baris angka.",
+        "levels": {
+          "lv01": { "title": "Angka Tengah: 4, 5, 6 & 0", "objective": "Kunci jangkar telunjuk dan kelingking untuk gugus angka 4, 5, 6, dan 0.", "tip": "Telunjuk kiri menjangkau 4 dan 5; telunjuk kanan 6 sementara kelingking kanan mengetuk 0." },
+          "lv02": { "title": "Angka Atas: 7, 8 & 9", "objective": "Padukan jangkauan tangan kanan untuk 7, 8, dan 9 dengan angka tengah.", "tip": "Jaga siku kanan tetap santai agar jangkauan 7, 8, dan 9 tetap sejajar." },
+          "lv03": { "title": "Angka Bawah: 1, 2, 3 & Desimal", "objective": "Tuntaskan kendali penuh 0–9 dipadukan dengan tanda titik desimal yang rapi.", "tip": "Pastikan letak desimal secara mental sebelum kembali ke baris utama." },
+          "lv04": { "title": "Operator Aritmetika & Rumus", "objective": "Ketik +, -, *, /, =, dan % secara lancar di dalam ekspresi hitungan.", "tip": "Gunakan Shift tangan lawan secara bersih untuk simbol +, *, dan %." },
+          "lv05": { "title": "Mata Uang & Faktur", "objective": "Olah daftar harga, persentase diskon, dan angka pembukuan dengan tepat.", "tip": "Beri jeda sepersekian ketukan sebelum simbol mata uang demi menjaga akurasi 95%+." },
+          "lv06": { "title": "Kode Serial, IP & Stempel Waktu", "objective": "Masukkan alamat IPv4, stempel waktu ISO, dan kode SKU perangkat keras.", "tip": "Baca segmen angka di antara titik dua dan tanda hubung sebagai potongan kecil." },
+          "lv07": { "title": "Aliran Laporan Keuangan & Telemetri", "objective": "Ketik ringkasan statistik padat yang memadukan prosa dan metrik angka.", "tip": "Pertahankan tempo merata saat berpindah antara huruf dan angka." },
+          "lv08": { "title": "Sertifikasi Entri Data", "objective": "Lulus ujian presisi angka, rumus, dan laporan pembukuan menyeluruh.", "tip": "Akurasi digit yang konsisten selalu unggul daripada kecepatan yang penuh koreksi." }
+        }
+      },
+      "ch13": {
+        "title": "Kesiapan Teknologi & Digital",
+        "description": "Ketik istilah perangkat keras, pintasan OS, jaringan, keamanan siber, cloud DevOps, dan log diagnostik secara lancar.",
+        "postureTip": "Antisipasi garis miring, titik dua, dan tanda hubung lebih awal agar istilah teknis tidak menghambat laju.",
+        "levels": {
+          "lv01": { "title": "Perangkat Keras & Periferal", "objective": "Bangun kecepatan lancar pada kosakata komputasi dan arsitektur inti.", "tip": "Jaga kata bertanda hubung tetap mulus tanpa jeda yang kaku." },
+          "lv02": { "title": "Sistem Operasi & Jalur Berkas", "objective": "Ketik pintasan keyboard serta jalur direktori UNIX/sistem dengan mudah.", "tip": "Jangkarkan tangan kanan dengan rapi untuk jangkauan / dan ~." },
+          "lv03": { "title": "Jaringan & Protokol Web", "objective": "Tangani akronim protokol huruf kapital seperti HTTPS, TLS, dan TCP/IP.", "tip": "Tahan Shift tangan lawan dengan mantap selama mengetik akronim singkat." },
+          "lv04": { "title": "Kebersihan Keamanan Siber", "objective": "Ketik istilah enkripsi, autentikasi, dan pertahanan siber dengan presisi tinggi.", "tip": "Tetap tenang saat menghadapi kombinasi huruf, tanda hubung, dan angka seperti SHA-256." },
+          "lv05": { "title": "Cloud, Kontainer & CI/CD", "objective": "Kuasai kosakata DevOps modern dan alur penerapan otomatis.", "tip": "Alirkan pasangan garis miring seperti CI/CD tanpa ragu." },
+          "lv06": { "title": "AI & Rekayasa Data", "objective": "Ketik prosa teknis pembelajaran mesin dan telemetri dengan rapi.", "tip": "Pertahankan irama bersih di sekitar metrik bertanda kurung seperti (p95)." },
+          "lv07": { "title": "Log Diagnostik Sistem", "objective": "Masukkan tag log berkurung siku dan penanda status key=value secara tepat.", "tip": "Siapkan kelingking kanan di dekat [ ] dan = tanpa memutar pergelangan." },
+          "lv08": { "title": "Ujian Kesiapan Teknologi", "objective": "Sertifikasi literasi digital dan kecepatan dokumentasi teknis.", "tip": "Padukan akronim tepat, jalur berkas, dan prosa jelas pada kecepatan 50+ WPM." }
+        }
+      },
+      "ch14": {
+        "title": "Persiapan Karier & Eksekutif",
+        "description": "Unggul dalam email profesional, notulensi sprint, proposal KPI, klausul kepatuhan, dan ringkasan eksekutif.",
+        "postureTip": "Anggap titik dua, tanda kurung, dan tanda kutip sebagai penanda jeda alami, bukan gangguan.",
+        "levels": {
+          "lv01": { "title": "Etika Email Profesional", "objective": "Susun subjek yang jelas, sapaan formal, dan tindak lanjut berstempel waktu.", "tip": "Lepaskan Shift dengan cepat setelah huruf awal sapaan dan penanda waktu." },
+          "lv02": { "title": "Notulensi Rapat & Agenda", "objective": "Catat poin sprint terstruktur, penanggung jawab, dan daftar tugas.", "tip": "Gunakan jangkauan kelingking yang bersih untuk titik dua dan titik koma." },
+          "lv03": { "title": "Proposal Proyek & OKR", "objective": "Komunikasikan persentase terukur, anggaran, dan target tonggak proyek.", "tip": "Jaga transisi angka tetap ringan agar momentum prosa tidak terputus." },
+          "lv04": { "title": "Empati Dukungan Pelanggan", "objective": "Kirim balasan pemecahan masalah yang hangat, sopan, dan akurat.", "tip": "Ketuk tanda baca dengan ringan tanpa memutus kelancaran kalimat." },
+          "lv05": { "title": "Klausul Hukum & Kepatuhan", "objective": "Ketik klausul lisensi resmi, kutipan, dan rujukan pasal bertanda kurung.", "tip": "Perlambat sedikit pada istilah kutipan resmi demi menjaga akurasi 96%+." },
+          "lv06": { "title": "Prosa Ilmiah & Riset", "objective": "Tangani ringkasan empiris, jumlah sampel, dan temuan desimal dengan tepat.", "tip": "Arahkan mata dua kata di depan melewati angka di dalam tanda kurung." },
+          "lv07": { "title": "Naskah Pengarahan Eksekutif", "objective": "Ketik dialog presentasi yang persuasif lengkap dengan tanda baca retoris.", "tip": "Padukan Shift tangan lawan dengan mulus untuk tanda kutip dan tanda pisah." },
+          "lv08": { "title": "Sertifikasi Persiapan Karier", "objective": "Lulus ujian kemahiran penulisan bisnis tingkat eksekutif.", "tip": "Pertahankan presisi 96%+ di seluruh memo terstruktur dan metrik kerja." }
+        }
+      },
+      "ch15": {
+        "title": "Dasar Pemrograman (Coding)",
+        "description": "Kuasai HTML5, CSS4, TypeScript/Svelte, JSON, pencocokan pola Rust, kueri SQL, dan pipa UNIX.",
+        "postureTip": "Jaga tangan kanan tetap berpusat di J-K-L-; agar kurung, kurawal, dan titik koma mudah dijangkau.",
+        "levels": {
+          "lv01": { "title": "Tag HTML5 & Atribut", "objective": "Ketik tag kurung sudut semantik, atribut, dan nilai bertanda kutip.", "tip": "Gunakan Shift Kiri + koma/titik untuk < dan > tanpa menoleh ke keyboard." },
+          "lv02": { "title": "Selektor CSS & Flexbox", "objective": "Kuasai kurung kurawal, titik dua, titik koma, dan variabel CSS.", "tip": "Jaga jangkauan kelingking kanan ke { } dan ; tetap tajam dan vertikal." },
+          "lv03": { "title": "Sintaks TypeScript & Runes", "objective": "Ketik deklarasi reaktif $state/$derived serta tanda tangan tipe ketat.", "tip": "Padukan Shift Kanan + 4 untuk $ dengan rapi sebelum nama rune." },
+          "lv04": { "title": "Array & Pipa Panah (=>)", "objective": "Rangkai .filter(), .map(), kurung siku, dan operator panah =>.", "tip": "Kenali ()=> dan [] sebagai satu gerakan otot dua tombol yang menyatu." },
+          "lv05": { "title": "JSON & Destrukturisasi Objek", "objective": "Tangani kurawal bersarang, kunci berkutip, titik dua, dan array dengan rapi.", "tip": "Pertahankan irama konstan saat melewati tanda kutip ganda dan titik dua." },
+          "lv06": { "title": "Rust Result & Match Arms", "objective": "Ketik referensi Rust &str, tipe generik <T, E>, dan cabang match.", "tip": "Latih transisi halus antara ::, ->, dan =>." },
+          "lv07": { "title": "Kueri SQL & Pipa Shell UNIX", "objective": "Tulis kata kunci SQL kapital, filter kutip tunggal, dan pipa &&.", "tip": "Tahan Shift tangan lawan secara mantap untuk kata kunci SQL dan simbol |." },
+          "lv08": { "title": "Ujian Dasar Pemrograman", "objective": "Sertifikasi kelancaran kode sumber lintas bahasa dengan akurasi 96%+.", "tip": "Ketepatan pada tanda pemisah mencegah galat sintaks jauh lebih efektif daripada ngebut." }
+        }
+      },
+      "ch16": {
+        "title": "Tantangan Irama Elit",
+        "description": "Tembus 70+ WPM lewat pembelit lidah, pangram A–Z, penguat kelingking, dan sprint polimatik full-stack.",
+        "postureTip": "Turunkan bahu, tekan tombol dengan tenaga minimal, dan arahkan pandangan dua kata ke depan.",
+        "levels": {
+          "lv01": { "title": "Aliterasi & Pembelit Lidah", "objective": "Tetap tenang saat pengulangan konsonan awal menguji pemulihan jari.", "tip": "Hindari menegangkan jari saat menghadapi pengulangan cepat s/p/b/k." },
+          "lv02": { "title": "Sirkuit Cepat Pangram A–Z", "objective": "Ketuk seluruh 26 huruf alfabet secara bersih dalam kalimat cepat yang mengalir.", "tip": "Tetap waspada pada huruf jarang seperti q, x, dan z tanpa memutus tempo." },
+          "lv03": { "title": "Penguat Kelingking & Jari Manis", "objective": "Hilangkan hambatan jari luar di tombol q, a, z, p, ;, dan /.", "tip": "Jaga pergelangan tetap rata agar jari luar mengetuk secara vertikal." },
+          "lv04": { "title": "Metronom Tanpa Ragu", "objective": "Pertahankan jarak waktu antar ketukan yang seragam di sepanjang prosa panjang.", "tip": "Kejar irama ketukan yang halus merata alih-alih letupan kecepatan yang tidak stabil." },
+          "lv05": { "title": "Kilat Dialog & Tanda Baca", "objective": "Ketik dialog sastra ekspresif pada 60+ WPM tanpa melambat di tanda kutip.", "tip": "Baca tanda baca sebagai bagian utuh dari bentuk visual setiap kata." },
+          "lv06": { "title": "Kosakata Serapan & Hibrida", "objective": "Navigasi istilah teknis padat dan serapan lintas disiplin dengan lancar.", "tip": "Pecah kata panjang yang jarang ditemui menjadi gugus suku kata yang bersih." },
+          "lv07": { "title": "Sprint Polimatik Full-Stack", "objective": "Berpindah mulus antara prosa, metrik angka, backtick, dan simbol pada 65+ WPM.", "tip": "Jaga postur tetap terjaga saat terjadi perpindahan mode cepat di dalam kalimat." },
+          "lv08": { "title": "Sertifikasi Akhir Apex Legend", "objective": "Tuntaskan tantangan penguasaan 16 bab tertinggi Typing FreeX pada 70+ WPM.", "tip": "Akurasi 97%+ dan napas yang tenang membuka predikat kehormatan tertinggi." }
+        }
+      }
+    },
+    "sublevels": {
+      "badgeTotalOnly": "{total} layar",
+      "badgeProgress": "{completed}/{total} layar",
+      "arenaBadge": "Layar {order}/{total}",
+      "nextSubLevelButton": "Lanjut (Enter)",
+      "lessonProgressTitle": "Progres Pelajaran",
+      "screensCompletedCount": "{completed}/{total} Layar Selesai",
+      "tooltipTitle": "{title} - {order}",
+      "screenTypes": {
+        "intro": "Pengenalan",
+        "standard": "Standar",
+        "exam": "Evaluasi"
+      },
+      "stepper": {
+        "listAria": "Progres layar pelajaran",
+        "statusLocked": "Terkunci",
+        "statusReady": "Siap dimainkan",
+        "statusCompleted": "Lulus dengan {stars} bintang",
+        "stepAria": "Layar {order} dari {total}: {kind}. {status}",
+        "scopeUniversal": "Latihan tombol universal",
+        "scopeLanguage": "Latihan kosakata bahasa"
+      },
+      "kinds": {
+        "key_discovery": {
+          "title": "Kenali Tombol",
+          "objective": "Temukan dan tekan tombol baru secara bersih dari jangkar baris utama."
+        },
+        "alternation_cadence": {
+          "title": "Ayunan Tangan",
+          "objective": "Bangun ritme seimbang antara tangan kiri dan kanan."
+        },
+        "bigram_trigram": {
+          "title": "Pasangan Huruf",
+          "objective": "Haluskan transisi dua dan tiga huruf yang sering muncul."
+        },
+        "word_foundation": {
+          "title": "Rangkai Kata",
+          "objective": "Terapkan tombol fokus dalam kata-kata pendek yang nyata."
+        },
+        "word_fluency": {
+          "title": "Kelancaran Kata",
+          "objective": "Ketik kosakata beragam secara mulus di seluruh tombol terbuka."
+        },
+        "phrase_rhythm": {
+          "title": "Ritme Frasa",
+          "objective": "Sambungkan frasa pendek dengan ketukan spasi yang teratur."
+        },
+        "sentence_precision": {
+          "title": "Alur Kalimat",
+          "objective": "Ketik kalimat lengkap yang alami beserta tanda bacanya."
+        },
+        "speed_stamina": {
+          "title": "Kecepatan & Stamina",
+          "objective": "Pertahankan tempo bersih saat kepadatan kata meningkat."
+        },
+        "clinic_isolation": {
+          "title": "Isolasi Klinik",
+          "objective": "Fokus memperbaiki tombol yang akurasinya masih rendah."
+        },
+        "mastery_check": {
+          "title": "Uji Penguasaan",
+          "objective": "Lalui target WPM dan akurasi penuh untuk menuntaskan pelajaran ini."
+        }
+      }
+    },
+    "mascot": {
+      "name": "Kibo · Pemandu",
+      "regionAria": "Panduan interaktif pelatih mengetik",
+      "collapseAria": "Sembunyikan pesan pemandu",
+      "expandAria": "Tampilkan pesan pemandu",
+      "chapterTone": {
+        "ch01": "Jangkar Baris Utama",
+        "ch02": "Jangkauan Baris Atas",
+        "ch03": "Tekukan Baris Bawah",
+        "ch04": "Aliran Alfabet Penuh",
+        "ch05": "Shift Silang Tangan",
+        "ch06": "Irama Tanda Baca",
+        "ch07": "Presisi Baris Angka",
+        "ch08": "Sintaks Pengembang",
+        "ch09": "Kecepatan & Stamina",
+        "ch10": "Sertifikasi Utama",
+        "ch11": "Pola Kata",
+        "ch12": "Presisi Angka",
+        "ch13": "Kesiapan Teknologi",
+        "ch14": "Karier Eksekutif",
+        "ch15": "Dasar Pemrograman",
+        "ch16": "Tantangan Apex"
+      },
+      "stageHeadline": {
+        "warmup": "Tahap {step}/{total} · Pemanasan",
+        "step": "Tahap {step}/{total} · Pendalaman",
+        "final": "Tahap {step}/{total} · Uji Akhir"
+      },
+      "moods": {
+        "briefing": "Siap Mulai",
+        "focused": "Fokus Stabil",
+        "streak": "Irama Bersih",
+        "recovery": "Perlambat & Bidik",
+        "milestone": "Langkah Akhir",
+        "celebrating": "Tahap Lulus"
+      },
+      "subLevelBrief": {
+        "key_discovery": "Rasakan tonjolan di F dan J lebih dulu, lalu ketuk {keys} dengan ringan tanpa menoleh ke papan ketik. Target: {wpm} WPM dengan akurasi {acc}%.",
+        "alternation_cadence": "Bergantianlah secara seimbang antara tangan kiri dan kanan pada {keys}. Jaga pergelangan tetap rata.",
+        "bigram_trigram": "Baca tiap gugus 2–3 huruf sebagai satu ayunan jari yang mulus di sekitar {keys}.",
+        "word_foundation": "Rangkai {keys} menjadi kata-kata pendek yang nyata. Angkat jari segera setelah menekan.",
+        "word_fluency": "Arahkan pandangan satu kata di depan kursor agar {keys} mengalir lancar di kecepatan {wpm} WPM.",
+        "phrase_rhythm": "Hubungkan tiap frasa pendek dengan ketukan jempol pada Spasi yang teratur tanpa jeda kaku.",
+        "sentence_precision": "Ketik kalimat lengkap secara mulus. Jangkar kelingking siap untuk Shift dan tanda baca akhir.",
+        "speed_stamina": "Tahap {step} dari {total}: pertahankan {wpm} WPM dan akurasi {acc}% dengan sentuhan tombol yang ringan.",
+        "clinic_isolation": "Fokus pada pendaratan bersih untuk {keys}. Ketepatan membangun kecepatan jauh lebih cepat daripada tergesa-gesa.",
+        "mastery_check": "Tahap akhir {step}/{total}! Capai {wpm} WPM dengan minimal {acc}% akurasi untuk menuntaskan pelajaran ini."
+      },
+      "dynamic": {
+        "cleanFlow": "Irama bagus di {wpm} WPM dengan akurasi {acc}%! Pertahankan bahu tetap rileks.",
+        "recovery": "Akurasi turun ke {acc}% (target {targetAcc}%). Perlambat sedikit pada {keys} dan kembalikan jari ke baris utama.",
+        "finalStretch": "{pct}% selesai di {wpm} WPM — jaga ketenangan hingga kata terakhir untuk menembus {targetWpm} WPM.",
+        "stageCleared": "Tahap {step}/{total} tuntas: {wpm} WPM dengan akurasi {acc}%!",
+        "stageRetry": "Tercapai {wpm} WPM ({acc}%). Targetnya {targetWpm} WPM dan {targetAcc}%—coba satu putaran tenang lagi."
+      },
+      "fingers": {
+        "l_pinky": "Kelingking Kiri",
+        "l_ring": "Jari Manis Kiri",
+        "l_middle": "Jari Tengah Kiri",
+        "l_index": "Telunjuk Kiri",
+        "l_thumb": "Jempol Kiri",
+        "r_thumb": "Jempol Kanan",
+        "r_index": "Telunjuk Kanan",
+        "r_middle": "Jari Tengah Kanan",
+        "r_ring": "Jari Manis Kanan",
+        "r_pinky": "Kelingking Kanan"
+      },
+      "shift": {
+        "left": "Shift Kiri",
+        "right": "Shift Kanan"
+      }
+    },
+    "stageInstruction": {
+      "startTypingCallout": "Mulai Mengetik!",
+      "keyboardSettingsButton": "Pengaturan Keyboard",
+      "redoButton": "Ulangi",
+      "typeKeyPrefix": "Tekan tombol",
+      "typeKeySuffix": "ini",
+      "holdShiftPrefix": "Tahan",
+      "spaceKeyLabel": "Spasi",
+      "enterKeyLabel": "Enter",
+      "tilePageProgress": "Blok {current} dari {total}",
+      "introGate": {
+        "youFoundIt": "Anda Menemukannya!",
+        "rememberKey": "Ingat posisi tombol {key} tersebut, karena kita akan melatihnya sekarang!",
+        "pressEnterPrefix": "Tekan",
+        "pressEnterSuffix": "untuk melanjutkan",
+        "wrongKeyHint": "Anda menekan {pressed} — cari tombol {expected} yang disorot di bawah."
+      },
+      "greetings": {
+        "discovery": "Ayo mulai!",
+        "ready": "Siap!",
+        "active": "Stabil!",
+        "great": "Irama bagus!",
+        "recovery": "Tenang sejenak!",
+        "exam": "Siap Ujian!"
+      },
+      "leads": {
+        "home_anchor": "Letakkan jari di baris utama dan gunakan {finger} untuk:",
+        "top_reach": "Jangkau ke atas dengan halus dari {anchor} memakai {finger} untuk:",
+        "bottom_curl": "Tekuk ringan ke bawah dari {anchor} memakai {finger} untuk:",
+        "center_reach": "Geser ke arah tengah dari {anchor} memakai {finger} untuk:",
+        "number_reach": "Jangkau baris angka di atas dari {anchor} memakai {finger} untuk:",
+        "symbol_reach": "Gunakan Shift tangan lawan dan {finger} dari {anchor} untuk:",
+        "thumb_space": "Ketuk bilah spasi dengan ringan memakai {finger} untuk:",
+        "default": "Gunakan {finger} Anda untuk:",
+        "kind_key_discovery": "Rasakan tonjolan baris utama dulu, lalu ketuk {keys}:",
+        "kind_alternation_cadence": "Bergantianlah seimbang antara tangan kiri dan kanan pada {keys}:",
+        "kind_bigram_trigram": "Ayunkan jari mulus melewati gugus huruf di {keys}:",
+        "kind_word_foundation": "Rangkai {keys} menjadi kata pendek yang nyata:",
+        "kind_word_fluency": "Arahkan mata satu kata ke depan pada {wpm} WPM:",
+        "kind_phrase_rhythm": "Sambungkan frasa pendek dengan ketukan Spasi yang teratur:",
+        "kind_sentence_precision": "Alirkan kalimat lengkap dengan akurasi {acc}%:",
+        "kind_speed_stamina": "Pertahankan {wpm} WPM dengan sentuhan tombol yang ringan:",
+        "kind_clinic_isolation": "Fokus mendarat bersih pada tombol {keys}:",
+        "kind_mastery_check": "Uji penguasaan akhir — capai {wpm} WPM dan akurasi {acc}%:"
+      },
+      "subtexts": {
+        "kinds": {
+          "key_discovery": "Tetap lihat ke layar dan kembalikan jari perlahan ke baris utama. Target: {wpm} WPM · {acc}%.",
+          "alternation_cadence": "Bergantianlah seimbang antara tangan kiri dan kanan pada {keys} tanpa menggeser pergelangan.",
+          "bigram_trigram": "Baca setiap pola 2 hingga 3 huruf di sekitar {keys} sebagai satu gerakan jari yang mulus.",
+          "word_foundation": "Rangkai {keys} menjadi kata pendek nyata — angkat jari segera setelah menekan.",
+          "word_fluency": "Lihat sedikit di depan huruf aktif agar {keys} mengalir lancar menuju {wpm} WPM.",
+          "phrase_rhythm": "Jaga ritme antar kata tetap rata dengan ketukan jempol yang ringan pada Spasi.",
+          "sentence_precision": "Alirkan kalimat lengkap; jangkarkan kelingking untuk Shift dan tanda baca (target {acc}%).",
+          "speed_stamina": "Gunakan sentuhan ringan dan napas teratur untuk menjaga {wpm} WPM pada akurasi {acc}%.",
+          "clinic_isolation": "Bidik {keys} secara terarah — akurasi bersih membangun kecepatan jauh lebih cepat.",
+          "mastery_check": "Tahap akhir! Padukan postur tenang, kecepatan {wpm} WPM, dan akurasi {acc}% untuk lulus."
+        },
+        "domains": {
+          "shift": {
+            "word_foundation": "Tahan Shift tangan lawan dengan bersih untuk huruf awal kapital sebelum kembali ke huruf kecil ({wpm} WPM).",
+            "word_fluency": "Jaga penekanan Shift tetap ringkas agar huruf kapital tidak terbawa ke huruf kedua.",
+            "phrase_rhythm": "Padukan nama diri dan pembuka frasa dengan koordinasi Shift tangan lawan yang mulus.",
+            "sentence_precision": "Antisipasi tombol Shift tepat setelah setiap tanda titik untuk akurasi kalimat {acc}%.",
+            "speed_stamina": "Pertahankan {wpm} WPM di aliran huruf campuran tanpa pernah menyentuh Caps Lock.",
+            "mastery_check": "Uji Shift akhir! Capai {wpm} WPM dan akurasi {acc}% dengan kendali Shift dua tangan yang seimbang."
+          },
+          "numeric": {
+            "word_foundation": "Jangkau angka target ({keys}) dengan rapi lalu kembalikan jari jangkar ke baris utama.",
+            "word_fluency": "Baca gugus angka per dua atau tiga digit sambil menjaga ketepatan {acc}%.",
+            "phrase_rhythm": "Pertahankan irama rata saat berpindah antara gugus angka, desimal, dan teks.",
+            "sentence_precision": "Pastikan letak desimal, tanggal, dan simbol mata uang secara mental demi akurasi {acc}%.",
+            "speed_stamina": "Jaga {wpm} WPM di data tabel padat tanpa menoleh ke baris angka di atas.",
+            "mastery_check": "Audit angka akhir! Kunci {wpm} WPM dan akurasi {acc}% di seluruh digit dan rumus."
+          },
+          "coding": {
+            "word_foundation": "Isolasi kurung dan token sintaks ({keys}) dengan kendali kelingking kanan dan Shift lawan.",
+            "word_fluency": "Anggap token kode umum seperti =>, (), dan {} sebagai satu gerakan otot yang utuh.",
+            "phrase_rhythm": "Alirkan atribut, properti CSS, dan operator dengan bersih tanpa memutus momentum.",
+            "sentence_precision": "Jangkarkan J-K-L-; agar pembatas, tanda kutip, dan titik koma mendarat dengan akurasi {acc}%.",
+            "speed_stamina": "Pertahankan {wpm} WPM pada ekspresi kode sumber nyata tanpa salah ketik sintaks.",
+            "mastery_check": "Ujian kode akhir! Raih {wpm} WPM dan presisi {acc}% di seluruh pembatas sintaks."
+          },
+          "career": {
+            "word_foundation": "Bangun kosakata profesional ({keys}) dengan sentuhan tombol yang ringan dan santai.",
+            "word_fluency": "Baca satu frasa di depan agar istilah bisnis dan teknis mengalir mulus di {wpm} WPM.",
+            "phrase_rhythm": "Sambungkan klausa terstruktur, titik dua, dan tanda kurung dengan irama eksekutif alami.",
+            "sentence_precision": "Sajikan korespondensi serta metrik kerja dengan akurasi {acc}% di seluruh tanda baca.",
+            "speed_stamina": "Tahan {wpm} WPM pada laporan padat sembari menjaga bahu turun dan pergelangan netral.",
+            "mastery_check": "Evaluasi karier akhir! Sertifikasi {wpm} WPM dan akurasi {acc}% pada prosa eksekutif."
+          },
+          "elite": {
+            "word_foundation": "Tajamkan pantulan jari pada {keys} — pendaratan bersih membuka kecepatan puncak elit.",
+            "word_fluency": "Rangkai suku kata kompleks dengan ringan sambil mengarahkan pandangan dua kata ke depan ({wpm} WPM).",
+            "phrase_rhythm": "Jaga ketepatan waktu antar ketukan bagai metronom tanpa letupan yang terputus-putus.",
+            "sentence_precision": "Kuasai tanda baca lengkap, angka, dan simbol pada presisi {acc}% di kecepatan tinggi.",
+            "speed_stamina": "Dorong ketahanan pada {wpm} WPM dengan tenaga ketukan minimal dan napas yang tenang.",
+            "mastery_check": "Uji Penguasaan Puncak! Buktikan kecepatan {wpm} WPM dan ketepatan {acc}% untuk bintang sempurna."
+          }
+        },
+        "archetypes": {
+          "key_intro": "Temukan {keys} lewat sentuhan dari baris utama tanpa menoleh ke bawah.",
+          "word_drill": "Ketik kata nyata secara stabil pada {wpm} WPM dan akurasi {acc}%.",
+          "sentence_flow": "Pertahankan irama membaca yang mengalir di sepanjang kalimat lengkap.",
+          "weak_spot_clinic": "Stabilkan ketepatan pada {keys} sebelum mendorong kecepatan.",
+          "chapter_exam": "Ujian Bab: capai {wpm} WPM dengan minimal akurasi {acc}%."
+        }
+      }
+    }
+  }
+}
+

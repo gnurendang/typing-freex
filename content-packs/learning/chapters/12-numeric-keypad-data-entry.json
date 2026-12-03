@@ -1,0 +1,208 @@
+{
+  "id": "ch12_numeric_keypad_data_entry",
+  "order": 12,
+  "titleKey": "learning.chapters.ch12.title",
+  "descriptionKey": "learning.chapters.ch12.description",
+  "postureTipKey": "learning.chapters.ch12.postureTip",
+  "focusKeys": ["4", "5", "6", "7", "8", "9", "1", "2", "3", "0", ".", "+", "-", "*", "/", "="],
+  "prerequisiteChapterId": "ch11_word_patterns_compounds",
+  "levels": [
+    {
+      "id": "ch12_lv01_home_digits_456",
+      "chapterId": "ch12_numeric_keypad_data_entry",
+      "order": 1,
+      "archetype": "key_intro",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch12.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch12.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch12.levels.lv01.tip",
+      "focusKeys": ["4", "5", "6", "0"],
+      "unlockedKeys": ["4", "5", "6", "0", "f", "j"],
+      "prerequisiteLevelId": "ch11_lv08_word_patterns_exam",
+      "criteria": { "minAccuracy": 95, "minWpm": 26, "starWpm": [26, 38, 52], "starAccuracy": [95, 97, 99], "targetWordCount": 32 },
+      "drills": {
+        "pattern": "numeric_tabular",
+        "en": [
+          "444 555 666 000 456 654 450 560 405 604 4560 5640 6504 4056 5460 6045 4545 6565 4040 5050 6060",
+          "45 56 60 40 50 456 564 645 406 504 605 4455 5566 6600 4506 5604 6450 4005 5006 6004"
+        ],
+        "id": [
+          "444 555 666 000 456 654 450 560 405 604 4560 5640 6504 4056 5460 6045 4545 6565 4040 5050 6060",
+          "45 56 60 40 50 456 564 645 406 504 605 4455 5566 6600 4506 5604 6450 4005 5006 6004"
+        ]
+      }
+    },
+    {
+      "id": "ch12_lv02_upper_digits_789",
+      "chapterId": "ch12_numeric_keypad_data_entry",
+      "order": 2,
+      "archetype": "key_intro",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch12.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch12.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch12.levels.lv02.tip",
+      "focusKeys": ["7", "8", "9"],
+      "unlockedKeys": ["4", "5", "6", "7", "8", "9", "0", "f", "j", "k", "l"],
+      "prerequisiteLevelId": "ch12_lv01_home_digits_456",
+      "criteria": { "minAccuracy": 95, "minWpm": 28, "starWpm": [28, 40, 54], "starAccuracy": [95, 97, 99], "targetWordCount": 34 },
+      "drills": {
+        "pattern": "numeric_tabular",
+        "en": [
+          "777 888 999 789 987 740 850 960 7890 4567 5678 6789 7089 8945 9670 4758 6987 7590 8460",
+          "74 85 96 78 89 79 478 589 697 780 890 970 4789 5890 6789 9876 8765 7654"
+        ],
+        "id": [
+          "777 888 999 789 987 740 850 960 7890 4567 5678 6789 7089 8945 9670 4758 6987 7590 8460",
+          "74 85 96 78 89 79 478 589 697 780 890 970 4789 5890 6789 9876 8765 7654"
+        ]
+      }
+    },
+    {
+      "id": "ch12_lv03_lower_digits_123",
+      "chapterId": "ch12_numeric_keypad_data_entry",
+      "order": 3,
+      "archetype": "key_intro",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch12.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch12.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch12.levels.lv03.tip",
+      "focusKeys": ["1", "2", "3", "."],
+      "unlockedKeys": ["0","1","2","3","4","5","6","7","8","9",".","a","s","d","f","j","k","l"],
+      "prerequisiteLevelId": "ch12_lv02_upper_digits_789",
+      "criteria": { "minAccuracy": 95, "minWpm": 30, "starWpm": [30, 44, 58], "starAccuracy": [95, 97, 99], "targetWordCount": 36 },
+      "drills": {
+        "pattern": "numeric_tabular",
+        "en": [
+          "111 222 333 123 321 1.23 4.56 7.89 10.25 32.04 147.25 258.36 369.01 1024.75 2026.11 98.60 3.1415",
+          "12.30 45.60 78.90 100.05 234.56 789.12 314.16 512.00 102.40 305.89 912.34"
+        ],
+        "id": [
+          "111 222 333 123 321 1.23 4.56 7.89 10.25 32.04 147.25 258.36 369.01 1024.75 2026.11 98.60 3.1415",
+          "12.30 45.60 78.90 100.05 234.56 789.12 314.16 512.00 102.40 305.89 912.34"
+        ]
+      }
+    },
+    {
+      "id": "ch12_lv04_arithmetic_operators",
+      "chapterId": "ch12_numeric_keypad_data_entry",
+      "order": 4,
+      "archetype": "word_drill",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch12.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch12.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch12.levels.lv04.tip",
+      "focusKeys": ["+", "-", "*", "/", "=", "%"],
+      "unlockedKeys": ["0","1","2","3","4","5","6","7","8","9",".","+","-","*","/","=","%","(",")"],
+      "prerequisiteLevelId": "ch12_lv03_lower_digits_123",
+      "criteria": { "minAccuracy": 95, "minWpm": 28, "starWpm": [28, 40, 55], "starAccuracy": [95, 97, 99], "targetWordCount": 36 },
+      "drills": {
+        "pattern": "numeric_tabular",
+        "en": [
+          "12+8=20 45-19=26 7*8=56 144/12=12 (25+75)*2=200 15.5% 98.4-12.4=86.0 360/24=15 99+1=100 18*5=90",
+          "250+150=400 840/7=120 19*4=76 500-125=375 (12+8)/4=5 7.5% 42.5+17.5=60.0 64*2=128"
+        ],
+        "id": [
+          "12+8=20 45-19=26 7*8=56 144/12=12 (25+75)*2=200 15.5% 98.4-12.4=86.0 360/24=15 99+1=100 18*5=90",
+          "250+150=400 840/7=120 19*4=76 500-125=375 (12+8)/4=5 7.5% 42.5+17.5=60.0 64*2=128"
+        ]
+      }
+    },
+    {
+      "id": "ch12_lv05_currency_invoices",
+      "chapterId": "ch12_numeric_keypad_data_entry",
+      "order": 5,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch12.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch12.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch12.levels.lv05.tip",
+      "focusKeys": ["$", ",", ".", "%", "0", "5", "9"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","$",",",".","%","-","#",":"],
+      "prerequisiteLevelId": "ch12_lv04_arithmetic_operators",
+      "criteria": { "minAccuracy": 95, "minWpm": 36, "starWpm": [36, 50, 66], "starAccuracy": [95, 97, 99], "targetWordCount": 42 },
+      "drills": {
+        "pattern": "currency_flow",
+        "en": [
+          "Invoice #4082: Subtotal $1,249.50, discount 12.5% (-$156.19), shipping $24.00, net total $1,117.31 due on 2026-12-01.",
+          "Ledger #9104: Hardware $890.00, license $149.99, tax 8.0% ($83.20), final balance $1,123.19."
+        ],
+        "id": [
+          "Faktur #4082: Subtotal Rp 1.249.500, diskon 12,5% (-Rp 156.188), ongkos kirim Rp 24.000, total bersih Rp 1.117.312 jatuh tempo 2026-12-01.",
+          "Buku Kas #9104: Perangkat Rp 890.000, lisensi Rp 149.900, pajak 11% (Rp 114.389), saldo akhir Rp 1.154.289."
+        ]
+      }
+    },
+    {
+      "id": "ch12_lv06_serial_uuid_timestamps",
+      "chapterId": "ch12_numeric_keypad_data_entry",
+      "order": 6,
+      "archetype": "word_drill",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch12.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch12.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch12.levels.lv06.tip",
+      "focusKeys": [":", "-", ".", "1", "8", "0", "9"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9",".",":","-"],
+      "prerequisiteLevelId": "ch12_lv05_currency_invoices",
+      "criteria": { "minAccuracy": 95, "minWpm": 34, "starWpm": [34, 48, 64], "starAccuracy": [95, 97, 99], "targetWordCount": 36 },
+      "drills": {
+        "pattern": "numeric_tabular",
+        "en": [
+          "192.168.1.254:8080 2026-11-17T06:30:00Z SKU-8842-XJ 10.0.42.19:5432 SN-9041-KZ7 127.0.0.1:1420 REV-2026.04",
+          "172.16.0.10:3000 2026-08-24T19:45:12Z INV-7730-MB 0.0.0.0:9090 MAC-4A:9B:02:7F NODE-404-UP"
+        ],
+        "id": [
+          "192.168.1.254:8080 2026-11-17T06:30:00Z SKU-8842-XJ 10.0.42.19:5432 SN-9041-KZ7 127.0.0.1:1420 REV-2026.04",
+          "172.16.0.10:3000 2026-08-24T19:45:12Z INV-7730-MB 0.0.0.0:9090 MAC-4A:9B:02:7F NODE-404-UP"
+        ]
+      }
+    },
+    {
+      "id": "ch12_lv07_tabular_report_flow",
+      "chapterId": "ch12_numeric_keypad_data_entry",
+      "order": 7,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch12.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch12.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch12.levels.lv07.tip",
+      "focusKeys": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "%"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9",",",".","%","-","(",")",":"],
+      "prerequisiteLevelId": "ch12_lv06_serial_uuid_timestamps",
+      "criteria": { "minAccuracy": 95, "minWpm": 40, "starWpm": [40, 56, 74], "starAccuracy": [95, 97, 99], "targetWordCount": 50 },
+      "drills": {
+        "pattern": "numeric_report",
+        "en": [
+          "Telemetry Digest (Batch 48): 1,420 active nodes logged 99.84% uptime, median latency fell from 34.2 ms to 11.8 ms, and storage usage stabilized at 62.5% across 16 shards."
+        ],
+        "id": [
+          "Ringkasan Telemetri (Batch 48): 1.420 simpul aktif mencatat 99,84% waktu aktif, latensi rata-rata turun dari 34,2 ms ke 11,8 ms, dan pemakaian penyimpanan stabil di 62,5% pada 16 partisi."
+        ]
+      }
+    },
+    {
+      "id": "ch12_lv08_numeric_mastery_exam",
+      "chapterId": "ch12_numeric_keypad_data_entry",
+      "order": 8,
+      "archetype": "chapter_exam",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch12.levels.lv08.title",
+      "objectiveKey": "learning.chapters.ch12.levels.lv08.objective",
+      "tipKey": "learning.chapters.ch12.levels.lv08.tip",
+      "focusKeys": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "$", "%"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","$",",",".","%","+","-","*","/","=","$","(",")",":"],
+      "prerequisiteLevelId": "ch12_lv07_tabular_report_flow",
+      "criteria": { "minAccuracy": 96, "minWpm": 42, "starWpm": [42, 58, 76], "starAccuracy": [96, 98, 99], "targetWordCount": 56 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": [
+          "Audit Certification #2026-Q4: Verified 3,840 ledger lines with 99.95% accuracy. Revenue reached $482,910.75 (+18.4% YoY), operating costs dropped by $19,450.25, and reserve ratio held steady at 27.5% across 12 regional branches."
+        ],
+        "id": [
+          "Sertifikasi Audit #2026-Q4: Memverifikasi 3.840 baris buku kas dengan ketepatan 99,95%. Pendapatan mencapai Rp 482.910.750 (+18,4% tahunan), biaya operasional turun Rp 19.450.250, dan rasio cadangan terjaga di 27,5% pada 12 cabang."
+        ]
+      }
+    }
+  ]
+}
+

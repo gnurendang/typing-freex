@@ -1,0 +1,195 @@
+{
+  "id": "ch16_elite_rhythm_gauntlet",
+  "order": 16,
+  "titleKey": "learning.chapters.ch16.title",
+  "descriptionKey": "learning.chapters.ch16.description",
+  "postureTipKey": "learning.chapters.ch16.postureTip",
+  "focusKeys": ["q", "z", "x", "p", "w", "k", "j", "?", "!", "\""],
+  "prerequisiteChapterId": "ch15_coding_essentials_web_software",
+  "levels": [
+    {
+      "id": "ch16_lv01_alliteration_tongue_twisters",
+      "chapterId": "ch16_elite_rhythm_gauntlet",
+      "order": 1,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch16.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch16.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch16.levels.lv01.tip",
+      "focusKeys": ["s", "p", "b", "w", "f"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","!"],
+      "prerequisiteLevelId": "ch15_lv08_coding_essentials_exam",
+      "criteria": { "minAccuracy": 95, "minWpm": 52, "starWpm": [52, 70, 90], "starAccuracy": [95, 97, 99], "targetWordCount": 46 },
+      "drills": {
+        "pattern": "tongue_twister",
+        "en": [
+          "Six crisp swift typists tapped ten tiny tactile keys cleanly. Crisp crusts crackle quietly while bright blue birds glide beside breezy bays."
+        ],
+        "id": [
+          "Kala kuku kaki kakek kaku, kita ketik kilat ketukan rapi! Empat papan ketik cepat memacu irama jari tanpa ragu sedikit pun."
+        ]
+      }
+    },
+    {
+      "id": "ch16_lv02_pangram_speed_circuit",
+      "chapterId": "ch16_elite_rhythm_gauntlet",
+      "order": 2,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch16.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch16.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch16.levels.lv02.tip",
+      "focusKeys": ["q", "z", "x", "j", "v", "k"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",","."],
+      "prerequisiteLevelId": "ch16_lv01_alliteration_tongue_twisters",
+      "criteria": { "minAccuracy": 96, "minWpm": 54, "starWpm": [54, 72, 92], "starAccuracy": [96, 98, 99], "targetWordCount": 48 },
+      "drills": {
+        "pattern": "pangrams",
+        "en": [
+          "Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs. The quick brown fox jumps over a lazy dog before dusk."
+        ],
+        "id": [
+          "Muhajir nyaris wafat karena qada, xilem, zodiak, dan vektor baju gaun. Setiap huruf dari A hingga Z diuji dalam satu aliran ketikan yang tenang."
+        ]
+      }
+    },
+    {
+      "id": "ch16_lv03_pinky_ring_endurance",
+      "chapterId": "ch16_elite_rhythm_gauntlet",
+      "order": 3,
+      "archetype": "weak_spot_clinic",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch16.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch16.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch16.levels.lv03.tip",
+      "focusKeys": ["q", "a", "z", "p", ";", "/", "x", "w", "o", "l"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",";","/",".",",","-"],
+      "prerequisiteLevelId": "ch16_lv02_pangram_speed_circuit",
+      "criteria": { "minAccuracy": 96, "minWpm": 50, "starWpm": [50, 68, 88], "starAccuracy": [96, 98, 99], "targetWordCount": 46 },
+      "drills": {
+        "pattern": "pinky_ring_clinic",
+        "en": [
+          "quartz plaza zero puzzle waltz swallow apex axle quality equal quick wax ox fox box zoom loop pool wool slow allow"
+        ],
+        "id": [
+          "zaman pajak kualitas kuota warna suara awal pulau zona azas eksis luksus wajib pasok awas lolos polos sosok"
+        ]
+      }
+    },
+    {
+      "id": "ch16_lv04_zero_hesitation_cadence",
+      "chapterId": "ch16_elite_rhythm_gauntlet",
+      "order": 4,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch16.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch16.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch16.levels.lv04.tip",
+      "focusKeys": ["a", "s", "d", "f", "j", "k", "l", ";"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",","."],
+      "prerequisiteLevelId": "ch16_lv03_pinky_ring_endurance",
+      "criteria": { "minAccuracy": 96, "minWpm": 58, "starWpm": [58, 76, 96], "starAccuracy": [96, 98, 99], "targetWordCount": 54 },
+      "drills": {
+        "pattern": "metronome_flow",
+        "en": [
+          "True typing velocity never feels frantic. When every finger stays close to home row, motion becomes economical, breathing remains steady, and words glide across the screen like music in steady time."
+        ],
+        "id": [
+          "Kecepatan mengetik sejati tidak pernah terasa tergesa. Ketika setiap jari tetap dekat dengan baris utama, gerakan menjadi hemat tenaga, napas tetap teratur, dan kata-kata meluncur mulus bagai irama musik."
+        ]
+      }
+    },
+    {
+      "id": "ch16_lv05_mixed_prose_punctuation_blitz",
+      "chapterId": "ch16_elite_rhythm_gauntlet",
+      "order": 5,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch16.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch16.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch16.levels.lv05.tip",
+      "focusKeys": ["\"", "?", "!", ":", ";", "-"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","\"", "?", "!", ":", ";", "-", ",", ".", "'"],
+      "prerequisiteLevelId": "ch16_lv04_zero_hesitation_cadence",
+      "criteria": { "minAccuracy": 96, "minWpm": 60, "starWpm": [60, 78, 98], "starAccuracy": [96, 98, 99], "targetWordCount": 56 },
+      "drills": {
+        "pattern": "dialogue_blitz",
+        "en": [
+          "\"Ready for the sprint?\" smiled Aria. She checked her posture — upright, shoulders dropped, wrists floating — then whispered, \"Accuracy first, momentum second; watch how fast clean rhythm flies!\""
+        ],
+        "id": [
+          "\"Siap menghadapi uji cepat?\" senyum Aria. Ia memeriksa posturnya — tegak, bahu rileks, pergelangan melayang — lalu berucap, \"Akurasi utama, momentum menyusul; lihat seberapa cepat irama bersih melaju!\""
+        ]
+      }
+    },
+    {
+      "id": "ch16_lv06_polyglot_loanwords_technical",
+      "chapterId": "ch16_elite_rhythm_gauntlet",
+      "order": 6,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch16.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch16.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch16.levels.lv06.tip",
+      "focusKeys": ["x", "z", "y", "k", "v", "-"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","-","(",")"],
+      "prerequisiteLevelId": "ch16_lv05_mixed_prose_punctuation_blitz",
+      "criteria": { "minAccuracy": 96, "minWpm": 62, "starWpm": [62, 80, 100], "starAccuracy": [96, 98, 99], "targetWordCount": 58 },
+      "drills": {
+        "pattern": "polyglot_flow",
+        "en": [
+          "Cross-disciplinary writers blend precision jargon seamlessly: heuristic calibration, asynchronous pipelines, ergonomic biomechanics, and deterministic telemetry keep modern software ecosystems resilient."
+        ],
+        "id": [
+          "Penulis lintas disiplin memadukan istilah presisi dengan mulus: kalibrasi heuristik, pipa asinkron, biomekanika ergonomis, serta telemetri deterministik menjaga ekosistem perangkat lunak modern tetap tangguh."
+        ]
+      }
+    },
+    {
+      "id": "ch16_lv07_fullstack_polymath_sprint",
+      "chapterId": "ch16_elite_rhythm_gauntlet",
+      "order": 7,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch16.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch16.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch16.levels.lv07.tip",
+      "focusKeys": ["{", "}", "0", "9", "%", "=", ">"],
+      "unlockedKeys": ["!","@","#","$","%","^","&","*","(",")","[","]","{","}","<",">","=","+","_","-","/","\\","|","~","`",",",".","'","\"","?",":",";","0","1","2","3","4","5","6","7","8","9","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"],
+      "prerequisiteLevelId": "ch16_lv06_polyglot_loanwords_technical",
+      "criteria": { "minAccuracy": 97, "minWpm": 65, "starWpm": [65, 84, 105], "starAccuracy": [97, 98, 99], "targetWordCount": 62 },
+      "drills": {
+        "pattern": "polymath_sprint",
+        "en": [
+          "Polymath Sprint [v2.0]: Build pipeline passed 100% of 480 assertions in 3.4s; latency stayed under 8ms via `contain: layout style;`, and release checksum #A9F2-7C verified across all desktop nodes!"
+        ],
+        "id": [
+          "Sprint Polimatik [v2.0]: Pipa kompilasi melampaui 100% dari 480 asersi dalam 3,4 detik; latensi terjaga di bawah 8 ms lewat `contain: layout style;`, dan checksum #A9F2-7C terverifikasi di seluruh simpul!"
+        ]
+      }
+    },
+    {
+      "id": "ch16_lv08_apex_legend_final_exam",
+      "chapterId": "ch16_elite_rhythm_gauntlet",
+      "order": 8,
+      "archetype": "chapter_exam",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch16.levels.lv08.title",
+      "objectiveKey": "learning.chapters.ch16.levels.lv08.objective",
+      "tipKey": "learning.chapters.ch16.levels.lv08.tip",
+      "focusKeys": ["A", "Z", "0", "9", "{", "}", "?", "!", "@", "#"],
+      "unlockedKeys": ["!","@","#","$","%","^","&","*","(",")","[","]","{","}","<",">","=","+","_","-","/","\\","|","~",",",".","'","\"","?",":",";","0","1","2","3","4","5","6","7","8","9","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"],
+      "prerequisiteLevelId": "ch16_lv07_fullstack_polymath_sprint",
+      "criteria": { "minAccuracy": 97, "minWpm": 70, "starWpm": [70, 90, 115], "starAccuracy": [97, 98, 99], "targetWordCount": 76 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": [
+          "Typing FreeX Apex Legend Certification (16 Chapters): From simple F-J anchors to complex HTML/Rust syntax {&|+=}, financial ledgers ($1,250.75), and rapid prose (\"Eyes ahead, zero panic!\"), your ten fingers now execute every keystroke with 97%+ accuracy and 70+ WPM poise — true touch-typing mastery!"
+        ],
+        "id": [
+          "Sertifikasi Puncak Apex Legend Typing FreeX (16 Bab): Dari jangkar sederhana F-J hingga sintaks HTML/Rust {&|+=}, laporan keuangan (Rp 1.250.750), dan prosa cepat (\"Mata ke depan, tanpa panik!\"), kesepuluh jari Anda kini mengeksekusi tiap ketukan dengan akurasi 97%+ dan kecepatan 70+ WPM!"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+/**
+ * Typing FreeX — Offline Typing Test Engine
+ * Copyright (C) 2026 Typing FreeX Contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+.tf-star-pedestal {
+  contain: layout style;
+}
+
+@keyframes tf-star-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.18) rotate(-26deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.22) rotate(5deg);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-2px) scale(0.95) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes tf-star-burst-rays {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  30% {
+    opacity: 0.95;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+}
+
+.tf-star-earned-anim {
+  opacity: 0;
+  animation: tf-star-pop-in 520ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation-delay: var(--star-delay, 220ms);
+}
+
+.tf-star-burst-anim {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tf-star-burst-rays 560ms ease-out forwards;
+  animation-delay: calc(var(--star-delay, 220ms) + 120ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-star-earned-anim {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+
+  .tf-star-burst-anim {
+    display: none;
+  }
+}
+

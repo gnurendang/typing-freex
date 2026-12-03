@@ -1,0 +1,501 @@
+/**
+ * Typing FreeX — Offline Typing Test Engine
+ * Copyright (C) 2026 Typing FreeX Contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/**
+ * Typing FreeX Design System Tokens
+ * Strict semantic variables for light and dark modes
+ */
+
+:root {
+  /* === Layer 1: Background Canvas === */
+  --tt-bg: #F2F2F7;
+
+  /* === Layer 2: Content Surfaces (System Materials — SOLID) === */
+  --tt-surface: #FFFFFF;
+  --tt-surface-2: #E5E5EA;
+  --tt-surface-3: #D1D1D6;
+  --tt-surface-elevated: #FFFFFF;
+  --tt-separator: #C6C6C8;
+
+  /* === Layer 3: Navigation Chrome === */
+  --tt-glass-bg: rgba(242, 242, 247, 0.92);
+  --tt-glass-border: rgba(255, 255, 255, 0.70);
+  --tt-glass-blur: 8px;
+  --tt-glass-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+  --tt-glass-shadow-scroll: 0 8px 24px -4px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03);
+
+  /* === Window Chrome & Integrated Titlebar (Light) === */
+  --tt-titlebar-bg: #EAEAF0;
+  --tt-titlebar-bg-unfocused: #E2E2E8;
+  --tt-titlebar-border: rgba(0, 0, 0, 0.08);
+  --tt-window-frame-border: rgba(0, 0, 0, 0.14);
+  --tt-titlebar-text: #111827;
+  --tt-titlebar-text-muted: #52525B;
+  --tt-titlebar-btn-hover: rgba(0, 0, 0, 0.07);
+  --tt-titlebar-btn-active: rgba(0, 0, 0, 0.12);
+  --tt-titlebar-close-hover-bg: #D70015;
+  --tt-titlebar-close-active-bg: #B00011;
+  --tt-titlebar-close-hover-fg: #FFFFFF;
+  --tt-traffic-close: #FF5F57;
+  --tt-traffic-minimize: #FEBC2E;
+  --tt-traffic-maximize: #28C840;
+  --tt-traffic-inactive: #C7C7CC;
+  --tt-traffic-glyph: #3B1F1E;
+
+  /* Mode Select & Interactive Cards Tokens */
+  --tt-mode-card-border: rgba(255, 255, 255, 0.72);
+  --tt-mode-card-rim:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.85),
+    inset 1px 0 0.5px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.2);
+  --tt-mode-card-sheen: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.35) 0%,
+      rgba(255, 255, 255, 0.08) 35%,
+      transparent 60%);
+  --tt-mode-thumb-bg: #0d1117;
+  --tt-mode-thumb-border: rgba(255, 255, 255, 0.12);
+  --tt-mode-thumb-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), 0 2px 8px -2px rgba(0, 0, 0, 0.08);
+  --tt-mode-footer-border: rgba(0, 0, 0, 0.07);
+  --tt-mode-orb-opacity: 0.32;
+
+  /* Semantic Accent & Status (Calibrated for WCAG AA readability in light mode) */
+  --tt-text: #000000;
+  --tt-text-secondary: #48484A;
+  --tt-primary: #007AFF;
+  --tt-untyped: #76767A;
+  --tt-correct: #000000;
+  --tt-incorrect: #D70015;
+  --tt-extra: #C93400;
+  --tt-success: #248A3D;
+  --tt-caret: #007AFF;
+  --tt-focus-ring: #007AFF;
+  --tt-focus-glow: rgba(0, 122, 255, 0.15);
+
+  /* Activity Heatmap Intensity Scale (Light — WCAG AA calibrated) */
+  --tt-heatmap-0: #E5E7EB;
+  --tt-heatmap-1: #FBE69B;
+  --tt-heatmap-2: #F3CA52;
+  --tt-heatmap-3: #E0A80D;
+  --tt-heatmap-4: #B98300;
+
+  /* Classic Mission Difficulty Badge Tokens (Light — WCAG 2.2 AA >= 4.5:1) */
+  --tt-diff-normal-bg: #E2E8F0;
+  --tt-diff-normal-fg: #1E293B;
+  --tt-diff-expert-bg: #FEF3C7;
+  --tt-diff-expert-fg: #92400E;
+  --tt-diff-master-bg: #FCE7F3;
+  --tt-diff-master-fg: #9D174D;
+
+  /* Learning TypingMeter Multi-Lens Keycap Tokens (Light — WCAG 2.2 AA >= 6:1) */
+  --tt-meter-good-bg: #EAF7EE;
+  --tt-meter-good-fg: #166534;
+  --tt-meter-good-shadow: rgba(22, 101, 52, 0.26);
+  --tt-meter-warn-bg: #FEF5E7;
+  --tt-meter-warn-fg: #9A3412;
+  --tt-meter-warn-shadow: rgba(154, 52, 18, 0.26);
+  --tt-meter-bad-bg: #FEECEE;
+  --tt-meter-bad-fg: #991B1B;
+  --tt-meter-bad-shadow: rgba(153, 27, 27, 0.26);
+  --tt-meter-idle-shadow: rgba(0, 0, 0, 0.14);
+
+  /* Hand Guide Light (High-Contrast WCAG 2.2 AA + Hacktron CAD Wireframe) */
+  --tt-hand-skin: #E2E8F0;
+  --tt-hand-outline: #64748B;
+  --tt-hand-idle: #334155;
+  --tt-hand-palm: #475569;
+  --tt-hand-target: #0055B3;
+  --tt-hand-target-glow: rgba(0, 85, 179, 0.22);
+  --tt-hand-shift: #4338CA;
+  --tt-hand-pressed: #15803D;
+  --tt-hand-error: #B91C1C;
+  --tt-hand-active: #0055B3;
+  --tt-hand-active-glow: rgba(0, 85, 179, 0.22);
+  --tt-hand-label-idle-bg: #E2E8F0;
+  --tt-hand-label-idle-fg: #1E293B;
+  --tt-hand-label-target-ink: #FFFFFF;
+  --tt-hand-label-shift-ink: #FFFFFF;
+  --tt-hand-label-pressed-ink: #FFFFFF;
+  --tt-hand-label-error-ink: #FFFFFF;
+  --tt-hand-wire-ink: #291B38;
+  --tt-hand-wire-bone: #7C7280;
+  --tt-hand-wire-faint: #B8B0B5;
+  --tt-hand-wire-callout: #CC291F;
+  --tt-hand-wire-surface-tint: rgba(255, 255, 255, 0.36);
+
+  /* Learning Mode Knuckle-Base Finger Label Tokens (Light — Minimal Translucent Frost, WCAG 2.2 AA) */
+  --tt-lhand-label-idle-bg: rgba(255, 255, 255, 0.58);
+  --tt-lhand-label-idle-fg: #1E293B;
+  --tt-lhand-label-idle-stroke: rgba(51, 65, 85, 0.26);
+  --tt-lhand-label-target-bg: rgba(219, 238, 255, 0.80);
+  --tt-lhand-label-target-fg: #003E87;
+  --tt-lhand-label-target-stroke: rgba(0, 102, 214, 0.82);
+  --tt-lhand-label-shift-bg: rgba(235, 232, 255, 0.80);
+  --tt-lhand-label-shift-fg: #312E81;
+  --tt-lhand-label-shift-stroke: rgba(79, 70, 229, 0.82);
+  --tt-lhand-label-pressed-bg: rgba(220, 252, 231, 0.82);
+  --tt-lhand-label-pressed-fg: #14532D;
+  --tt-lhand-label-pressed-stroke: rgba(22, 163, 74, 0.84);
+  --tt-lhand-label-error-bg: rgba(254, 226, 226, 0.84);
+  --tt-lhand-label-error-fg: #7F1D1D;
+  --tt-lhand-label-error-stroke: rgba(220, 38, 38, 0.86);
+
+  /* Learning Mode Tiered Certificate Tokens (Light — Archival Paper, WCAG 2.2 AA) */
+  --tt-cert-silver-paper: #FCFDFF;
+  --tt-cert-silver-panel: #F4F6F9;
+  --tt-cert-silver-frame: #64748B;
+  --tt-cert-silver-rule: #94A3B8;
+  --tt-cert-silver-accent: #334155;
+  --tt-cert-silver-seal-bg: #E2E8F0;
+  --tt-cert-silver-seal-fg: #1E293B;
+  --tt-cert-silver-ribbon: #475569;
+  --tt-cert-silver-star: #475569;
+
+  --tt-cert-gold-paper: #FFFCF4;
+  --tt-cert-gold-panel: #FBF5E4;
+  --tt-cert-gold-frame: #A16207;
+  --tt-cert-gold-rule: #CA8A04;
+  --tt-cert-gold-accent: #713F12;
+  --tt-cert-gold-seal-bg: #FEF08A;
+  --tt-cert-gold-seal-fg: #713F12;
+  --tt-cert-gold-ribbon: #B45309;
+  --tt-cert-gold-star: #A16207;
+
+  --tt-cert-distinction-paper: #F9FDFA;
+  --tt-cert-distinction-panel: #EFF8F2;
+  --tt-cert-distinction-frame: #047857;
+  --tt-cert-distinction-rule: #B45309;
+  --tt-cert-distinction-accent: #064E3B;
+  --tt-cert-distinction-seal-bg: #065F46;
+  --tt-cert-distinction-seal-fg: #FEF3C7;
+  --tt-cert-distinction-ribbon: #047857;
+  --tt-cert-distinction-star: #047857;
+
+  /* Custom Text Git Diff Tokens (Light — WCAG 2.2 AA >= 4.5:1 / >= 7:1) */
+  --tt-gitdiff-add-bg: #ECFDF3;
+  --tt-gitdiff-add-gutter-bg: #D1FAE5;
+  --tt-gitdiff-add-fg: #14532D;
+  --tt-gitdiff-add-word-bg: #A7F3D0;
+  --tt-gitdiff-add-accent: #15803D;
+  --tt-gitdiff-del-bg: #FEF2F2;
+  --tt-gitdiff-del-gutter-bg: #FEE2E2;
+  --tt-gitdiff-del-fg: #7F1D1D;
+  --tt-gitdiff-del-word-bg: #FECACA;
+  --tt-gitdiff-del-accent: #B91C1C;
+  --tt-gitdiff-hunk-bg: #EFF6FF;
+  --tt-gitdiff-hunk-fg: #1E3A8A;
+  --tt-gitdiff-hunk-border: #BFDBFE;
+  --tt-gitdiff-empty-bg: #F3F4F6;
+
+  /* Typography */
+  --tt-font-ui: -apple-system, 'SF Pro Text', 'SF UI Text', system-ui, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --tt-font-display: -apple-system, 'SF Pro Display', 'SF Pro Text', system-ui, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --tt-font-typing: "Typing FreeX Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Font Size Presets for Typing Arena */
+  --tt-text-arena-xs: 1.125rem;
+  --tt-text-arena-sm: 1.5rem;
+  --tt-text-arena-md: 1.75rem;
+  --tt-text-arena-lg: 2.25rem;
+  --tt-text-arena-xl: 2.75rem;
+
+  --tt-line-height-arena-xs: 1.875rem;
+  --tt-line-height-arena-sm: 2.375rem;
+  --tt-line-height-arena-md: 2.75rem;
+  --tt-line-height-arena-lg: 3.25rem;
+  --tt-line-height-arena-xl: 3.75rem;
+
+  --tt-text-arena: var(--tt-text-arena-md);
+  --tt-line-height-arena: var(--tt-line-height-arena-md);
+  --tt-text-stat-large: 3.5rem;
+
+  /* Status Palette (Light) */
+  --color-status-red: #ff3b30;
+  --color-status-orange: #ff9500;
+  --color-status-yellow: #ffcc00;
+  --color-status-green: #34c759;
+  --color-status-mint: #00c7be;
+  --color-status-teal: #30b0c7;
+  --color-status-cyan: #32ade6;
+  --color-status-blue: #007aff;
+  --color-status-indigo: #5856d6;
+  --color-status-purple: #af52de;
+  --color-status-pink: #ff2d55;
+  --color-status-brown: #a2845e;
+  --color-status-gray: #8e8e93;
+
+  /* Backward compatibility aliases */
+  --color-ios-red: var(--color-status-red);
+  --color-ios-orange: var(--color-status-orange);
+  --color-ios-yellow: var(--color-status-yellow);
+  --color-ios-green: var(--color-status-green);
+  --color-ios-mint: var(--color-status-mint);
+  --color-ios-teal: var(--color-status-teal);
+  --color-ios-cyan: var(--color-status-cyan);
+  --color-ios-blue: var(--color-status-blue);
+  --color-ios-indigo: var(--color-status-indigo);
+  --color-ios-purple: var(--color-status-purple);
+  --color-ios-pink: var(--color-status-pink);
+  --color-ios-brown: var(--color-status-brown);
+  --color-ios-gray: var(--color-status-gray);
+
+  /* Shapes & Spacing */
+  --tt-radius-card: 14px;
+  --tt-radius-control: 10px;
+  --tt-radius-sm: 6px;
+  --tt-sidebar-width: 240px;
+  --tt-sidebar-width-collapsed: 64px;
+
+  /* Motion */
+  --tt-motion-fast: 120ms;
+  --tt-motion-base: 220ms;
+  --tt-ease-default: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark,
+[data-mode="dark"],
+[data-theme="dark"] {
+  /* === Layer 1: Background Canvas === */
+  --tt-bg: #000000;
+
+  /* === Layer 2: Content Surfaces (System Materials — SOLID) === */
+  --tt-surface: #1C1C1E;
+  --tt-surface-2: #2C2C2E;
+  --tt-surface-3: #3A3A3C;
+  --tt-surface-elevated: #2C2C2E;
+  --tt-separator: #38383A;
+
+  /* === Layer 3: Navigation Chrome === */
+  --tt-glass-bg: rgba(28, 28, 30, 0.94);
+  --tt-glass-border: rgba(255, 255, 255, 0.1);
+  --tt-glass-blur: 8px;
+  --tt-glass-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  --tt-glass-shadow-scroll: 0 2px 12px rgba(0, 0, 0, 0.4);
+
+  /* === Window Chrome & Integrated Titlebar (Dark) === */
+  --tt-titlebar-bg: #161618;
+  --tt-titlebar-bg-unfocused: #101012;
+  --tt-titlebar-border: rgba(255, 255, 255, 0.07);
+  --tt-window-frame-border: rgba(255, 255, 255, 0.12);
+  --tt-titlebar-text: #F4F4F5;
+  --tt-titlebar-text-muted: #8E8E93;
+  --tt-titlebar-btn-hover: rgba(255, 255, 255, 0.09);
+  --tt-titlebar-btn-active: rgba(255, 255, 255, 0.15);
+  --tt-titlebar-close-hover-bg: #E11D48;
+  --tt-titlebar-close-active-bg: #BE123C;
+  --tt-titlebar-close-hover-fg: #FFFFFF;
+  --tt-traffic-close: #FF5F57;
+  --tt-traffic-minimize: #FEBC2E;
+  --tt-traffic-maximize: #28C840;
+  --tt-traffic-inactive: #48484A;
+  --tt-traffic-glyph: #271514;
+
+  /* Mode Select & Interactive Cards Tokens */
+  --tt-mode-card-border: rgba(255, 255, 255, 0.12);
+  --tt-mode-card-rim:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.05);
+  --tt-mode-card-sheen: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.03) 32%,
+      transparent 55%);
+  --tt-mode-thumb-bg: #080a0f;
+  --tt-mode-thumb-border: rgba(255, 255, 255, 0.08);
+  --tt-mode-thumb-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6);
+  --tt-mode-footer-border: rgba(255, 255, 255, 0.08);
+  --tt-mode-orb-opacity: 0.38;
+
+  /* Semantic Accent & Status (Calibrated for crisp readability in dark mode) */
+  --tt-text: #FFFFFF;
+  --tt-text-secondary: #98989D;
+  --tt-primary: #0A84FF;
+  --tt-untyped: #8E8E93;
+  --tt-correct: #FFFFFF;
+  --tt-incorrect: #FF453A;
+  --tt-extra: #FF9F0A;
+  --tt-success: #30D158;
+  --tt-caret: #0A84FF;
+  --tt-focus-ring: #0A84FF;
+  --tt-focus-glow: rgba(10, 132, 255, 0.25);
+
+  /* Activity Heatmap Intensity Scale (Dark — warm amber progression) */
+  --tt-heatmap-0: #2C2E31;
+  --tt-heatmap-1: #534A24;
+  --tt-heatmap-2: #84742B;
+  --tt-heatmap-3: #BE9E22;
+  --tt-heatmap-4: #F0C419;
+
+  /* Classic Mission Difficulty Badge Tokens (Dark — WCAG 2.2 AA >= 4.5:1) */
+  --tt-diff-normal-bg: #1E293B;
+  --tt-diff-normal-fg: #E2E8F0;
+  --tt-diff-expert-bg: #451A03;
+  --tt-diff-expert-fg: #FDE68A;
+  --tt-diff-master-bg: #4C0519;
+  --tt-diff-master-fg: #FBCFE8;
+
+  /* Learning TypingMeter Multi-Lens Keycap Tokens (Dark — WCAG 2.2 AA >= 7:1) */
+  --tt-meter-good-bg: #172E20;
+  --tt-meter-good-fg: #4ADE80;
+  --tt-meter-good-shadow: rgba(74, 222, 128, 0.24);
+  --tt-meter-warn-bg: #302212;
+  --tt-meter-warn-fg: #FBBF24;
+  --tt-meter-warn-shadow: rgba(251, 191, 36, 0.24);
+  --tt-meter-bad-bg: #35171A;
+  --tt-meter-bad-fg: #FCA5A5;
+  --tt-meter-bad-shadow: rgba(252, 165, 165, 0.24);
+  --tt-meter-idle-shadow: rgba(0, 0, 0, 0.5);
+
+  /* Status Palette (Dark) */
+  --color-status-red: #ff453a;
+  --color-status-orange: #ff9f0a;
+  --color-status-yellow: #ffd60a;
+  --color-status-green: #30d158;
+  --color-status-mint: #63e6e2;
+  --color-status-teal: #40c8e0;
+  --color-status-cyan: #64d2ff;
+  --color-status-blue: #0a84ff;
+  --color-status-indigo: #5e5ce6;
+  --color-status-purple: #bf5af2;
+  --color-status-pink: #ff375f;
+  --color-status-brown: #ac8e68;
+  --color-status-gray: #98989d;
+
+  /* Backward compatibility aliases */
+  --color-ios-red: var(--color-status-red);
+  --color-ios-orange: var(--color-status-orange);
+  --color-ios-yellow: var(--color-status-yellow);
+  --color-ios-green: var(--color-status-green);
+  --color-ios-mint: var(--color-status-mint);
+  --color-ios-teal: var(--color-status-teal);
+  --color-ios-cyan: var(--color-status-cyan);
+  --color-ios-blue: var(--color-status-blue);
+  --color-ios-indigo: var(--color-status-indigo);
+  --color-ios-purple: var(--color-status-purple);
+  --color-ios-pink: var(--color-status-pink);
+  --color-ios-brown: var(--color-status-brown);
+  --color-ios-gray: var(--color-status-gray);
+
+  /* Hand Guide Dark (Vibrant WCAG 2.2 AA Contrast + Hacktron CAD Wireframe) */
+  --tt-hand-skin: #2C2C2E;
+  --tt-hand-outline: #636366;
+  --tt-hand-idle: #A1A1AA;
+  --tt-hand-palm: #71717A;
+  --tt-hand-target: #38BDF8;
+  --tt-hand-target-glow: rgba(56, 189, 248, 0.36);
+  --tt-hand-shift: #818CF8;
+  --tt-hand-pressed: #30D158;
+  --tt-hand-error: #FF453A;
+  --tt-hand-active: #38BDF8;
+  --tt-hand-active-glow: rgba(56, 189, 248, 0.36);
+  --tt-hand-label-idle-bg: #2C2C2E;
+  --tt-hand-label-idle-fg: #E4E4E7;
+  --tt-hand-label-target-ink: #041E3A;
+  --tt-hand-label-shift-ink: #0F0D2E;
+  --tt-hand-label-pressed-ink: #052E16;
+  --tt-hand-label-error-ink: #FFFFFF;
+  --tt-hand-wire-ink: #F1E9D6;
+  --tt-hand-wire-bone: #6F6A61;
+  --tt-hand-wire-faint: #43403A;
+  --tt-hand-wire-callout: #EE6853;
+  --tt-hand-wire-surface-tint: rgba(18, 17, 15, 0.44);
+
+  /* Learning Mode Knuckle-Base Finger Label Tokens (Dark — Minimal Translucent Glass, WCAG 2.2 AA) */
+  --tt-lhand-label-idle-bg: rgba(20, 22, 28, 0.48);
+  --tt-lhand-label-idle-fg: rgba(244, 244, 245, 0.90);
+  --tt-lhand-label-idle-stroke: rgba(255, 255, 255, 0.22);
+  --tt-lhand-label-target-bg: rgba(12, 46, 78, 0.68);
+  --tt-lhand-label-target-fg: #E0F2FE;
+  --tt-lhand-label-target-stroke: rgba(56, 189, 248, 0.88);
+  --tt-lhand-label-shift-bg: rgba(38, 32, 74, 0.68);
+  --tt-lhand-label-shift-fg: #E0E7FF;
+  --tt-lhand-label-shift-stroke: rgba(129, 140, 248, 0.88);
+  --tt-lhand-label-pressed-bg: rgba(12, 48, 28, 0.70);
+  --tt-lhand-label-pressed-fg: #DCFCE7;
+  --tt-lhand-label-pressed-stroke: rgba(48, 209, 88, 0.88);
+  --tt-lhand-label-error-bg: rgba(66, 16, 20, 0.72);
+  --tt-lhand-label-error-fg: #FEE2E2;
+  --tt-lhand-label-error-stroke: rgba(255, 69, 58, 0.90);
+
+  /* Learning Mode Tiered Certificate Tokens (Dark — Archival Obsidian, WCAG 2.2 AA) */
+  --tt-cert-silver-paper: #16191F;
+  --tt-cert-silver-panel: #1D212A;
+  --tt-cert-silver-frame: #94A3B8;
+  --tt-cert-silver-rule: #64748B;
+  --tt-cert-silver-accent: #E2E8F0;
+  --tt-cert-silver-seal-bg: #2A313D;
+  --tt-cert-silver-seal-fg: #F8FAFC;
+  --tt-cert-silver-ribbon: #64748B;
+  --tt-cert-silver-star: #CBD5E1;
+
+  --tt-cert-gold-paper: #1A1711;
+  --tt-cert-gold-panel: #231E15;
+  --tt-cert-gold-frame: #D97706;
+  --tt-cert-gold-rule: #B45309;
+  --tt-cert-gold-accent: #FDE68A;
+  --tt-cert-gold-seal-bg: #3B270B;
+  --tt-cert-gold-seal-fg: #FEF3C7;
+  --tt-cert-gold-ribbon: #B45309;
+  --tt-cert-gold-star: #FBBF24;
+
+  --tt-cert-distinction-paper: #101B17;
+  --tt-cert-distinction-panel: #15251F;
+  --tt-cert-distinction-frame: #10B981;
+  --tt-cert-distinction-rule: #D97706;
+  --tt-cert-distinction-accent: #D1FAE5;
+  --tt-cert-distinction-seal-bg: #065F46;
+  --tt-cert-distinction-seal-fg: #FEF3C7;
+  --tt-cert-distinction-ribbon: #059669;
+  --tt-cert-distinction-star: #34D399;
+
+  /* Custom Text Git Diff Tokens (Dark — WCAG 2.2 AA >= 4.5:1 / >= 7:1) */
+  --tt-gitdiff-add-bg: #0F2418;
+  --tt-gitdiff-add-gutter-bg: #143321;
+  --tt-gitdiff-add-fg: #BBF7D0;
+  --tt-gitdiff-add-word-bg: #166534;
+  --tt-gitdiff-add-accent: #4ADE80;
+  --tt-gitdiff-del-bg: #2B1316;
+  --tt-gitdiff-del-gutter-bg: #3D1A1F;
+  --tt-gitdiff-del-fg: #FECACA;
+  --tt-gitdiff-del-word-bg: #991B1B;
+  --tt-gitdiff-del-accent: #F87171;
+  --tt-gitdiff-hunk-bg: #17253B;
+  --tt-gitdiff-hunk-fg: #BFDBFE;
+  --tt-gitdiff-hunk-border: #1E3A5F;
+  --tt-gitdiff-empty-bg: #232326;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --tt-glass-bg: var(--tt-surface) !important;
+    --tt-glass-border: var(--tt-separator) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --tt-motion-fast: 0ms !important;
+    --tt-motion-base: 0ms !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

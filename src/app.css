@@ -1,0 +1,174 @@
+/**
+ * Typing FreeX — Offline Typing Test Engine
+ * Copyright (C) 2026 Typing FreeX Contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/* =============================================
+ * Typing FreeX - Main CSS Entry Point
+ * Tailwind v4 CSS-first configuration (Svelte 5)
+ * Lokasi: src/app.css
+ * ============================================= */
+
+/* 1. Tailwind v4 core (scoped strictly to src/ so docs/tests/content-packs never bloat CSS) */
+@import "tailwindcss" source(".");
+
+/* 2. Skeleton UI v5 & Theme (komponen Zag.js di @skeletonlabs/skeleton-svelte tidak dipakai di src/) */
+@import "@skeletonlabs/skeleton";
+@import "@skeletonlabs/skeleton/themes/cerberus";
+
+/* 3. Typing FreeX design tokens & custom styles */
+@import "./lib/shared/styles/tokens.css";
+@import "./lib/shared/styles/base.css";
+
+/* 4a. Tema yang MEREFERENSI CSS variable runtime (light/dark via tokens.css).
+ *     Memakai `inline` agar utility langsung menulis var(--tt-*) di elemen itu sendiri.
+ *     Tanpa `inline`, nilai di-resolve sekali di :root, sehingga override `.dark`
+ *     pada elemen turunan tidak ikut berubah, dan ada rantai var() ekstra. */
+@theme inline {
+  --color-tt-bg: var(--tt-bg);
+  --color-tt-surface: var(--tt-surface);
+  --color-tt-surface-2: var(--tt-surface-2);
+  --color-tt-surface-3: var(--tt-surface-3);
+  --color-tt-surface-elevated: var(--tt-surface-elevated);
+  --color-tt-glass-bg: var(--tt-glass-bg);
+  --color-tt-glass-border: var(--tt-glass-border);
+  --color-tt-titlebar-bg: var(--tt-titlebar-bg);
+  --color-tt-titlebar-bg-unfocused: var(--tt-titlebar-bg-unfocused);
+  --color-tt-titlebar-border: var(--tt-titlebar-border);
+  --color-tt-window-frame-border: var(--tt-window-frame-border);
+  --color-tt-titlebar-text: var(--tt-titlebar-text);
+  --color-tt-titlebar-text-muted: var(--tt-titlebar-text-muted);
+  --color-tt-separator: var(--tt-separator);
+  --color-tt-text: var(--tt-text);
+  --color-tt-text-secondary: var(--tt-text-secondary);
+  --color-tt-text-muted: var(--tt-text-secondary);
+  --color-tt-primary: var(--tt-primary);
+  --color-tt-untyped: var(--tt-untyped);
+  --color-tt-correct: var(--tt-correct);
+  --color-tt-incorrect: var(--tt-incorrect);
+  --color-tt-extra: var(--tt-extra);
+  --color-tt-success: var(--tt-success);
+  --color-tt-caret: var(--tt-caret);
+  --color-tt-focus-ring: var(--tt-focus-ring);
+  --color-tt-heatmap-0: var(--tt-heatmap-0);
+  --color-tt-heatmap-1: var(--tt-heatmap-1);
+  --color-tt-heatmap-2: var(--tt-heatmap-2);
+  --color-tt-heatmap-3: var(--tt-heatmap-3);
+  --color-tt-heatmap-4: var(--tt-heatmap-4);
+  --color-tt-diff-normal-bg: var(--tt-diff-normal-bg);
+  --color-tt-diff-normal-fg: var(--tt-diff-normal-fg);
+  --color-tt-diff-expert-bg: var(--tt-diff-expert-bg);
+  --color-tt-diff-expert-fg: var(--tt-diff-expert-fg);
+  --color-tt-diff-master-bg: var(--tt-diff-master-bg);
+  --color-tt-diff-master-fg: var(--tt-diff-master-fg);
+  --color-tt-meter-good-bg: var(--tt-meter-good-bg);
+  --color-tt-meter-good-fg: var(--tt-meter-good-fg);
+  --color-tt-meter-warn-bg: var(--tt-meter-warn-bg);
+  --color-tt-meter-warn-fg: var(--tt-meter-warn-fg);
+  --color-tt-meter-bad-bg: var(--tt-meter-bad-bg);
+  --color-tt-meter-bad-fg: var(--tt-meter-bad-fg);
+  --color-tt-gitdiff-add-bg: var(--tt-gitdiff-add-bg);
+  --color-tt-gitdiff-add-gutter-bg: var(--tt-gitdiff-add-gutter-bg);
+  --color-tt-gitdiff-add-fg: var(--tt-gitdiff-add-fg);
+  --color-tt-gitdiff-add-word-bg: var(--tt-gitdiff-add-word-bg);
+  --color-tt-gitdiff-add-accent: var(--tt-gitdiff-add-accent);
+  --color-tt-gitdiff-del-bg: var(--tt-gitdiff-del-bg);
+  --color-tt-gitdiff-del-gutter-bg: var(--tt-gitdiff-del-gutter-bg);
+  --color-tt-gitdiff-del-fg: var(--tt-gitdiff-del-fg);
+  --color-tt-gitdiff-del-word-bg: var(--tt-gitdiff-del-word-bg);
+  --color-tt-gitdiff-del-accent: var(--tt-gitdiff-del-accent);
+  --color-tt-gitdiff-hunk-bg: var(--tt-gitdiff-hunk-bg);
+  --color-tt-gitdiff-hunk-fg: var(--tt-gitdiff-hunk-fg);
+  --color-tt-gitdiff-hunk-border: var(--tt-gitdiff-hunk-border);
+  --color-tt-gitdiff-empty-bg: var(--tt-gitdiff-empty-bg);
+
+  --radius-card: var(--tt-radius-card, 14px);
+  --radius-control: var(--tt-radius-control, 10px);
+  --radius-surface: 16px;
+
+  --spacing-sidebar: var(--tt-sidebar-width, 240px);
+  --spacing-sidebar-collapsed: var(--tt-sidebar-width-collapsed, 64px);
+
+  --duration-fast: var(--tt-motion-fast, 120ms);
+  --duration-base: var(--tt-motion-base, 220ms);
+
+  --shadow-glass: var(--tt-glass-shadow);
+  --shadow-glass-scroll: var(--tt-glass-shadow-scroll);
+  --blur-glass: var(--tt-glass-blur, 8px);
+}
+
+/* 4b. Tema statis (nilai literal) */
+@theme {
+  /* Semantic Status Palette */
+  --color-status-red: #ff3b30;
+  --color-status-orange: #ff9500;
+  --color-status-yellow: #ffcc00;
+  --color-status-green: #34c759;
+  --color-status-mint: #00c7be;
+  --color-status-teal: #30b0c7;
+  --color-status-cyan: #32ade6;
+  --color-status-blue: #007aff;
+  --color-status-indigo: #5856d6;
+  --color-status-purple: #af52de;
+  --color-status-pink: #ff2d55;
+  --color-status-brown: #a2845e;
+  --color-status-gray: #8e8e93;
+
+  --font-typing: 'Typing FreeX Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-ui: -apple-system, 'SF Pro Text', 'SF UI Text', system-ui, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: -apple-system, 'SF Pro Display', 'SF Pro Text', system-ui, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 0.875rem;
+  --text-3xs: 0.5rem;
+  --text-3xs--line-height: 0.75rem;
+}
+
+/* 5. Dark mode support via class strategy */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 6. Custom utility classes */
+@utility animate-fade-in {
+  animation: fade-in var(--tt-motion-base, 220ms) var(--tt-ease-default, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* Opt-in untuk list/konten sangat panjang (ratusan item+).
+ * Browser melewati layout & paint item yang di luar layar.
+ * Pakai: class="tt-cv-auto" lalu sesuaikan --tt-cv-height dengan tinggi item rata-rata. */
+@utility tt-cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--tt-cv-height, 56px);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Monkeytype-style auto-hidden mouse pointer during active typing */
+body.cursor-hidden,
+body.cursor-hidden * {
+  cursor: none !important;
+}

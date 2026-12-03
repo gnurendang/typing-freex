@@ -1,0 +1,245 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Manual Desktop Release Orchestrator for Codeberg / Forgejo Actions (workflow_dispatch ONLY).
+# Architecture: 4-Stage Modular UNIX Pipeline
+#   Stage 0: resolve-release   (scripts/ci/resolve-release.sh)
+#   Stage 1: quality-gate      (reusable ./.forgejo/workflows/quality-gate.yml)
+#   Stage 2: per-OS builders   (reusable gnu-linux-release.yml, windows-release.yml, macos-release.yml)
+#   Stage 3: publish-release   (rename, SBOM, SHA256/SHA512, GPG sign, notes, publish-forgejo-release.sh)
+#
+# Auth: uses CODEBERG_TOKEN secret when configured, or falls back to Forgejo's automatic GITHUB_TOKEN.
+# Optional secrets: GPG_PRIVATE_KEY, GPG_PASSPHRASE
+
+name: Release (Codeberg)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional Git tag override (leave empty to auto-detect v<version> from package.json)'
+        required: false
+        type: string
+        default: ''
+      prerelease:
+        description: 'Mark Codeberg Release as pre-release'
+        required: false
+        type: boolean
+        default: false
+      draft:
+        description: 'Create Codeberg Release as draft (recommended: review before publishing)'
+        required: false
+        type: boolean
+        default: true
+      run_license_check:
+        description: 'Enforce AGPL-3.0 license header check in quality gate'
+        required: false
+        type: boolean
+        default: true
+      build_gnu_linux:
+        description: 'Build GNU/Linux x86_64 offline bundles (AppImage, DEB, Flatpak)'
+        required: false
+        type: boolean
+        default: true
+      use_portable_container:
+        description: 'Build GNU/Linux AppImage/DEB inside ubuntu:22.04 container (glibc 2.35+ portable)'
+        required: false
+        type: boolean
+        default: true
+      build_flatpak:
+        description: 'Build GNU/Linux Flatpak single-file bundle (GNOME 51)'
+        required: false
+        type: boolean
+        default: true
+      build_windows:
+        description: 'Build Windows x86_64 offline installers (requires self-hosted Windows runner)'
+        required: false
+        type: boolean
+        default: false
+      build_macos:
+        description: 'Build macOS offline DMG bundles (requires self-hosted macOS runners)'
+        required: false
+        type: boolean
+        default: false
+      gnu_linux_runner:
+        description: 'Self-hosted GNU/Linux runner label (resolve, gate, Flatpak, publish, host fallback)'
+        required: false
+        type: string
+        default: 'self-hosted'
+      gnu_linux_docker_runner:
+        description: 'Docker-capable runner label for ubuntu:22.04 AppImage/DEB container builds'
+        required: false
+        type: string
+        default: 'ubuntu-24.04'
+      windows_runner:
+        description: 'Self-hosted Windows runner label'
+        required: false
+        type: string
+        default: 'windows-x86_64'
+      macos_arm64_runner:
+        description: 'Self-hosted Apple Silicon macOS runner label'
+        required: false
+        type: string
+        default: 'macos-arm64'
+      macos_x86_64_runner:
+        description: 'Self-hosted Intel macOS runner label'
+        required: false
+        type: string
+        default: 'macos-x86_64'
+
+concurrency:
+  group: codeberg-release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  resolve-release:
+    name: Stage 0 — Resolve Release Version & Tag
+    runs-on: ${{ inputs.gnu_linux_runner }}
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+      checkout_ref: ${{ steps.resolve.outputs.checkout_ref }}
+      commit_sha: ${{ steps.resolve.outputs.commit_sha }}
+
+    steps:
+      - name: Checkout source
+        uses: https://data.forgejo.org/actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+
+      - name: Setup Node.js (for manifest parsing)
+        uses: https://data.forgejo.org/actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Resolve release version, tag, and commit SHA
+        id: resolve
+        shell: bash
+        run: |
+          if [[ -n "${{ inputs.tag }}" ]]; then
+            bash scripts/ci/resolve-release.sh --tag "${{ inputs.tag }}" --github-output
+          else
+            bash scripts/ci/resolve-release.sh --github-output
+          fi
+
+  quality-gate:
+    name: Stage 1 — Pre-Release Quality Gate
+    needs: [resolve-release]
+    uses: ./.forgejo/workflows/quality-gate.yml
+    with:
+      ref: ${{ needs.resolve-release.outputs.commit_sha }}
+      runner: ${{ inputs.gnu_linux_runner }}
+      run_license_check: ${{ inputs.run_license_check == true || inputs.run_license_check == 'true' }}
+
+  gnu-linux-release:
+    name: Stage 2a — GNU/Linux Release Build
+    if: ${{ inputs.build_gnu_linux == true || inputs.build_gnu_linux == 'true' }}
+    needs: [resolve-release, quality-gate]
+    uses: ./.forgejo/workflows/gnu-linux-release.yml
+    with:
+      ref: ${{ needs.resolve-release.outputs.commit_sha }}
+      version: ${{ needs.resolve-release.outputs.version }}
+      build_appimage_deb: true
+      build_flatpak: ${{ inputs.build_flatpak == true || inputs.build_flatpak == 'true' }}
+      use_portable_container: ${{ inputs.use_portable_container == true || inputs.use_portable_container == 'true' }}
+      docker_runner: ${{ inputs.gnu_linux_docker_runner }}
+      host_runner: ${{ inputs.gnu_linux_runner }}
+
+  windows-release:
+    name: Stage 2b — Windows Release Build
+    if: ${{ inputs.build_windows == true || inputs.build_windows == 'true' }}
+    needs: [resolve-release, quality-gate]
+    uses: ./.forgejo/workflows/windows-release.yml
+    with:
+      ref: ${{ needs.resolve-release.outputs.commit_sha }}
+      version: ${{ needs.resolve-release.outputs.version }}
+      runner: ${{ inputs.windows_runner }}
+
+  macos-release:
+    name: Stage 2c — macOS Release Build
+    if: ${{ inputs.build_macos == true || inputs.build_macos == 'true' }}
+    needs: [resolve-release, quality-gate]
+    uses: ./.forgejo/workflows/macos-release.yml
+    with:
+      ref: ${{ needs.resolve-release.outputs.commit_sha }}
+      version: ${{ needs.resolve-release.outputs.version }}
+      arm64_runner: ${{ inputs.macos_arm64_runner }}
+      x86_64_runner: ${{ inputs.macos_x86_64_runner }}
+
+  publish-release:
+    name: Stage 3 — Checksums & Publish Codeberg Release
+    if: >-
+      ${{ always() &&
+      needs.resolve-release.result == 'success' &&
+      needs.quality-gate.result == 'success' &&
+      (needs.gnu-linux-release.result == 'success' || needs.gnu-linux-release.result == 'skipped') &&
+      (needs.windows-release.result == 'success' || needs.windows-release.result == 'skipped') &&
+      (needs.macos-release.result == 'success' || needs.macos-release.result == 'skipped') &&
+      ((inputs.build_gnu_linux == true || inputs.build_gnu_linux == 'true') ||
+       (inputs.build_windows == true || inputs.build_windows == 'true') ||
+       (inputs.build_macos == true || inputs.build_macos == 'true')) }}
+    needs: [resolve-release, quality-gate, gnu-linux-release, windows-release, macos-release]
+    runs-on: ${{ inputs.gnu_linux_runner }}
+
+    steps:
+      - name: Checkout release commit
+        uses: https://data.forgejo.org/actions/checkout@v6
+        with:
+          ref: ${{ needs.resolve-release.outputs.commit_sha }}
+
+      - name: Setup Node.js (for Forgejo API JSON payload)
+        uses: https://data.forgejo.org/actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Download all OS release artifacts
+        uses: https://code.forgejo.org/forgejo/download-artifact@v4
+        with:
+          path: incoming-artifacts
+
+      - name: Normalize artifact filenames and collect SBOM
+        shell: bash
+        run: |
+          VERSION="${{ needs.resolve-release.outputs.version }}"
+          bash scripts/ci/rename-artifacts.sh "${VERSION}" incoming-artifacts release-assets
+
+          SBOM_SRC="$(find incoming-artifacts -type f -name 'SBOM-rust.txt' | head -n 1 || true)"
+          if [[ -n "$SBOM_SRC" ]]; then
+            cp -p "$SBOM_SRC" release-assets/SBOM-rust.txt
+          elif command -v cargo >/dev/null 2>&1; then
+            cargo tree --manifest-path src-tauri/Cargo.toml --locked --prefix none > release-assets/SBOM-rust.txt
+          fi
+
+      - name: Generate SHA256 and SHA512 checksums
+        shell: bash
+        run: bash scripts/ci/generate-checksums.sh release-assets
+
+      - name: Sign checksum files with GPG (optional)
+        shell: bash
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: bash scripts/ci/sign-checksums.sh release-assets
+
+      - name: Assemble FOSS-grade Release Notes
+        shell: bash
+        run: |
+          bash scripts/ci/generate-release-notes.sh \
+            "${{ needs.resolve-release.outputs.version }}" \
+            release-assets \
+            incoming-artifacts \
+            RELEASE_BODY.md
+
+      - name: Publish Release to Codeberg via Forgejo API
+        shell: bash
+        env:
+          FORGEJO_TOKEN: ${{ secrets.CODEBERG_TOKEN || secrets.GITHUB_TOKEN }}
+          FORGEJO_SERVER_URL: ${{ github.server_url }}
+          FORGEJO_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.resolve-release.outputs.tag }}
+          RELEASE_VERSION: ${{ needs.resolve-release.outputs.version }}
+          RELEASE_COMMIT_SHA: ${{ needs.resolve-release.outputs.commit_sha }}
+          IS_DRAFT: ${{ inputs.draft == true || inputs.draft == 'true' }}
+          IS_PRERELEASE: ${{ inputs.prerelease == true || inputs.prerelease == 'true' }}
+        run: bash scripts/ci/publish-forgejo-release.sh release-assets RELEASE_BODY.md

@@ -1,0 +1,138 @@
+{
+  "id": "ch05_capitalization_shift",
+  "order": 5,
+  "titleKey": "learning.chapters.ch05.title",
+  "descriptionKey": "learning.chapters.ch05.description",
+  "postureTipKey": "learning.chapters.ch05.postureTip",
+  "focusKeys": ["ShiftLeft", "ShiftRight", "A", "J", "T", "M"],
+  "prerequisiteChapterId": "ch04_full_alpha_fluency",
+  "levels": [
+    {
+      "id": "ch05_lv01_right_shift_left_hand",
+      "chapterId": "ch05_capitalization_shift",
+      "order": 1,
+      "archetype": "key_intro",
+      "titleKey": "learning.chapters.ch05.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch05.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch05.levels.lv01.tip",
+      "focusKeys": ["A", "S", "D", "F", "T", "G", "W", "E", "R", "C"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","Q","R","S","T","V","W","X","Z",",","."],
+      "prerequisiteLevelId": "ch04_lv07_alpha_mastery_exam",
+      "criteria": { "minAccuracy": 94, "minWpm": 30, "starWpm": [30, 42, 56], "starAccuracy": [94, 97, 99], "targetWordCount": 32 },
+      "drills": {
+        "pattern": "shift_cross",
+        "en": ["Alpha Beta Delta Echo Foxtrot Golf Quebec Romeo Sierra Tango Victor Whiskey"],
+        "id": ["Bandung Cirebon Depok Flores Garut Riau Semarang Tangerang Wonosobo"]
+      }
+    },
+    {
+      "id": "ch05_lv02_left_shift_right_hand",
+      "chapterId": "ch05_capitalization_shift",
+      "order": 2,
+      "archetype": "key_intro",
+      "titleKey": "learning.chapters.ch05.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch05.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch05.levels.lv02.tip",
+      "focusKeys": ["H", "J", "K", "L", "M", "N", "O", "P", "U", "Y"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",","."],
+      "prerequisiteLevelId": "ch05_lv01_right_shift_left_hand",
+      "criteria": { "minAccuracy": 94, "minWpm": 30, "starWpm": [30, 42, 56], "starAccuracy": [94, 97, 99], "targetWordCount": 32 },
+      "drills": {
+        "pattern": "shift_cross",
+        "en": ["Hotel India Juliet Kilo Lima Mike November Oscar Papa Uniform Yankee"],
+        "id": ["Jakarta Kalimantan Lampung Makassar Medan Nias Padang Palembang Yogya"]
+      }
+    },
+    {
+      "id": "ch05_lv03_proper_nouns_titles",
+      "chapterId": "ch05_capitalization_shift",
+      "order": 3,
+      "archetype": "word_drill",
+      "titleKey": "learning.chapters.ch05.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch05.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch05.levels.lv03.tip",
+      "focusKeys": ["J", "N", "S", "M", "K"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",","."],
+      "prerequisiteLevelId": "ch05_lv02_left_shift_right_hand",
+      "criteria": { "minAccuracy": 94, "minWpm": 32, "starWpm": [32, 45, 60], "starAccuracy": [94, 97, 99], "targetWordCount": 36 },
+      "drills": {
+        "pattern": "proper_nouns",
+        "en": ["London Paris Tokyo Seoul Berlin Madrid Vienna Zurich Toronto Sydney"],
+        "id": ["Jakarta Surabaya Yogyakarta Bandung Denpasar Manado Jayapura Pontianak"]
+      }
+    },
+    {
+      "id": "ch05_lv04_acronyms_camelcase",
+      "chapterId": "ch05_capitalization_shift",
+      "order": 4,
+      "archetype": "word_drill",
+      "titleKey": "learning.chapters.ch05.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch05.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch05.levels.lv04.tip",
+      "focusKeys": ["A", "P", "I", "U", "S", "D"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",","."],
+      "prerequisiteLevelId": "ch05_lv03_proper_nouns_titles",
+      "criteria": { "minAccuracy": 93, "minWpm": 30, "starWpm": [30, 42, 56], "starAccuracy": [93, 96, 99], "targetWordCount": 34 },
+      "drills": {
+        "pattern": "mixed_case",
+        "en": ["API CPU GPU RAM SSD USB HTTP JSON HTML CSS TypeScript JavaScript GitHub Linux"],
+        "id": ["KTP SIM NPWP BPJS BUMN UMKM Kemenkes Kemendikbud JakartaBarat JawaTimur"]
+      }
+    },
+    {
+      "id": "ch05_lv05_sentence_openings",
+      "chapterId": "ch05_capitalization_shift",
+      "order": 5,
+      "archetype": "sentence_flow",
+      "titleKey": "learning.chapters.ch05.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch05.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch05.levels.lv05.tip",
+      "focusKeys": ["T", "W", "E", "P", "S"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",","."],
+      "prerequisiteLevelId": "ch05_lv04_acronyms_camelcase",
+      "criteria": { "minAccuracy": 95, "minWpm": 34, "starWpm": [34, 48, 64], "starAccuracy": [95, 97, 99], "targetWordCount": 40 },
+      "drills": {
+        "pattern": "sentence_flow",
+        "en": ["Every morning starts with clean posture. Use the opposite Shift key for every capital letter. Release Shift promptly before the next character."],
+        "id": ["Setiap pagi dimulai dengan postur tegak. Gunakan tombol Shift tangan berlawanan untuk setiap huruf kapital. Lepaskan Shift tepat sebelum huruf berikutnya."]
+      }
+    },
+    {
+      "id": "ch05_lv06_mixed_prose_shift",
+      "chapterId": "ch05_capitalization_shift",
+      "order": 6,
+      "archetype": "sentence_flow",
+      "titleKey": "learning.chapters.ch05.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch05.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch05.levels.lv06.tip",
+      "focusKeys": ["M", "R", "A", "K", "L"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",","."],
+      "prerequisiteLevelId": "ch05_lv05_sentence_openings",
+      "criteria": { "minAccuracy": 95, "minWpm": 36, "starWpm": [36, 50, 66], "starAccuracy": [95, 97, 99], "targetWordCount": 44 },
+      "drills": {
+        "pattern": "sentence_flow",
+        "en": ["Dr. Maya Lin visited North Lake Observatory in April. Teams from Oslo and Kyoto shared fresh weather models across Pacific stations."],
+        "id": ["Tim riset dari Bandung dan Makassar bertemu di Surabaya pada bulan Oktober. Mereka membahas sistem data cuaca untuk wilayah Nusantara."]
+      }
+    },
+    {
+      "id": "ch05_lv07_capitalization_exam",
+      "chapterId": "ch05_capitalization_shift",
+      "order": 7,
+      "archetype": "chapter_exam",
+      "titleKey": "learning.chapters.ch05.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch05.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch05.levels.lv07.tip",
+      "focusKeys": ["A", "Z", "P", "Q", "M", "T"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",","."],
+      "prerequisiteLevelId": "ch05_lv06_mixed_prose_shift",
+      "criteria": { "minAccuracy": 95, "minWpm": 38, "starWpm": [38, 52, 70], "starAccuracy": [95, 98, 99], "targetWordCount": 48 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": ["Balanced Shift technique prevents wrist strain and keeps uppercase transitions effortless. Type names like Marie Curie, Alan Turing, and Ada Lovelace cleanly."],
+        "id": ["Teknik Shift seimbang mencegah kelelahan pergelangan tangan saat mengetik cepat. Tulis nama kota seperti Jakarta, Yogyakarta, dan Denpasar secara tepat."]
+      }
+    }
+  ]
+}
+

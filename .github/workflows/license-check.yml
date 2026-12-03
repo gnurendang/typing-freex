@@ -1,0 +1,50 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Standalone manual workflow to audit AGPL-3.0-only license headers via scripts/ci/check-license.sh.
+
+name: License Header Check
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for running license header check'
+        required: false
+        type: string
+        default: 'Manual AGPL-3.0 license header audit'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: license-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-headers:
+    name: Verify AGPL-3.0 License Headers
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - name: Install google/addlicense
+        shell: bash
+        run: go install github.com/google/addlicense@v1.2.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Verify AGPL-3.0 license headers
+        shell: bash
+        run: bash scripts/ci/check-license.sh --check

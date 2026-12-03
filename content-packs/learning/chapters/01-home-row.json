@@ -1,0 +1,211 @@
+{
+  "id": "ch01_home_row",
+  "order": 1,
+  "titleKey": "learning.chapters.ch01.title",
+  "descriptionKey": "learning.chapters.ch01.description",
+  "postureTipKey": "learning.chapters.ch01.postureTip",
+  "focusKeys": ["a", "s", "d", "f", "j", "k", "l", ";", "g", "h"],
+  "prerequisiteChapterId": null,
+  "levels": [
+    {
+      "id": "ch01_lv01_fj_anchor",
+      "chapterId": "ch01_home_row",
+      "order": 1,
+      "archetype": "key_intro",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch01.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch01.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch01.levels.lv01.tip",
+      "focusKeys": ["f", "j"],
+      "unlockedKeys": ["f", "j"],
+      "prerequisiteLevelId": null,
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 10,
+        "starWpm": [10, 18, 26],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 24
+      },
+      "drills": {
+        "pattern": "anchor_pairs",
+        "en": [
+          "fff jjj fff jjj ff jj fj jf ffjj jjff fjf jfj fff jjj fjfj jfjf ffjj jjff fjf jfj fff jjj fjfj"
+        ],
+        "id": [
+          "fff jjj fff jjj ff jj fj jf ffjj jjff fjf jfj fff jjj fjfj jfjf ffjj jjff fjf jfj fff jjj fjfj"
+        ]
+      }
+    },
+    {
+      "id": "ch01_lv02_dk_middle",
+      "chapterId": "ch01_home_row",
+      "order": 2,
+      "archetype": "key_intro",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch01.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch01.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch01.levels.lv02.tip",
+      "focusKeys": ["d", "k"],
+      "unlockedKeys": ["f", "j", "d", "k"],
+      "prerequisiteLevelId": "ch01_lv01_fj_anchor",
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 12,
+        "starWpm": [12, 20, 28],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 26
+      },
+      "drills": {
+        "pattern": "anchor_pairs",
+        "en": [
+          "ddd kkk ddd kkk df jk fd kj dfjk kjfd ddf kkj fdk jkd dfjk ddkk ffjj dfkd jkdf fdkj ddf kkj ddkk"
+        ],
+        "id": [
+          "ddd kkk ddd kkk df jk fd kj dfjk kjfd ddf kkj fdk jkd dfjk ddkk ffjj dfkd jkdf fdkj ddf kkj ddkk"
+        ]
+      }
+    },
+    {
+      "id": "ch01_lv03_sl_ring",
+      "chapterId": "ch01_home_row",
+      "order": 3,
+      "archetype": "key_intro",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch01.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch01.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch01.levels.lv03.tip",
+      "focusKeys": ["s", "l"],
+      "unlockedKeys": ["f", "j", "d", "k", "s", "l"],
+      "prerequisiteLevelId": "ch01_lv02_dk_middle",
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 14,
+        "starWpm": [14, 22, 32],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 28
+      },
+      "drills": {
+        "pattern": "anchor_pairs",
+        "en": [
+          "sss lll sss lll sd kl ds lk sdf jkl sldk dskl flds klsd sdll klls flds jklf sdkf lkdj sldf jklf"
+        ],
+        "id": [
+          "sss lll sss lll sd kl ds lk sdf jkl sldk dskl flds klsd sdll klls flds jklf sdkf lkdj sldf jklf"
+        ]
+      }
+    },
+    {
+      "id": "ch01_lv04_a_semicolon_pinky",
+      "chapterId": "ch01_home_row",
+      "order": 4,
+      "archetype": "key_intro",
+      "titleKey": "learning.chapters.ch01.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch01.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch01.levels.lv04.tip",
+      "focusKeys": ["a", ";"],
+      "unlockedKeys": ["f", "j", "d", "k", "s", "l", "a", ";"],
+      "prerequisiteLevelId": "ch01_lv03_sl_ring",
+      "criteria": {
+        "minAccuracy": 93,
+        "minWpm": 15,
+        "starWpm": [15, 24, 34],
+        "starAccuracy": [93, 96, 99],
+        "targetWordCount": 28
+      },
+      "drills": {
+        "pattern": "anchor_pairs",
+        "en": [
+          "aaa ;;; asdf jkl; ask; dad; fall; sad; lad; flask; salad; alfalfa; jak; ask; all; fall; salad; dad;"
+        ],
+        "id": [
+          "aaa ;;; asdf jkl; ada; kala; dada; jasa; alas; lada; jala; asal; ada; kala; lada; jasa; alas;"
+        ]
+      }
+    },
+    {
+      "id": "ch01_lv05_gh_center_reach",
+      "chapterId": "ch01_home_row",
+      "order": 5,
+      "archetype": "key_intro",
+      "titleKey": "learning.chapters.ch01.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch01.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch01.levels.lv05.tip",
+      "focusKeys": ["g", "h"],
+      "unlockedKeys": ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";"],
+      "prerequisiteLevelId": "ch01_lv04_a_semicolon_pinky",
+      "criteria": {
+        "minAccuracy": 93,
+        "minWpm": 16,
+        "starWpm": [16, 26, 36],
+        "starAccuracy": [93, 96, 99],
+        "targetWordCount": 30
+      },
+      "drills": {
+        "pattern": "center_reach",
+        "en": [
+          "fgf jhj fgf jhj glad half hall hash lash dash gash shag flag flask glass slash flash shall glad"
+        ],
+        "id": [
+          "fgf jhj fgf jhj agak kalah galah jaga sah laga gajah hasad halal gagal kalah galah jaga gagah"
+        ]
+      }
+    },
+    {
+      "id": "ch01_lv06_home_row_words",
+      "chapterId": "ch01_home_row",
+      "order": 6,
+      "archetype": "word_drill",
+      "titleKey": "learning.chapters.ch01.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch01.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch01.levels.lv06.tip",
+      "focusKeys": ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";"],
+      "unlockedKeys": ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";"],
+      "prerequisiteLevelId": "ch01_lv05_gh_center_reach",
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 18,
+        "starWpm": [18, 28, 40],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 32
+      },
+      "drills": {
+        "pattern": "filtered_words",
+        "en": [
+          "ask dad; glad lads fall; half a glass; flash a flag; shall dad add salad; ask hall lads;"
+        ],
+        "id": [
+          "ada kala; jasa gagal; lada ada; gajah kalah; jaga galah; salah asal ada; jala alas lada;"
+        ]
+      }
+    },
+    {
+      "id": "ch01_lv07_home_row_exam",
+      "chapterId": "ch01_home_row",
+      "order": 7,
+      "archetype": "chapter_exam",
+      "titleKey": "learning.chapters.ch01.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch01.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch01.levels.lv07.tip",
+      "focusKeys": ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";"],
+      "unlockedKeys": ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";"],
+      "prerequisiteLevelId": "ch01_lv06_home_row_words",
+      "criteria": {
+        "minAccuracy": 95,
+        "minWpm": 22,
+        "starWpm": [22, 32, 44],
+        "starAccuracy": [95, 97, 99],
+        "targetWordCount": 36
+      },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": [
+          "glad lads dash; ask dad; half a glass salad; flash a flag; hall glass; sad lad shall fall; ask all lads;"
+        ],
+        "id": [
+          "jaga galah; ada kalah; lada ada; kalah laga; jasa halal; gagal salah; jala lada; alas kala; hadas gajah;"
+        ]
+      }
+    }
+  ]
+}
+

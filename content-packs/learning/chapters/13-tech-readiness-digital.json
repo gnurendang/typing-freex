@@ -1,0 +1,195 @@
+{
+  "id": "ch13_tech_readiness_digital",
+  "order": 13,
+  "titleKey": "learning.chapters.ch13.title",
+  "descriptionKey": "learning.chapters.ch13.description",
+  "postureTipKey": "learning.chapters.ch13.postureTip",
+  "focusKeys": ["c", "p", "u", "n", "t", "s", "/", "-", ":"],
+  "prerequisiteChapterId": "ch12_numeric_keypad_data_entry",
+  "levels": [
+    {
+      "id": "ch13_lv01_hardware_architecture",
+      "chapterId": "ch13_tech_readiness_digital",
+      "order": 1,
+      "archetype": "word_drill",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch13.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch13.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch13.levels.lv01.tip",
+      "focusKeys": ["c", "p", "u", "m", "n", "v", "s", "d"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","-","."],
+      "prerequisiteLevelId": "ch12_lv08_numeric_mastery_exam",
+      "criteria": { "minAccuracy": 95, "minWpm": 42, "starWpm": [42, 58, 76], "starAccuracy": [95, 97, 99], "targetWordCount": 38 },
+      "drills": {
+        "pattern": "tech_vocab",
+        "en": [
+          "processor memory cache motherboard graphics solid-state bandwidth latency refresh-rate firmware heatsink cooling peripheral keyboard actuator tactile linear display resolution"
+        ],
+        "id": [
+          "prosesor memori tembolok papan-induk grafis penyimpanan pita-lebar latensi penyegaran peranti-tegar pendingin periferal papan-ketik aktuator taktil resolusi layar"
+        ]
+      }
+    },
+    {
+      "id": "ch13_lv02_os_filesystem_shortcuts",
+      "chapterId": "ch13_tech_readiness_digital",
+      "order": 2,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch13.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch13.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch13.levels.lv02.tip",
+      "focusKeys": ["/", "-", "+", "C", "S", "P"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","/","-","+",".",",","~"],
+      "prerequisiteLevelId": "ch13_lv01_hardware_architecture",
+      "criteria": { "minAccuracy": 95, "minWpm": 44, "starWpm": [44, 60, 78], "starAccuracy": [95, 97, 99], "targetWordCount": 42 },
+      "drills": {
+        "pattern": "tech_os",
+        "en": [
+          "Press Ctrl+Shift+P to launch the command palette, navigate to /etc/hosts or ~/.config, and inspect background processes without touching the mouse."
+        ],
+        "id": [
+          "Tekan Ctrl+Shift+P untuk membuka palet perintah, telusuri jalur /etc/hosts atau ~/.config, lalu periksa proses latar belakang tanpa menyentuh tetikus."
+        ]
+      }
+    },
+    {
+      "id": "ch13_lv03_networking_protocols",
+      "chapterId": "ch13_tech_readiness_digital",
+      "order": 3,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch13.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch13.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch13.levels.lv03.tip",
+      "focusKeys": [":", "/", ".", "H", "T", "P"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9",":","/",".",",","-"],
+      "prerequisiteLevelId": "ch13_lv02_os_filesystem_shortcuts",
+      "criteria": { "minAccuracy": 95, "minWpm": 45, "starWpm": [45, 62, 80], "starAccuracy": [95, 97, 99], "targetWordCount": 44 },
+      "drills": {
+        "pattern": "tech_network",
+        "en": [
+          "Every HTTPS handshake verifies TLS 1.3 certificates before streaming packets over TCP/IP. Fast DNS resolution and clean WebSocket channels keep remote sessions responsive."
+        ],
+        "id": [
+          "Setiap jabat tangan HTTPS memverifikasi sertifikat TLS 1.3 sebelum mengalirkan paket melalui TCP/IP. Resolusi DNS yang cepat dan kanal WebSocket menjaga sesi jarak jauh tetap responsif."
+        ]
+      }
+    },
+    {
+      "id": "ch13_lv04_cybersecurity_hygiene",
+      "chapterId": "ch13_tech_readiness_digital",
+      "order": 4,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch13.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch13.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch13.levels.lv04.tip",
+      "focusKeys": ["2", "6", "-", ":", "."],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","-",":",".",",","!"],
+      "prerequisiteLevelId": "ch13_lv03_networking_protocols",
+      "criteria": { "minAccuracy": 96, "minWpm": 45, "starWpm": [45, 62, 80], "starAccuracy": [96, 98, 99], "targetWordCount": 46 },
+      "drills": {
+        "pattern": "tech_security",
+        "en": [
+          "Zero-trust security requires hardware passkeys, unique passphrases, and SHA-256 checksum verification. Never ignore suspicious domain mismatches or unexpected permission prompts!"
+        ],
+        "id": [
+          "Keamanan zero-trust mewajibkan kunci sandi perangkat keras, frasa sandi unik, serta verifikasi checksum SHA-256. Jangan pernah abaikan domain mencurigakan atau permintaan izin mendadak!"
+        ]
+      }
+    },
+    {
+      "id": "ch13_lv05_cloud_containers_devops",
+      "chapterId": "ch13_tech_readiness_digital",
+      "order": 5,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch13.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch13.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch13.levels.lv05.tip",
+      "focusKeys": ["/", "-", ":", "."],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","/","-",":",".",","],
+      "prerequisiteLevelId": "ch13_lv04_cybersecurity_hygiene",
+      "criteria": { "minAccuracy": 95, "minWpm": 46, "starWpm": [46, 64, 82], "starAccuracy": [95, 97, 99], "targetWordCount": 48 },
+      "drills": {
+        "pattern": "tech_cloud",
+        "en": [
+          "Rootless containers package deterministic runtime dependencies into immutable images. Automated CI/CD pipelines run typechecks, linters, and health probes before rolling out zero-downtime releases."
+        ],
+        "id": [
+          "Kontainer tanpa root mengemas dependensi runtime yang deterministik menjadi citra yang konsisten. Pipa CI/CD otomatis menjalankan pemeriksa tipe, linter, dan uji kesehatan sebelum merilis pembaruan."
+        ]
+      }
+    },
+    {
+      "id": "ch13_lv06_ai_data_science_terms",
+      "chapterId": "ch13_tech_readiness_digital",
+      "order": 6,
+      "archetype": "sentence_flow",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch13.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch13.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch13.levels.lv06.tip",
+      "focusKeys": ["a", "i", "t", "n", "v", "x"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9",",",".","-","(",")"],
+      "prerequisiteLevelId": "ch13_lv05_cloud_containers_devops",
+      "criteria": { "minAccuracy": 95, "minWpm": 48, "starWpm": [48, 65, 84], "starAccuracy": [95, 97, 99], "targetWordCount": 48 },
+      "drills": {
+        "pattern": "tech_ai",
+        "en": [
+          "Modern machine learning systems rely on clean tokenization, vector embeddings, and calibrated evaluation benchmarks. Measuring latency (p95) and precision keeps local inference reliable."
+        ],
+        "id": [
+          "Sistem pembelajaran mesin modern bergantung pada tokenisasi yang bersih, representasi vektor, dan tolok ukur evaluasi yang terkalibrasi. Mengukur latensi (p95) menjaga inferensi lokal tetap andal."
+        ]
+      }
+    },
+    {
+      "id": "ch13_lv07_tech_troubleshooting_log",
+      "chapterId": "ch13_tech_readiness_digital",
+      "order": 7,
+      "archetype": "weak_spot_clinic",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch13.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch13.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch13.levels.lv07.tip",
+      "focusKeys": ["[", "]", ":", "-", "=", "."],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","[","]",":","-","=",".",","],
+      "prerequisiteLevelId": "ch13_lv06_ai_data_science_terms",
+      "criteria": { "minAccuracy": 96, "minWpm": 44, "starWpm": [44, 60, 78], "starAccuracy": [96, 98, 99], "targetWordCount": 46 },
+      "drills": {
+        "pattern": "tech_logs",
+        "en": [
+          "[INFO] audio_device=default rate=48000Hz buffer=256 [OK] db_migration=0003 status=verified [WARN] cache_miss=2 retrying_sync=true"
+        ],
+        "id": [
+          "[INFO] audio_device=default rate=48000Hz buffer=256 [OK] db_migrasi=0003 status=terverifikasi [WARN] cache_miss=2 ulang_sinkron=true"
+        ]
+      }
+    },
+    {
+      "id": "ch13_lv08_tech_readiness_exam",
+      "chapterId": "ch13_tech_readiness_digital",
+      "order": 8,
+      "archetype": "chapter_exam",
+      "supportsLanguage": true,
+      "titleKey": "learning.chapters.ch13.levels.lv08.title",
+      "objectiveKey": "learning.chapters.ch13.levels.lv08.objective",
+      "tipKey": "learning.chapters.ch13.levels.lv08.tip",
+      "focusKeys": ["/", ":", "-", ".", "0", "9"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","/","-",":",".",",","(",")"],
+      "prerequisiteLevelId": "ch13_lv07_tech_troubleshooting_log",
+      "criteria": { "minAccuracy": 96, "minWpm": 50, "starWpm": [50, 68, 88], "starAccuracy": [96, 98, 99], "targetWordCount": 58 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": [
+          "Digital Readiness Assessment: Configure encrypted DNS over HTTPS, verify SHA-256 package signatures, monitor NVMe I/O queues, and automate reproducible builds across Linux and Windows workstations with calm keyboard fluency."
+        ],
+        "id": [
+          "Evaluasi Kesiapan Digital: Konfigurasikan DNS terenkripsi melalui HTTPS, verifikasi tanda tangan paket SHA-256, pantau antrean I/O NVMe, dan otomatiskan kompilasi yang konsisten di sistem Linux serta Windows dengan lancar."
+        ]
+      }
+    }
+  ]
+}

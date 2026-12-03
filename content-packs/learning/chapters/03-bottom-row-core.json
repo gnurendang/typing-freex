@@ -1,0 +1,236 @@
+{
+  "id": "ch03_bottom_row_core",
+  "order": 3,
+  "titleKey": "learning.chapters.ch03.title",
+  "descriptionKey": "learning.chapters.ch03.description",
+  "postureTipKey": "learning.chapters.ch03.postureTip",
+  "focusKeys": ["z", "x", "c", "v", "b", "n", "m", ",", ".", "/"],
+  "prerequisiteChapterId": "ch02_top_row_core",
+  "levels": [
+    {
+      "id": "ch03_lv01_vm_index",
+      "chapterId": "ch03_bottom_row_core",
+      "order": 1,
+      "archetype": "key_intro",
+      "titleKey": "learning.chapters.ch03.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch03.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch03.levels.lv01.tip",
+      "focusKeys": ["v", "m"],
+      "unlockedKeys": [
+        "a", "s", "d", "f", "g", "h", "j", "k", "l", ";",
+        "q", "w", "e", "r", "t", "y", "u", "i", "o", "p",
+        "v", "m"
+      ],
+      "prerequisiteLevelId": "ch02_lv07_top_row_exam",
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 22,
+        "starWpm": [22, 32, 44],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 30
+      },
+      "drills": {
+        "pattern": "bottom_row_curl",
+        "en": [
+          "fvf jmj fvf jmj move view home time team value frame drive movie silver summer rhythm"
+        ],
+        "id": [
+          "fvf jmj fvf jmj maju temu rumah malam utama virus variasi motivasi lama ramai selamat"
+        ]
+      }
+    },
+    {
+      "id": "ch03_lv02_bn_center",
+      "chapterId": "ch03_bottom_row_core",
+      "order": 2,
+      "archetype": "key_intro",
+      "titleKey": "learning.chapters.ch03.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch03.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch03.levels.lv02.tip",
+      "focusKeys": ["b", "n"],
+      "unlockedKeys": [
+        "a", "s", "d", "f", "g", "h", "j", "k", "l", ";",
+        "q", "w", "e", "r", "t", "y", "u", "i", "o", "p",
+        "v", "m", "b", "n"
+      ],
+      "prerequisiteLevelId": "ch03_lv01_vm_index",
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 24,
+        "starWpm": [24, 34, 46],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 32
+      },
+      "drills": {
+        "pattern": "bottom_row_curl",
+        "en": [
+          "fbf jnj fbf jnj been name number burn brain train ribbon begin morning banner mountain"
+        ],
+        "id": [
+          "fbf jnj fbf jnj baru nama benar bulan bangun tanam teman minum kebun nyaman bangunan"
+        ]
+      }
+    },
+    {
+      "id": "ch03_lv03_c_comma_middle",
+      "chapterId": "ch03_bottom_row_core",
+      "order": 3,
+      "archetype": "key_intro",
+      "titleKey": "learning.chapters.ch03.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch03.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch03.levels.lv03.tip",
+      "focusKeys": ["c", ","],
+      "unlockedKeys": [
+        "a", "s", "d", "f", "g", "h", "j", "k", "l", ";",
+        "q", "w", "e", "r", "t", "y", "u", "i", "o", "p",
+        "v", "m", "b", "n", "c", ","
+      ],
+      "prerequisiteLevelId": "ch03_lv02_bn_center",
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 24,
+        "starWpm": [24, 36, 48],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 32
+      },
+      "drills": {
+        "pattern": "bottom_row_curl",
+        "en": [
+          "dcd k,k dcd k,k clean, clear, calm, check, score, music, voice, cloud, office, science, custom"
+        ],
+        "id": [
+          "dcd k,k dcd k,k baca, cara, cepat, cocok, cinta, ucap, kaca, acara, cabang, rencana, kunci"
+        ]
+      }
+    },
+    {
+      "id": "ch03_lv04_xz_dot_slash",
+      "chapterId": "ch03_bottom_row_core",
+      "order": 4,
+      "archetype": "key_intro",
+      "titleKey": "learning.chapters.ch03.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch03.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch03.levels.lv04.tip",
+      "focusKeys": ["x", ".", "z", "/"],
+      "unlockedKeys": [
+        "a", "s", "d", "f", "g", "h", "j", "k", "l", ";",
+        "q", "w", "e", "r", "t", "y", "u", "i", "o", "p",
+        "z", "x", "c", "v", "b", "n", "m", ",", ".", "/"
+      ],
+      "prerequisiteLevelId": "ch03_lv03_c_comma_middle",
+      "criteria": {
+        "minAccuracy": 93,
+        "minWpm": 25,
+        "starWpm": [25, 36, 48],
+        "starAccuracy": [93, 96, 99],
+        "targetWordCount": 34
+      },
+      "drills": {
+        "pattern": "bottom_row_curl",
+        "en": [
+          "sxs l.l aza ;/; zone. zero. exact. extra. index/text. next/zone. fix/jazz. mix/box."
+        ],
+        "id": [
+          "sxs l.l aza ;/; zaman. izin. zat. ekstra. teks/zona. ahli/gizi. pajak/ekspor. lazim/jelas."
+        ]
+      }
+    },
+    {
+      "id": "ch03_lv05_cross_row_jumps",
+      "chapterId": "ch03_bottom_row_core",
+      "order": 5,
+      "archetype": "word_drill",
+      "titleKey": "learning.chapters.ch03.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch03.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch03.levels.lv05.tip",
+      "focusKeys": ["c", "v", "b", "n", "m", "x", "z"],
+      "unlockedKeys": [
+        "a", "s", "d", "f", "g", "h", "j", "k", "l", ";",
+        "q", "w", "e", "r", "t", "y", "u", "i", "o", "p",
+        "z", "x", "c", "v", "b", "n", "m", ",", ".", "/"
+      ],
+      "prerequisiteLevelId": "ch03_lv04_xz_dot_slash",
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 26,
+        "starWpm": [26, 38, 50],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 36
+      },
+      "drills": {
+        "pattern": "cross_row",
+        "en": [
+          "zebra, climb, brave, branch, vacuum, combine, maximum, complex, bronze, nimble, context, examine"
+        ],
+        "id": [
+          "cabang, zamrud, bumbu, cermat, maksimal, kombinasi, nyaman, zona, bukti, mandiri, jenjang"
+        ]
+      }
+    },
+    {
+      "id": "ch03_lv06_tri_row_prose",
+      "chapterId": "ch03_bottom_row_core",
+      "order": 6,
+      "archetype": "sentence_flow",
+      "titleKey": "learning.chapters.ch03.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch03.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch03.levels.lv06.tip",
+      "focusKeys": ["z", "x", "c", "v", "b", "n", "m", ",", "."],
+      "unlockedKeys": [
+        "a", "s", "d", "f", "g", "h", "j", "k", "l", ";",
+        "q", "w", "e", "r", "t", "y", "u", "i", "o", "p",
+        "z", "x", "c", "v", "b", "n", "m", ",", ".", "/"
+      ],
+      "prerequisiteLevelId": "ch03_lv05_cross_row_jumps",
+      "criteria": {
+        "minAccuracy": 94,
+        "minWpm": 28,
+        "starWpm": [28, 40, 54],
+        "starAccuracy": [94, 97, 99],
+        "targetWordCount": 38
+      },
+      "drills": {
+        "pattern": "sentence_flow",
+        "en": [
+          "calm movements bring exact control. keep wrists relaxed, return every finger home, and build steady muscle memory."
+        ],
+        "id": [
+          "gerakan tenang membawa kendali penuh. jaga pergelangan tetap rileks, kembalikan jari ke baris tengah, dan bangun irama konsisten."
+        ]
+      }
+    },
+    {
+      "id": "ch03_lv07_bottom_row_exam",
+      "chapterId": "ch03_bottom_row_core",
+      "order": 7,
+      "archetype": "chapter_exam",
+      "titleKey": "learning.chapters.ch03.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch03.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch03.levels.lv07.tip",
+      "focusKeys": ["z", "x", "c", "v", "b", "n", "m", ",", ".", "/"],
+      "unlockedKeys": [
+        "a", "s", "d", "f", "g", "h", "j", "k", "l", ";",
+        "q", "w", "e", "r", "t", "y", "u", "i", "o", "p",
+        "z", "x", "c", "v", "b", "n", "m", ",", ".", "/"
+      ],
+      "prerequisiteLevelId": "ch03_lv06_tri_row_prose",
+      "criteria": {
+        "minAccuracy": 95,
+        "minWpm": 30,
+        "starWpm": [30, 42, 56],
+        "starAccuracy": [95, 97, 99],
+        "targetWordCount": 42
+      },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": [
+          "precision precedes velocity. mix complex words, nimble jumps, and clean commas without looking down at the keyboard."
+        ],
+        "id": [
+          "ketepatan mendahului kecepatan. gabungkan kata kompleks, lompatan antar baris, dan tanda baca tanpa melihat papan tombol."
+        ]
+      }
+    }
+  ]
+}
+

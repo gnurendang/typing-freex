@@ -1,0 +1,62 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Manual CI workflow (workflow_dispatch ONLY — pushes do NOT trigger CI automatically).
+# Delegates all validation logic to the reusable quality-gate.yml workflow.
+
+name: CI Quality Gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for running CI (optional note)'
+        required: false
+        type: string
+        default: 'Manual quality gate run'
+      run_windows:
+        description: 'Also run quality gate on Windows Server 2025 runner'
+        required: false
+        type: boolean
+        default: false
+      run_macos:
+        description: 'Also run quality gate on macOS 15 (Apple Silicon) runner'
+        required: false
+        type: boolean
+        default: false
+      run_license_check:
+        description: 'Verify AGPL-3.0 license headers via google/addlicense'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate-gnu-linux:
+    name: GNU/Linux Quality Gate
+    uses: ./.github/workflows/quality-gate.yml
+    with:
+      runner: ubuntu-24.04
+      run_license_check: ${{ inputs.run_license_check }}
+
+  quality-gate-windows:
+    name: Windows Quality Gate
+    if: ${{ inputs.run_windows }}
+    uses: ./.github/workflows/quality-gate.yml
+    with:
+      runner: windows-2025
+      run_license_check: false
+
+  quality-gate-macos:
+    name: macOS Quality Gate
+    if: ${{ inputs.run_macos }}
+    uses: ./.github/workflows/quality-gate.yml
+    with:
+      runner: macos-15
+      run_license_check: false

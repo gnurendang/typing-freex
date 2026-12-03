@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Typing FreeX
+GenericName=Offline Typing Test Engine
+Comment=Modern, high-performance, strictly offline desktop typing test engine
+Exec=typing_freex
+Icon=com.typing_freex.app
+Terminal=false
+Categories=Education;Utility;
+Keywords=typing;keyboard;wpm;touch-typing;offline;practice;
+StartupNotify=true
+StartupWMClass=typing_freex

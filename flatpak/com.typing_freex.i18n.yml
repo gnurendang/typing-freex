@@ -1,0 +1,46 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+app-id: com.typing_freex.i18n
+runtime: org.gnome.Platform
+runtime-version: '47'
+sdk: org.gnome.Sdk
+command: typing_freex
+
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=dri
+
+modules:
+  - name: typing-freex
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 typing_freex /app/bin/typing_freex
+      - install -Dm644 com.typing_freex.i18n.desktop /app/share/applications/com.typing_freex.i18n.desktop
+      - install -Dm644 icon-128.png /app/share/icons/hicolor/128x128/apps/com.typing_freex.i18n.png
+      - install -Dm644 com.typing_freex.i18n.metainfo.xml /app/share/metainfo/com.typing_freex.i18n.metainfo.xml
+    sources:
+      - type: file
+        path: typing_freex
+      - type: file
+        path: com.typing_freex.i18n.desktop
+      - type: file
+        path: icon-128.png
+      - type: file
+        path: com.typing_freex.i18n.metainfo.xml

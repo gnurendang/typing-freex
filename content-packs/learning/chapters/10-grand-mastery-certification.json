@@ -1,0 +1,121 @@
+{
+  "id": "ch10_grand_mastery_certification",
+  "order": 10,
+  "titleKey": "learning.chapters.ch10.title",
+  "descriptionKey": "learning.chapters.ch10.description",
+  "postureTipKey": "learning.chapters.ch10.postureTip",
+  "focusKeys": ["A", "Z", "0", "9", "@", "#", "{", "}", "?", "!"],
+  "prerequisiteChapterId": "ch09_speed_endurance_rhythm",
+  "levels": [
+    {
+      "id": "ch10_lv01_diagnostic_warmup",
+      "chapterId": "ch10_grand_mastery_certification",
+      "order": 1,
+      "archetype": "weak_spot_clinic",
+      "titleKey": "learning.chapters.ch10.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch10.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch10.levels.lv01.tip",
+      "focusKeys": ["q", "z", "x", "p", "7", "8", "-", "'"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","0","1","2","3","4","5","6","7","8","9",",",".","-","'"],
+      "prerequisiteLevelId": "ch09_lv06_stamina_exam",
+      "criteria": { "minAccuracy": 96, "minWpm": 45, "starWpm": [45, 62, 82], "starAccuracy": [96, 98, 99], "targetWordCount": 48 },
+      "drills": {
+        "pattern": "weak_spot_adaptive",
+        "en": ["Verify every finger zone before the final exams: quick fox, zero lag, quartz-78, apex-90, balanced rhythm, steady touch."],
+        "id": ["Verifikasi setiap zona jari sebelum ujian akhir: zaman-78, pajak-90, kualitas tinggi, irama seimbang, sentuhan mantap."]
+      }
+    },
+    {
+      "id": "ch10_lv02_foundation_cert_exam",
+      "chapterId": "ch10_grand_mastery_certification",
+      "order": 2,
+      "archetype": "chapter_exam",
+      "titleKey": "learning.chapters.ch10.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch10.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch10.levels.lv02.tip",
+      "focusKeys": ["a", "s", "d", "f", "j", "k", "l", ";"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",","."],
+      "prerequisiteLevelId": "ch10_lv01_diagnostic_warmup",
+      "criteria": { "minAccuracy": 96, "minWpm": 48, "starWpm": [48, 65, 85], "starAccuracy": [96, 98, 99], "targetWordCount": 55 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": ["Every expert typist began by mastering simple home row anchors. Calm posture, neutral wrists, and deliberate eye-ahead reading turn ordinary practice into lasting skill."],
+        "id": ["Setiap pengetik andal memulai langkahnya dengan menguasai jangkar baris tengah. Postur tenang, pergelangan netral, dan membaca kata di depan mengubah latihan biasa menjadi keahlian permanen."]
+      }
+    },
+    {
+      "id": "ch10_lv03_intermediate_cert_exam",
+      "chapterId": "ch10_grand_mastery_certification",
+      "order": 3,
+      "archetype": "chapter_exam",
+      "titleKey": "learning.chapters.ch10.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch10.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch10.levels.lv03.tip",
+      "focusKeys": ["ShiftLeft", "ShiftRight", ",", ".", "\"", "?"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","'","\"","?","!","-",":",";","(",")"],
+      "prerequisiteLevelId": "ch10_lv02_foundation_cert_exam",
+      "criteria": { "minAccuracy": 96, "minWpm": 52, "starWpm": [52, 68, 90], "starAccuracy": [96, 98, 99], "targetWordCount": 60 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": ["\"How do great writers keep their thoughts moving?\" asked Elena. They remove friction between mind and screen: capitalization, punctuation, and phrasing flow without hesitation!"],
+        "id": ["\"Bagaimana penulis hebat menjaga alur gagasannya tetap lancar?\" tanya Nadya. Mereka menghilangkan hambatan antara pikiran dan layar: huruf kapital, tanda baca, serta kalimat mengalir tanpa ragu!"]
+      }
+    },
+    {
+      "id": "ch10_lv04_professional_cert_exam",
+      "chapterId": "ch10_grand_mastery_certification",
+      "order": 4,
+      "archetype": "chapter_exam",
+      "titleKey": "learning.chapters.ch10.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch10.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch10.levels.lv04.tip",
+      "focusKeys": ["0", "1", "2", "5", "9", "%", ":", "-"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",",",".","'","\"","?","!","-",":",";","(",")","0","1","2","3","4","5","6","7","8","9","%"],
+      "prerequisiteLevelId": "ch10_lv03_intermediate_cert_exam",
+      "criteria": { "minAccuracy": 96, "minWpm": 55, "starWpm": [55, 72, 95], "starAccuracy": [96, 98, 99], "targetWordCount": 65 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": ["Quarterly Review (Q3-2026): productivity rose 24.5%, document turnaround dropped from 48 hours to 16 hours, and quality audits achieved 99.2% compliance across 14 regional teams."],
+        "id": ["Tinjauan Kuartal (Q3-2026): produktivitas naik 24,5%, waktu penyelesaian dokumen turun dari 48 jam menjadi 16 jam, dan audit mutu mencapai kepatuhan 99,2% di 14 tim wilayah."]
+      }
+    },
+    {
+      "id": "ch10_lv05_technical_cert_exam",
+      "chapterId": "ch10_grand_mastery_certification",
+      "order": 5,
+      "archetype": "chapter_exam",
+      "supportsLanguage": false,
+      "titleKey": "learning.chapters.ch10.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch10.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch10.levels.lv05.tip",
+      "focusKeys": ["{", "}", "[", "]", "=", ">", "@", "#"],
+      "unlockedKeys": ["!","@","#","$","%","^","&","*","(",")","[","]","{","}","<",">","=","+","_","-","/","\\","|","~",",",".","'","\"","?",":",";","0","1","2","3","4","5","6","7","8","9","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"],
+      "prerequisiteLevelId": "ch10_lv04_professional_cert_exam",
+      "criteria": { "minAccuracy": 96, "minWpm": 48, "starWpm": [48, 64, 84], "starAccuracy": [96, 98, 99], "targetWordCount": 56 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": ["const pipeline = { stage: \"verify\", timeoutMs: 5000, gates: [\"typecheck\", \"lint\", \"test\"] }; if (pipeline.gates.length >= 3) { runGate(pipeline.stage); }"],
+        "id": ["const pipa = { tahap: \"verifikasi\", batasMs: 5000, gerbang: [\"typecheck\", \"lint\", \"test\"] }; if (pipa.gerbang.length >= 3) { jalankanGerbang(pipa.tahap); }"]
+      }
+    },
+    {
+      "id": "ch10_lv06_grandmaster_final_exam",
+      "chapterId": "ch10_grand_mastery_certification",
+      "order": 6,
+      "archetype": "chapter_exam",
+      "titleKey": "learning.chapters.ch10.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch10.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch10.levels.lv06.tip",
+      "focusKeys": ["A", "Z", "0", "9", "@", "#", "{", "}", "?", "!"],
+      "unlockedKeys": ["!","@","#","$","%","^","&","*","(",")","[","]","{","}","<",">","=","+","_","-","/","\\","|","~",",",".","'","\"","?",":",";","0","1","2","3","4","5","6","7","8","9","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"],
+      "prerequisiteLevelId": "ch10_lv05_technical_cert_exam",
+      "criteria": { "minAccuracy": 97, "minWpm": 60, "starWpm": [60, 80, 100], "starAccuracy": [97, 98, 99], "targetWordCount": 72 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": ["Typing FreeX Final Certification (2026): Mastered 10 chapters across letters, numbers [0-9], punctuation (\"'?!), and code symbols {&|+=}. At 60+ WPM and 97%+ accuracy, every finger moves with quiet precision — no guesswork, no hesitation, pure craft!"],
+        "id": ["Sertifikasi Akhir Typing FreeX (2026): Menguasai 10 bab mencakup huruf, angka [0-9], tanda baca (\"'?!), serta simbol kode {&|+=}. Pada kecepatan 60+ WPM dan akurasi 97%+, setiap jari bergerak penuh ketepatan — tanpa menebak, tanpa ragu, murni kemahiran!"]
+      }
+    }
+  ]
+}
+

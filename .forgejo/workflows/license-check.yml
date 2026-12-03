@@ -1,0 +1,56 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Standalone manual AGPL-3.0-only license header audit for Codeberg / Forgejo Actions.
+
+name: License Header Check (Codeberg)
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for running license header check on Codeberg'
+        required: false
+        type: string
+        default: 'Manual Codeberg AGPL-3.0 license header audit'
+      runner:
+        description: 'Forgejo Actions runner label'
+        required: false
+        type: string
+        default: 'self-hosted'
+
+concurrency:
+  group: codeberg-license-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-headers:
+    name: Verify AGPL-3.0 License Headers
+    runs-on: ${{ inputs.runner }}
+
+    steps:
+      - name: Checkout repository
+        uses: https://data.forgejo.org/actions/checkout@v6
+
+      - name: Setup Go
+        uses: https://data.forgejo.org/actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - name: Ensure google/addlicense is installed
+        shell: bash
+        run: |
+          if ! command -v addlicense >/dev/null 2>&1; then
+            go install github.com/google/addlicense@v1.2.0
+            echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Setup Node.js
+        uses: https://data.forgejo.org/actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Verify AGPL-3.0 license headers
+        shell: bash
+        run: bash scripts/ci/check-license.sh --check

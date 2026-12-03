@@ -1,0 +1,239 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Modular macOS Release Pipeline for Codeberg / Forgejo Actions.
+# Requires self-hosted macOS runners (e.g. `macos-arm64` & `macos-x86_64`).
+# Builds native per-architecture offline DMG bundles with ad-hoc signing (`"-"`).
+
+name: macOS Release (Codeberg)
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref or commit SHA to build'
+        required: false
+        type: string
+        default: ''
+      version:
+        description: 'Expected SemVer version (validated against package.json)'
+        required: false
+        type: string
+        default: ''
+      build_arm64:
+        description: 'Build Apple Silicon (arm64) native DMG'
+        required: false
+        type: boolean
+        default: true
+      build_x86_64:
+        description: 'Build Intel (x86_64) native DMG'
+        required: false
+        type: boolean
+        default: true
+      arm64_runner:
+        description: 'Self-hosted Apple Silicon macOS runner label'
+        required: false
+        type: string
+        default: 'macos-arm64'
+      x86_64_runner:
+        description: 'Self-hosted Intel macOS runner label'
+        required: false
+        type: string
+        default: 'macos-x86_64'
+
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Git ref to build (defaults to current branch)'
+        required: false
+        type: string
+        default: ''
+      build_arm64:
+        description: 'Build Apple Silicon (arm64) native DMG'
+        required: false
+        type: boolean
+        default: true
+      build_x86_64:
+        description: 'Build Intel (x86_64) native DMG'
+        required: false
+        type: boolean
+        default: true
+      arm64_runner:
+        description: 'Self-hosted Apple Silicon macOS runner label'
+        required: false
+        type: string
+        default: 'macos-arm64'
+      x86_64_runner:
+        description: 'Self-hosted Intel macOS runner label'
+        required: false
+        type: string
+        default: 'macos-x86_64'
+
+concurrency:
+  group: macos-release-${{ inputs.ref || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-macos-arm64:
+    name: macOS (arm64)
+    if: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
+    runs-on: ${{ inputs.arm64_runner }}
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+
+    steps:
+      - name: Checkout repository
+        uses: https://data.forgejo.org/actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Validate manifest version parity
+        shell: bash
+        run: |
+          bash scripts/sync-version.sh --check
+          PKG_VER="$(bash scripts/sync-version.sh --print)"
+          EXPECTED_VER="${{ inputs.version }}"
+          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
+            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
+            exit 1
+          fi
+          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+
+      - name: Configure deterministic reproducible build environment
+        shell: bash
+        run: bash scripts/ci/configure-build-env.sh aarch64-apple-darwin --github-env
+
+      - name: Install pnpm
+        uses: https://github.com/pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: https://data.forgejo.org/actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Resolve pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "dir=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store (optional)
+        uses: https://data.forgejo.org/actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ steps.pnpm-store.outputs.dir }}
+          key: ${{ runner.os }}-arm64-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-arm64-pnpm-
+
+      - name: Setup Rust toolchain
+        uses: https://github.com/dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Cache Cargo artifacts (optional)
+        uses: https://github.com/Swatinem/rust-cache@v2
+        continue-on-error: true
+        with:
+          workspaces: './src-tauri -> target'
+          prefix-key: 'forgejo-macos-arm64'
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and collect macOS arm64 DMG
+        shell: bash
+        run: bash scripts/ci/build-macos.sh aarch64-apple-darwin arm64 raw-artifacts
+
+      - name: Upload macOS arm64 artifact
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: raw-artifacts-macos-arm64
+          path: raw-artifacts/
+          if-no-files-found: error
+          retention-days: 7
+
+  build-macos-x86_64:
+    name: macOS (x86_64)
+    if: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
+    runs-on: ${{ inputs.x86_64_runner }}
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+
+    steps:
+      - name: Checkout repository
+        uses: https://data.forgejo.org/actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Validate manifest version parity
+        shell: bash
+        run: |
+          bash scripts/sync-version.sh --check
+          PKG_VER="$(bash scripts/sync-version.sh --print)"
+          EXPECTED_VER="${{ inputs.version }}"
+          if [[ -n "$EXPECTED_VER" && "$PKG_VER" != "$EXPECTED_VER" ]]; then
+            echo "::error::Version mismatch: expected '${EXPECTED_VER}', found '${PKG_VER}'."
+            exit 1
+          fi
+          echo "RELEASE_VERSION=${PKG_VER}" >> "$GITHUB_ENV"
+
+      - name: Configure deterministic reproducible build environment
+        shell: bash
+        run: bash scripts/ci/configure-build-env.sh x86_64-apple-darwin --github-env
+
+      - name: Install pnpm
+        uses: https://github.com/pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: https://data.forgejo.org/actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Resolve pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "dir=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store (optional)
+        uses: https://data.forgejo.org/actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ steps.pnpm-store.outputs.dir }}
+          key: ${{ runner.os }}-x86_64-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-x86_64-pnpm-
+
+      - name: Setup Rust toolchain
+        uses: https://github.com/dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin
+
+      - name: Cache Cargo artifacts (optional)
+        uses: https://github.com/Swatinem/rust-cache@v2
+        continue-on-error: true
+        with:
+          workspaces: './src-tauri -> target'
+          prefix-key: 'forgejo-macos-x86_64'
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and collect macOS x86_64 DMG
+        shell: bash
+        run: bash scripts/ci/build-macos.sh x86_64-apple-darwin x86_64 raw-artifacts
+
+      - name: Upload macOS x86_64 artifact
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: raw-artifacts-macos-x86_64
+          path: raw-artifacts/
+          if-no-files-found: error
+          retention-days: 7

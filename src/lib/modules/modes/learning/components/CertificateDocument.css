@@ -1,0 +1,304 @@
+/**
+ * Typing FreeX — Offline Typing Test Engine
+ * Copyright (C) 2026 Typing FreeX Contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/* ============================================================================
+ * Authentic 16:9 Formal Landscape Diploma Sheet
+ * Zero AI slop: no SaaS KPI cards, no stacked pills, no blur/rainbow gimmicks.
+ * Uses CSS Container Queries (cqi) for exact 1:1 proportional typography scaling.
+ * ============================================================================ */
+
+.tf-cert-sheet,
+.tf-cert-mini-card {
+  --cert-paper: var(--tt-cert-silver-paper);
+  --cert-panel: var(--tt-cert-silver-panel);
+  --cert-frame: var(--tt-cert-silver-frame);
+  --cert-rule: var(--tt-cert-silver-rule);
+  --cert-accent: var(--tt-cert-silver-accent);
+  --cert-seal-bg: var(--tt-cert-silver-seal-bg);
+  --cert-seal-fg: var(--tt-cert-silver-seal-fg);
+  --cert-ribbon: var(--tt-cert-silver-ribbon);
+  --cert-star: var(--tt-cert-silver-star);
+
+  position: relative;
+  width: 100%;
+  background-color: var(--cert-paper);
+  border: 2px solid var(--cert-frame);
+  border-radius: 4px;
+  contain: layout style;
+}
+
+.tf-cert-sheet[data-cert-tier='gold'],
+.tf-cert-mini-card[data-cert-tier='gold'] {
+  --cert-paper: var(--tt-cert-gold-paper);
+  --cert-panel: var(--tt-cert-gold-panel);
+  --cert-frame: var(--tt-cert-gold-frame);
+  --cert-rule: var(--tt-cert-gold-rule);
+  --cert-accent: var(--tt-cert-gold-accent);
+  --cert-seal-bg: var(--tt-cert-gold-seal-bg);
+  --cert-seal-fg: var(--tt-cert-gold-seal-fg);
+  --cert-ribbon: var(--tt-cert-gold-ribbon);
+  --cert-star: var(--tt-cert-gold-star);
+}
+
+.tf-cert-sheet[data-cert-tier='distinction'],
+.tf-cert-mini-card[data-cert-tier='distinction'] {
+  --cert-paper: var(--tt-cert-distinction-paper);
+  --cert-panel: var(--tt-cert-distinction-panel);
+  --cert-frame: var(--tt-cert-distinction-frame);
+  --cert-rule: var(--tt-cert-distinction-rule);
+  --cert-accent: var(--tt-cert-distinction-accent);
+  --cert-seal-bg: var(--tt-cert-distinction-seal-bg);
+  --cert-seal-fg: var(--tt-cert-distinction-seal-fg);
+  --cert-ribbon: var(--tt-cert-distinction-ribbon);
+  --cert-star: var(--tt-cert-distinction-star);
+}
+
+/* Full Inspection Diploma: Strict 16:9 Landscape Aspect Ratio */
+.tf-cert-sheet {
+  padding: 0.625rem;
+  container-type: inline-size;
+}
+
+@media (min-width: 560px) {
+  .tf-cert-sheet {
+    aspect-ratio: 16 / 9;
+    padding: clamp(0.55rem, 1.35cqi, 0.9rem);
+  }
+}
+
+.tf-cert-mat {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid var(--cert-frame);
+  border-radius: 2px;
+  padding: 4px;
+}
+
+.tf-cert-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--cert-rule);
+  border-radius: 1px;
+  padding: clamp(0.85rem, 2.4cqi, 1.65rem) clamp(1.25rem, 4.5cqi, 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  gap: clamp(0.4rem, 1.2cqi, 0.85rem);
+}
+
+/* Tier I Silver uses clean single inner hairline; Gold & Distinction keep full double mat */
+.tf-cert-sheet[data-cert-tier='silver'] .tf-cert-mat {
+  border-width: 1px;
+  padding: 3px;
+}
+
+.tf-cert-corner {
+  position: absolute;
+  width: clamp(16px, 2.4cqi, 24px);
+  height: clamp(16px, 2.4cqi, 24px);
+  color: var(--cert-frame);
+  pointer-events: none;
+}
+
+.tf-cert-corner-tl {
+  top: 6px;
+  left: 6px;
+}
+
+.tf-cert-corner-tr {
+  top: 6px;
+  right: 6px;
+  transform: scaleX(-1);
+}
+
+.tf-cert-corner-bl {
+  bottom: 6px;
+  left: 6px;
+  transform: scaleY(-1);
+}
+
+.tf-cert-corner-br {
+  bottom: 6px;
+  right: 6px;
+  transform: scale(-1, -1);
+}
+
+/* Proportional Container-Query Typography inside 16:9 Sheet */
+.tf-cert-academy {
+  font-size: clamp(0.625rem, 1.15cqi, 0.78rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--cert-accent);
+}
+
+.tf-cert-tier-crest {
+  font-size: clamp(0.625rem, 1.1cqi, 0.75rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--cert-accent);
+}
+
+.tf-cert-title {
+  font-family: Georgia, 'Times New Roman', ui-serif, serif;
+  font-size: clamp(1.125rem, 2.85cqi, 1.85rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.tf-cert-lead {
+  font-size: clamp(0.6875rem, 1.2cqi, 0.8125rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tf-cert-recipient {
+  font-family: Georgia, 'Times New Roman', ui-serif, serif;
+  font-size: clamp(1.375rem, 3.9cqi, 2.55rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+}
+
+.tf-cert-citation {
+  font-size: clamp(0.75rem, 1.35cqi, 0.875rem);
+  line-height: 1.4;
+}
+
+.tf-cert-chapter-line {
+  font-size: clamp(0.8125rem, 1.65cqi, 1.0625rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Formal Ledger Metrics Bar (Single Horizontal Row, Dividers Instead of KPI Cards) */
+.tf-cert-ledger {
+  width: 100%;
+  max-width: 84%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--cert-rule);
+  border-bottom: 1px solid var(--cert-rule);
+  padding: clamp(0.5rem, 1.15cqi, 0.75rem) 0;
+  background-color: var(--cert-panel);
+}
+
+@media (max-width: 559px) {
+  .tf-cert-ledger {
+    max-width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 0.5rem;
+  }
+}
+
+.tf-cert-ledger-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.5rem;
+}
+
+.tf-cert-ledger-cell + .tf-cert-ledger-cell {
+  border-left: 1px solid color-mix(in srgb, var(--cert-rule) 45%, transparent);
+}
+
+@media (max-width: 559px) {
+  .tf-cert-ledger-cell:nth-child(odd) {
+    border-left: none;
+  }
+}
+
+.tf-cert-ledger-value {
+  font-size: clamp(1.0625rem, 2.2cqi, 1.375rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.tf-cert-ledger-label {
+  font-size: clamp(0.6875rem, 1.1cqi, 0.75rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-top: 0.25rem;
+}
+
+.tf-cert-accent {
+  color: var(--cert-accent);
+}
+
+.tf-cert-star {
+  color: var(--cert-star);
+}
+
+.tf-cert-rule-line {
+  background-color: var(--cert-rule);
+  opacity: 0.55;
+}
+
+.tf-cert-seal-sizing {
+  width: clamp(44px, 7.6cqi, 68px);
+  height: clamp(50px, 8.8cqi, 78px);
+}
+
+/* ============================================================================
+ * 16:9 Miniature Diploma Card (Gallery View)
+ * ============================================================================ */
+.tf-cert-mini-card {
+  aspect-ratio: 16 / 9;
+  padding: 0.45rem;
+  container-type: inline-size;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.tf-cert-mini-card:hover {
+  transform: translateY(-2px);
+}
+
+.tf-cert-mini-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--cert-rule);
+  border-radius: 2px;
+  padding: clamp(0.65rem, 3.2cqi, 1.15rem) clamp(0.8rem, 4cqi, 1.35rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+
+  .tf-cert-sheet {
+    aspect-ratio: 16 / 9;
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}

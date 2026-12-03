@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# Shared macOS per-architecture Tauri v2 DMG builder (arm64 & x86_64).
+# Collects native .dmg bundle, generates SBOM-rust.txt, and writes BUILD_META.
+#
+# Usage:
+#   scripts/ci/build-macos.sh <target_triple> <arch> <output_dir>
+
+set -euo pipefail
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  echo "Usage: $0 <target_triple> <arch> <output_dir>"
+  exit 0
+fi
+
+if [[ $# -ne 3 ]]; then
+  echo "Usage: $0 <target_triple> <arch> <output_dir>" >&2
+  exit 1
+fi
+
+TARGET_TRIPLE="$1"
+ARCH="$2"
+OUTPUT_DIR="$3"
+
+case "$TARGET_TRIPLE" in
+  aarch64-apple-darwin|x86_64-apple-darwin)
+    ;;
+  *)
+    echo "ERROR: Unsupported macOS target triple '${TARGET_TRIPLE}'." >&2
+    exit 1
+    ;;
+esac
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+cd "$ROOT_DIR"
+
+pnpm tauri build --target "$TARGET_TRIPLE" --bundles dmg -- --locked
+
+mkdir -p "$OUTPUT_DIR"
+
+DMG_DIR="src-tauri/target/${TARGET_TRIPLE}/release/bundle/dmg"
+if [[ -d "$DMG_DIR" ]]; then
+  find "$DMG_DIR" -type f -name "*.dmg" -exec cp -p {} "${OUTPUT_DIR}/" \;
+fi
+
+cargo tree --manifest-path src-tauri/Cargo.toml --locked --prefix none > "${OUTPUT_DIR}/SBOM-rust.txt"
+
+{
+  echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-unknown}"
+  echo "RUSTC_VERSION=$(rustc --version)"
+  echo "NODE_VERSION=$(node --version)"
+  echo "PNPM_VERSION=$(pnpm --version)"
+} > "${OUTPUT_DIR}/BUILD_META-macos-${ARCH}.env"

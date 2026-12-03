@@ -1,0 +1,138 @@
+{
+  "id": "ch04_full_alpha_fluency",
+  "order": 4,
+  "titleKey": "learning.chapters.ch04.title",
+  "descriptionKey": "learning.chapters.ch04.description",
+  "postureTipKey": "learning.chapters.ch04.postureTip",
+  "focusKeys": ["t", "h", "e", "a", "n", "i", "o", "r", "s"],
+  "prerequisiteChapterId": "ch03_bottom_row_core",
+  "levels": [
+    {
+      "id": "ch04_lv01_common_bigrams",
+      "chapterId": "ch04_full_alpha_fluency",
+      "order": 1,
+      "archetype": "word_drill",
+      "titleKey": "learning.chapters.ch04.levels.lv01.title",
+      "objectiveKey": "learning.chapters.ch04.levels.lv01.objective",
+      "tipKey": "learning.chapters.ch04.levels.lv01.tip",
+      "focusKeys": ["t", "h", "e", "r", "n"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",",","."],
+      "prerequisiteLevelId": "ch03_lv07_bottom_row_exam",
+      "criteria": { "minAccuracy": 94, "minWpm": 28, "starWpm": [28, 40, 54], "starAccuracy": [94, 97, 99], "targetWordCount": 36 },
+      "drills": {
+        "pattern": "bigrams",
+        "en": ["the then there other gather weather father brother mother either another theory"],
+        "id": ["yang dengan dalam pada untuk dari atau bukan akan bisa sudah karena"]
+      }
+    },
+    {
+      "id": "ch04_lv02_trigrams_syllables",
+      "chapterId": "ch04_full_alpha_fluency",
+      "order": 2,
+      "archetype": "word_drill",
+      "titleKey": "learning.chapters.ch04.levels.lv02.title",
+      "objectiveKey": "learning.chapters.ch04.levels.lv02.objective",
+      "tipKey": "learning.chapters.ch04.levels.lv02.tip",
+      "focusKeys": ["i", "n", "g", "a", "t"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",",","."],
+      "prerequisiteLevelId": "ch04_lv01_common_bigrams",
+      "criteria": { "minAccuracy": 94, "minWpm": 30, "starWpm": [30, 42, 56], "starAccuracy": [94, 97, 99], "targetWordCount": 36 },
+      "drills": {
+        "pattern": "trigrams",
+        "en": ["typing reading writing learning station action mention motion creation nation section"],
+        "id": ["mengetik membaca menulis belajar latihan kegiatan catatan gerakan bagian tujuan"]
+      }
+    },
+    {
+      "id": "ch04_lv03_alternating_hands",
+      "chapterId": "ch04_full_alpha_fluency",
+      "order": 3,
+      "archetype": "word_drill",
+      "titleKey": "learning.chapters.ch04.levels.lv03.title",
+      "objectiveKey": "learning.chapters.ch04.levels.lv03.objective",
+      "tipKey": "learning.chapters.ch04.levels.lv03.tip",
+      "focusKeys": ["a", "n", "d", "l", "e"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",",","."],
+      "prerequisiteLevelId": "ch04_lv02_trigrams_syllables",
+      "criteria": { "minAccuracy": 94, "minWpm": 32, "starWpm": [32, 45, 60], "starAccuracy": [94, 97, 99], "targetWordCount": 38 },
+      "drills": {
+        "pattern": "alternating_hand",
+        "en": ["island handle angle flame right world formal problem ancient panel visible signal"],
+        "id": ["kaki meja pintu kursi buku lagu malam pagi hari rasa suka lupa"]
+      }
+    },
+    {
+      "id": "ch04_lv04_same_hand_isolation",
+      "chapterId": "ch04_full_alpha_fluency",
+      "order": 4,
+      "archetype": "word_drill",
+      "titleKey": "learning.chapters.ch04.levels.lv04.title",
+      "objectiveKey": "learning.chapters.ch04.levels.lv04.objective",
+      "tipKey": "learning.chapters.ch04.levels.lv04.tip",
+      "focusKeys": ["w", "e", "r", "o", "p", "u"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",",","."],
+      "prerequisiteLevelId": "ch04_lv03_alternating_hands",
+      "criteria": { "minAccuracy": 94, "minWpm": 30, "starWpm": [30, 42, 55], "starAccuracy": [94, 97, 99], "targetWordCount": 36 },
+      "drills": {
+        "pattern": "same_hand",
+        "en": ["water great steward minimum opinion million pupil monopoly dress feast taste"],
+        "id": ["serta kerja berat tepat minum pulih pilih milik sepi tegas pesan"]
+      }
+    },
+    {
+      "id": "ch04_lv05_high_freq_vocab",
+      "chapterId": "ch04_full_alpha_fluency",
+      "order": 5,
+      "archetype": "word_drill",
+      "titleKey": "learning.chapters.ch04.levels.lv05.title",
+      "objectiveKey": "learning.chapters.ch04.levels.lv05.objective",
+      "tipKey": "learning.chapters.ch04.levels.lv05.tip",
+      "focusKeys": ["a", "e", "i", "o", "u"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",",","."],
+      "prerequisiteLevelId": "ch04_lv04_same_hand_isolation",
+      "criteria": { "minAccuracy": 95, "minWpm": 33, "starWpm": [33, 46, 62], "starAccuracy": [95, 97, 99], "targetWordCount": 40 },
+      "drills": {
+        "pattern": "filtered_words",
+        "en": ["build clear habits through daily practice and calm focus across every session"],
+        "id": ["bangun kebiasaan baik lewat latihan rutin serta fokus tenang di setiap sesi"]
+      }
+    },
+    {
+      "id": "ch04_lv06_sustained_paragraph",
+      "chapterId": "ch04_full_alpha_fluency",
+      "order": 6,
+      "archetype": "sentence_flow",
+      "titleKey": "learning.chapters.ch04.levels.lv06.title",
+      "objectiveKey": "learning.chapters.ch04.levels.lv06.objective",
+      "tipKey": "learning.chapters.ch04.levels.lv06.tip",
+      "focusKeys": ["a", "s", "d", "f", "j", "k", "l"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",",","."],
+      "prerequisiteLevelId": "ch04_lv05_high_freq_vocab",
+      "criteria": { "minAccuracy": 95, "minWpm": 34, "starWpm": [34, 48, 64], "starAccuracy": [95, 97, 99], "targetWordCount": 44 },
+      "drills": {
+        "pattern": "sentence_flow",
+        "en": ["reading two words ahead lets your brain prepare each finger transition before the current word ends. smooth rhythm always beats frantic bursts."],
+        "id": ["membaca dua kata ke depan membantu otak menyiapkan perpindahan jari sebelum kata saat ini selesai. irama halus selalu mengalahkan ketukan terburu."]
+      }
+    },
+    {
+      "id": "ch04_lv07_alpha_mastery_exam",
+      "chapterId": "ch04_full_alpha_fluency",
+      "order": 7,
+      "archetype": "chapter_exam",
+      "titleKey": "learning.chapters.ch04.levels.lv07.title",
+      "objectiveKey": "learning.chapters.ch04.levels.lv07.objective",
+      "tipKey": "learning.chapters.ch04.levels.lv07.tip",
+      "focusKeys": ["a", "e", "i", "o", "u", "r", "s", "t", "n"],
+      "unlockedKeys": ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",",","."],
+      "prerequisiteLevelId": "ch04_lv06_sustained_paragraph",
+      "criteria": { "minAccuracy": 95, "minWpm": 36, "starWpm": [36, 50, 68], "starAccuracy": [95, 98, 99], "targetWordCount": 48 },
+      "drills": {
+        "pattern": "exam_flow",
+        "en": ["fluent touch typing frees your mind to focus on ideas rather than keys. maintain gentle keystrokes, consistent pacing, and unbroken concentration."],
+        "id": ["mengetik sepuluh jari membebaskan pikiran untuk berfokus pada gagasan bukan tombol. pertahankan sentuhan ringan, tempo merata, serta konsentrasi penuh."]
+      }
+    }
+  ]
+}
+
