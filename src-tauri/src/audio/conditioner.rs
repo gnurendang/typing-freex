@@ -35,7 +35,7 @@ pub fn condition_stereo_samples(mut sample: SampleData) -> SampleData {
 
     let mut sum_l = 0.0f64;
     let mut sum_r = 0.0f64;
-    for frame in sample.samples.chunks_exact(2) {
+    for frame in sample.samples.as_chunks::<2>().0 {
         sum_l += frame[0] as f64;
         sum_r += frame[1] as f64;
     }
@@ -43,7 +43,7 @@ pub fn condition_stereo_samples(mut sample: SampleData) -> SampleData {
     let mean_r = (sum_r / total_frames as f64) as f32;
 
     let mut peak = 0.0f32;
-    for frame in sample.samples.chunks_exact_mut(2) {
+    for frame in sample.samples.as_chunks_mut::<2>().0 {
         let l = frame[0] - mean_l;
         let r = frame[1] - mean_r;
         frame[0] = l;
@@ -69,7 +69,7 @@ pub fn condition_stereo_samples(mut sample: SampleData) -> SampleData {
     let fade_out_frames = ((FADE_OUT_SECONDS * rate_f).floor() as usize).min(total_frames / 4);
     let fade_out_start = total_frames.saturating_sub(fade_out_frames);
 
-    for (frame_idx, frame) in sample.samples.chunks_exact_mut(2).enumerate() {
+    for (frame_idx, frame) in sample.samples.as_chunks_mut::<2>().0.iter_mut().enumerate() {
         let env = if fade_in_frames > 0 && frame_idx < fade_in_frames {
             frame_idx as f32 / fade_in_frames as f32
         } else if fade_out_frames > 0 && frame_idx >= fade_out_start {
