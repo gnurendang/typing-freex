@@ -45,6 +45,7 @@ See [docs/podman-dev-guide.md](docs/podman-dev-guide.md) and [`.agent/rules/08-c
 ./scripts/podman-dev.sh pnpm tauri dev --release
 ./scripts/podman-dev.sh cargo test --manifest-path src-tauri/Cargo.toml --locked
 ./scripts/podman-dev.sh gate           # Full frontend + Rust quality gate
+./scripts/podman-dev.sh doctor         # Inspect Distrobox/host Podman routing & sockets
 ./scripts/podman-dev.sh build-portable # ubuntu:22.04 glibc-portable AppImage/DEB
 
 # Optional: auto-route bare `pnpm` & `cargo` to Podman for your current terminal session

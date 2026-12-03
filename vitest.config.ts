@@ -21,7 +21,7 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import path from "node:path";
 
 export default defineConfig({
-  plugins: [svelte()],
+  plugins: [svelte({ configFile: false })],
   resolve: {
     conditions: ['browser'],
     alias: {

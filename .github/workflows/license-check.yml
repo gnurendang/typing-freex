@@ -8,6 +8,11 @@ name: License Header Check
 on:
   workflow_dispatch:
     inputs:
+      ref:
+        description: 'Git ref to check (defaults to current branch)'
+        required: false
+        type: string
+        default: ''
       reason:
         description: 'Reason for running license header check'
         required: false
@@ -29,6 +34,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Setup Go
         uses: actions/setup-go@v7

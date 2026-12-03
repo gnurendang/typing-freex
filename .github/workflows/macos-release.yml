@@ -104,22 +104,13 @@ jobs:
         shell: bash
         run: pnpm install --frozen-lockfile
 
-      - name: Build Tauri macOS DMG bundle
+      - name: Generate SvelteKit runtime types and manifest
         shell: bash
-        run: pnpm tauri build --target "${{ matrix.target }}" --bundles dmg -- --locked
+        run: pnpm run sync
 
-      - name: Collect macOS artifacts and build metadata
+      - name: Build Tauri macOS DMG bundle, SBOM, and metadata
         shell: bash
-        run: |
-          mkdir -p raw-artifacts
-          find "src-tauri/target/${{ matrix.target }}/release/bundle/dmg" -type f -name "*.dmg" -exec cp -p {} raw-artifacts/ \;
-
-          {
-            echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
-            echo "RUSTC_VERSION=$(rustc --version)"
-            echo "NODE_VERSION=$(node --version)"
-            echo "PNPM_VERSION=$(pnpm --version)"
-          } > "raw-artifacts/BUILD_META-macos-${{ matrix.arch }}.env"
+        run: bash scripts/ci/build-macos.sh "${{ matrix.target }}" "${{ matrix.arch }}" raw-artifacts
 
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v7

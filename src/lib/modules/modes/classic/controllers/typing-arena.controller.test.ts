@@ -439,6 +439,7 @@ describe("useTypingArenaController (Svelte 5 Runes)", () => {
 
     expect(controller.engineState).toBe("Finished");
     expect(saveSpy).toHaveBeenCalledTimes(1);
+    await controller.waitForPostFinish();
     saveSpy.mockRestore();
   });
 
@@ -471,7 +472,7 @@ describe("useTypingArenaController (Svelte 5 Runes)", () => {
     expect(saveSpy).not.toHaveBeenCalled();
 
     // Achievements still evaluate even when history filter skipped saving to history
-    await new Promise((r) => setTimeout(r, 20));
+    await controller.waitForPostFinish();
     expect(achievementSpy).toHaveBeenCalled();
 
     saveSpy.mockRestore();
@@ -504,6 +505,7 @@ describe("useTypingArenaController (Svelte 5 Runes)", () => {
 
     expect(controller.engineState).toBe("Finished");
     expect(saveSpy).not.toHaveBeenCalled();
+    await controller.waitForPostFinish();
 
     saveSpy.mockRestore();
   });
@@ -530,6 +532,7 @@ describe("useTypingArenaController (Svelte 5 Runes)", () => {
 
     expect(controller.engineState).toBe("Finished");
     expect(saveSpy).toHaveBeenCalledTimes(1);
+    await controller.waitForPostFinish();
     saveSpy.mockRestore();
   });
 
@@ -559,8 +562,10 @@ describe("useTypingArenaController (Svelte 5 Runes)", () => {
     expect(saveSpy).not.toHaveBeenCalled();
     expect(achievementSpy).not.toHaveBeenCalled();
 
-    await new Promise((r) => setTimeout(r, 10));
-    expect(gotoMock).toHaveBeenCalledWith("/result", { replace: true });
+    await controller.waitForPostFinish();
+    await vi.waitFor(() => {
+      expect(gotoMock).toHaveBeenCalledWith("/result", { replace: true });
+    });
 
     saveSpy.mockRestore();
     achievementSpy.mockRestore();
@@ -591,8 +596,10 @@ describe("useTypingArenaController (Svelte 5 Runes)", () => {
     expect(saveSpy).not.toHaveBeenCalled();
     expect(achievementSpy).not.toHaveBeenCalled();
 
-    await new Promise((r) => setTimeout(r, 10));
-    expect(gotoMock).toHaveBeenCalledWith("/result", { replace: true });
+    await controller.waitForPostFinish();
+    await vi.waitFor(() => {
+      expect(gotoMock).toHaveBeenCalledWith("/result", { replace: true });
+    });
 
     saveSpy.mockRestore();
     achievementSpy.mockRestore();
@@ -621,8 +628,10 @@ describe("useTypingArenaController (Svelte 5 Runes)", () => {
     expect(store.lastResult?.failedByDifficulty).toBe(false);
     expect(saveSpy).toHaveBeenCalledTimes(1);
 
-    await new Promise((r) => setTimeout(r, 10));
-    expect(gotoMock).toHaveBeenCalledWith("/result", { replace: true });
+    await controller.waitForPostFinish();
+    await vi.waitFor(() => {
+      expect(gotoMock).toHaveBeenCalledWith("/result", { replace: true });
+    });
 
     saveSpy.mockRestore();
   });
@@ -742,7 +751,7 @@ describe("useTypingArenaController (Svelte 5 Runes)", () => {
     expect(savedDto.wpm).toBe(0);
     expect(savedDto.raw_wpm).toBeGreaterThanOrEqual(0);
 
-    await new Promise((r) => setTimeout(r, 10));
+    await controller.waitForPostFinish();
     expect(achievementSpy).not.toHaveBeenCalled();
 
     saveSpy.mockRestore();

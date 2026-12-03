@@ -38,12 +38,16 @@ import {
 } from "@/core/typing-engine";
 import { useRaf } from "#lib/shared/actions/raf.svelte.js";
 import { resultApi, achievementApi, advancementApi, trackingStateApi } from "@/core/ipc/client";
-import type { TestResultDto } from "@/core/ipc/contracts";
 import { getWordlist, getQuotesForLanguage, getTechQuotesForLanguage } from "@/core/text-tools";
 import { useSettingsStore } from "#lib/modules/settings/stores/settings.store.svelte.js";
-import { evaluateAchievements, type EvaluationContext } from "@/core/achievements";
+import { evaluateAchievements } from "@/core/achievements";
 import { useAchievementStore } from "#lib/modules/profile/stores/achievement.store.svelte.js";
 import { emitAnalyticsInvalidated } from "#lib/modules/analytics/logic/analytics-events.js";
+import {
+  buildAchievementEvaluationContext,
+  buildTestResultDto,
+  shouldSaveResultToHistory,
+} from "../logic/result-submission";
 
 export function useTypingArenaController() {
   const store = useTypingStore();
@@ -51,6 +55,7 @@ export function useTypingArenaController() {
   let engine: TypingEngine | null = null;
   let unsubscribeEngine: (() => void) | null = null;
   let suspendTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  let postFinishPromise: Promise<void> = Promise.resolve();
   let timeRefillSeed = 0;
   let activeTimeWordlist: readonly string[] = [];
   let snapshot = $state.raw<EngineSnapshot | null>(null);
@@ -300,54 +305,20 @@ export function useTypingArenaController() {
     const result = engine.finalize(performance.now());
     store.setLastResult(result);
 
-    const resultDto: TestResultDto = {
-      uuid: result.uuid,
-      mode: result.config.mode,
-      mode_variant:
-        result.config.mode === "time"
-          ? (result.config.timeLimit?.toString() ?? "15")
-          : result.config.mode === "words"
-            ? (result.config.wordLimit?.toString() ?? "25")
-            : result.config.mode === "quote"
-              ? (result.config.quoteLengthFilter ?? "all")
-              : result.config.mode === "tech"
-                ? (result.config.quoteLengthFilter ?? "all")
-                : result.config.mode === "custom"
-                  ? result.config.timeLimit
-                    ? `${result.config.timeLimit}`
-                    : "infinity"
-                  : result.config.mode,
-      language: result.config.language ?? "en",
-      wpm: result.wpm,
-      raw_wpm: result.rawWpm,
-      accuracy: result.accuracy,
-      consistency: result.consistency,
-      duration_seconds: result.durationSeconds,
-      character_count: result.liveMetrics.characterProducingKeystrokes,
-      keystroke_count: result.liveMetrics.totalKeystrokes,
-      correct_keystrokes: result.liveMetrics.correctChars,
-      error_keystrokes:
-        result.liveMetrics.incorrectChars + result.liveMetrics.extraChars,
-      completed_at: result.completedAt,
-      is_completed: !result.failedByDifficulty,
-      payload_json: JSON.stringify(result),
-    };
+    const resultDto = buildTestResultDto(result);
 
     // Failed-by-difficulty tests (expert/master mode failures) must NEVER enter history or achievements.
     // Zen mode tests do not enter history, but MUST evaluate achievements (e.g. zen_master, zen_flow).
     const isFailed = Boolean(result.failedByDifficulty);
-    const isZen = result.config.mode === "zen";
-    let savePromise: Promise<{ id: number; uuid: string; is_personal_best: boolean }>;
+    const settings = useSettingsStore();
+    const shouldSave = shouldSaveResultToHistory(result, {
+      enabled: settings.historyFilterEnabled,
+      minSpeed: settings.historyFilterMinSpeed,
+      minAccuracy: settings.historyFilterMinAccuracy,
+    });
 
-    if (!isFailed && !isZen) {
-      const settings = useSettingsStore();
-      const shouldSkip =
-        settings.historyFilterEnabled &&
-        (result.wpm < settings.historyFilterMinSpeed ||
-          result.accuracy < settings.historyFilterMinAccuracy);
-
-      if (!shouldSkip) {
-        savePromise = resultApi
+    const savePromise: Promise<{ id: number; uuid: string; is_personal_best: boolean }> = shouldSave
+      ? resultApi
           .save(resultDto)
           .then((saved) => {
             if (saved.id > 0) {
@@ -358,48 +329,25 @@ export function useTypingArenaController() {
           .catch((err) => {
             console.warn("Failed to save test result via IPC:", err);
             return { id: 0, uuid: resultDto.uuid, is_personal_best: false };
-          });
-      } else {
-        savePromise = Promise.resolve({ id: 0, uuid: resultDto.uuid, is_personal_best: false });
-      }
-    } else {
-      savePromise = Promise.resolve({ id: 0, uuid: resultDto.uuid, is_personal_best: false });
-    }
+          })
+      : Promise.resolve({ id: 0, uuid: resultDto.uuid, is_personal_best: false });
 
     // Realtime event-driven achievement evaluation (non-blocking).
     // Failed-by-difficulty tests never award achievements or increment progress,
     // but still reset any active Expert/Master hardcore streak in tracking_state.
-    savePromise.then(async (saved) => {
+    postFinishPromise = savePromise.then(async (saved) => {
       try {
         const achievementStore = useAchievementStore();
         if (!achievementStore.isLoaded) {
           if (isFailed) return;
           await achievementStore.loadAll();
         }
-        const evalContext: EvaluationContext = {
-          wpm: result.wpm,
-          accuracy: result.accuracy,
-          consistency: result.consistency ?? null,
-          durationSeconds: result.durationSeconds,
-          mode: result.config.mode,
-          modeVariant: resultDto.mode_variant,
-          language: result.config.language ?? store.targetLanguage,
-          isPersonalBest: !isFailed && saved.is_personal_best,
-          completedAt: result.completedAt,
-          correctChars: result.liveMetrics?.correctChars,
-          incorrectChars: result.liveMetrics?.incorrectChars,
-          extraChars: result.liveMetrics?.extraChars,
-          totalKeystrokes: result.liveMetrics?.totalKeystrokes,
-          characterProducingKeystrokes: result.liveMetrics?.characterProducingKeystrokes,
-          wordCount:
-            result.config.mode === 'words' ? (result.config.wordLimit ?? undefined) : undefined,
-          punctuation: Boolean(result.config.punctuation),
-          numbers: Boolean(result.config.numbers),
-          pausesCount: result.latencyStats?.pausesCount,
-          failedByDifficulty: isFailed,
-          isCompleted: !isFailed,
-          difficulty: result.config.difficulty ?? 'normal',
-        };
+        const evalContext = buildAchievementEvaluationContext(
+          result,
+          resultDto.mode_variant,
+          store.targetLanguage,
+          saved.is_personal_best,
+        );
 
         const evalResult = evaluateAchievements(
           evalContext,
@@ -595,6 +543,7 @@ export function useTypingArenaController() {
     handleBlur,
     handleKeyDown,
     handleComposedInput,
+    waitForPostFinish: () => postFinishPromise,
     destroy() {
       stopRaf();
       clearSuspendTimer();

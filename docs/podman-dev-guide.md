@@ -57,6 +57,7 @@ Develop, test, lint, and run Tauri v2 inside an isolated **rootless Podman** con
 | `exec <cmd...>` | Runs any custom command inside container. |
 | `gate` | Delegates to `scripts/ci/run-quality-gate.sh --stage all` (meta, lint, typecheck, i18n, tests, build, strict bundle budget, license, Clippy, Rust tests). |
 | `build-portable` | Builds portable `glibc 2.35+` AppImage & `.deb` via `ubuntu:22.04` target. |
+| `doctor` | Prints detected environment (`host`, `distrobox`, or `in-container`), Podman backend, storage mode, compose provider, and GUI passthrough status. |
 | `clean` | Removes container and named Podman volumes (`node_modules`, `target`, stores). |
 
 ---
@@ -65,8 +66,11 @@ Develop, test, lint, and run Tauri v2 inside an isolated **rootless Podman** con
 
 ### `lchown /etc/shadow: invalid argument` (`insufficient UIDs or GIDs in user namespace`)
 - **Why**: Your active `/etc/subuid` & `/etc/subgid` have no mapped range (`65536` IDs) for `$USER` (common on unconfigured hosts or inside Distrobox/nested containers), so unpacking multi-UID system files fails.
-- **Automatic Handling**: `scripts/podman-dev.sh` automatically detects missing `/etc/subuid` mappings and applies `--storage-opt overlay.ignore_chown_errors=true`, `--build-arg APT_SINGLE_UID=1`, `--user 0:0 --network=host`, and `--ipc=private` (when `/dev/mqueue` is absent) cleanly, requiring zero host configuration changes.
-- **Optional Host Podman Forwarding (Distrobox)**: Set `TYPING_FREEX_HOST_PODMAN=1` to delegate `podman` via `distrobox-host-exec` when your host Podman setup is healthy (`subuid` configured).
+- **Automatic Handling**: `scripts/podman/env-detect.sh` automatically detects missing `/etc/subuid` mappings on the target Podman host and applies `--storage-opt overlay.ignore_chown_errors=true`, `--build-arg APT_SINGLE_UID=1`, `--user 0:0 --network=host`, and `--ipc=private` (when `/dev/mqueue` is absent) cleanly, requiring zero host configuration changes.
+- **Automatic Distrobox Host-Exec Routing (100% Native Detection)**:
+  - Inside **Distrobox** (`/run/.containerenv` or `/.dockerenv` + `CONTAINER_ID` / `DISTROBOX_ENTER_PATH` + `distrobox-host-exec`), `scripts/podman-dev.sh` automatically routes `podman` commands through `distrobox-host-exec` (with symlink loop protection if `podman` is already symlinked to `distrobox-host-exec`) and verifies workspace/GUI socket paths on the host.
+  - Directly on a **native bare-metal host**, `distrobox-host-exec` is **never** invoked.
+  - Override with `TYPING_FREEX_HOST_PODMAN=1` (require `distrobox-host-exec`) or `TYPING_FREEX_HOST_PODMAN=0` (force local `podman`). Run `./scripts/podman-dev.sh doctor` to inspect active routing.
 - **Recommended Bare-Metal Linux Host Setup** (for full multi-UID isolation):
   ```bash
   sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$USER"

@@ -114,21 +114,24 @@ ARG DEV_UID=1000
 ARG DEV_GID=1000
 ARG APT_SINGLE_UID=0
 
-# Reuse/rename pre-existing UID/GID 1000 (`ubuntu` on 24.04) cleanly
+# Reuse/create UID & GID cleanly even when GID already exists independently of UID
 RUN set -eu; \
-    if getent passwd "${DEV_UID}" >/dev/null 2>&1; then \
-      OLD_USER="$(getent passwd "${DEV_UID}" | cut -d: -f1)"; \
+    if getent group "${DEV_GID}" >/dev/null 2>&1; then \
       OLD_GROUP="$(getent group "${DEV_GID}" | cut -d: -f1)"; \
       if [ "${OLD_GROUP}" != "${DEV_USER}" ]; then groupmod -n "${DEV_USER}" "${OLD_GROUP}"; fi; \
+    else \
+      groupadd --gid "${DEV_GID}" "${DEV_USER}"; \
+    fi; \
+    if getent passwd "${DEV_UID}" >/dev/null 2>&1; then \
+      OLD_USER="$(getent passwd "${DEV_UID}" | cut -d: -f1)"; \
       if [ "${OLD_USER}" != "${DEV_USER}" ]; then \
         if [ "${APT_SINGLE_UID}" = "1" ]; then \
-          usermod -l "${DEV_USER}" -d "/home/${DEV_USER}" "${OLD_USER}"; \
+          usermod -l "${DEV_USER}" -g "${DEV_GID}" -d "/home/${DEV_USER}" "${OLD_USER}"; \
         else \
-          usermod -l "${DEV_USER}" -d "/home/${DEV_USER}" -m "${OLD_USER}"; \
+          usermod -l "${DEV_USER}" -g "${DEV_GID}" -d "/home/${DEV_USER}" -m "${OLD_USER}"; \
         fi; \
       fi; \
     else \
-      groupadd --gid "${DEV_GID}" "${DEV_USER}"; \
       useradd --uid "${DEV_UID}" --gid "${DEV_GID}" -m -s /bin/bash "${DEV_USER}"; \
     fi; \
     mkdir -p \
@@ -141,7 +144,8 @@ RUN set -eu; \
       "/home/${DEV_USER}/.cache"; \
     if [ "${APT_SINGLE_UID}" = "1" ]; then \
       chown -R "${DEV_UID}:${DEV_GID}" /workspace /pnpm-store /cargo "/home/${DEV_USER}" 2>/dev/null || true; \
-      chmod -R 0777 /workspace /pnpm-store /cargo "/home/${DEV_USER}"; \
+      chmod 0777 /workspace /workspace/node_modules /workspace/src-tauri/target /pnpm-store /cargo; \
+      chmod -R 0777 "/home/${DEV_USER}"; \
     else \
       chown -R "${DEV_UID}:${DEV_GID}" \
         /workspace \
@@ -228,7 +232,13 @@ RUN case "${TARGETARCH}" in \
 
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
     | sh -s -- -y --default-toolchain stable --profile minimal --component clippy,rustfmt \
-    && chmod -R a+rX /usr/local/rustup /usr/local/cargo
+    && chmod -R a+rX /usr/local/rustup /usr/local/cargo \
+    && mkdir -p /tmp/portable-home/.cache /tmp/portable-home/.local/share \
+    && chmod -R 0777 /tmp/portable-home
+
+ENV HOME=/tmp/portable-home \
+    XDG_CACHE_HOME=/tmp/portable-home/.cache \
+    XDG_DATA_HOME=/tmp/portable-home/.local/share
 
 WORKDIR /workspace
 CMD ["bash"]

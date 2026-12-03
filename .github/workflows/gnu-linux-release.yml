@@ -77,25 +77,7 @@ jobs:
     steps:
       - name: Install GNU/Linux baseline build dependencies (glibc 2.35)
         shell: bash
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends \
-            ca-certificates \
-            curl \
-            wget \
-            file \
-            git \
-            build-essential \
-            pkg-config \
-            libssl-dev \
-            libwebkit2gtk-4.1-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            libgtk-3-dev \
-            libxdo-dev \
-            libasound2-dev \
-            libpulse-dev \
-            patchelf
+        run: bash scripts/ci/install-gnu-linux-deps.sh --base-tools
 
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -145,25 +127,13 @@ jobs:
         shell: bash
         run: pnpm install --frozen-lockfile
 
-      - name: Build Tauri GNU/Linux bundles (AppImage & DEB)
+      - name: Generate SvelteKit runtime types and manifest
         shell: bash
-        run: pnpm tauri build --bundles appimage,deb -- --locked
+        run: pnpm run sync
 
-      - name: Collect GNU/Linux artifacts, SBOM, and build metadata
+      - name: Build Tauri GNU/Linux bundles, SBOM, and metadata
         shell: bash
-        run: |
-          mkdir -p raw-artifacts
-          find src-tauri/target/release/bundle/appimage -type f -name "*.AppImage" -exec cp -p {} raw-artifacts/ \;
-          find src-tauri/target/release/bundle/deb -type f -name "*.deb" -exec cp -p {} raw-artifacts/ \;
-
-          cargo tree --manifest-path src-tauri/Cargo.toml --locked --prefix none > raw-artifacts/SBOM-rust.txt
-
-          {
-            echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
-            echo "RUSTC_VERSION=$(rustc --version)"
-            echo "NODE_VERSION=$(node --version)"
-            echo "PNPM_VERSION=$(pnpm --version)"
-          } > raw-artifacts/BUILD_META-gnu-linux.env
+        run: bash scripts/ci/build-gnu-linux.sh appimage,deb raw-artifacts
 
       - name: Upload GNU/Linux AppImage & DEB artifacts
         uses: actions/upload-artifact@v7
@@ -224,21 +194,7 @@ jobs:
 
       - name: Install GNU/Linux and Flatpak dependencies
         shell: bash
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libwebkit2gtk-4.1-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            patchelf \
-            libgtk-3-dev \
-            libxdo-dev \
-            libasound2-dev \
-            libpulse-dev \
-            pkg-config \
-            libssl-dev \
-            flatpak \
-            flatpak-builder
+        run: bash scripts/ci/install-gnu-linux-deps.sh --base-tools --flatpak
 
       - name: Install Flatpak GNOME 51 runtime and SDK
         shell: bash
@@ -250,15 +206,20 @@ jobs:
         shell: bash
         run: pnpm install --frozen-lockfile
 
+      - name: Generate SvelteKit runtime types and manifest
+        shell: bash
+        run: pnpm run sync
+
       - name: Build Tauri release binary
         shell: bash
         run: pnpm tauri build --no-bundle -- --locked
 
-      - name: Package Flatpak bundle and build metadata
+      - name: Package Flatpak bundle, SBOM, and build metadata
         shell: bash
         run: |
           mkdir -p raw-artifacts
           bash scripts/ci/build-flatpak.sh "${RELEASE_VERSION}" src-tauri/target/release/typing_freex raw-artifacts x86_64
+          cargo tree --manifest-path src-tauri/Cargo.toml --locked --prefix none > raw-artifacts/SBOM-rust.txt
 
           {
             echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"

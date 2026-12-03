@@ -46,12 +46,14 @@ jobs:
             exit 1
           fi
 
-      - name: Verify shell script syntax (scripts/ci/*.sh & sync-version.sh)
+      - name: Verify shell script syntax (scripts/*.sh, podman/*.sh, ci/*.sh)
         if: ${{ runner.os == 'Linux' }}
         shell: bash
         run: |
           bash -n scripts/sync-version.sh
-          for f in scripts/ci/*.sh; do
+          bash -n scripts/podman-dev.sh
+          bash -n scripts/podman-env.sh
+          for f in scripts/podman/*.sh scripts/ci/*.sh; do
             bash -n "$f"
           done
 

@@ -51,7 +51,7 @@ esac
 WS_RAW="${GITHUB_WORKSPACE:-$(pwd)}"
 if [[ "${RUNNER_OS:-}" == "Windows" || "$TARGET_TRIPLE" == *"windows"* ]]; then
   WS_NORM="${WS_RAW//\\//}"
-  CARGO_BASE="${CARGO_HOME:-${USERPROFILE:-${HOME:-}}/\.cargo}"
+  CARGO_BASE="${CARGO_HOME:-${USERPROFILE:-${HOME:-}}/.cargo}"
   CARGO_NORM="${CARGO_BASE//\\//}"
 else
   WS_NORM="${WS_RAW}"

@@ -33,6 +33,7 @@ jobs:
     name: Quality Gate (${{ inputs.runner }})
     runs-on: ${{ inputs.runner }}
     env:
+      CARGO_INCREMENTAL: "0"
       CARGO_TERM_COLOR: always
 
     steps:
@@ -75,12 +76,14 @@ jobs:
         shell: bash
         run: bash scripts/ci/check-license.sh --check
 
-      - name: Verify shell script syntax (scripts/ci/*.sh & sync-version.sh)
+      - name: Verify shell script syntax (scripts/*.sh & scripts/ci/*.sh)
         if: runner.os == 'Linux'
         shell: bash
         run: |
           bash -n scripts/sync-version.sh
-          for f in scripts/ci/*.sh; do
+          bash -n scripts/podman-dev.sh
+          bash -n scripts/podman-env.sh
+          for f in scripts/podman/*.sh scripts/ci/*.sh; do
             bash -n "$f"
           done
 
@@ -102,23 +105,15 @@ jobs:
       - name: Install GNU/Linux system dependencies (Tauri v2 + CPAL audio)
         if: runner.os == 'Linux'
         shell: bash
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libwebkit2gtk-4.1-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            patchelf \
-            libgtk-3-dev \
-            libxdo-dev \
-            libasound2-dev \
-            libpulse-dev \
-            pkg-config \
-            libssl-dev
+        run: bash scripts/ci/install-gnu-linux-deps.sh --base-tools
 
       - name: Install frontend dependencies
         shell: bash
         run: pnpm install --frozen-lockfile
+
+      - name: Generate SvelteKit runtime types and manifest
+        shell: bash
+        run: pnpm run sync
 
       - name: Frontend linting
         shell: bash

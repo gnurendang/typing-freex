@@ -68,7 +68,16 @@ const serverConfig: ServerOptions = {
     allow: [path.resolve(import.meta.dirname)],
   },
   watch: {
-    ignored: ["**/src-tauri/**"],
+    ignored: [
+      "**/src-tauri/**",
+      "**/dist/**",
+      "**/dist.*/**",
+      "**/raw-artifacts/**",
+      "**/incoming-artifacts/**",
+      "**/release-assets/**",
+      "**/flatpak/**",
+      "**/coverage/**",
+    ],
   },
 };
 
@@ -101,6 +110,9 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "./src"),
       "$core": path.resolve(import.meta.dirname, "./src/core"),
     },
+  },
+  ssr: {
+    noExternal: ["@sveltejs/kit", /@sveltejs\/kit/],
   },
   clearScreen: false,
   server: serverConfig,

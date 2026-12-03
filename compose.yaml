@@ -29,7 +29,7 @@ services:
       target: dev
     image: localhost/typing-freex-dev:24.04
     container_name: typing-freex-dev
-    userns_mode: "keep-id"
+    userns_mode: "${TYPING_FREEX_USERNS_MODE:-keep-id}"
     ipc: host
     security_opt:
       - label=disable
@@ -39,7 +39,7 @@ services:
       - "127.0.0.1:1421:1421"
       - "127.0.0.1:9223:9223"
     volumes:
-      - .:/workspace:Z
+      - .:/workspace
       - typing_freex_node_modules:/workspace/node_modules
       - typing_freex_target:/workspace/src-tauri/target
       - typing_freex_pnpm_store:/pnpm-store

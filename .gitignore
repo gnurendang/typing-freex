@@ -10,7 +10,11 @@ lerna-debug.log*
 node_modules/
 .svelte-kit/
 dist/
+dist.*/
 dist-ssr/
+raw-artifacts/
+incoming-artifacts/
+release-assets/
 *.local
 
 .codegraph/
@@ -36,7 +40,6 @@ flatpak/*.flatpak
 .agent/
 
 # Markdown files
-AGENTS.md
 CODE_OF_CONDUCT.md
 
 # Repo

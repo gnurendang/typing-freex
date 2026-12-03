@@ -24,16 +24,24 @@
 #   cargo test --manifest-path src-tauri/Cargo.toml --locked
 #   typing-freex-unshim   # restore host binaries in the current shell
 
-if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+if [[ -n "${BASH_VERSION:-}" && "${BASH_SOURCE[0]:-}" == "${0}" ]]; then
   echo "Source this file instead of executing it: source scripts/podman-env.sh" >&2
   exit 1
 fi
 
 if [[ "${TYPING_FREEX_IN_CONTAINER:-0}" == "1" ]]; then
-  return 0
+  return 0 2>/dev/null || exit 0
 fi
 
-_TYPING_FREEX_PODMAN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ -n "${BASH_VERSION:-}" ]]; then
+  _TYPING_FREEX_PODMAN_SCRIPT="${BASH_SOURCE[0]}"
+elif [[ -n "${ZSH_VERSION:-}" ]]; then
+  _TYPING_FREEX_PODMAN_SCRIPT="${(%):-%x}"
+else
+  _TYPING_FREEX_PODMAN_SCRIPT="$0"
+fi
+_TYPING_FREEX_PODMAN_ROOT="$(cd "$(dirname "${_TYPING_FREEX_PODMAN_SCRIPT}")/.." && pwd)"
+unset _TYPING_FREEX_PODMAN_SCRIPT
 
 pnpm() {
   "${_TYPING_FREEX_PODMAN_ROOT}/scripts/podman-dev.sh" pnpm "$@"

@@ -89,23 +89,13 @@ jobs:
         shell: bash
         run: pnpm install --frozen-lockfile
 
-      - name: Build Tauri Windows offline bundles (NSIS & MSI)
+      - name: Generate SvelteKit runtime types and manifest
         shell: bash
-        run: pnpm tauri build --bundles nsis,msi -- --locked
+        run: pnpm run sync
 
-      - name: Collect Windows artifacts and build metadata
+      - name: Build Tauri Windows offline bundles, SBOM, and metadata
         shell: bash
-        run: |
-          mkdir -p raw-artifacts
-          find src-tauri/target/release/bundle/nsis -type f -name "*-setup.exe" -exec cp -p {} raw-artifacts/ \;
-          find src-tauri/target/release/bundle/msi -type f -name "*.msi" -exec cp -p {} raw-artifacts/ \;
-
-          {
-            echo "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
-            echo "RUSTC_VERSION=$(rustc --version)"
-            echo "NODE_VERSION=$(node --version)"
-            echo "PNPM_VERSION=$(pnpm --version)"
-          } > raw-artifacts/BUILD_META-windows.env
+        run: bash scripts/ci/build-windows.sh raw-artifacts
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v7
