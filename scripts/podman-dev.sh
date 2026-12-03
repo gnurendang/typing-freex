@@ -314,7 +314,7 @@ case "$CMD" in
     run_in_ephemeral_dev true bash
     ;;
   install)
-    run_in_ephemeral_dev false bash -lc 'pnpm install --frozen-lockfile && pnpm exec svelte-kit sync'
+    run_in_ephemeral_dev false pnpm install --frozen-lockfile
     ;;
   gate)
     run_in_ephemeral_dev false bash -lc '
@@ -322,47 +322,36 @@ case "$CMD" in
       if [[ ! -d node_modules/.pnpm ]]; then
         pnpm install --frozen-lockfile
       fi
-      pnpm exec svelte-kit sync
-      pnpm typecheck
-      pnpm lint
-      pnpm test
-      pnpm run check:i18n
-      pnpm build
-      pnpm run check:budget
-      pnpm run check:version
-      pnpm run license:check
-      cargo check --manifest-path src-tauri/Cargo.toml --locked
-      cargo clippy --manifest-path src-tauri/Cargo.toml --locked -- -D warnings
-      cargo test --manifest-path src-tauri/Cargo.toml --locked
+      bash scripts/ci/run-quality-gate.sh --stage all
     '
     ;;
   dev)
     run_in_ephemeral_dev false bash -lc '
-      if [[ ! -d node_modules/.pnpm ]]; then pnpm install --frozen-lockfile && pnpm exec svelte-kit sync; fi
+      if [[ ! -d node_modules/.pnpm ]]; then pnpm install --frozen-lockfile; fi
       pnpm dev
     '
     ;;
   tauri)
     run_in_ephemeral_dev true bash -lc '
-      if [[ ! -d node_modules/.pnpm ]]; then pnpm install --frozen-lockfile && pnpm exec svelte-kit sync; fi
+      if [[ ! -d node_modules/.pnpm ]]; then pnpm install --frozen-lockfile; fi
       pnpm tauri dev
     '
     ;;
   tauri-release)
     run_in_ephemeral_dev true bash -lc '
-      if [[ ! -d node_modules/.pnpm ]]; then pnpm install --frozen-lockfile && pnpm exec svelte-kit sync; fi
+      if [[ ! -d node_modules/.pnpm ]]; then pnpm install --frozen-lockfile; fi
       pnpm tauri dev --release
     '
     ;;
   tauri-mcp)
     run_in_ephemeral_dev true bash -lc '
-      if [[ ! -d node_modules/.pnpm ]]; then pnpm install --frozen-lockfile && pnpm exec svelte-kit sync; fi
+      if [[ ! -d node_modules/.pnpm ]]; then pnpm install --frozen-lockfile; fi
       pnpm tauri:mcp
     '
     ;;
   pnpm)
     if [[ $# -eq 0 ]]; then
-      echo "ERROR: 'pnpm' requires arguments, e.g. ./scripts/podman-dev.sh pnpm tauri dev --release" >&2
+      echo "ERROR: '\''pnpm'\'' requires arguments, e.g. ./scripts/podman-dev.sh pnpm tauri dev --release" >&2
       exit 1
     fi
     WITH_GUI=false
@@ -370,7 +359,7 @@ case "$CMD" in
       WITH_GUI=true
     fi
     run_in_ephemeral_dev "$WITH_GUI" bash -lc '
-      if [[ ! -d node_modules/.pnpm ]]; then pnpm install --frozen-lockfile && pnpm exec svelte-kit sync; fi
+      if [[ ! -d node_modules/.pnpm ]]; then pnpm install --frozen-lockfile; fi
       exec pnpm "$@"
     ' _ "$@"
     ;;

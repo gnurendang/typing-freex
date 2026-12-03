@@ -34,9 +34,16 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, '../dist');
+const requireDist =
+  process.argv.includes('--require-dist') || process.env.TYPING_FREEX_REQUIRE_DIST === '1';
 
 if (!fs.existsSync(distDir)) {
-  console.log('Dist directory not found. Please run "pnpm build" before checking bundle budget.');
+  const message = 'Dist directory not found. Please run "pnpm build" before checking bundle budget.';
+  if (requireDist) {
+    console.error('\x1b[31m%s\x1b[0m', `ERROR: ${message}`);
+    process.exit(1);
+  }
+  console.log(message);
   process.exit(0);
 }
 

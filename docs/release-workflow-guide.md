@@ -31,9 +31,9 @@ Manual Trigger (`gh workflow run release.yml` / Web UI / Forgejo API)
 │  • Lockfile guard (PNPM only, no npm/yarn)                           │
 │  • AGPL-3.0 license check (`scripts/ci/check-license.sh --check`)    │
 │  • Shell syntax check (`bash -n scripts/ci/*.sh`)                    │
-│  • Frontend: lint, typecheck, check:i18n, test                       │
+│  • Frontend: lint, typecheck (auto-sync), check:i18n, test           │
 │  • Rust: cargo check/clippy/test (`--locked`)                        │
-│  • Production build + bundle budget check                            │
+│  • Production build + strict bundle budget (`check:budget:ci`)       │
 └──────────────────────────────────────────────────────────────────────┘
         │  (Hanya lanjut bila 100% lulus)
         ▼

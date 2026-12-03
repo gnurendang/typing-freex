@@ -66,9 +66,12 @@ Pastikan seluruh pemeriksaan lulus **0 error dan 0 warning** sebelum mendorong k
 ```bash
 pnpm run license:check
 pnpm run check:version
-pnpm typecheck && pnpm lint && pnpm test && pnpm run check:i18n && pnpm build && pnpm run check:budget
+pnpm typecheck && pnpm lint && pnpm test && pnpm run check:i18n && pnpm build && pnpm run check:budget:ci
 cargo clippy --manifest-path src-tauri/Cargo.toml --locked -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml --locked
+
+# Atau jalankan seluruh tahap sekaligus via satu skrip gerbang terpadu:
+bash scripts/ci/run-quality-gate.sh --stage all
 ```
 
 ### Langkah 4: Commit, Push ke `main`, dan Buat Annotated Tag Otomatis
@@ -133,7 +136,7 @@ gh workflow run release.yml -f prerelease=true
 ## 3. Apa yang Dikerjakan Pipeline Secara Otomatis?
 
 1. **Stage 0 (`resolve-release`)**: Memanggil `scripts/ci/resolve-release.sh` untuk mengecek konsistensi versi (`sync-version.sh --check`), membaca versi aplikasi dari `package.json`, lalu menentukan tag kanonikal `v<version>` dan commit SHA target secara deterministik.
-2. **Stage 1 (`quality-gate`)**: Menjalankan [`quality-gate.yml`](../.github/workflows/quality-gate.yml) pada commit target (lockfile guard, AGPL-3.0 header check via `scripts/ci/check-license.sh`, validasi sintaks `bash -n scripts/ci/*.sh`, version parity, lint, typecheck, i18n parity, Vitest, Rust clippy & test, Vite build, bundle budget). Jika ada 1 kegagalan, proses berhenti sebelum membangun installer.
+2. **Stage 1 (`quality-gate`)**: Menjalankan [`quality-gate.yml`](../.github/workflows/quality-gate.yml) pada commit target (lockfile guard, AGPL-3.0 header check via `scripts/ci/check-license.sh`, validasi sintaks `bash -n scripts/ci/*.sh`, version parity, lint, typecheck dengan auto-`svelte-kit sync`, i18n parity, Vitest, Rust clippy & test, Vite build, dan strict bundle budget `check:budget:ci`). Jika ada 1 kegagalan, proses berhenti sebelum membangun installer.
 3. **Stage 2 (Per-OS Modular Builders via `workflow_call`)**: Berjalan paralel sesuai modul OS masing-masing:
    - **[`gnu-linux-release.yml`](../.github/workflows/gnu-linux-release.yml)**:
      - Membangun `.AppImage` & `.deb` di dalam container `ubuntu:22.04` pada runner `ubuntu-24.04` (`glibc 2.35+`, `bundleMediaFramework: false`), serta menghasilkan `SBOM-rust.txt` (`cargo tree --locked`).

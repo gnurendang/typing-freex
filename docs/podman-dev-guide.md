@@ -47,7 +47,7 @@ Develop, test, lint, and run Tauri v2 inside an isolated **rootless Podman** con
 | `build` | Builds `dev` image (`ubuntu:24.04`, Node `24.18.0`, `pnpm@12.11.2`, Rust `stable`, `addlicense`). |
 | `up` / `down` | Starts/stops background container via `compose.yaml`. |
 | `shell` | Opens interactive `bash` inside container with GUI/audio forwarding. |
-| `install` | Runs `pnpm install --frozen-lockfile` + `svelte-kit sync` into the isolated `node_modules` volume. |
+| `install` | Runs `pnpm install --frozen-lockfile` (automatically triggers `prepare` → `svelte-kit sync`) into the isolated `node_modules` volume. |
 | `dev` | Runs Vite web dev server on `http://127.0.0.1:1420`. |
 | `tauri` | Runs `pnpm tauri dev` with Wayland/X11, PipeWire/PulseAudio, D-Bus, and `/dev/dri`. |
 | `tauri-release` | Runs `pnpm tauri dev --release` with GUI/audio forwarding. |
@@ -55,7 +55,7 @@ Develop, test, lint, and run Tauri v2 inside an isolated **rootless Podman** con
 | `pnpm <args...>` | Runs any `pnpm` command inside container (auto GUI when first arg is `tauri` or `tauri:mcp`). |
 | `cargo <args...>` | Runs any `cargo` command inside container. |
 | `exec <cmd...>` | Runs any custom command inside container. |
-| `gate` | Runs full frontend, i18n, bundle budget, license, Clippy, and Rust test gates. |
+| `gate` | Delegates to `scripts/ci/run-quality-gate.sh --stage all` (meta, lint, typecheck, i18n, tests, build, strict bundle budget, license, Clippy, Rust tests). |
 | `build-portable` | Builds portable `glibc 2.35+` AppImage & `.deb` via `ubuntu:22.04` target. |
 | `clean` | Removes container and named Podman volumes (`node_modules`, `target`, stores). |
 

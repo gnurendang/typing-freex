@@ -65,7 +65,10 @@ export default tseslint.config(
         { type: "mode-classic", pattern: "src/lib/modules/modes/classic/**", partialMatch: false },
         { type: "mode-learning", pattern: "src/lib/modules/modes/learning/**", partialMatch: false },
         { type: "mode-shared", pattern: "src/lib/modules/typing-shared/**", partialMatch: false },
+        { type: "games", pattern: "src/lib/modules/modes/games/**", partialMatch: false },
         { type: "games", pattern: "src/lib/modules/games/**", partialMatch: false },
+        { type: "shared", pattern: "src/lib/shared/**", partialMatch: false },
+        { type: "shell", pattern: "src/lib/shell/**", partialMatch: false },
         { type: "lib", pattern: "src/lib/**", partialMatch: false },
         { type: "routes", pattern: "src/routes/**", partialMatch: false },
       ],
@@ -88,6 +91,7 @@ export default tseslint.config(
                 { to: { element: { type: "core" } } },
                 { to: { element: { type: "mode-classic" } } },
                 { to: { element: { type: "mode-shared" } } },
+                { to: { element: { type: "shared" } } },
                 { to: { element: { type: "lib" } } },
               ],
             },
@@ -97,6 +101,7 @@ export default tseslint.config(
                 { to: { element: { type: "core" } } },
                 { to: { element: { type: "mode-learning" } } },
                 { to: { element: { type: "mode-shared" } } },
+                { to: { element: { type: "shared" } } },
                 { to: { element: { type: "lib" } } },
               ],
             },
@@ -105,6 +110,7 @@ export default tseslint.config(
               allow: [
                 { to: { element: { type: "core" } } },
                 { to: { element: { type: "mode-shared" } } },
+                { to: { element: { type: "shared" } } },
                 { to: { element: { type: "lib" } } },
               ],
             },
@@ -114,13 +120,35 @@ export default tseslint.config(
                 { to: { element: { type: "core" } } },
                 { to: { element: { type: "games" } } },
                 { to: { element: { type: "mode-shared" } } },
+                { to: { element: { type: "shared" } } },
                 { to: { element: { type: "lib" } } },
+              ],
+            },
+            {
+              from: { element: { type: "shared" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "shared" } } },
+                { to: { element: { type: "lib" } } },
+              ],
+            },
+            {
+              from: { element: { type: "shell" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "shared" } } },
+                { to: { element: { type: "shell" } } },
+                { to: { element: { type: "lib" } } },
+                { to: { element: { type: "mode-shared" } } },
+                { to: { element: { type: "mode-classic" } } },
               ],
             },
             {
               from: { element: { type: "lib" } },
               allow: [
                 { to: { element: { type: "core" } } },
+                { to: { element: { type: "shared" } } },
+                { to: { element: { type: "shell" } } },
                 { to: { element: { type: "lib" } } },
                 { to: { element: { type: "mode-shared" } } },
                 { to: { element: { type: "mode-classic" } } },
@@ -130,6 +158,8 @@ export default tseslint.config(
               from: { element: { type: "routes" } },
               allow: [
                 { to: { element: { type: "core" } } },
+                { to: { element: { type: "shared" } } },
+                { to: { element: { type: "shell" } } },
                 { to: { element: { type: "lib" } } },
                 { to: { element: { type: "mode-shared" } } },
                 { to: { element: { type: "mode-classic" } } },
@@ -173,6 +203,8 @@ export default tseslint.config(
         {
           patterns: [
             { group: ["svelte", "svelte/*"], message: "Pure core/logic modules must stay Svelte-free." },
+            { group: ["$app", "$app/*"], message: "Pure core/logic modules must stay SvelteKit-runtime-free." },
+            { group: ["@tauri-apps/*"], message: "Pure core/logic modules must stay Tauri-IPC-free (use src/core/ipc/*)." },
             { group: ["#lib/*", "#modules/*", "#shell/*", "@/lib/*"], message: "Do not couple pure core/logic modules to UI/store modules." },
           ],
         },

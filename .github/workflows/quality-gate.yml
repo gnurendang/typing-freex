@@ -150,4 +150,4 @@ jobs:
 
       - name: Bundle budget enforcement
         shell: bash
-        run: pnpm run check:budget
+        run: pnpm run check:budget:ci
