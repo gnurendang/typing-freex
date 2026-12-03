@@ -180,6 +180,13 @@ for (const wf of [...githubWorkflows, ...(fs.existsSync(path.join(ROOT, composit
       `${wf}: container pre-checkout bootstraps git & ca-certificates`,
       `${wf}: container pre-checkout must install ca-certificates and git before actions/checkout`,
     );
+    const setupToolchainIdx = containerJob.indexOf('./.github/actions/setup-toolchain');
+    const verifyVerIdx = containerJob.indexOf('scripts/ci/verify-release-version.sh');
+    check(
+      setupToolchainIdx > 0 && (verifyVerIdx === -1 || verifyVerIdx > setupToolchainIdx),
+      `${wf}: container setup-toolchain precedes verify-release-version.sh (Node available)`,
+      `${wf}: setup-toolchain MUST run BEFORE verify-release-version.sh inside container job (node required)`,
+    );
   }
 
   // Enforce public-repo guard on actions/attest@v4 in release.yml
@@ -231,6 +238,13 @@ for (const wf of forgejoWorkflows) {
       checkoutIdx > 0 && depsIdx > checkoutIdx,
       `${wf}: container checkout precedes scripts/ci/install-gnu-linux-deps.sh`,
       `${wf}: scripts/ci/install-gnu-linux-deps.sh MUST run AFTER checkout inside container job`,
+    );
+    const setupNodeIdx = containerJob.indexOf('setup-node@');
+    const verifyVerIdx = containerJob.indexOf('scripts/ci/verify-release-version.sh');
+    check(
+      setupNodeIdx > 0 && (verifyVerIdx === -1 || verifyVerIdx > setupNodeIdx),
+      `${wf}: container setup-node precedes verify-release-version.sh (Node available)`,
+      `${wf}: setup-node MUST run BEFORE verify-release-version.sh inside container job (node required)`,
     );
   }
 }

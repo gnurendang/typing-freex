@@ -74,6 +74,12 @@ jobs:
           ref: ${{ inputs.ref }}
           fetch-depth: 0
 
+      - name: Setup PNPM, Node.js, Rust, and frontend sync
+        uses: ./.github/actions/setup-toolchain
+        with:
+          rust_targets: ${{ matrix.target }}
+          cache_prefix: 'macos-${{ matrix.arch }}'
+
       - name: Validate manifest version parity
         shell: bash
         run: bash scripts/ci/verify-release-version.sh --expected "${{ inputs.version }}" --github-env
@@ -81,12 +87,6 @@ jobs:
       - name: Configure deterministic reproducible build environment
         shell: bash
         run: bash scripts/ci/configure-build-env.sh "${{ matrix.target }}" --github-env
-
-      - name: Setup PNPM, Node.js, Rust, and frontend sync
-        uses: ./.github/actions/setup-toolchain
-        with:
-          rust_targets: ${{ matrix.target }}
-          cache_prefix: 'macos-${{ matrix.arch }}'
 
       - name: Build Tauri macOS DMG bundle, SBOM, and metadata
         shell: bash

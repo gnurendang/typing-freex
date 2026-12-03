@@ -51,6 +51,11 @@ jobs:
           ref: ${{ inputs.ref }}
           fetch-depth: 0
 
+      - name: Setup PNPM, Node.js, Rust, and frontend sync
+        uses: ./.github/actions/setup-toolchain
+        with:
+          cache_prefix: 'windows-x86_64'
+
       - name: Validate manifest version parity
         shell: bash
         run: bash scripts/ci/verify-release-version.sh --expected "${{ inputs.version }}" --github-env
@@ -58,11 +63,6 @@ jobs:
       - name: Configure deterministic reproducible build environment
         shell: bash
         run: bash scripts/ci/configure-build-env.sh x86_64-pc-windows-msvc --github-env
-
-      - name: Setup PNPM, Node.js, Rust, and frontend sync
-        uses: ./.github/actions/setup-toolchain
-        with:
-          cache_prefix: 'windows-x86_64'
 
       - name: Build Tauri Windows offline bundles, SBOM, and metadata
         shell: bash

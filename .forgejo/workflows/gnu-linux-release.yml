@@ -124,14 +124,6 @@ jobs:
         shell: bash
         run: bash scripts/ci/install-gnu-linux-deps.sh --base-tools
 
-      - name: Validate manifest version parity
-        shell: bash
-        run: bash scripts/ci/verify-release-version.sh --expected "${{ inputs.version }}" --github-env
-
-      - name: Configure deterministic reproducible build environment
-        shell: bash
-        run: bash scripts/ci/configure-build-env.sh x86_64-unknown-linux-gnu --github-env
-
       - name: Install pnpm
         uses: https://github.com/pnpm/action-setup@v6
 
@@ -139,6 +131,14 @@ jobs:
         uses: https://data.forgejo.org/actions/setup-node@v7
         with:
           node-version-file: '.node-version'
+
+      - name: Validate manifest version parity
+        shell: bash
+        run: bash scripts/ci/verify-release-version.sh --expected "${{ inputs.version }}" --github-env
+
+      - name: Configure deterministic reproducible build environment
+        shell: bash
+        run: bash scripts/ci/configure-build-env.sh x86_64-unknown-linux-gnu --github-env
 
       - name: Resolve pnpm store path
         id: pnpm-store
