@@ -166,22 +166,11 @@ jobs:
         run: bash scripts/ci/generate-checksums.sh release-assets
 
       - name: Sign checksum files with GPG (optional)
-        if: ${{ secrets.GPG_PRIVATE_KEY != '' }}
         shell: bash
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        run: |
-          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
-          if [[ -n "${GPG_PASSPHRASE:-}" ]]; then
-            gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
-              --armor --detach-sign release-assets/SHA256SUMS.txt
-            gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
-              --armor --detach-sign release-assets/SHA512SUMS.txt
-          else
-            gpg --batch --yes --armor --detach-sign release-assets/SHA256SUMS.txt
-            gpg --batch --yes --armor --detach-sign release-assets/SHA512SUMS.txt
-          fi
+        run: bash scripts/ci/sign-checksums.sh release-assets
 
       - name: Attest build provenance (SLSA)
         uses: actions/attest@v4
