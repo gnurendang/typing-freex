@@ -218,6 +218,12 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       `${wf}: exposes macos_built output and uses build-macos-dual composite action`,
       `${wf}: must expose macos_built output and use ./.github/actions/build-macos-dual`,
     );
+    const hasExprInJobName = /^\s+name:\s*.*\$\{\{\s*inputs\./m.test(content);
+    check(
+      !hasExprInJobName,
+      `${wf}: static job names (no raw \${{ inputs.* }} on skipped jobs)`,
+      `${wf}: avoid \${{ inputs.* }} in job name: fields (renders raw text when skipped)`,
+    );
   }
 }
 

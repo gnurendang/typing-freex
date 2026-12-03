@@ -20,10 +20,15 @@ on:
         type: boolean
         default: false
       run_macos:
-        description: 'Also run quality gate on macOS 15 (Apple Silicon) runner'
+        description: 'Also run quality gate on macOS runner'
         required: false
         type: boolean
         default: false
+      macos_runner:
+        description: 'macOS runner label when run_macos is enabled'
+        required: false
+        type: string
+        default: 'macos-15-intel'
       run_license_check:
         description: 'Verify AGPL-3.0 license headers via google/addlicense'
         required: false
@@ -58,5 +63,5 @@ jobs:
     if: ${{ inputs.run_macos }}
     uses: ./.github/workflows/quality-gate.yml
     with:
-      runner: macos-15
+      runner: ${{ inputs.macos_runner }}
       run_license_check: false

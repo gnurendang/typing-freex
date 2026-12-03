@@ -4,8 +4,8 @@
 # Modular macOS Release Pipeline (UNIX single-responsibility module).
 # Supports both reusable `workflow_call` (from release.yml) and standalone `workflow_dispatch`.
 # Consolidates arm64 & x86_64 DMG builds onto a single runner allocation per attempt
-# with automatic 3-pool fallback (macos-26 -> macos-15-intel -> macos-15) to avoid
-# GitHub-hosted macOS ARM64 pool acquisition timeouts.
+# with automatic 3-pool fallback (macos-15-intel -> macos-15 -> macos-26) so the
+# most reliable pool succeeds on the first try without ARM64 acquisition timeouts.
 
 name: macOS Release
 
@@ -23,20 +23,20 @@ on:
         type: string
         default: ''
       primary_runner:
-        description: 'Primary macOS runner pool label'
-        required: false
-        type: string
-        default: 'macos-26'
-      intel_fallback_runner:
-        description: 'Secondary Intel macOS fallback runner pool label'
+        description: 'Primary macOS runner pool label (defaults to macos-15-intel)'
         required: false
         type: string
         default: 'macos-15-intel'
-      arm_fallback_runner:
-        description: 'Tertiary ARM64 macOS fallback runner pool label'
+      secondary_fallback_runner:
+        description: 'Secondary macOS fallback runner pool label'
         required: false
         type: string
         default: 'macos-15'
+      tertiary_fallback_runner:
+        description: 'Tertiary macOS fallback runner pool label'
+        required: false
+        type: string
+        default: 'macos-26'
       build_arm64:
         description: 'Build Apple Silicon (arm64) DMG'
         required: false
@@ -60,20 +60,20 @@ on:
         type: string
         default: ''
       primary_runner:
-        description: 'Primary macOS runner pool label'
-        required: false
-        type: string
-        default: 'macos-26'
-      intel_fallback_runner:
-        description: 'Secondary Intel macOS fallback runner pool label'
+        description: 'Primary macOS runner pool label (defaults to macos-15-intel)'
         required: false
         type: string
         default: 'macos-15-intel'
-      arm_fallback_runner:
-        description: 'Tertiary ARM64 macOS fallback runner pool label'
+      secondary_fallback_runner:
+        description: 'Secondary macOS fallback runner pool label'
         required: false
         type: string
         default: 'macos-15'
+      tertiary_fallback_runner:
+        description: 'Tertiary macOS fallback runner pool label'
+        required: false
+        type: string
+        default: 'macos-26'
       build_arm64:
         description: 'Build Apple Silicon (arm64) DMG'
         required: false
@@ -94,9 +94,9 @@ concurrency:
 
 jobs:
   build-macos-primary:
-    name: macOS (Primary — ${{ inputs.primary_runner }})
+    name: macOS (Primary — Dual-Target)
     runs-on: ${{ inputs.primary_runner }}
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       CARGO_INCREMENTAL: "0"
       CARGO_TERM_COLOR: always
@@ -117,37 +117,11 @@ jobs:
           build_arm64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
           build_x86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
 
-  build-macos-fallback-intel:
-    name: macOS (Fallback Intel — ${{ inputs.intel_fallback_runner }})
+  build-macos-fallback-secondary:
+    name: macOS (Fallback Pool 2)
     needs: [build-macos-primary]
     if: ${{ always() && needs.build-macos-primary.result != 'success' }}
-    runs-on: ${{ inputs.intel_fallback_runner }}
-    timeout-minutes: 75
-    env:
-      CARGO_INCREMENTAL: "0"
-      CARGO_TERM_COLOR: always
-      MACOSX_DEPLOYMENT_TARGET: "11.0"
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
-          fetch-depth: 0
-
-      - name: Build macOS dual-target DMGs
-        uses: ./.github/actions/build-macos-dual
-        with:
-          cache_prefix: 'macos-pool-${{ inputs.intel_fallback_runner }}'
-          expected_version: ${{ inputs.version }}
-          build_arm64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
-          build_x86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
-
-  build-macos-fallback-arm15:
-    name: macOS (Fallback ARM — ${{ inputs.arm_fallback_runner }})
-    needs: [build-macos-primary, build-macos-fallback-intel]
-    if: ${{ always() && needs.build-macos-primary.result != 'success' && needs.build-macos-fallback-intel.result != 'success' }}
-    runs-on: ${{ inputs.arm_fallback_runner }}
+    runs-on: ${{ inputs.secondary_fallback_runner }}
     timeout-minutes: 60
     env:
       CARGO_INCREMENTAL: "0"
@@ -164,14 +138,40 @@ jobs:
       - name: Build macOS dual-target DMGs
         uses: ./.github/actions/build-macos-dual
         with:
-          cache_prefix: 'macos-pool-${{ inputs.arm_fallback_runner }}'
+          cache_prefix: 'macos-pool-${{ inputs.secondary_fallback_runner }}'
+          expected_version: ${{ inputs.version }}
+          build_arm64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
+          build_x86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
+
+  build-macos-fallback-tertiary:
+    name: macOS (Fallback Pool 3)
+    needs: [build-macos-primary, build-macos-fallback-secondary]
+    if: ${{ always() && needs.build-macos-primary.result != 'success' && needs.build-macos-fallback-secondary.result != 'success' }}
+    runs-on: ${{ inputs.tertiary_fallback_runner }}
+    timeout-minutes: 60
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Build macOS dual-target DMGs
+        uses: ./.github/actions/build-macos-dual
+        with:
+          cache_prefix: 'macos-pool-${{ inputs.tertiary_fallback_runner }}'
           expected_version: ${{ inputs.version }}
           build_arm64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
           build_x86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
 
   resolve-macos:
     name: Resolve macOS Build Status
-    needs: [build-macos-primary, build-macos-fallback-intel, build-macos-fallback-arm15]
+    needs: [build-macos-primary, build-macos-fallback-secondary, build-macos-fallback-tertiary]
     if: always()
     runs-on: ubuntu-24.04
     outputs:
@@ -183,8 +183,8 @@ jobs:
         shell: bash
         run: |
           if [[ "${{ needs.build-macos-primary.result }}" == "success" ]] || \
-             [[ "${{ needs.build-macos-fallback-intel.result }}" == "success" ]] || \
-             [[ "${{ needs.build-macos-fallback-arm15.result }}" == "success" ]]; then
+             [[ "${{ needs.build-macos-fallback-secondary.result }}" == "success" ]] || \
+             [[ "${{ needs.build-macos-fallback-tertiary.result }}" == "success" ]]; then
             echo "built=true" >> "$GITHUB_OUTPUT"
             echo "macOS DMGs built successfully."
           else
