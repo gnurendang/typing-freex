@@ -27,6 +27,7 @@
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import AppBrandMark from './AppBrandMark.svelte';
   import WindowControls from './WindowControls.svelte';
+  import WindowSupportButton from './WindowSupportButton.svelte';
 
   interface Props {
     alignment: WindowControlAlignment;
@@ -37,9 +38,11 @@
     isMinimizable?: boolean;
     isMaximizable?: boolean;
     isClosable?: boolean;
+    isSupportOpen?: boolean;
     onminimize: () => void;
     ontogglemaximize: () => void;
     ontogglefullscreen: () => void;
+    onsupport?: () => void;
     onclose: () => void;
   }
 
@@ -52,9 +55,11 @@
     isMinimizable = true,
     isMaximizable = true,
     isClosable = true,
+    isSupportOpen = false,
     onminimize,
     ontogglemaximize,
     ontogglefullscreen,
+    onsupport,
     onclose,
   }: Props = $props();
 
@@ -94,7 +99,11 @@
     data-tauri-drag-region
     class={[
       'flex-1 min-w-0 h-full flex items-center gap-2',
-      alignment === 'left' ? 'justify-center pr-14' : 'justify-start pl-3.5 pr-2',
+      alignment === 'left'
+        ? onsupport
+          ? 'justify-center pr-5'
+          : 'justify-center pr-14'
+        : 'justify-start pl-3.5 pr-2',
     ].join(' ')}
   >
     <AppBrandMark class="w-[18px] h-[18px]" />
@@ -116,7 +125,11 @@
     {/if}
   </div>
 
-  {#if alignment === 'right'}
+  {#if alignment === 'left' && onsupport}
+    <div class="flex items-stretch h-full shrink-0 pr-1.5 select-none">
+      <WindowSupportButton active={isSupportOpen} onclick={onsupport} />
+    </div>
+  {:else if alignment === 'right'}
     <WindowControls
       alignment="right"
       {isMaximized}
@@ -124,9 +137,11 @@
       {isMinimizable}
       {isMaximizable}
       {isClosable}
+      {isSupportOpen}
       {onminimize}
       {ontogglemaximize}
       {ontogglefullscreen}
+      {onsupport}
       {onclose}
     />
   {/if}

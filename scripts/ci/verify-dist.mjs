@@ -90,6 +90,7 @@ const requiredAssets = [
   'apple-touch-icon.png',
   'keyboard-hero.png',
   'cursors/default.svg',
+  'assets/donate/trakteer-qr.webp',
   'assets/learning/hand-guide-spritesheet.png',
 ];
 

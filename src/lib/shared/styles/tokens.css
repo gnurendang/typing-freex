@@ -56,6 +56,10 @@
   --tt-traffic-maximize: #28C840;
   --tt-traffic-inactive: #C7C7CC;
   --tt-traffic-glyph: #3B1F1E;
+  --tt-donate-heart: #D11F5B;
+  --tt-donate-heart-hover: #B8164D;
+  --tt-donate-heart-bg-hover: rgba(209, 31, 91, 0.12);
+  --tt-donate-qr-bg: #FFFFFF;
 
   /* Mode Select & Interactive Cards Tokens */
   --tt-mode-card-border: rgba(255, 255, 255, 0.72);
@@ -302,6 +306,10 @@
   --tt-traffic-maximize: #28C840;
   --tt-traffic-inactive: #48484A;
   --tt-traffic-glyph: #271514;
+  --tt-donate-heart: #F4729C;
+  --tt-donate-heart-hover: #FB85AC;
+  --tt-donate-heart-bg-hover: rgba(244, 114, 156, 0.16);
+  --tt-donate-qr-bg: #FFFFFF;
 
   /* Mode Select & Interactive Cards Tokens */
   --tt-mode-card-border: rgba(255, 255, 255, 0.12);

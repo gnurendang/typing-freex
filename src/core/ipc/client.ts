@@ -55,6 +55,7 @@ import type {
   LearningCertificateSaveDto,
   WindowChromeInfoDto,
 } from './contracts';
+import { resolveAllowedExternalUrl } from '../donate/donate-policy';
 import { handleMockIpc } from './mock';
 
 export { resetMockStore } from './mock';
@@ -299,6 +300,27 @@ export const windowApi = {
   getChromeInfo: (): Promise<WindowChromeInfoDto | null> => {
     if (!isTauriEnvironment()) return Promise.resolve(null);
     return ipcInvoke<WindowChromeInfoDto>('window_get_chrome_info');
+  },
+};
+
+export const externalApi = {
+  openUrl: async (url: string): Promise<void> => {
+    const safeUrl = resolveAllowedExternalUrl(url);
+    if (!safeUrl) {
+      throw new IpcError('External URL is not in the allowlist.', 'VALIDATION_ERROR');
+    }
+    if (!isTauriEnvironment()) {
+      await ipcInvoke<void>('external_open_url', { url: safeUrl });
+      if (typeof window !== 'undefined' && typeof window.open === 'function') {
+        try {
+          window.open(safeUrl, '_blank', 'noopener,noreferrer');
+        } catch {
+          // Ignore popup-blocker or headless browser restrictions
+        }
+      }
+      return;
+    }
+    return ipcInvoke<void>('external_open_url', { url: safeUrl });
   },
 };
 

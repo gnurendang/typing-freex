@@ -67,6 +67,7 @@ export default tseslint.config(
         { type: "mode-shared", pattern: "src/lib/modules/typing-shared/**", partialMatch: false },
         { type: "games", pattern: "src/lib/modules/modes/games/**", partialMatch: false },
         { type: "games", pattern: "src/lib/modules/games/**", partialMatch: false },
+        { type: "donate", pattern: "src/lib/modules/donate/**", partialMatch: false },
         { type: "shared", pattern: "src/lib/shared/**", partialMatch: false },
         { type: "shell", pattern: "src/lib/shell/**", partialMatch: false },
         { type: "lib", pattern: "src/lib/**", partialMatch: false },
@@ -125,6 +126,14 @@ export default tseslint.config(
               ],
             },
             {
+              from: { element: { type: "donate" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "donate" } } },
+                { to: { element: { type: "shared" } } },
+              ],
+            },
+            {
               from: { element: { type: "shared" } },
               allow: [
                 { to: { element: { type: "core" } } },
@@ -138,6 +147,7 @@ export default tseslint.config(
                 { to: { element: { type: "core" } } },
                 { to: { element: { type: "shared" } } },
                 { to: { element: { type: "shell" } } },
+                { to: { element: { type: "donate" } } },
                 { to: { element: { type: "lib" } } },
                 { to: { element: { type: "mode-shared" } } },
                 { to: { element: { type: "mode-classic" } } },
@@ -149,6 +159,7 @@ export default tseslint.config(
                 { to: { element: { type: "core" } } },
                 { to: { element: { type: "shared" } } },
                 { to: { element: { type: "shell" } } },
+                { to: { element: { type: "donate" } } },
                 { to: { element: { type: "lib" } } },
                 { to: { element: { type: "mode-shared" } } },
                 { to: { element: { type: "mode-classic" } } },
@@ -160,6 +171,7 @@ export default tseslint.config(
                 { to: { element: { type: "core" } } },
                 { to: { element: { type: "shared" } } },
                 { to: { element: { type: "shell" } } },
+                { to: { element: { type: "donate" } } },
                 { to: { element: { type: "lib" } } },
                 { to: { element: { type: "mode-shared" } } },
                 { to: { element: { type: "mode-classic" } } },

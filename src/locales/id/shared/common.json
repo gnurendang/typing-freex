@@ -12,6 +12,7 @@
     "restore": "Pulihkan",
     "close": "Tutup",
     "fullscreen": "Layar Penuh (F11)",
+    "support": "Dukung Typing FreeX",
     "contextLearning": "Belajar",
     "contextModeSelect": "Pilih Mode",
     "contextMainMenu": "Menu Utama",
@@ -100,5 +101,25 @@
     "infinity": "Tak Terbatas",
     "secondsSuffix": "{seconds}d",
     "wordsVariant": "{words} Kata"
+  },
+  "donate": {
+    "modalTitle": "Dukung Typing FreeX",
+    "heroTitle": "Jaga Typing FreeX tetap gratis & terbuka",
+    "heroSubtitle": "Typing FreeX 100% offline, bebas iklan, dan sumber terbuka (AGPL-3.0). Dikembangkan secara mandiri — dukungan Anda membantu pengembangan berkelanjutan.",
+    "cardTitle": "Dukung via Trakteer",
+    "methodsBadge": "QRIS · E-Wallet",
+    "cardDesc": "Pindai kode QR atau buka Trakteer di browser untuk mengirim dukungan satu kali maupun rutin.",
+    "qrAlt": "Kode QR Trakteer untuk donasi Typing FreeX",
+    "qrCaption": "Pindai via Trakteer / QRIS",
+    "openTrakteerCta": "Dukung di Trakteer",
+    "openingBrowser": "Membuka browser...",
+    "copyLink": "Salin Tautan",
+    "copied": "Tersalin!",
+    "zoomQr": "Perbesar QR",
+    "compactQr": "Tampilan Ringkas",
+    "openedStatus": "Trakteer dibuka di browser bawaan Anda.",
+    "launchError": "Tidak dapat membuka browser otomatis. Salin tautan atau pindai kode QR.",
+    "offlineTitle": "100% Offline & Utamakan Privasi",
+    "offlineDesc": "Browser eksternal hanya dibuka saat Anda mengklik."
   }
 }

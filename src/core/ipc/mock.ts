@@ -17,6 +17,7 @@
  */
 
 import { customTextHandlers } from './mock/custom-text.mock';
+import { externalHandlers } from './mock/external.mock';
 import { learningSystemHandlers } from './mock/learning-system.mock';
 import { profileResultsHandlers } from './mock/profile-results.mock';
 import { settingsGamificationHandlers } from './mock/settings-gamification.mock';
@@ -29,6 +30,7 @@ import { clone, resetMockStore, type Args, type MockHandler } from './mock/store
 const handlers: Record<string, MockHandler> = {
     ...profileResultsHandlers,
     ...customTextHandlers,
+    ...externalHandlers,
     ...settingsGamificationHandlers,
     ...learningSystemHandlers,
 };

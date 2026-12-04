@@ -55,6 +55,7 @@ export interface MockStore {
     trackingState: Map<string, TrackingStateEntry>;
     trophyShowcase: Map<number, TrophyShowcaseDto>;
     learningByProfile: Map<string, ProfileLearningBucket>;
+    openedExternalUrls: string[];
 }
 
 export const nowIso = (): string => new Date().toISOString();
@@ -169,6 +170,7 @@ function createInitialStore(): MockStore {
             ]),
         ),
         learningByProfile: new Map(),
+        openedExternalUrls: [],
     };
 }
 

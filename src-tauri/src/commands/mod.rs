@@ -20,6 +20,7 @@ pub mod audio;
 pub mod backup;
 pub mod content;
 pub mod custom_text;
+pub mod external;
 pub mod learning;
 pub mod profile;
 pub mod results;

@@ -12,6 +12,7 @@
     "restore": "Restore",
     "close": "Close",
     "fullscreen": "Toggle Fullscreen (F11)",
+    "support": "Support Typing FreeX",
     "contextLearning": "Learning",
     "contextModeSelect": "Mode Select",
     "contextMainMenu": "Main Menu",
@@ -100,5 +101,25 @@
     "infinity": "Infinity",
     "secondsSuffix": "{seconds}s",
     "wordsVariant": "{words} Words"
+  },
+  "donate": {
+    "modalTitle": "Support Typing FreeX",
+    "heroTitle": "Keep Typing FreeX free & open",
+    "heroSubtitle": "Typing FreeX is 100% offline, ad-free, and open-source (AGPL-3.0). Maintained independently — your support helps fund ongoing development.",
+    "cardTitle": "Support via Trakteer",
+    "methodsBadge": "QRIS · E-Wallet",
+    "cardDesc": "Scan the QR code or open Trakteer in your browser to send a one-time or recurring treat.",
+    "qrAlt": "Trakteer QR code for Typing FreeX donation",
+    "qrCaption": "Scan via Trakteer / QRIS",
+    "openTrakteerCta": "Support on Trakteer",
+    "openingBrowser": "Opening browser...",
+    "copyLink": "Copy Link",
+    "copied": "Copied!",
+    "zoomQr": "Enlarge QR",
+    "compactQr": "Compact View",
+    "openedStatus": "Opened Trakteer in your default browser.",
+    "launchError": "Could not open browser automatically. Copy the link or scan the QR code.",
+    "offlineTitle": "100% Offline & Privacy-First",
+    "offlineDesc": "External browser opens only when you click."
   }
 }

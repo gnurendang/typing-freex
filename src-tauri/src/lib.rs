@@ -30,6 +30,7 @@ use commands::audio::*;
 use commands::backup::*;
 use commands::content::*;
 use commands::custom_text::*;
+use commands::external::*;
 use commands::learning::*;
 use commands::profile::*;
 use commands::results::*;
@@ -196,6 +197,8 @@ pub fn run() {
             window_reveal_main,
             window_set_compact,
             window_get_chrome_info,
+            // External allowlisted URL commands
+            external_open_url,
             // Achievement, Advancement, State & Trophy commands
             achievement_list,
             achievement_batch_upsert,

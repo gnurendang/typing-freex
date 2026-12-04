@@ -26,6 +26,7 @@
   import { shouldPreserveTypingFocusOnPointerDown } from '@/core/window';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { CornersOut } from 'phosphor-svelte';
+  import WindowSupportButton from './WindowSupportButton.svelte';
 
   interface Props {
     alignment: WindowControlAlignment;
@@ -34,9 +35,11 @@
     isMinimizable?: boolean;
     isMaximizable?: boolean;
     isClosable?: boolean;
+    isSupportOpen?: boolean;
     onminimize: () => void;
     ontogglemaximize: () => void;
     ontogglefullscreen: () => void;
+    onsupport?: () => void;
     onclose: () => void;
   }
 
@@ -47,9 +50,11 @@
     isMinimizable = true,
     isMaximizable = true,
     isClosable = true,
+    isSupportOpen = false,
     onminimize,
     ontogglemaximize,
     ontogglefullscreen,
+    onsupport,
     onclose,
   }: Props = $props();
 
@@ -157,6 +162,10 @@
     role="group"
     aria-label={t('window.controlsAria')}
   >
+    {#if onsupport}
+      <WindowSupportButton active={isSupportOpen} onclick={onsupport} />
+    {/if}
+
     <button
       type="button"
       title={t('window.fullscreen')}

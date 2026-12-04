@@ -23,7 +23,7 @@
    * the entire desktop shell with `WindowTitlebar`, `WindowResizeHandles`, and `--tt-titlebar-offset`.
    */
   import { onMount, onDestroy } from 'svelte';
-  import type { Snippet } from 'svelte';
+  import type { Component, Snippet } from 'svelte';
   import { page } from '$app/state';
   import {
     resolveTitlebarContext,
@@ -45,6 +45,20 @@
 
   const { t } = useI18n();
   let cleanupChrome: (() => void) | null = null;
+  let isDonateOpen = $state(false);
+  let DonateDialogComponent = $state<Component<{ opened: boolean; onclose: () => void }> | null>(null);
+
+  async function openDonateDialog() {
+    if (!DonateDialogComponent) {
+      const mod = await import('#lib/modules/donate/components/DonateDialog.svelte');
+      DonateDialogComponent = mod.default;
+    }
+    isDonateOpen = true;
+  }
+
+  function closeDonateDialog() {
+    isDonateOpen = false;
+  }
 
   onMount(() => {
     cleanupChrome = windowChromeController.init();
@@ -109,9 +123,11 @@
       isMinimizable={windowChromeController.isMinimizable}
       isMaximizable={windowChromeController.isMaximizable}
       isClosable={windowChromeController.isClosable}
+      isSupportOpen={isDonateOpen}
       onminimize={() => void windowChromeController.minimize()}
       ontogglemaximize={() => void windowChromeController.toggleMaximize()}
       ontogglefullscreen={() => void windowChromeController.toggleFullscreen()}
+      onsupport={() => void openDonateDialog()}
       onclose={() => void windowChromeController.close()}
     />
   {/if}
@@ -119,6 +135,10 @@
   <div class="tf-window-content relative flex-1 min-h-0 w-full flex flex-col overflow-hidden">
     {@render children?.()}
   </div>
+
+  {#if DonateDialogComponent}
+    <DonateDialogComponent opened={isDonateOpen} onclose={closeDonateDialog} />
+  {/if}
 
   <WindowResizeHandles
     visible={layoutSpec.showResizeHandles}
