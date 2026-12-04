@@ -84,13 +84,17 @@ rm -rf "$OUTPUT_DIR"
 mkdir -p "$OUTPUT_DIR"
 
 COMPILED_OVERLAY="$(bash scripts/ci/compile-macos-icon.sh "$LIQUID_GLASS_OVERLAY" || true)"
+TAURI_CONFIG_ARGS=()
+if [[ -n "$COMPILED_OVERLAY" && -f "$COMPILED_OVERLAY" ]]; then
+  TAURI_CONFIG_ARGS+=(--config "$COMPILED_OVERLAY")
+fi
+if [[ "${CI_PREBUILT_DIST:-}" == "1" && -f "${ROOT_DIR}/dist/index.html" ]]; then
+  TAURI_CONFIG_ARGS+=(--config '{"build":{"beforeBuildCommand":""}}')
+fi
+
 run_macos_tauri_build() {
   cleanup_dangling_dmgs
-  if [[ -n "$COMPILED_OVERLAY" && -f "$COMPILED_OVERLAY" ]]; then
-    pnpm tauri build --target "$TARGET_TRIPLE" --bundles dmg --config "$COMPILED_OVERLAY" -- --locked
-  else
-    pnpm tauri build --target "$TARGET_TRIPLE" --bundles dmg -- --locked
-  fi
+  pnpm tauri build --target "$TARGET_TRIPLE" --bundles dmg "${TAURI_CONFIG_ARGS[@]}" -- --locked
 }
 
 DMG_ATTEMPT=1

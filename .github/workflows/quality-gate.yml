@@ -57,8 +57,16 @@ jobs:
           go-version: 'stable'
           cache: false
 
-      - name: Install google/addlicense
+      - name: Cache google/addlicense binary
         if: inputs.run_license_check && runner.os == 'Linux'
+        id: addlicense-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/go/bin/addlicense
+          key: addlicense-${{ runner.os }}-v1.2.0
+
+      - name: Install google/addlicense
+        if: inputs.run_license_check && runner.os == 'Linux' && steps.addlicense-cache.outputs.cache-hit != 'true'
         shell: bash
         run: bash scripts/ci/retry.sh --attempts 3 --delay 5 -- go install github.com/google/addlicense@v1.2.0
 
@@ -117,11 +125,10 @@ jobs:
         shell: bash
         run: pnpm test
 
-      - name: Rust check, Clippy, and unit tests
+      - name: Rust Clippy and unit tests
         working-directory: ./src-tauri
         shell: bash
         run: |
-          cargo check --locked
           cargo clippy --locked -- -D warnings
           cargo test --locked
 

@@ -64,16 +64,20 @@ EXTRA_ENV_LINES=()
 case "$TARGET_TRIPLE" in
   aarch64-apple-darwin)
     EXTRA_ENV_LINES+=(
-      "CC_aarch64_apple_darwin=clang -arch arm64"
-      "CXX_aarch64_apple_darwin=clang++ -arch arm64"
-      "CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER=clang -arch arm64"
+      "CC_aarch64_apple_darwin=clang"
+      "CXX_aarch64_apple_darwin=clang++"
+      "CFLAGS_aarch64_apple_darwin=-arch arm64"
+      "CXXFLAGS_aarch64_apple_darwin=-arch arm64"
+      "CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER=clang"
     )
     ;;
   x86_64-apple-darwin)
     EXTRA_ENV_LINES+=(
-      "CC_x86_64_apple_darwin=clang -arch x86_64"
-      "CXX_x86_64_apple_darwin=clang++ -arch x86_64"
-      "CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER=clang -arch x86_64"
+      "CC_x86_64_apple_darwin=clang"
+      "CXX_x86_64_apple_darwin=clang++"
+      "CFLAGS_x86_64_apple_darwin=-arch x86_64"
+      "CXXFLAGS_x86_64_apple_darwin=-arch x86_64"
+      "CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER=clang"
     )
     ;;
 esac

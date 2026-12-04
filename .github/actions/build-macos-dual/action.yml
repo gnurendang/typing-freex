@@ -51,6 +51,12 @@ runs:
       shell: bash
       run: bash scripts/ci/verify-release-version.sh --expected "${{ inputs.expected_version }}" --github-env
 
+    - name: Pre-build production frontend once for both macOS architectures
+      shell: bash
+      run: |
+        pnpm build
+        echo "CI_PREBUILT_DIST=1" >> "$GITHUB_ENV"
+
     - name: Configure deterministic env (arm64)
       if: inputs.build_arm64 == 'true'
       shell: bash

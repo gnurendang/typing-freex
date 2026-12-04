@@ -57,6 +57,7 @@ has_all_deps() {
   command -v pkg-config >/dev/null 2>&1 || return 1
   command -v patchelf >/dev/null 2>&1 || return 1
   command -v cc >/dev/null 2>&1 || return 1
+  command -v mksquashfs >/dev/null 2>&1 || return 1
 
   local pc
   for pc in webkit2gtk-4.1 gtk+-3.0 libpulse alsa librsvg-2.0 openssl ayatana-appindicator3-0.1; do
@@ -122,6 +123,7 @@ PACKAGES=(
   libasound2-dev
   libpulse-dev
   patchelf
+  squashfs-tools
 )
 
 if [[ "$WITH_BASE_TOOLS" == "true" ]]; then
@@ -150,4 +152,5 @@ bash "${SCRIPT_DIR}/retry.sh" --attempts 4 --delay 5 -- \
   "${APT_PREFIX[@]}" apt-get -o Acquire::Retries=5 update
 bash "${SCRIPT_DIR}/retry.sh" --attempts 4 --delay 5 -- \
   "${APT_PREFIX[@]}" apt-get -o Acquire::Retries=5 install -y --no-install-recommends "${PACKAGES[@]}"
+"${APT_PREFIX[@]}" rm -rf /var/lib/apt/lists/* >/dev/null 2>&1 || true
 configure_ci_flatpak_userns

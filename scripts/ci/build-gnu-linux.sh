@@ -44,8 +44,12 @@ cd "$ROOT_DIR"
 export NO_STRIP="${NO_STRIP:-1}"
 export APPIMAGE_EXTRACT_AND_RUN="${APPIMAGE_EXTRACT_AND_RUN:-1}"
 
+if [[ "${CI_PREBUILT_DIST:-}" != "1" || ! -f "${ROOT_DIR}/dist/index.html" ]]; then
+  pnpm build
+fi
+
 bash "${SCRIPT_DIR}/retry.sh" --attempts 3 --delay 5 -- \
-  pnpm tauri build --bundles "$BUNDLES" -- --locked
+  pnpm tauri build --bundles "$BUNDLES" --config '{"build":{"beforeBuildCommand":""}}' -- --locked
 
 mkdir -p "$OUTPUT_DIR"
 

@@ -39,8 +39,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 cd "$ROOT_DIR"
 
+if [[ "${CI_PREBUILT_DIST:-}" != "1" || ! -f "${ROOT_DIR}/dist/index.html" ]]; then
+  pnpm build
+fi
+
 bash "${SCRIPT_DIR}/retry.sh" --attempts 3 --delay 5 -- \
-  pnpm tauri build --bundles nsis,msi -- --locked
+  pnpm tauri build --bundles nsis,msi --config '{"build":{"beforeBuildCommand":""}}' -- --locked
 
 mkdir -p "$OUTPUT_DIR"
 

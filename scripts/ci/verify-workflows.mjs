@@ -260,6 +260,21 @@ check(
   'src/app.html must mount SvelteKit inside <div id="app"> without display: contents',
 );
 
+const installDepsSh = readText('scripts/ci/install-gnu-linux-deps.sh');
+check(
+  installDepsSh.includes('squashfs-tools') && installDepsSh.includes('mksquashfs'),
+  'scripts/ci/install-gnu-linux-deps.sh provisions squashfs-tools (mksquashfs for AppImage)',
+  'scripts/ci/install-gnu-linux-deps.sh must check and install squashfs-tools (mksquashfs)',
+);
+
+const buildEnvSh = readText('scripts/ci/configure-build-env.sh');
+const hasSpacedCompilerOrLinker = /"(?:CC|CXX|CARGO_TARGET_[A-Z0-9_]+_LINKER)=[^"]*\s+[^"]*"/.test(buildEnvSh);
+check(
+  !hasSpacedCompilerOrLinker,
+  'scripts/ci/configure-build-env.sh keeps CC/CXX/CARGO_TARGET_*_LINKER free of inline flags/spaces',
+  'scripts/ci/configure-build-env.sh must NOT embed spaces/flags inside CC_*, CXX_*, or CARGO_TARGET_*_LINKER (put flags in CFLAGS_*/CXXFLAGS_*)',
+);
+
 // 4. Verify Forgejo workflows parity & constraints
 const forgejoWorkflows = listYamlFiles('.forgejo/workflows');
 check(forgejoWorkflows.length >= 7, `Found ${forgejoWorkflows.length} Forgejo workflows`, 'Missing expected .forgejo/workflows/*.yml files');
