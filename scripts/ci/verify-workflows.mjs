@@ -275,6 +275,15 @@ check(
   'scripts/ci/configure-build-env.sh must NOT embed spaces/flags inside CC_*, CXX_*, or CARGO_TARGET_*_LINKER (put flags in CFLAGS_*/CXXFLAGS_*)',
 );
 
+const sanitizeAppImageSh = readText('scripts/ci/sanitize-appimage.sh');
+check(
+  sanitizeAppImageSh.includes('--appimage-offset') &&
+    sanitizeAppImageSh.includes('mksquashfs') &&
+    !sanitizeAppImageSh.includes('linuxdeploy-plugin-appimage'),
+  'scripts/ci/sanitize-appimage.sh uses Type-2 --appimage-offset runtime slicing + mksquashfs',
+  'scripts/ci/sanitize-appimage.sh must repack Type-2 AppImages via --appimage-offset + mksquashfs without nested plugin extraction',
+);
+
 // 4. Verify Forgejo workflows parity & constraints
 const forgejoWorkflows = listYamlFiles('.forgejo/workflows');
 check(forgejoWorkflows.length >= 7, `Found ${forgejoWorkflows.length} Forgejo workflows`, 'Missing expected .forgejo/workflows/*.yml files');

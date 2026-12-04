@@ -17,7 +17,9 @@
 #
 # Cross-distro AppImage ABI sanitizer (UNIX single-responsibility module).
 # Removes host-coupled Wayland/DRM/Mesa/EGL/C++ shared libraries if swept in by
-# linuxdeploy so AppImages do not crash with EGL_BAD_PARAMETER on Fedora/Arch/openSUSE.
+# linuxdeploy so AppImages do not crash with EGL_BAD_PARAMETER on Fedora/Arch/openSUSE,
+# ensures StartupWMClass=typing_freex in .desktop entries, and deterministically
+# reassembles Type-2 AppImages via runtime slicing (--appimage-offset) + mksquashfs.
 #
 # Usage:
 #   scripts/ci/sanitize-appimage.sh <path_to_appimage>
@@ -44,39 +46,18 @@ APPIMAGE_DIR="$(cd "$(dirname "$APPIMAGE_PATH")" && pwd)"
 APPIMAGE_FILE="${APPIMAGE_DIR}/$(basename "$APPIMAGE_PATH")"
 chmod +x "$APPIMAGE_FILE"
 
-resolve_appimagetool() {
-  if command -v appimagetool >/dev/null 2>&1; then
-    command -v appimagetool
-    return 0
+for required_cmd in mksquashfs unsquashfs head od find; do
+  if ! command -v "$required_cmd" >/dev/null 2>&1; then
+    echo "ERROR: Required AppImage repack tool '${required_cmd}' is not installed." >&2
+    exit 1
   fi
-  local tauri_cache="${XDG_CACHE_HOME:-${HOME:-}/.cache}/tauri"
-  if [[ -d "$tauri_cache" ]]; then
-    local found
-    found="$(find "$tauri_cache" -maxdepth 3 -type f \( -name 'appimagetool' -o -name 'appimagetool*.AppImage' \) | head -n 1 || true)"
-    if [[ -n "$found" ]]; then
-      chmod +x "$found"
-      printf '%s\n' "$found"
-      return 0
-    fi
-    local plugin_appimage
-    plugin_appimage="$(find "$tauri_cache" -maxdepth 3 -type f -name 'linuxdeploy-plugin-appimage*.AppImage' | head -n 1 || true)"
-    if [[ -n "$plugin_appimage" ]]; then
-      chmod +x "$plugin_appimage"
-      local extract_dir="${WORK_DIR}/plugin-appimage"
-      mkdir -p "$extract_dir"
-      if (cd "$extract_dir" && APPIMAGE_EXTRACT_AND_RUN=1 "$plugin_appimage" --appimage-extract >/dev/null 2>&1); then
-        local embedded_tool
-        embedded_tool="$(find "${extract_dir}/squashfs-root" -type f \( -name 'appimagetool' -o -name 'appimagetool*.AppImage' \) | head -n 1 || true)"
-        if [[ -n "$embedded_tool" ]]; then
-          chmod +x "$embedded_tool"
-          printf '%s\n' "$embedded_tool"
-          return 0
-        fi
-      fi
-    fi
-  fi
-  return 1
-}
+done
+
+MAGIC="$(od -An -tx1 -N4 "$APPIMAGE_FILE" | tr -d '[:space:]')"
+if [[ "$MAGIC" != "7f454c46" ]]; then
+  echo "ERROR: Expected ELF/Type-2 AppImage header (${MAGIC}) in ${APPIMAGE_FILE}" >&2
+  exit 1
+fi
 
 WORK_DIR="$(mktemp -d)"
 cleanup() {
@@ -85,6 +66,22 @@ cleanup() {
 trap cleanup EXIT
 
 export APPIMAGE_EXTRACT_AND_RUN=1
+
+OFFSET="$("$APPIMAGE_FILE" --appimage-offset | tr -d '[:space:]')"
+if [[ ! "$OFFSET" =~ ^[0-9]+$ || "$OFFSET" -le 0 ]]; then
+  echo "ERROR: Failed to determine Type-2 SquashFS byte offset ('${OFFSET}') for ${APPIMAGE_FILE}" >&2
+  exit 1
+fi
+
+ORIG_COMP="$(unsquashfs -s -o "$OFFSET" "$APPIMAGE_FILE" 2>/dev/null | awk '/^Compression / { print $2; exit }' || true)"
+case "$ORIG_COMP" in
+  gzip|xz|zstd)
+    COMP_ALG="$ORIG_COMP"
+    ;;
+  *)
+    COMP_ALG="gzip"
+    ;;
+esac
 
 (
   cd "$WORK_DIR"
@@ -145,14 +142,23 @@ if [[ "$REMOVED_COUNT" -eq 0 && "$PATCHED_DESKTOP" -eq 0 ]]; then
   exit 0
 fi
 
-APPIMAGETOOL_BIN="$(resolve_appimagetool || true)"
-if [[ -z "$APPIMAGETOOL_BIN" ]]; then
-  echo "ERROR: appimagetool not found in PATH or ${XDG_CACHE_HOME:-${HOME:-}/.cache}/tauri; cannot repack AppImage after sanitization/desktop patch." >&2
-  exit 1
+# Normalize directory and file modes without touching symlinks
+find "$ROOT_FS" -type d -exec chmod 0755 {} +
+find "$ROOT_FS" -type f -exec chmod go-w,a+r {} +
+if [[ -f "${ROOT_FS}/AppRun" && ! -L "${ROOT_FS}/AppRun" ]]; then
+  chmod 0755 "${ROOT_FS}/AppRun"
+fi
+if [[ -f "${ROOT_FS}/usr/bin/typing_freex" && ! -L "${ROOT_FS}/usr/bin/typing_freex" ]]; then
+  chmod 0755 "${ROOT_FS}/usr/bin/typing_freex"
 fi
 
+RUNTIME_BIN="${WORK_DIR}/runtime.bin"
+PAYLOAD_SQFS="${WORK_DIR}/payload.sqfs"
 REPACKED_FILE="${WORK_DIR}/repacked.AppImage"
-ARCH="${ARCH:-x86_64}" "$APPIMAGETOOL_BIN" --no-appstream "$ROOT_FS" "$REPACKED_FILE" >/dev/null
+
+head -c "$OFFSET" "$APPIMAGE_FILE" > "$RUNTIME_BIN"
+mksquashfs "$ROOT_FS" "$PAYLOAD_SQFS" -root-owned -noappend -no-progress -comp "$COMP_ALG" >/dev/null
+cat "$RUNTIME_BIN" "$PAYLOAD_SQFS" > "$REPACKED_FILE"
 chmod +x "$REPACKED_FILE"
 mv -f "$REPACKED_FILE" "$APPIMAGE_FILE"
-echo "Repacked sanitized AppImage (removed ${REMOVED_COUNT} library file(s), patched ${PATCHED_DESKTOP} desktop file(s)): ${APPIMAGE_FILE}"
+echo "Repacked Type-2 AppImage (comp=${COMP_ALG}, removed ${REMOVED_COUNT} library file(s), patched ${PATCHED_DESKTOP} desktop file(s)): ${APPIMAGE_FILE}"
