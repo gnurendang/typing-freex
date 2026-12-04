@@ -86,7 +86,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Mark workspace safe for Git inside container
         shell: bash
@@ -135,7 +135,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Setup PNPM, Node.js, Rust, and frontend sync
         uses: ./.github/actions/setup-toolchain

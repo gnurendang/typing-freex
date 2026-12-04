@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-use std::collections::HashMap;
 use std::env;
 use std::fs;
 use std::path::Path;
@@ -24,8 +23,8 @@ mod content_pack_codec {
 }
 use content_pack_codec::*;
 
-fn build_wordlists_bundle(languages_dir: &Path) -> HashMap<String, Vec<String>> {
-    let mut map = HashMap::new();
+fn build_wordlists_bundle(languages_dir: &Path) -> CanonicalWordlistsBundle {
+    let mut bundle = CanonicalWordlistsBundle::default();
     let mut files = Vec::new();
     collect_json_files(languages_dir, &mut files);
 
@@ -39,20 +38,20 @@ fn build_wordlists_bundle(languages_dir: &Path) -> HashMap<String, Vec<String>> 
         {
             let words = decode_wordlist_pack(&pack, false);
             if !words.is_empty() {
-                map.insert(pack_id.clone(), words);
+                bundle.packs.insert(pack_id.clone(), words);
             }
         }
     }
 
-    // Insert legacy aliases for backwards compatibility
-    if let Some(en_words) = map.get("english_1k").cloned() {
-        map.insert("en".to_string(), en_words);
+    // Map legacy short codes without duplicating word arrays
+    if bundle.packs.contains_key("english_1k") {
+        bundle.aliases.insert("en".to_string(), "english_1k".to_string());
     }
-    if let Some(id_words) = map.get("indonesian_1k").cloned() {
-        map.insert("id".to_string(), id_words);
+    if bundle.packs.contains_key("indonesian_1k") {
+        bundle.aliases.insert("id".to_string(), "indonesian_1k".to_string());
     }
 
-    map
+    bundle
 }
 
 fn main() {
@@ -79,40 +78,38 @@ fn main() {
     let manifest_entries: Vec<QuoteManifestEntry> =
         serde_json::from_str(&quotes_manifest_content).unwrap_or_default();
 
-    let mut quotes_bundle_map: HashMap<String, Vec<QuoteItem>> = HashMap::new();
+    let mut quotes_bundle = CanonicalQuotesBundle::default();
 
     for entry in &manifest_entries {
+        let canonical_key = entry.code.to_lowercase();
         let lang_dir = base_quotes_dir.join(&entry.folder);
         let quotes = parse_quotes_from_dir(
             &lang_dir,
-            &entry.code.to_lowercase(),
+            &canonical_key,
             entry.file.as_deref(),
         );
         if quotes.is_empty() {
             continue;
         }
 
-        // Index by code
-        quotes_bundle_map.insert(entry.code.to_lowercase(), quotes.clone());
+        // Store canonical pack once and index folder/aliases via lightweight lookup map
+        quotes_bundle.packs.insert(canonical_key.clone(), quotes);
         if entry.file.is_none() {
-            quotes_bundle_map.insert(entry.folder.to_lowercase(), quotes.clone());
+            let folder_key = entry.folder.to_lowercase();
+            if folder_key != canonical_key {
+                quotes_bundle.aliases.insert(folder_key, canonical_key.clone());
+            }
         }
 
         for alias in &entry.aliases {
-            quotes_bundle_map.insert(alias.to_lowercase(), quotes.clone());
-        }
-
-        // Backward compatibility individual files
-        if entry.code == "english" {
-            let en_json = serde_json::to_string(&quotes).unwrap();
-            fs::write(Path::new(&out_dir).join("en_quotes_bundle.json"), en_json).unwrap();
-        } else if entry.code == "indonesian" {
-            let id_json = serde_json::to_string(&quotes).unwrap();
-            fs::write(Path::new(&out_dir).join("id_quotes_bundle.json"), id_json).unwrap();
+            let alias_key = alias.to_lowercase();
+            if alias_key != canonical_key {
+                quotes_bundle.aliases.insert(alias_key, canonical_key.clone());
+            }
         }
     }
 
-    let quotes_bundle_json = serde_json::to_string(&quotes_bundle_map).unwrap();
+    let quotes_bundle_json = serde_json::to_string(&quotes_bundle).unwrap();
     fs::write(
         Path::new(&out_dir).join("quotes_bundle.json"),
         quotes_bundle_json,

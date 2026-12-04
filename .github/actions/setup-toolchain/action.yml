@@ -68,6 +68,7 @@ runs:
       with:
         workspaces: './src-tauri -> target'
         prefix-key: ${{ inputs.cache_prefix }}
+        cache-on-failure: 'true'
 
     - name: Cache Tauri bundler tools
       if: inputs.cache_tauri == 'true'

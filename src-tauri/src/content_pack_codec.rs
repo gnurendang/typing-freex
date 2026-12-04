@@ -15,6 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -96,6 +97,34 @@ pub fn collect_json_files(dir: &Path, files: &mut Vec<PathBuf>) {
         }
     }
 }
+
+/// Canonical pack store shared between `build.rs` and `commands/content.rs`
+/// so alias keys resolve without duplicating pack payloads in `.rdata`.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CanonicalPackBundle<T> {
+    pub packs: HashMap<String, Vec<T>>,
+    pub aliases: HashMap<String, String>,
+}
+
+impl<T> Default for CanonicalPackBundle<T> {
+    fn default() -> Self {
+        Self {
+            packs: HashMap::new(),
+            aliases: HashMap::new(),
+        }
+    }
+}
+
+impl<T> CanonicalPackBundle<T> {
+    #[allow(dead_code)]
+    pub fn get(&self, key: &str) -> Option<&Vec<T>> {
+        let canonical = self.aliases.get(key).map(String::as_str).unwrap_or(key);
+        self.packs.get(canonical)
+    }
+}
+
+pub type CanonicalQuotesBundle = CanonicalPackBundle<QuoteItem>;
+pub type CanonicalWordlistsBundle = CanonicalPackBundle<String>;
 
 /// Decodes words from either newline-delimited `packed` text or an `items` array.
 pub fn decode_wordlist_pack(pack: &WordlistPack, trim_items: bool) -> Vec<String> {
@@ -195,5 +224,22 @@ mod tests {
         };
         assert_eq!(decode_wordlist_pack(&items, true), vec!["one", "two"]);
         assert_eq!(decode_wordlist_pack(&items, false), vec!["  one ", "", "two"]);
+    }
+
+    #[test]
+    fn canonical_pack_bundle_resolves_canonical_and_alias_keys() {
+        let mut bundle = CanonicalWordlistsBundle::default();
+        bundle.packs.insert("english_1k".into(), vec!["hello".into(), "world".into()]);
+        bundle.aliases.insert("en".into(), "english_1k".into());
+
+        assert_eq!(
+            bundle.get("english_1k").map(Vec::as_slice),
+            Some(&["hello".to_string(), "world".to_string()][..])
+        );
+        assert_eq!(
+            bundle.get("en").map(Vec::as_slice),
+            Some(&["hello".to_string(), "world".to_string()][..])
+        );
+        assert!(bundle.get("missing").is_none());
     }
 }

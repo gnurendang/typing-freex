@@ -56,7 +56,7 @@ jobs:
         uses: https://data.forgejo.org/actions/checkout@v6
         with:
           ref: ${{ inputs.ref }}
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Validate manifest version parity
         shell: bash
@@ -97,6 +97,7 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
           prefix-key: 'forgejo-windows-x86_64'
+          cache-on-failure: 'true'
 
       - name: Install frontend dependencies
         shell: bash
@@ -105,6 +106,10 @@ jobs:
       - name: Generate SvelteKit runtime types and manifest
         shell: bash
         run: pnpm run sync
+
+      - name: Install Windows installer dependencies (NSIS & WiX preflight)
+        shell: bash
+        run: bash scripts/ci/install-windows-deps.sh
 
       - name: Build and collect Windows offline installers (NSIS & MSI)
         shell: bash

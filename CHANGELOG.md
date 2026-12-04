@@ -72,3 +72,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Custom Text Engine:** Plain textarea editor with live issue detection (smart punctuation, exotic spaces, tabs), NFC normalization, paragraph/size chunking, and optimistic revision tracking.
 - **Full Internationalization (i18n):** 1:1 translation parity between English and Bahasa Indonesia with independent content language selection and international speed units (WPM/CPM).
 - **Accessibility & Security Hardening:** WCAG 2.2 AA compliant tokens, screen reader announcements, zero external network connectivity, and Brownfield CSP.
+
+## [0.1.1] - 2026-12-05
+
+### Changed
+- **Content Delivery System:**
+  - Migrated from fragmented `json` and `md` files to **single, atomic `.contentpack` bundle** (120 KB).
+  - Implemented **LZMA2 compression** for optimized resource packaging.
+  - Added `content-pack-packager.mjs` build pipeline for automatic asset bundling and verification.
+- **User Experience:**
+  - Unified `profile.selectedContentPack` and `profile.lastSelectedSourceLanguage` for simplified state management.
+  - Eliminated redundant profile field `profile.isCustomTextUsed`.
+- **Persistence Layer:**
+  - Aligned `settings.store.svelte.ts` to utilize single `profile.selectedContentPackId` instead of separate language and custom text flags.
+- **Configuration Management:**
+  - Added `.contentpack` to `tauri.conf.json` asset resource configuration (`assets/contentpacks/**`).

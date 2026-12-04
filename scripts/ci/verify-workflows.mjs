@@ -64,6 +64,7 @@ const requiredScripts = [
   'scripts/ci/verify-release-version.sh',
   'scripts/ci/configure-build-env.sh',
   'scripts/ci/install-gnu-linux-deps.sh',
+  'scripts/ci/install-windows-deps.sh',
   'scripts/ci/collect-build-meta.sh',
   'scripts/ci/retry.sh',
   'scripts/ci/sanitize-appimage.sh',
@@ -243,6 +244,16 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       `${wf}: upload-artifact@v7 must set overwrite: true so fallback pools do not hit 409 conflict`,
     );
   }
+
+  if (wf === '.github/workflows/windows-release.yml') {
+    const winDepsIdx = content.indexOf('scripts/ci/install-windows-deps.sh');
+    const winBuildIdx = content.indexOf('scripts/ci/build-windows.sh');
+    check(
+      winDepsIdx > 0 && winBuildIdx > winDepsIdx,
+      `${wf}: install-windows-deps.sh precedes build-windows.sh (windows-2025 NSIS safety)`,
+      `${wf}: scripts/ci/install-windows-deps.sh MUST run BEFORE scripts/ci/build-windows.sh`,
+    );
+  }
 }
 
 // 3b. Verify Flatpak manifest & app.html anti-regression runtime contracts
@@ -282,6 +293,24 @@ check(
     !sanitizeAppImageSh.includes('linuxdeploy-plugin-appimage'),
   'scripts/ci/sanitize-appimage.sh uses Type-2 --appimage-offset runtime slicing + mksquashfs',
   'scripts/ci/sanitize-appimage.sh must repack Type-2 AppImages via --appimage-offset + mksquashfs without nested plugin extraction',
+);
+
+const tauriConf = JSON.parse(readText('src-tauri/tauri.conf.json'));
+const nsisCompression = tauriConf?.bundle?.windows?.nsis?.compression;
+check(
+  ['lzma', 'bzip2', 'zlib', 'none'].includes(nsisCompression),
+  `src-tauri/tauri.conf.json uses valid NsisCompression (${nsisCompression})`,
+  `src-tauri/tauri.conf.json invalid NsisCompression '${nsisCompression}' (NSIS only supports lzma|bzip2|zlib|none, NOT zstd)`,
+);
+check(
+  tauriConf?.bundle?.windows?.webviewInstallMode?.type === 'offlineInstaller',
+  'src-tauri/tauri.conf.json preserves Windows full offlineInstaller WebView2 mode',
+  'src-tauri/tauri.conf.json must preserve webviewInstallMode.type = "offlineInstaller" for full offline Windows distribution',
+);
+check(
+  !('compression' in (tauriConf?.bundle?.linux?.deb ?? {})),
+  'src-tauri/tauri.conf.json keeps bundle.linux.deb free of unsupported compression field',
+  'src-tauri/tauri.conf.json must NOT set bundle.linux.deb.compression (unsupported by tauri-utils DebConfig deny_unknown_fields)',
 );
 
 // 4. Verify Forgejo workflows parity & constraints
@@ -330,6 +359,16 @@ for (const wf of forgejoWorkflows) {
       setupNodeIdx > 0 && (verifyVerIdx === -1 || verifyVerIdx > setupNodeIdx),
       `${wf}: container setup-node precedes verify-release-version.sh (Node available)`,
       `${wf}: setup-node MUST run BEFORE verify-release-version.sh inside container job (node required)`,
+    );
+  }
+
+  if (wf === '.forgejo/workflows/windows-release.yml') {
+    const winDepsIdx = content.indexOf('scripts/ci/install-windows-deps.sh');
+    const winBuildIdx = content.indexOf('scripts/ci/build-windows.sh');
+    check(
+      winDepsIdx > 0 && winBuildIdx > winDepsIdx,
+      `${wf}: install-windows-deps.sh precedes build-windows.sh`,
+      `${wf}: scripts/ci/install-windows-deps.sh MUST run BEFORE scripts/ci/build-windows.sh`,
     );
   }
 }

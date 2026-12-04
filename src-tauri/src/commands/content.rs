@@ -15,12 +15,11 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 use crate::content_pack_codec::{
-    is_blank_json, parse_quotes_from_dir, decode_wordlist_pack, QuoteItem, QuoteManifestEntry,
-    WordlistPack,
+    decode_wordlist_pack, is_blank_json, parse_quotes_from_dir, CanonicalQuotesBundle,
+    CanonicalWordlistsBundle, QuoteItem, QuoteManifestEntry, WordlistPack,
 };
 use crate::error::{AppError, AppResult};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
@@ -69,10 +68,10 @@ static CACHED_QUOTES_MANIFEST: once_cell::sync::Lazy<Vec<QuoteManifestEntry>> =
         serde_json::from_str(QUOTES_MANIFEST_BUNDLE).unwrap_or_default()
     });
 
-static CACHED_WORDLISTS_BUNDLE: once_cell::sync::Lazy<HashMap<String, Vec<String>>> =
+static CACHED_WORDLISTS_BUNDLE: once_cell::sync::Lazy<CanonicalWordlistsBundle> =
     once_cell::sync::Lazy::new(|| serde_json::from_str(WORDLISTS_BUNDLE).unwrap_or_default());
 
-static CACHED_QUOTES_BUNDLE: once_cell::sync::Lazy<HashMap<String, Vec<QuoteItem>>> =
+static CACHED_QUOTES_BUNDLE: once_cell::sync::Lazy<CanonicalQuotesBundle> =
     once_cell::sync::Lazy::new(|| serde_json::from_str(QUOTES_BUNDLE).unwrap_or_default());
 
 fn load_quotes_from_dir(dir: &Path, lang: &str, specific_file: Option<&str>) -> Option<Vec<QuoteItem>> {
