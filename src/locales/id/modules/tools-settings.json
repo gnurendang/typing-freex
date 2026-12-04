@@ -366,7 +366,7 @@
     },
     "about": "Tentang Typing FreeX",
     "aboutDesc": "Typing FreeX adalah aplikasi uji ketik desktop luring berkinerja tinggi dengan responsivitas sub-milidetik, metrik komprehensif, dan isolasi data lokal SQLite.",
-    "aboutVersion": "v0.1.0 (Desktop Native)",
+    "aboutVersion": "v{version} (Desktop Native)",
     "aboutStatus": "Sepenuhnya Luring · Nol Telemetri",
     "aboutLicenseTitle": "Lisensi & Kebebasan Perangkat Lunak",
     "aboutLicenseType": "GNU Affero General Public License v3 (AGPL-3.0)",

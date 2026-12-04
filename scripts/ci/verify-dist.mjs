@@ -103,9 +103,23 @@ for (const relAsset of requiredAssets) {
 const jsFiles = collectFiles(path.join(DIST_DIR, '_app/immutable'), ['.js']);
 check(jsFiles.length > 0, `Scanned ${jsFiles.length} production JS chunk(s)`, 'No JS chunks found in dist/_app/immutable');
 
+const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+const appVersion = typeof pkgJson.version === 'string' ? pkgJson.version.trim() : '';
+let foundBuiltVersion = false;
+
 for (const jsFile of jsFiles) {
   const content = fs.readFileSync(jsFile, 'utf8');
   const rel = path.relative(ROOT, jsFile);
+  if (appVersion && content.includes(appVersion)) {
+    foundBuiltVersion = true;
+  }
+  if (appVersion && appVersion !== '0.1.0') {
+    check(
+      !content.includes('v0.1.0 (Desktop Native)'),
+      `Zero stale v0.1.0 About version literal in ${rel}`,
+      `Stale hardcoded "v0.1.0 (Desktop Native)" detected in built chunk ${rel}`,
+    );
+  }
   check(
     !content.includes('mediaDevices'),
     `Zero mediaDevices capture reference in ${rel}`,
@@ -122,6 +136,12 @@ for (const jsFile of jsFiles) {
     `Forbidden enumerateDevices reference leaked into built chunk ${rel}`,
   );
 }
+
+check(
+  foundBuiltVersion,
+  `Built JS chunks include dynamic app version ${appVersion}`,
+  `Built JS chunks missing dynamic app version ${appVersion} from package.json`,
+);
 
 const cssFiles = collectFiles(path.join(DIST_DIR, '_app/immutable'), ['.css']);
 let foundAppRule = false;

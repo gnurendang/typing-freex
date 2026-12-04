@@ -21,8 +21,14 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin, type ServerOptions } from "vite";
 import path from "node:path";
+import fs from "node:fs";
 import process from "node:process";
 import { contentPacksJsonGuard } from "./scripts/vite-content-packs-json-guard.ts";
+
+const pkgMeta = JSON.parse(
+  fs.readFileSync(path.resolve(import.meta.dirname, "package.json"), "utf8"),
+) as { version?: string };
+const appVersion = typeof pkgMeta.version === "string" ? pkgMeta.version : "0.0.0";
 
 /**
  * Guard plugin: prevents @tailwindcss/vite (enforce:"pre") from crashing
@@ -91,6 +97,9 @@ if (host) {
 
 // https://vite.dev/config/
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+  },
   plugins: [
     svelteStyleGuard(),
     contentPacksJsonGuard(),

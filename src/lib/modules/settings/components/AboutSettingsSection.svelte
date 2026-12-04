@@ -23,6 +23,7 @@
    * Displays canonical Typing FreeX branding, AGPL-3.0 copyleft license, and core architecture stack.
    */
 
+  import { APP_VERSION } from '$core/app/app-version';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { AppCard, AppBadge, AppBrandMark, AppSectionHeader } from '#lib/shared/ui/index.js';
   import { Info, Scales, Cpu, ShieldCheck } from 'phosphor-svelte';
@@ -57,7 +58,7 @@
           <div class="flex items-center gap-2.5 flex-wrap">
             <h3 class="text-base font-bold text-tt-text tracking-wide">Typing FreeX</h3>
             <AppBadge variant="primary" size="sm" shape="pill">
-              {t('settings.aboutVersion')}
+              {t('settings.aboutVersion', { version: APP_VERSION })}
             </AppBadge>
             <AppBadge variant="success" size="sm" shape="pill">
               <span class="flex items-center gap-1">

@@ -366,7 +366,7 @@
     },
     "about": "About Typing FreeX",
     "aboutDesc": "Typing FreeX is a high-performance, strictly offline desktop typing test engine with sub-millisecond input responsiveness, comprehensive metrics, and local SQLite data isolation.",
-    "aboutVersion": "v0.1.0 (Desktop Native)",
+    "aboutVersion": "v{version} (Desktop Native)",
     "aboutStatus": "Strictly Offline · Zero Telemetry",
     "aboutLicenseTitle": "License & Software Freedom",
     "aboutLicenseType": "GNU Affero General Public License v3 (AGPL-3.0)",

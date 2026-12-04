@@ -19,8 +19,17 @@
 import { defineConfig } from "vitest/config";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import path from "node:path";
+import fs from "node:fs";
+
+const pkgMeta = JSON.parse(
+  fs.readFileSync(path.resolve(import.meta.dirname, "package.json"), "utf8"),
+) as { version?: string };
+const appVersion = typeof pkgMeta.version === "string" ? pkgMeta.version : "0.0.0";
 
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+  },
   plugins: [svelte({ configFile: false })],
   resolve: {
     conditions: ['browser'],

@@ -19,6 +19,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import { goto } from '$app/navigation';
+  import { APP_VERSION_TAG } from '$core/app/app-version';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { useProfileStore } from '#lib/modules/profile/stores/profile.store.svelte.js';
   import GraffitiTitle from '#lib/shared/ui/GraffitiTitle.svelte';
@@ -194,7 +195,7 @@
 
   <!-- BOTTOM-LEFT: MINIMALIST VERSION STAMP -->
   <div class="absolute bottom-4 left-5 sm:bottom-6 sm:left-8 z-20 text-[11px] font-mono font-bold text-tt-text-secondary tracking-wider uppercase pointer-events-none">
-    v0.1.0
+    {APP_VERSION_TAG}
   </div>
 
   <!-- BOTTOM-RIGHT: RESPONSIVE GAME CONSOLE (Raised higher above bottom edge & cleanly to the left of FAB) -->
