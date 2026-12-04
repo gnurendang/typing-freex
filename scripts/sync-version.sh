@@ -37,6 +37,7 @@ ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 PKG_JSON="${ROOT_DIR}/package.json"
 TAURI_CONF="${ROOT_DIR}/src-tauri/tauri.conf.json"
 CARGO_TOML="${ROOT_DIR}/src-tauri/Cargo.toml"
+CARGO_LOCK="${ROOT_DIR}/src-tauri/Cargo.lock"
 METAINFO_XML="${ROOT_DIR}/flatpak/com.typing_freex.app.metainfo.xml"
 
 SEMVER_REGEX='^[0-9]+\.[0-9]+\.[0-9]+$'
@@ -196,21 +197,21 @@ write_cargo_version() {
   ' "$file" "$new_ver"
 }
 
-read_metainfo_version() {
+read_cargo_lock_version() {
   local file="$1"
   node -e '
     const fs = require("fs");
     const content = fs.readFileSync(process.argv[1], "utf8");
-    const m = content.match(/<release\s+version="([^"]+)"/);
+    const m = content.match(/\[\[package\]\]\r?\nname = "typing_freex"\r?\nversion = "([^"]+)"/);
     if (!m) {
-      console.error("Missing <release version=...> in " + process.argv[1]);
+      console.error("Missing [[package]] typing_freex version in " + process.argv[1]);
       process.exit(1);
     }
     process.stdout.write(m[1]);
   ' "$file"
 }
 
-write_metainfo_version() {
+write_cargo_lock_version() {
   local file="$1"
   local new_ver="$2"
   node -e '
@@ -220,14 +221,14 @@ write_metainfo_version() {
     const original = fs.readFileSync(file, "utf8");
     let replaced = false;
     const updated = original.replace(
-      /(<release\s+version=")[0-9]+\.[0-9]+\.[0-9]+(")/,
-      (_, prefix, suffix) => {
+      /(\[\[package\]\]\r?\nname = "typing_freex"\r?\nversion = )"[^"]+"/,
+      (_, prefix) => {
         replaced = true;
-        return `${prefix}${newVer}${suffix}`;
+        return `${prefix}"${newVer}"`;
       }
     );
-    if (!replaced && !original.includes(`<release version="${newVer}"`)) {
-      console.error("Failed to update <release version=...> in " + file);
+    if (!replaced) {
+      console.error("Failed to update typing_freex version in " + file);
       process.exit(1);
     }
     const tmp = file + ".tmp." + process.pid;
@@ -324,17 +325,26 @@ if [[ "$MODE" == "check" ]]; then
   validate_semver "$TAURI_VER"
   validate_semver "$CARGO_VER"
 
+  CARGO_LOCK_VER=""
+  if [[ -f "$CARGO_LOCK" ]]; then
+    CARGO_LOCK_VER="$(read_cargo_lock_version "$CARGO_LOCK")"
+    validate_semver "$CARGO_LOCK_VER"
+  fi
+
   METAINFO_VER=""
   if [[ -f "$METAINFO_XML" ]]; then
     METAINFO_VER="$(read_metainfo_version "$METAINFO_XML")"
     validate_semver "$METAINFO_VER"
   fi
 
-  if [[ "$PKG_VER" != "$TAURI_VER" || "$PKG_VER" != "$CARGO_VER" || ( -n "$METAINFO_VER" && "$PKG_VER" != "$METAINFO_VER" ) ]]; then
+  if [[ "$PKG_VER" != "$TAURI_VER" || "$PKG_VER" != "$CARGO_VER" || ( -n "$CARGO_LOCK_VER" && "$PKG_VER" != "$CARGO_LOCK_VER" ) || ( -n "$METAINFO_VER" && "$PKG_VER" != "$METAINFO_VER" ) ]]; then
     echo "ERROR: Version mismatch detected!" >&2
     echo "  package.json          : ${PKG_VER}" >&2
     echo "  src-tauri/tauri.conf  : ${TAURI_VER}" >&2
     echo "  src-tauri/Cargo.toml  : ${CARGO_VER}" >&2
+    if [[ -n "$CARGO_LOCK_VER" ]]; then
+      echo "  src-tauri/Cargo.lock  : ${CARGO_LOCK_VER}" >&2
+    fi
     if [[ -n "$METAINFO_VER" ]]; then
       echo "  flatpak metainfo.xml  : ${METAINFO_VER}" >&2
     fi
@@ -359,6 +369,9 @@ validate_semver "$TARGET_VER"
 write_json_version "$PKG_JSON" "$TARGET_VER"
 write_json_version "$TAURI_CONF" "$TARGET_VER"
 write_cargo_version "$CARGO_TOML" "$TARGET_VER"
+if [[ -f "$CARGO_LOCK" ]]; then
+  write_cargo_lock_version "$CARGO_LOCK" "$TARGET_VER"
+fi
 if [[ -f "$METAINFO_XML" ]]; then
   write_metainfo_version "$METAINFO_XML" "$TARGET_VER"
 fi
@@ -367,7 +380,10 @@ echo "Synchronized Typing FreeX version -> ${TARGET_VER}:"
 echo "  - package.json"
 echo "  - src-tauri/tauri.conf.json"
 echo "  - src-tauri/Cargo.toml"
+if [[ -f "$CARGO_LOCK" ]]; then
+  echo "  - src-tauri/Cargo.lock"
+fi
 if [[ -f "$METAINFO_XML" ]]; then
   echo "  - flatpak/com.typing_freex.app.metainfo.xml"
 fi
-echo "Note: Update CHANGELOG.md and run 'cargo check --manifest-path src-tauri/Cargo.toml' to refresh Cargo.lock if needed."
+echo "Note: Update CHANGELOG.md if preparing a new release."
