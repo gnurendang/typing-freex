@@ -36,54 +36,54 @@ pub fn validate_external_url(url: &str) -> AppResult<&'static str> {
 /// Spawns the OS default browser non-blockingly for an allowlisted external URL.
 pub fn open_external_url_in_browser(url: &str) -> AppResult<()> {
     let safe_url = validate_external_url(url)?;
+    launch_os_browser(safe_url)
+}
 
-    #[cfg(target_os = "linux")]
-    {
-        Command::new("xdg-open")
-            .arg(safe_url)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .map_err(|e| AppError::Io(format!("Failed to launch xdg-open: {e}")))?;
-        return Ok(());
-    }
+#[cfg(target_os = "linux")]
+fn launch_os_browser(safe_url: &'static str) -> AppResult<()> {
+    Command::new("xdg-open")
+        .arg(safe_url)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| AppError::Io(format!("Failed to launch xdg-open: {e}")))
+}
 
-    #[cfg(target_os = "macos")]
-    {
-        Command::new("open")
-            .arg(safe_url)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .map_err(|e| AppError::Io(format!("Failed to launch open: {e}")))?;
-        return Ok(());
-    }
+#[cfg(target_os = "macos")]
+fn launch_os_browser(safe_url: &'static str) -> AppResult<()> {
+    Command::new("open")
+        .arg(safe_url)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| AppError::Io(format!("Failed to launch open: {e}")))
+}
 
-    #[cfg(target_os = "windows")]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+#[cfg(target_os = "windows")]
+fn launch_os_browser(safe_url: &'static str) -> AppResult<()> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
-        Command::new("rundll32")
-            .args(["url.dll,FileProtocolHandler", safe_url])
-            .creation_flags(CREATE_NO_WINDOW)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .map_err(|e| AppError::Io(format!("Failed to launch rundll32: {e}")))?;
-        return Ok(());
-    }
+    Command::new("rundll32")
+        .args(["url.dll,FileProtocolHandler", safe_url])
+        .creation_flags(CREATE_NO_WINDOW)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| AppError::Io(format!("Failed to launch rundll32: {e}")))
+}
 
-    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
-    {
-        let _ = safe_url;
-        Err(AppError::Io(
-            "Unsupported operating system for external URL launch.".to_string(),
-        ))
-    }
+#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+fn launch_os_browser(_safe_url: &'static str) -> AppResult<()> {
+    Err(AppError::Io(
+        "Unsupported operating system for external URL launch.".to_string(),
+    ))
 }
 
 #[cfg(test)]
