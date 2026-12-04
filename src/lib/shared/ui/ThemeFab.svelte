@@ -30,6 +30,7 @@
     House,
   } from "phosphor-svelte";
   import { settingsStore } from "#lib/modules/settings/stores/settings.store.svelte.js";
+  import { portal } from "#lib/shared/actions/portal.svelte.js";
   import { useI18n } from "#lib/shared/stores/i18n.svelte.js";
   import { fullscreenStore } from "#lib/shared/utils/fullscreen.svelte.js";
   import { playMenuClick, playMenuCancel } from "#lib/shared/audio/menu-sfx.js";
@@ -230,6 +231,8 @@
 
     if (typeof window !== "undefined") {
       window.addEventListener("resize", syncPositionToViewport);
+      window.addEventListener("focus", syncPositionToViewport);
+      window.addEventListener("pageshow", syncPositionToViewport);
 
       if (typeof ResizeObserver !== "undefined" && document.documentElement) {
         resizeObserver = new ResizeObserver(() => {
@@ -257,6 +260,8 @@
     resizeObserver = null;
     if (typeof window !== "undefined") {
       window.removeEventListener("resize", syncPositionToViewport);
+      window.removeEventListener("focus", syncPositionToViewport);
+      window.removeEventListener("pageshow", syncPositionToViewport);
     }
   });
 
@@ -447,6 +452,7 @@
 
 <div
   bind:this={fabRootEl}
+  use:portal={true}
   class={[
     "fixed left-0 top-0 z-50 pointer-events-auto touch-none select-none transition-opacity duration-200",
     !isReady

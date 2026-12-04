@@ -55,6 +55,7 @@ jobs:
         uses: ./.github/actions/setup-toolchain
         with:
           cache_prefix: 'windows-x86_64'
+          cache_tauri: 'true'
 
       - name: Validate manifest version parity
         shell: bash

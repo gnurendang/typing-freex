@@ -69,22 +69,45 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   fi
 fi
 
-if [[ "${CI:-}" == "true" && "$(uname -s)" == "Darwin" ]]; then
-  sudo -n mdutil -a -i off >/dev/null 2>&1 || true
-  while IFS= read -r vol_dev; do
-    [[ -n "$vol_dev" ]] && hdiutil detach "$vol_dev" -force >/dev/null 2>&1 || true
-  done < <(hdiutil info 2>/dev/null | awk '/\/Volumes\// {print $1}' || true)
-fi
+cleanup_dangling_dmgs() {
+  if [[ "${CI:-}" == "true" && "$(uname -s)" == "Darwin" ]]; then
+    sudo -n mdutil -a -i off >/dev/null 2>&1 || true
+    while IFS= read -r vol_dev; do
+      [[ -n "$vol_dev" ]] && hdiutil detach "$vol_dev" -force >/dev/null 2>&1 || true
+    done < <(hdiutil info 2>/dev/null | awk '/\/Volumes\// {print $1}' || true)
+  fi
+}
+
+cleanup_dangling_dmgs
 
 rm -rf "$OUTPUT_DIR"
 mkdir -p "$OUTPUT_DIR"
 
 COMPILED_OVERLAY="$(bash scripts/ci/compile-macos-icon.sh "$LIQUID_GLASS_OVERLAY" || true)"
-if [[ -n "$COMPILED_OVERLAY" && -f "$COMPILED_OVERLAY" ]]; then
-  pnpm tauri build --target "$TARGET_TRIPLE" --bundles dmg --config "$COMPILED_OVERLAY" -- --locked
-else
-  pnpm tauri build --target "$TARGET_TRIPLE" --bundles dmg -- --locked
-fi
+run_macos_tauri_build() {
+  cleanup_dangling_dmgs
+  if [[ -n "$COMPILED_OVERLAY" && -f "$COMPILED_OVERLAY" ]]; then
+    pnpm tauri build --target "$TARGET_TRIPLE" --bundles dmg --config "$COMPILED_OVERLAY" -- --locked
+  else
+    pnpm tauri build --target "$TARGET_TRIPLE" --bundles dmg -- --locked
+  fi
+}
+
+DMG_ATTEMPT=1
+while true; do
+  if run_macos_tauri_build; then
+    break
+  else
+    STATUS=$?
+  fi
+  if [[ "$DMG_ATTEMPT" -ge 2 ]]; then
+    exit "$STATUS"
+  fi
+  echo "WARN: macOS DMG build failed on attempt ${DMG_ATTEMPT}; detaching stale volumes and retrying in 5s..." >&2
+  cleanup_dangling_dmgs
+  sleep 5
+  DMG_ATTEMPT=$((DMG_ATTEMPT + 1))
+done
 
 mkdir -p "$OUTPUT_DIR"
 
@@ -93,9 +116,11 @@ if [[ -d "$DMG_DIR" ]]; then
   find "$DMG_DIR" -type f -name "*.dmg" -exec cp -p {} "${OUTPUT_DIR}/" \;
 fi
 
-if ! find "$OUTPUT_DIR" -maxdepth 1 -type f -name "*.dmg" | grep -q .; then
+DMG_OUT="$(find "$OUTPUT_DIR" -maxdepth 1 -type f -name "*.dmg" | head -n 1 || true)"
+if [[ -z "$DMG_OUT" ]]; then
   echo "ERROR: Expected macOS .dmg artifact was not produced in ${OUTPUT_DIR}." >&2
   exit 1
 fi
 
+bash "${SCRIPT_DIR}/verify-package.sh" macos "$DMG_OUT" "$ARCH"
 bash "${SCRIPT_DIR}/collect-build-meta.sh" "macos-${ARCH}" "$OUTPUT_DIR"

@@ -65,6 +65,10 @@ const requiredScripts = [
   'scripts/ci/configure-build-env.sh',
   'scripts/ci/install-gnu-linux-deps.sh',
   'scripts/ci/collect-build-meta.sh',
+  'scripts/ci/retry.sh',
+  'scripts/ci/sanitize-appimage.sh',
+  'scripts/ci/verify-package.sh',
+  'scripts/ci/verify-dist.mjs',
   'scripts/ci/run-quality-gate.sh',
   'scripts/ci/build-gnu-linux.sh',
   'scripts/ci/build-windows.sh',
@@ -119,6 +123,7 @@ const expectedGitHubActionVersions = [
   ['actions/upload-artifact', '@v7'],
   ['actions/download-artifact', '@v8'],
   ['actions/attest', '@v4'],
+  ['actions/cache', '@v4'],
   ['pnpm/action-setup', '@v6'],
   ['dtolnay/rust-toolchain', '@stable'],
   ['Swatinem/rust-cache', '@v2'],
@@ -200,6 +205,11 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       `${wf}: container setup-toolchain precedes verify-release-version.sh (Node available)`,
       `${wf}: setup-toolchain MUST run BEFORE verify-release-version.sh inside container job (node required)`,
     );
+    check(
+      containerJob.includes('NO_STRIP: "1"'),
+      `${wf}: AppImage container job sets NO_STRIP: "1"`,
+      `${wf}: AppImage container job must set NO_STRIP: "1" to avoid linuxdeploy strip crashes`,
+    );
   }
 
   // Enforce public-repo guard on actions/attest@v4 in release.yml
@@ -225,7 +235,30 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       `${wf}: avoid \${{ inputs.* }} in job name: fields (renders raw text when skipped)`,
     );
   }
+
+  if (wf === '.github/actions/build-macos-dual/action.yml') {
+    check(
+      content.includes('overwrite: true'),
+      `${wf}: upload-artifact sets overwrite: true for fallback safety`,
+      `${wf}: upload-artifact@v7 must set overwrite: true so fallback pools do not hit 409 conflict`,
+    );
+  }
 }
+
+// 3b. Verify Flatpak manifest & app.html anti-regression runtime contracts
+const flatpakManifest = readText('flatpak/com.typing_freex.app.yml');
+check(
+  !flatpakManifest.includes('WEBKIT_DISABLE_DMABUF_RENDERER=0'),
+  'flatpak/com.typing_freex.app.yml lets linux_webview.rs manage NVIDIA/Wayland DMA-BUF policy',
+  'flatpak/com.typing_freex.app.yml must NOT hardcode WEBKIT_DISABLE_DMABUF_RENDERER=0',
+);
+
+const appHtml = readText('src/app.html');
+check(
+  appHtml.includes('<div id="app">%sveltekit.body%</div>') && !appHtml.includes('display: contents'),
+  'src/app.html uses #app flex root (free of display: contents WebKit height bug)',
+  'src/app.html must mount SvelteKit inside <div id="app"> without display: contents',
+);
 
 // 4. Verify Forgejo workflows parity & constraints
 const forgejoWorkflows = listYamlFiles('.forgejo/workflows');

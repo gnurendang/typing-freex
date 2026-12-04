@@ -31,7 +31,7 @@
     "brand:icons": "bash scripts/brand/build-icons.sh",
     "check:budget": "node scripts/check-bundle-budget.mjs",
     "check:budget:ci": "node scripts/check-bundle-budget.mjs --require-dist",
-    "gate:frontend": "pnpm lint && pnpm typecheck && pnpm run check:i18n && pnpm test && pnpm build && pnpm run check:budget:ci",
+    "gate:frontend": "pnpm lint && pnpm typecheck && pnpm run check:i18n && pnpm test && pnpm build && pnpm run check:budget:ci && node scripts/ci/verify-dist.mjs",
     "check:version": "bash scripts/sync-version.sh --check",
     "sync:version": "bash scripts/sync-version.sh",
     "license:check": "bash scripts/ci/check-license.sh --check",

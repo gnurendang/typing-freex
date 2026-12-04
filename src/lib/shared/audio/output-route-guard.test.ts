@@ -175,19 +175,14 @@ describe('output-route-guard', () => {
     expect(getResumeCallCount()).toBe(1);
   });
 
-  it('setupDeviceChangeWatcher debounces device changes and responds to focus/visibility', async () => {
+  it('setupDeviceChangeWatcher debounces focus/visibility without accessing navigator.mediaDevices', async () => {
     let changeCount = 0;
-    const mediaListeners: Record<string, () => void> = {};
     const windowListeners: Record<string, () => void> = {};
     const docListeners: Record<string, () => void> = {};
 
     const mockMediaDevices = {
-      addEventListener: vi.fn((event: string, cb: () => void) => {
-        mediaListeners[event] = cb;
-      }),
-      removeEventListener: vi.fn((event: string) => {
-        delete mediaListeners[event];
-      }),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
     };
 
     const windowSpy = vi.spyOn(window, 'addEventListener').mockImplementation((event, cb) => {
@@ -204,7 +199,10 @@ describe('output-route-guard', () => {
       delete docListeners[event];
     });
 
-    const originalMediaDevices = navigator.mediaDevices;
+    const originalMediaDevicesDescriptor = Object.getOwnPropertyDescriptor(
+      navigator,
+      'mediaDevices'
+    );
     Object.defineProperty(navigator, 'mediaDevices', {
       value: mockMediaDevices,
       configurable: true,
@@ -215,18 +213,14 @@ describe('output-route-guard', () => {
       changeCount++;
     }, 50);
 
-    expect(mockMediaDevices.addEventListener).toHaveBeenCalledWith(
-      'devicechange',
-      expect.any(Function)
-    );
+    expect(mockMediaDevices.addEventListener).not.toHaveBeenCalled();
     expect(window.addEventListener).toHaveBeenCalledWith('focus', expect.any(Function));
     expect(document.addEventListener).toHaveBeenCalledWith(
       'visibilitychange',
       expect.any(Function)
     );
 
-    // Fire events across different channels in rapid succession
-    mediaListeners.devicechange?.();
+    // Fire focus and visibility events in rapid succession
     windowListeners.focus?.();
     docListeners.visibilitychange?.();
 
@@ -236,10 +230,7 @@ describe('output-route-guard', () => {
     expect(changeCount).toBe(1);
 
     cleanup();
-    expect(mockMediaDevices.removeEventListener).toHaveBeenCalledWith(
-      'devicechange',
-      expect.any(Function)
-    );
+    expect(mockMediaDevices.removeEventListener).not.toHaveBeenCalled();
     expect(window.removeEventListener).toHaveBeenCalledWith('focus', expect.any(Function));
     expect(document.removeEventListener).toHaveBeenCalledWith(
       'visibilitychange',
@@ -251,11 +242,11 @@ describe('output-route-guard', () => {
     docSpy.mockRestore();
     docRemoveSpy.mockRestore();
 
-    Object.defineProperty(navigator, 'mediaDevices', {
-      value: originalMediaDevices,
-      configurable: true,
-      writable: true,
-    });
+    if (originalMediaDevicesDescriptor) {
+      Object.defineProperty(navigator, 'mediaDevices', originalMediaDevicesDescriptor);
+    } else {
+      delete (navigator as unknown as Record<string, unknown>)['mediaDevices'];
+    }
   });
 });
 

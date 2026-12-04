@@ -60,7 +60,7 @@ jobs:
       - name: Install google/addlicense
         if: inputs.run_license_check && runner.os == 'Linux'
         shell: bash
-        run: go install github.com/google/addlicense@v1.2.0
+        run: bash scripts/ci/retry.sh --attempts 3 --delay 5 -- go install github.com/google/addlicense@v1.2.0
 
       - name: Verify shell script syntax (scripts/*.sh & scripts/ci/*.sh)
         if: runner.os == 'Linux'
@@ -132,3 +132,7 @@ jobs:
       - name: Bundle budget enforcement
         shell: bash
         run: pnpm run check:budget:ci
+
+      - name: Production dist integrity & safety audit
+        shell: bash
+        run: node scripts/ci/verify-dist.mjs

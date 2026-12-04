@@ -513,7 +513,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  class="flex flex-col h-full w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 sm:py-2 justify-between select-none relative overflow-hidden"
+  class="flex-1 min-h-0 flex flex-col h-full w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 sm:py-2 justify-between select-none relative overflow-hidden"
   onpointerdown={handleContainerPointerDown}
   onclick={handleContainerClick}
 >

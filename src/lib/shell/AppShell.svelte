@@ -112,7 +112,7 @@
   });
 </script>
 
-<div class="flex flex-col h-full w-full overflow-hidden bg-tt-bg text-tt-text">
+<div class="flex-1 min-h-0 flex flex-col h-full w-full overflow-hidden bg-tt-bg text-tt-text">
   <!-- Desktop Top Toolbar (>=1024px) -->
   {#if !isShellHidden && layoutMode === 'toolbar'}
     <Navigation mode="toolbar" />

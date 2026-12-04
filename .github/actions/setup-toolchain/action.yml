@@ -40,6 +40,10 @@ inputs:
     description: Run pnpm run sync (svelte-kit sync)
     required: false
     default: 'true'
+  cache_tauri:
+    description: Cache Tauri bundler tools (linuxdeploy/appimagetool/WebView2)
+    required: false
+    default: 'false'
 
 runs:
   using: composite
@@ -64,6 +68,18 @@ runs:
       with:
         workspaces: './src-tauri -> target'
         prefix-key: ${{ inputs.cache_prefix }}
+
+    - name: Cache Tauri bundler tools
+      if: inputs.cache_tauri == 'true'
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cache/tauri
+          ~/AppData/Local/tauri
+        key: tauri-tools-${{ runner.os }}-${{ inputs.cache_prefix }}-${{ hashFiles('src-tauri/Cargo.lock', 'src-tauri/tauri.conf.json') }}
+        restore-keys: |
+          tauri-tools-${{ runner.os }}-${{ inputs.cache_prefix }}-
+          tauri-tools-${{ runner.os }}-
 
     - name: Install frontend dependencies
       if: inputs.install_frontend == 'true'

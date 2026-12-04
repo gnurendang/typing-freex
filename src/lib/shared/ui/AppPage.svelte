@@ -39,7 +39,7 @@
 
 <div
   class={[
-    'relative min-h-full w-full flex flex-col items-center justify-start bg-transparent',
+    'relative flex-1 min-h-full w-full flex flex-col items-center justify-start bg-transparent',
     className,
   ].filter(Boolean).join(' ')}
   {...rest}

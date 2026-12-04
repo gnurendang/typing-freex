@@ -90,7 +90,7 @@
 
 <div
   class={[
-    'tf-window-frame flex flex-col h-full w-full overflow-hidden bg-tt-bg text-tt-text relative',
+    'tf-window-frame flex-1 min-h-0 flex flex-col h-full w-full overflow-hidden bg-tt-bg text-tt-text relative',
     layoutSpec.showPerimeterBorder ? 'tf-window-frame--bordered' : '',
   ]
     .filter(Boolean)
@@ -116,7 +116,7 @@
     />
   {/if}
 
-  <div class="tf-window-content relative flex-1 min-h-0 w-full overflow-hidden">
+  <div class="tf-window-content relative flex-1 min-h-0 w-full flex flex-col overflow-hidden">
     {@render children?.()}
   </div>
 
@@ -128,7 +128,7 @@
 
 <style>
   .tf-window-frame {
-    contain: layout style;
+    contain: style;
   }
 
   .tf-window-frame--bordered::after {

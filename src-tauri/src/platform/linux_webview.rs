@@ -50,15 +50,26 @@ pub struct LinuxWebviewEnvDecision {
     pub gst_audio_sink_auto: bool,
 }
 
+/// Pure helper: treats `"1"` / `"true"` / `"yes"` as an explicit disable-DMABUF override,
+/// while `"0"` / `"false"` / empty (e.g. legacy runtime defaults) do not suppress SHM safety.
+pub fn is_truthy_env_override(raw: Option<&str>) -> bool {
+    matches!(
+        raw.map(str::trim).map(str::to_ascii_lowercase).as_deref(),
+        Some("1" | "true" | "yes" | "on")
+    )
+}
+
 /// Pure policy resolver: decides which Linux WebKitGTK/GStreamer environment variables
 /// should be injected before WebView initialization. Zero filesystem or env I/O.
 pub fn resolve_linux_webview_env(input: &LinuxWebviewEnvInput) -> LinuxWebviewEnvDecision {
     let is_nvidia = input.vendor == LinuxGpuVendor::Nvidia;
+    let is_unknown_wayland =
+        input.vendor == LinuxGpuVendor::Unknown && input.is_wayland;
     let user_set_dmabuf_mode =
         input.has_disable_dmabuf_override || input.has_force_shm_override;
 
     LinuxWebviewEnvDecision {
-        force_shm: is_nvidia && !user_set_dmabuf_mode,
+        force_shm: (is_nvidia || is_unknown_wayland) && !user_set_dmabuf_mode,
         nv_disable_explicit_sync: is_nvidia
             && input.is_wayland
             && !input.has_nv_explicit_sync_override,
@@ -127,10 +138,11 @@ pub fn apply_linux_webview_env_policy() {
             .map(|v| v.eq_ignore_ascii_case("wayland"))
             .unwrap_or(false);
 
+    let disable_dmabuf_val = std::env::var("WEBKIT_DISABLE_DMABUF_RENDERER").ok();
     let input = LinuxWebviewEnvInput {
         vendor: detect_linux_gpu_vendor(),
         is_wayland,
-        has_disable_dmabuf_override: std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_some(),
+        has_disable_dmabuf_override: is_truthy_env_override(disable_dmabuf_val.as_deref()),
         has_force_shm_override: std::env::var_os("WEBKIT_DMABUF_RENDERER_FORCE_SHM").is_some(),
         has_nv_explicit_sync_override: std::env::var_os("__NV_DISABLE_EXPLICIT_SYNC").is_some(),
         has_gst_audio_sink_override: std::env::var_os("GST_AUDIO_SINK").is_some(),
@@ -219,5 +231,26 @@ mod tests {
             LinuxGpuVendor::Nvidia
         );
         assert_eq!(classify_drm_vendors([], false), LinuxGpuVendor::Unknown);
+    }
+
+    #[test]
+    fn test_unknown_wayland_engages_shm_safety_and_zero_override_is_ignored() {
+        assert!(!is_truthy_env_override(None));
+        assert!(!is_truthy_env_override(Some("0")));
+        assert!(!is_truthy_env_override(Some("false")));
+        assert!(is_truthy_env_override(Some("1")));
+        assert!(is_truthy_env_override(Some("true")));
+
+        let decision = resolve_linux_webview_env(&LinuxWebviewEnvInput {
+            vendor: LinuxGpuVendor::Unknown,
+            is_wayland: true,
+            has_disable_dmabuf_override: is_truthy_env_override(Some("0")),
+            has_force_shm_override: false,
+            has_nv_explicit_sync_override: false,
+            has_gst_audio_sink_override: false,
+        });
+
+        assert!(decision.force_shm);
+        assert!(!decision.nv_disable_explicit_sync);
     }
 }

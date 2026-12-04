@@ -39,7 +39,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 cd "$ROOT_DIR"
 
-pnpm tauri build --bundles nsis,msi -- --locked
+bash "${SCRIPT_DIR}/retry.sh" --attempts 3 --delay 5 -- \
+  pnpm tauri build --bundles nsis,msi -- --locked
 
 mkdir -p "$OUTPUT_DIR"
 
@@ -51,14 +52,5 @@ if [[ -d src-tauri/target/release/bundle/msi ]]; then
   find src-tauri/target/release/bundle/msi -type f -name "*.msi" -exec cp -p {} "${OUTPUT_DIR}/" \;
 fi
 
-if ! find "$OUTPUT_DIR" -maxdepth 1 -type f -name "*-setup.exe" | grep -q .; then
-  echo "ERROR: Expected NSIS *-setup.exe artifact was not produced in ${OUTPUT_DIR}." >&2
-  exit 1
-fi
-
-if ! find "$OUTPUT_DIR" -maxdepth 1 -type f -name "*.msi" | grep -q .; then
-  echo "ERROR: Expected Windows .msi artifact was not produced in ${OUTPUT_DIR}." >&2
-  exit 1
-fi
-
+bash "${SCRIPT_DIR}/verify-package.sh" windows "$OUTPUT_DIR"
 bash "${SCRIPT_DIR}/collect-build-meta.sh" windows "$OUTPUT_DIR"

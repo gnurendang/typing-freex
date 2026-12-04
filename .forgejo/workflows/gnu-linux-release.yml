@@ -101,6 +101,7 @@ jobs:
       CARGO_INCREMENTAL: "0"
       CARGO_TERM_COLOR: always
       APPIMAGE_EXTRACT_AND_RUN: "1"
+      NO_STRIP: "1"
       DEBIAN_FRONTEND: noninteractive
 
     steps:
@@ -194,6 +195,7 @@ jobs:
       CARGO_INCREMENTAL: "0"
       CARGO_TERM_COLOR: always
       APPIMAGE_EXTRACT_AND_RUN: "1"
+      NO_STRIP: "1"
 
     steps:
       - name: Checkout repository
@@ -328,9 +330,11 @@ jobs:
       - name: Ensure Flatpak GNOME 51 runtime and SDK
         shell: bash
         run: |
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          bash scripts/ci/retry.sh --attempts 4 --delay 5 -- \
+            flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           if ! flatpak info --user org.gnome.Platform//51 >/dev/null 2>&1 || ! flatpak info --user org.gnome.Sdk//51 >/dev/null 2>&1; then
-            flatpak install --user -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
+            bash scripts/ci/retry.sh --attempts 4 --delay 5 -- \
+              flatpak install --user -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
           fi
 
       - name: Install frontend dependencies

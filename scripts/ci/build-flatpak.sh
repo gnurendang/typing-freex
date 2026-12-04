@@ -80,10 +80,14 @@ cp "${ROOT_DIR}/src-tauri/icons/icon.svg" "${FLATPAK_DIR}/icon.svg"
 
 (
   cd "$FLATPAK_DIR"
+  if command -v appstreamcli >/dev/null 2>&1; then
+    appstreamcli validate --no-net com.typing_freex.app.metainfo.xml || true
+  fi
   flatpak-builder --user --force-clean --disable-rofiles-fuse --repo=repo build-dir com.typing_freex.app.yml
   flatpak build-bundle \
     --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
     repo "$OUT_BUNDLE" com.typing_freex.app
 )
 
+bash "${SCRIPT_DIR}/verify-package.sh" gnu-linux-flatpak "$OUT_BUNDLE"
 echo "Built Flatpak bundle: ${OUT_BUNDLE}"

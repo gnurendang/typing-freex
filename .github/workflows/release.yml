@@ -176,9 +176,11 @@ jobs:
             cp -p "$SBOM_SRC" release-assets/SBOM-rust.txt
           fi
 
-      - name: Generate SHA256 and SHA512 checksums
+      - name: Generate and verify SHA256 and SHA512 checksums
         shell: bash
-        run: bash scripts/ci/generate-checksums.sh release-assets
+        run: |
+          bash scripts/ci/generate-checksums.sh release-assets
+          (cd release-assets && sha256sum --check SHA256SUMS.txt && sha512sum --check SHA512SUMS.txt)
 
       - name: Sign checksum files with GPG (optional)
         shell: bash

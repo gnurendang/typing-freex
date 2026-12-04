@@ -157,7 +157,7 @@
 </script>
 
 <div
-  class="main-menu-page relative w-full h-full max-h-full overflow-hidden bg-tt-bg text-tt-text select-none"
+  class="main-menu-page relative flex-1 min-h-0 w-full h-full max-h-full overflow-hidden bg-tt-bg text-tt-text select-none"
 >
   <!-- Subtle Halftone & Wide Spider-Verse Graffiti Structural Backdrop -->
   <div class="main-menu-backdrop pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">

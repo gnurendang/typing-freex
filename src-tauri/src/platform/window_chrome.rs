@@ -18,7 +18,12 @@
 //! Keeps platform detection and decoration enforcement isolated from `lib.rs` (UNIX Rule of Separation).
 
 use serde::Serialize;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, LogicalSize, Manager};
+
+pub const DEFAULT_WINDOW_WIDTH_PX: f64 = 1024.0;
+pub const DEFAULT_WINDOW_HEIGHT_PX: f64 = 720.0;
+pub const MIN_VALID_WINDOW_WIDTH_PX: u32 = 360;
+pub const MIN_VALID_WINDOW_HEIGHT_PX: u32 = 320;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -116,6 +121,27 @@ pub fn current_window_chrome_info() -> WindowChromeInfo {
     )
 }
 
+/// Pure policy check: rejects zeroed, collapsed, or sub-minimum persisted window bounds
+/// before revealing the main window (protects Wayland/X11/macOS/Windows against corrupt state).
+pub fn should_reset_corrupt_window_size(width: u32, height: u32) -> bool {
+    width < MIN_VALID_WINDOW_WIDTH_PX || height < MIN_VALID_WINDOW_HEIGHT_PX
+}
+
+/// Ensures the main window has valid non-collapsed bounds, falling back to 1024x720 centered
+/// when persisted window-state or compositor hints report sub-minimum dimensions.
+pub fn ensure_sane_main_window_bounds(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main")
+        && let Ok(size) = window.inner_size()
+        && should_reset_corrupt_window_size(size.width, size.height)
+    {
+        let _ = window.set_size(LogicalSize::new(
+            DEFAULT_WINDOW_WIDTH_PX,
+            DEFAULT_WINDOW_HEIGHT_PX,
+        ));
+        let _ = window.center();
+    }
+}
+
 /// Enforces custom frameless chrome on the main window before reveal so stale cached
 /// `window-state` files or WM defaults cannot re-enable disconnected native titlebars.
 pub fn apply_initial_window_chrome(app: &AppHandle) {
@@ -124,6 +150,7 @@ pub fn apply_initial_window_chrome(app: &AppHandle) {
         #[cfg(target_os = "windows")]
         let _ = window.set_shadow(true);
     }
+    ensure_sane_main_window_bounds(app);
 }
 
 #[cfg(test)]
@@ -167,5 +194,15 @@ mod tests {
         assert_eq!(info.session_type, "native");
         assert_eq!(info.control_alignment, WindowControlAlignment::Left);
         assert!(!info.supports_edge_resize);
+    }
+
+    #[test]
+    fn test_should_reset_corrupt_window_size_detects_zero_or_collapsed() {
+        assert!(should_reset_corrupt_window_size(0, 0));
+        assert!(should_reset_corrupt_window_size(359, 720));
+        assert!(should_reset_corrupt_window_size(1024, 319));
+        assert!(should_reset_corrupt_window_size(240, 36));
+        assert!(!should_reset_corrupt_window_size(360, 320));
+        assert!(!should_reset_corrupt_window_size(1024, 720));
     }
 }

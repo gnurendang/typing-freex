@@ -15,7 +15,9 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 use crate::error::AppResult;
-use crate::platform::window_chrome::{current_window_chrome_info, WindowChromeInfo};
+use crate::platform::window_chrome::{
+    current_window_chrome_info, ensure_sane_main_window_bounds, WindowChromeInfo,
+};
 use std::sync::{Arc, Condvar, Mutex};
 use tauri::{AppHandle, LogicalSize, Manager, State};
 
@@ -76,6 +78,7 @@ pub fn window_reveal_main(
     reveal_state: State<'_, WindowRevealState>,
 ) -> AppResult<()> {
     reveal_state.mark_revealed();
+    ensure_sane_main_window_bounds(&app);
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
         if !window.is_visible().unwrap_or(false) {

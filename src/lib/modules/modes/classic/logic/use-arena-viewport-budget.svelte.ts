@@ -58,25 +58,39 @@ export function useArenaViewportBudget() {
       }
     };
 
-    // Synchronous initial sync if node already has layout dimensions on mount
-    commitMeasurement();
-
-    if (typeof ResizeObserver === 'undefined') {
-      return {};
-    }
-
-    const observer = new ResizeObserver(() => {
+    const scheduleMeasurement = () => {
       if (rafId !== null) return;
       rafId = requestAnimationFrame(() => {
         rafId = null;
         commitMeasurement();
       });
-    });
-    observer.observe(node);
+    };
+
+    // Synchronous initial sync if node already has layout dimensions on mount,
+    // plus post-reveal rAF & window resize fallbacks for hidden Wayland/Tauri windows.
+    commitMeasurement();
+    if (typeof requestAnimationFrame === 'function') {
+      scheduleMeasurement();
+    }
+
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            scheduleMeasurement();
+          })
+        : null;
+    observer?.observe(node);
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', scheduleMeasurement, { passive: true });
+    }
 
     return {
       destroy() {
-        observer.disconnect();
+        observer?.disconnect();
+        if (typeof window !== 'undefined') {
+          window.removeEventListener('resize', scheduleMeasurement);
+        }
         if (rafId !== null) {
           cancelAnimationFrame(rafId);
           rafId = null;

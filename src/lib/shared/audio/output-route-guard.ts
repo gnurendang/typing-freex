@@ -25,8 +25,9 @@
  *    eliminating dropped first-stroke audio without audible hiss.
  * 2. Single-flight AudioContext resumption: Coalesces concurrent `ctx.resume()` calls into
  *    a single in-flight promise to avoid thread thrashing and infinite statechange loops.
- * 3. Hardware devicechange listener with debouncing: Safely handles hotplugging headphones
- *    or external speakers.
+ * 3. Hardware hotplug listener with debouncing (privacy-safe): Responds to OS window
+ *    focus/visibility changes while native CPAL supervises backend device swaps,
+ *    never touching navigator.mediaDevices so OS camera/microphone popups never trigger.
  *
  * Pure Mechanism Layer — Zero Svelte, UI DOM, or reactive store dependencies.
  */
@@ -161,9 +162,9 @@ export function ensureContextRunning(ctx: AudioContext): Promise<boolean> {
 }
 
 /**
- * Sets up a debounced listener for audio output hardware device changes
- * (e.g. plugging/unplugging 3.5mm jack, connecting Bluetooth speaker,
- * or switching default audio sink in OS settings via window focus/visibility).
+ * Sets up a debounced listener for audio output route re-evaluation via window
+ * focus and document visibility changes (never accesses navigator.mediaDevices,
+ * preventing WebKitGTK/WKWebView OS camera or microphone permission popups).
  */
 export function setupDeviceChangeWatcher(
   onDeviceChange: () => void,
@@ -190,10 +191,6 @@ export function setupDeviceChangeWatcher(
     }, debounceMs);
   };
 
-  const hardwareHandler = () => {
-    scheduleNotify(false);
-  };
-
   const focusHandler = () => {
     scheduleNotify(true);
   };
@@ -203,14 +200,6 @@ export function setupDeviceChangeWatcher(
       scheduleNotify(true);
     }
   };
-
-  if (
-    typeof navigator !== 'undefined' &&
-    navigator.mediaDevices &&
-    typeof navigator.mediaDevices.addEventListener === 'function'
-  ) {
-    navigator.mediaDevices.addEventListener('devicechange', hardwareHandler);
-  }
 
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('focus', focusHandler);
@@ -222,13 +211,6 @@ export function setupDeviceChangeWatcher(
 
   return () => {
     if (debounceTimer) clearTimeout(debounceTimer);
-    if (
-      typeof navigator !== 'undefined' &&
-      navigator.mediaDevices &&
-      typeof navigator.mediaDevices.removeEventListener === 'function'
-    ) {
-      navigator.mediaDevices.removeEventListener('devicechange', hardwareHandler);
-    }
     if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('focus', focusHandler);
     }

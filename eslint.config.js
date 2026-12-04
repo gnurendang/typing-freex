@@ -172,6 +172,22 @@ export default tseslint.config(
         },
       ],
       "no-control-regex": "off",
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "navigator",
+          property: "mediaDevices",
+          message: "Strictly offline app: never access navigator.mediaDevices (triggers OS camera/mic popups in WebKitGTK/WKWebView).",
+        },
+        {
+          property: "getUserMedia",
+          message: "Strictly offline app: camera/microphone capture APIs are forbidden.",
+        },
+        {
+          property: "enumerateDevices",
+          message: "Strictly offline app: media capture device enumeration is forbidden.",
+        },
+      ],
       "svelte/no-at-html-tags": "warn",
       "svelte/no-navigation-without-resolve": "off",
     },

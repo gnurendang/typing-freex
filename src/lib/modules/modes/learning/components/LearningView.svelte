@@ -455,7 +455,7 @@
 </script>
 
 {#if localesReady}
-<div class="w-full h-full max-h-full overflow-hidden flex flex-col bg-tt-bg text-tt-text">
+<div class="flex-1 min-h-0 w-full h-full max-h-full overflow-hidden flex flex-col bg-tt-bg text-tt-text">
   <LearningHeader
     {activeTab}
     {isInArena}

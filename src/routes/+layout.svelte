@@ -153,7 +153,7 @@
   });
 </script>
 
-<div class="h-full w-full relative">
+<div class="flex-1 min-h-0 h-full w-full flex flex-col relative overflow-hidden">
   {#if isInitialized && AppShellComponent}
     {#if WindowChromeFrameComponent}
       <WindowChromeFrameComponent
@@ -164,17 +164,14 @@
         <AppShellComponent>
           {@render children?.()}
         </AppShellComponent>
-        {#if ThemeFabComponent}
-          <ThemeFabComponent dimmed={typingActivity.isTyping} topInsetPx={titlebarOffsetPx} />
-        {/if}
       </WindowChromeFrameComponent>
     {:else}
       <AppShellComponent>
         {@render children?.()}
       </AppShellComponent>
-      {#if ThemeFabComponent}
-        <ThemeFabComponent dimmed={typingActivity.isTyping} topInsetPx={titlebarOffsetPx} />
-      {/if}
+    {/if}
+    {#if ThemeFabComponent}
+      <ThemeFabComponent dimmed={typingActivity.isTyping} topInsetPx={titlebarOffsetPx} />
     {/if}
   {/if}
   {#if !splashDone}

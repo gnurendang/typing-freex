@@ -73,7 +73,7 @@ jobs:
         shell: bash
         run: |
           if ! command -v addlicense >/dev/null 2>&1; then
-            go install github.com/google/addlicense@v1.2.0
+            bash scripts/ci/retry.sh --attempts 3 --delay 5 -- go install github.com/google/addlicense@v1.2.0
             echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
           fi
 
@@ -168,3 +168,7 @@ jobs:
       - name: Bundle budget enforcement
         shell: bash
         run: pnpm run check:budget:ci
+
+      - name: Production dist integrity & safety audit
+        shell: bash
+        run: node scripts/ci/verify-dist.mjs

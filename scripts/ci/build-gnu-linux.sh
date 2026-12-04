@@ -41,26 +41,41 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 cd "$ROOT_DIR"
 
-pnpm tauri build --bundles "$BUNDLES" -- --locked
+export NO_STRIP="${NO_STRIP:-1}"
+export APPIMAGE_EXTRACT_AND_RUN="${APPIMAGE_EXTRACT_AND_RUN:-1}"
+
+bash "${SCRIPT_DIR}/retry.sh" --attempts 3 --delay 5 -- \
+  pnpm tauri build --bundles "$BUNDLES" -- --locked
 
 mkdir -p "$OUTPUT_DIR"
 
 if [[ -d src-tauri/target/release/bundle/appimage ]]; then
-  find src-tauri/target/release/bundle/appimage -type f -name "*.AppImage" -exec cp -p {} "${OUTPUT_DIR}/" \;
+  while IFS= read -r -d '' appimage_file; do
+    cp -p "$appimage_file" "${OUTPUT_DIR}/"
+  done < <(find src-tauri/target/release/bundle/appimage -type f -name "*.AppImage" -print0)
 fi
 
 if [[ -d src-tauri/target/release/bundle/deb ]]; then
   find src-tauri/target/release/bundle/deb -type f -name "*.deb" -exec cp -p {} "${OUTPUT_DIR}/" \;
 fi
 
-if [[ "$BUNDLES" == *"appimage"* ]] && ! find "$OUTPUT_DIR" -maxdepth 1 -type f -name "*.AppImage" | grep -q .; then
-  echo "ERROR: Expected .AppImage artifact was not produced in ${OUTPUT_DIR}." >&2
-  exit 1
+if [[ "$BUNDLES" == *"appimage"* ]]; then
+  APPIMAGE_OUT="$(find "$OUTPUT_DIR" -maxdepth 1 -type f -name "*.AppImage" | head -n 1 || true)"
+  if [[ -z "$APPIMAGE_OUT" ]]; then
+    echo "ERROR: Expected .AppImage artifact was not produced in ${OUTPUT_DIR}." >&2
+    exit 1
+  fi
+  bash "${SCRIPT_DIR}/sanitize-appimage.sh" "$APPIMAGE_OUT"
+  bash "${SCRIPT_DIR}/verify-package.sh" gnu-linux-appimage "$APPIMAGE_OUT"
 fi
 
-if [[ "$BUNDLES" == *"deb"* ]] && ! find "$OUTPUT_DIR" -maxdepth 1 -type f -name "*.deb" | grep -q .; then
-  echo "ERROR: Expected .deb artifact was not produced in ${OUTPUT_DIR}." >&2
-  exit 1
+if [[ "$BUNDLES" == *"deb"* ]]; then
+  DEB_OUT="$(find "$OUTPUT_DIR" -maxdepth 1 -type f -name "*.deb" | head -n 1 || true)"
+  if [[ -z "$DEB_OUT" ]]; then
+    echo "ERROR: Expected .deb artifact was not produced in ${OUTPUT_DIR}." >&2
+    exit 1
+  fi
+  bash "${SCRIPT_DIR}/verify-package.sh" gnu-linux-deb "$DEB_OUT"
 fi
 
 bash "${SCRIPT_DIR}/collect-build-meta.sh" gnu-linux "$OUTPUT_DIR"

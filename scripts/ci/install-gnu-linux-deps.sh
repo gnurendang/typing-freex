@@ -96,6 +96,12 @@ configure_ci_flatpak_userns() {
       echo "WARNING: kernel.apparmor_restrict_unprivileged_userns=1 detected and passwordless sudo unavailable; flatpak-builder bwrap may fail." >&2
     fi
   fi
+  if command -v bwrap >/dev/null 2>&1; then
+    if ! bwrap --ro-bind / / true >/dev/null 2>&1; then
+      echo "ERROR: bwrap unprivileged user namespace smoke check failed; flatpak-builder cannot sandbox safely." >&2
+      exit 1
+    fi
+  fi
 }
 
 if has_all_deps; then
@@ -138,7 +144,10 @@ else
   exit 1
 fi
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export DEBIAN_FRONTEND=noninteractive
-"${APT_PREFIX[@]}" apt-get update
-"${APT_PREFIX[@]}" apt-get install -y --no-install-recommends "${PACKAGES[@]}"
+bash "${SCRIPT_DIR}/retry.sh" --attempts 4 --delay 5 -- \
+  "${APT_PREFIX[@]}" apt-get -o Acquire::Retries=5 update
+bash "${SCRIPT_DIR}/retry.sh" --attempts 4 --delay 5 -- \
+  "${APT_PREFIX[@]}" apt-get -o Acquire::Retries=5 install -y --no-install-recommends "${PACKAGES[@]}"
 configure_ci_flatpak_userns

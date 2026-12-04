@@ -76,7 +76,7 @@
   }
 </script>
 
-<div class="w-full min-h-full flex items-center justify-center p-6 select-none">
+<div class="w-full flex-1 min-h-full flex items-center justify-center p-6 select-none">
   <AppCard
     class="max-w-md w-full !m-0 shadow-2xl text-center animate-fade-in"
     padding="p-8 space-y-6"
