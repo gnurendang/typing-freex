@@ -60,11 +60,35 @@ fi
 
 RUSTFLAGS_VAL="${CPU_FLAG} --remap-path-prefix=${WS_NORM}=/workspace --remap-path-prefix=${CARGO_NORM}=/cargo"
 
+EXTRA_ENV_LINES=()
+case "$TARGET_TRIPLE" in
+  aarch64-apple-darwin)
+    EXTRA_ENV_LINES+=(
+      "CC_aarch64_apple_darwin=clang -arch arm64"
+      "CXX_aarch64_apple_darwin=clang++ -arch arm64"
+      "CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER=clang -arch arm64"
+    )
+    ;;
+  x86_64-apple-darwin)
+    EXTRA_ENV_LINES+=(
+      "CC_x86_64_apple_darwin=clang -arch x86_64"
+      "CXX_x86_64_apple_darwin=clang++ -arch x86_64"
+      "CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER=clang -arch x86_64"
+    )
+    ;;
+esac
+
 if [[ "$WRITE_GH_ENV" == "--github-env" && -n "${GITHUB_ENV:-}" ]]; then
   {
     echo "SOURCE_DATE_EPOCH=${COMMIT_EPOCH}"
     echo "RUSTFLAGS=${RUSTFLAGS_VAL}"
+    for line in "${EXTRA_ENV_LINES[@]}"; do
+      echo "$line"
+    done
   } >> "$GITHUB_ENV"
 fi
 
 printf 'SOURCE_DATE_EPOCH=%s\nRUSTFLAGS=%s\n' "$COMMIT_EPOCH" "$RUSTFLAGS_VAL"
+for line in "${EXTRA_ENV_LINES[@]}"; do
+  printf '%s\n' "$line"
+done

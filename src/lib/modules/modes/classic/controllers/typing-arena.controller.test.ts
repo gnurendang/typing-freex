@@ -20,7 +20,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useTypingArenaController } from "./typing-arena.controller.svelte";
 import { useTypingStore } from "../stores/typing.store.svelte";
 import { useSettingsStore } from "#lib/modules/settings/stores/settings.store.svelte.js";
-import { resultApi, achievementApi } from "@/core/ipc/client";
+import { resultApi, achievementApi, resetMockStore } from "@/core/ipc/client";
+import { resetAchievementStore } from "#lib/modules/profile/stores/achievement.store.svelte.js";
 
 const gotoMock = vi.fn();
 vi.mock("$app/navigation", () => ({
@@ -31,6 +32,8 @@ describe("useTypingArenaController (Svelte 5 Runes)", () => {
   beforeEach(() => {
     gotoMock.mockClear();
     vi.clearAllMocks();
+    resetMockStore();
+    resetAchievementStore();
     const store = useTypingStore();
     store.resetTypingState();
     const settingsStore = useSettingsStore();
@@ -455,17 +458,23 @@ describe("useTypingArenaController (Svelte 5 Runes)", () => {
     settings.historyFilterMinAccuracy = 0;
 
     store.setMode("words");
-    store.setWordLimit(1);
+    store.setWordLimit(3);
     const controller = useTypingArenaController();
     controller.initTest();
 
     const achievementSpy = vi.spyOn(achievementApi, "batchUpsert").mockResolvedValue(undefined);
 
-    // Type slowly: 1 word over 10 seconds => 6 WPM (< 50 WPM threshold)
-    const word = controller.words[0]!.target;
-    for (let i = 0; i < word.length; i++) {
-      fakeTime += 3000;
-      controller.handleKeyDown(new KeyboardEvent("keydown", { key: word[i] }));
+    // Type slowly across 3 words (~15-30s+ active duration >= 5s minimum, < 50 WPM threshold)
+    for (let wIdx = 0; wIdx < controller.words.length; wIdx++) {
+      const word = controller.words[wIdx]!.target;
+      for (let i = 0; i < word.length; i++) {
+        fakeTime += 2500;
+        controller.handleKeyDown(new KeyboardEvent("keydown", { key: word[i] }));
+      }
+      if (wIdx < controller.words.length - 1) {
+        fakeTime += 2500;
+        controller.handleKeyDown(new KeyboardEvent("keydown", { key: " " }));
+      }
     }
 
     expect(controller.engineState).toBe("Finished");

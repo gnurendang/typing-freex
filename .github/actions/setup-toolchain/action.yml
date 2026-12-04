@@ -71,7 +71,7 @@ runs:
 
     - name: Cache Tauri bundler tools
       if: inputs.cache_tauri == 'true'
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: |
           ~/.cache/tauri

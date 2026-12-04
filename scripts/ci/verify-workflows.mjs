@@ -123,7 +123,7 @@ const expectedGitHubActionVersions = [
   ['actions/upload-artifact', '@v7'],
   ['actions/download-artifact', '@v8'],
   ['actions/attest', '@v4'],
-  ['actions/cache', '@v4'],
+  ['actions/cache', '@v6'],
   ['pnpm/action-setup', '@v6'],
   ['dtolnay/rust-toolchain', '@stable'],
   ['Swatinem/rust-cache', '@v2'],

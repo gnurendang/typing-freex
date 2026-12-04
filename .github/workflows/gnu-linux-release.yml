@@ -155,7 +155,7 @@ jobs:
         run: bash scripts/ci/install-gnu-linux-deps.sh --base-tools --flatpak --ci-flatpak-userns
 
       - name: Cache Flatpak GNOME 51 runtime
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.local/share/flatpak
           key: flatpak-gnome51-${{ hashFiles('flatpak/com.typing_freex.app.yml') }}

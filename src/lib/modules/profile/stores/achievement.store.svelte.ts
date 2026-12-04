@@ -495,3 +495,22 @@ export function useAchievementStore() {
     setShowcase: setTrophyShowcase,
   };
 }
+
+export function resetAchievementStore(): void {
+  achievementsMap.clear();
+  advancementsMap.clear();
+  trackingStateMap.clear();
+  showcaseSlots = [
+    { slot: 1, item_id: null, item_type: null, pinned_at: null },
+    { slot: 2, item_id: null, item_type: null, pinned_at: null },
+    { slot: 3, item_id: null, item_type: null, pinned_at: null },
+    { slot: 4, item_id: null, item_type: null, pinned_at: null },
+    { slot: 5, item_id: null, item_type: null, pinned_at: null },
+    { slot: 6, item_id: null, item_type: null, pinned_at: null },
+    { slot: 7, item_id: null, item_type: null, pinned_at: null },
+  ];
+  toastQueue = [];
+  isLoading = false;
+  isLoaded = false;
+  loadPromise = null;
+}
