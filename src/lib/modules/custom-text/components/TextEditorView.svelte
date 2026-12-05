@@ -80,14 +80,14 @@
     <div class="lg:col-span-8 flex flex-col gap-4 min-w-0">
       <!-- Title Field -->
       <div class="space-y-1.5">
-        <div class="flex items-center justify-between gap-2 px-0.5">
+        <div class="flex items-baseline justify-between gap-2 px-0.5">
           <label
-            class="text-xs font-bold uppercase tracking-wider text-tt-text-secondary"
+            class="text-sm font-semibold text-tt-text"
             for="custom-text-title-input"
           >
             {t('customText.titleLabel')}
           </label>
-          <span class="text-xs font-mono tabular-nums text-tt-text-secondary">
+          <span class="text-[0.8125rem] tabular-nums text-tt-text-secondary">
             {t('customText.titleCharsCount', { current: controller.title.length, max: 100 })}
           </span>
         </div>

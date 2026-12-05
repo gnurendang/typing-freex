@@ -19,7 +19,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import {
-    TextT as PhTextT,
     Copy as PhCopy,
     Eraser as PhEraser,
   } from 'phosphor-svelte';
@@ -199,20 +198,19 @@
 </script>
 
 <div class="space-y-2 [contain:layout_style]">
-  <div class="flex items-center justify-between gap-2 px-0.5">
+  <div class="flex items-baseline justify-between gap-2 px-0.5">
     <label
       for="custom-text-body-textarea"
-      class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-tt-text-secondary"
+      class="text-sm font-semibold text-tt-text"
     >
-      <PhTextT class="w-4 h-4 text-tt-text-secondary" aria-hidden="true" />
-      <span>{t('customText.bodyLabel')}</span>
+      {t('customText.bodyLabel')}
     </label>
     <span
       class={[
-        'font-mono text-xs px-2.5 py-0.5 rounded-md border tabular-nums',
+        'text-[0.8125rem] tabular-nums',
         charCount > maxChars - 1000
-          ? 'bg-tt-gitdiff-del-bg border-tt-gitdiff-del-accent/50 text-tt-gitdiff-del-fg font-bold'
-          : 'bg-tt-surface-2 border-tt-separator/60 text-tt-text-secondary font-medium',
+          ? 'text-tt-gitdiff-del-fg font-semibold'
+          : 'text-tt-text-secondary font-medium',
       ].join(' ')}
     >
       {t('customText.charsLimit', { current: charCount.toLocaleString(), max: maxChars.toLocaleString() })}
@@ -274,16 +272,16 @@
 
     <!-- Bottom Status & Quick Actions Bar -->
     <div
-      class="px-3.5 py-2 bg-tt-surface-2/80 border-t border-tt-separator/60 flex items-center justify-between gap-3 text-xs text-tt-text-secondary"
+      class="px-3.5 py-1.5 bg-tt-surface-2/80 border-t border-tt-separator/60 flex items-center justify-between gap-3 text-[0.8125rem] text-tt-text-secondary"
     >
-      <div class="flex items-center gap-3 font-mono tabular-nums">
+      <div class="flex items-center gap-3 tabular-nums">
         <span>{t('customText.cursorPosition', { line: activeLineNumber, col: activeColumnNumber })}</span>
       </div>
 
       <div class="flex items-center gap-1.5">
         <button
           type="button"
-          class="min-h-[36px] px-2.5 rounded-lg hover:bg-tt-surface-3 text-tt-text-secondary hover:text-tt-text text-xs font-semibold flex items-center gap-1.5 motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          class="min-h-[40px] px-3 rounded-lg hover:bg-tt-surface-3 text-tt-text-secondary hover:text-tt-text text-[0.8125rem] font-semibold flex items-center gap-1.5 motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           disabled={!body}
           onclick={handleCopyBody}
         >
@@ -293,7 +291,7 @@
 
         <button
           type="button"
-          class="min-h-[36px] px-2.5 rounded-lg hover:bg-tt-gitdiff-del-bg text-tt-text-secondary hover:text-tt-gitdiff-del-fg text-xs font-semibold flex items-center gap-1.5 motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          class="min-h-[40px] px-3 rounded-lg hover:bg-tt-gitdiff-del-bg text-tt-text-secondary hover:text-tt-gitdiff-del-fg text-[0.8125rem] font-semibold flex items-center gap-1.5 motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           disabled={!body}
           onclick={handleClearBody}
         >

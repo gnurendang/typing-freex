@@ -17,12 +17,9 @@
 -->
 
 <script lang="ts">
-  import {
-    ClockCounterClockwise as PhClockCounterClockwise,
-    GitDiff as PhGitDiff,
-  } from 'phosphor-svelte';
-  import { AppCard, AppBadge, AppButton } from '#lib/shared/ui/index.js';
-  import { i18n } from '#lib/shared/stores/i18n.svelte.js';
+  import { GitDiff as PhGitDiff } from 'phosphor-svelte';
+  import { AppCard, AppButton } from '#lib/shared/ui/index.js';
+  import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { formatShortCalendarDate } from '#lib/shared/utils/date-format.js';
   import type { TextRevision } from '@/core/ipc';
   import { resolveRevisionAgeSpec } from '../logic/editor-state.logic';
@@ -41,7 +38,7 @@
     onrestore,
   }: Props = $props();
 
-  const t = i18n.t;
+  const { t } = useI18n();
 
   function formatRevisionAge(isoString: string): string {
     const spec = resolveRevisionAgeSpec(isoString);
@@ -62,79 +59,73 @@
   }
 </script>
 
-<AppCard padding="p-4" class="[contain:layout_style]">
+<AppCard padding="p-5" class="[contain:layout_style]">
   <div class="space-y-3">
-    <div class="flex items-center justify-between pb-2 border-b border-tt-separator/50">
-      <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-tt-text-secondary">
-        <PhClockCounterClockwise class="w-4 h-4 text-tt-primary" aria-hidden="true" />
-        <span>{t('customText.revisionsTitle')}</span>
-      </div>
-      <AppBadge variant="surface" size="sm" class="font-mono text-xs">
+    <div class="flex items-baseline justify-between pb-2.5 border-b border-tt-separator/45">
+      <h2 class="text-sm font-semibold text-tt-text">
+        {t('customText.revisionsTitle')}
+      </h2>
+      <span class="text-[0.8125rem] font-medium tabular-nums text-tt-text-secondary">
         {revisions.length}
-      </AppBadge>
+      </span>
     </div>
 
     {#if revisions.length > 0}
-      <div class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+      <div class="space-y-3.5 max-h-[460px] overflow-y-auto pr-1">
         {#each revisions as rev, idx (rev.revision_number)}
           {@const isCurrent = activeRevision ? rev.revision_number === activeRevision : idx === 0}
           <div
             class={[
-              'relative pl-3.5 border-l-2 space-y-2 py-1',
+              'pl-3.5 border-l-2 space-y-2 py-0.5',
               isCurrent ? 'border-tt-primary' : 'border-tt-separator',
             ].join(' ')}
           >
-            <!-- Timeline Marker -->
-            <div
-              class={[
-                'absolute -left-[5px] top-2.5 w-2 h-2 rounded-full',
-                isCurrent ? 'bg-tt-primary ring-2 ring-tt-primary/25' : 'bg-tt-separator',
-              ].join(' ')}
-              aria-hidden="true"
-            ></div>
-
             <!-- Revision Header & Diff Counts -->
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-bold text-sm text-tt-text font-mono">
+            <div class="flex items-baseline justify-between gap-2 flex-wrap">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="font-bold text-sm text-tt-text tabular-nums">
                   #{rev.revision_number}
                 </span>
 
                 {#if isCurrent}
-                  <AppBadge variant="primary" size="sm" class="text-xs">
+                  <span class="text-[0.8125rem] font-semibold text-tt-primary">
                     {t('customText.revisionCurrent')}
-                  </AppBadge>
-                {/if}
-
-                {#if (rev.additions ?? 0) > 0}
-                  <span
-                    class="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-tt-gitdiff-add-bg text-tt-gitdiff-add-fg"
-                    title={t('customText.diffAdditionsLabel')}
-                  >
-                    +{rev.additions}
-                  </span>
-                {/if}
-                {#if (rev.deletions ?? 0) > 0}
-                  <span
-                    class="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-tt-gitdiff-del-bg text-tt-gitdiff-del-fg"
-                    title={t('customText.diffDeletionsLabel')}
-                  >
-                    −{rev.deletions}
                   </span>
                 {/if}
               </div>
+
+              {#if (rev.additions ?? 0) > 0 || (rev.deletions ?? 0) > 0}
+                <div class="flex items-center gap-2 text-[0.8125rem] font-semibold tabular-nums">
+                  {#if (rev.additions ?? 0) > 0}
+                    <span
+                      class="text-tt-gitdiff-add-accent"
+                      title={t('customText.diffAdditionsLabel')}
+                    >
+                      +{rev.additions}
+                    </span>
+                  {/if}
+                  {#if (rev.deletions ?? 0) > 0}
+                    <span
+                      class="text-tt-gitdiff-del-accent"
+                      title={t('customText.diffDeletionsLabel')}
+                    >
+                      −{rev.deletions}
+                    </span>
+                  {/if}
+                </div>
+              {/if}
             </div>
 
             <!-- Timestamp & Word Count -->
-            <div class="flex items-center justify-between text-xs text-tt-text-secondary">
+            <div class="flex items-center justify-between text-[0.8125rem] text-tt-text-secondary">
               <span>{formatRevisionAge(rev.created_at)}</span>
-              <span class="font-mono tabular-nums">
+              <span class="tabular-nums">
                 {rev.word_count.toLocaleString()} {t('customText.words')}
               </span>
             </div>
 
             <!-- Snippet Preview -->
-            <div class="text-xs text-tt-text-secondary line-clamp-2 leading-relaxed font-mono bg-tt-surface-2 px-2.5 py-2 rounded-lg border border-tt-separator/40">
+            <div class="text-[0.8125rem] text-tt-text-secondary line-clamp-2 leading-relaxed font-mono bg-tt-surface-2/60 px-3 py-2 rounded-lg">
               {rev.preview}
             </div>
 
@@ -143,7 +134,7 @@
               <AppButton
                 outline
                 inline
-                class="min-h-[38px] px-3 text-xs font-semibold flex-1"
+                class="min-h-[44px] px-3 text-[0.8125rem] font-semibold flex-1"
                 title={t('customText.viewDiff')}
                 onclick={() => onopenDiff(rev.revision_number)}
               >
@@ -155,7 +146,7 @@
                 <AppButton
                   tonal
                   inline
-                  class="min-h-[38px] px-3 text-xs font-semibold flex-1"
+                  class="min-h-[44px] px-3 text-[0.8125rem] font-semibold flex-1"
                   onclick={() => onrestore(rev.revision_number)}
                 >
                   {t('customText.restore')}
@@ -166,7 +157,7 @@
         {/each}
       </div>
     {:else}
-      <div class="text-xs text-tt-text-secondary py-4 text-center">
+      <div class="text-[0.8125rem] text-tt-text-secondary py-4 text-center">
         {t('customText.revisionsEmpty')}
       </div>
     {/if}
