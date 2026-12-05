@@ -111,6 +111,7 @@
     "filterDescription": "Tests below these thresholds won't be saved to history, reducing database usage.",
     "filterEnabled": "Enable filter",
     "filterButton": "Save Filter",
+    "filterButtonActive": "Save Filter: On",
     "filterButtonTitle": "Configure database history save filter",
     "activeFilterNotice": "Save filter active: Min {speed} · Min {acc} accuracy",
     "configureFilter": "Configure",

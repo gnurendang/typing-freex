@@ -27,9 +27,6 @@
     ArrowRight,
     Keyboard,
     Calendar,
-    HardDrive,
-    Gauge,
-    Target,
     SlidersHorizontal,
   } from "phosphor-svelte";
   import {
@@ -41,9 +38,6 @@
     AppSegmented,
     AppSegmentedButton,
     AppPagination,
-    AppToggle,
-    AppRange,
-    AppDialog,
   } from "#lib/shared/ui/index.js";
   import { createConfirmDialog } from "#lib/shared/actions/confirm-dialog.svelte.js";
   import { useSettingsStore } from "#lib/modules/settings/stores/settings.store.svelte.js";
@@ -52,6 +46,9 @@
   import { formatHistoryTimestamp } from "#lib/shared/utils/date-format.js";
   import { getLanguageDisplayName } from "@/core/text-tools";
   import { emitAnalyticsInvalidated } from "#lib/modules/analytics/logic/analytics-events.js";
+  import { buildSaveFilterViewModel } from "../logic/save-filter.logic.js";
+  import HistorySaveFilterNotice from "./HistorySaveFilterNotice.svelte";
+  import HistorySaveFilterDialog from "./HistorySaveFilterDialog.svelte";
 
   const { t } = useI18n();
   const settingsStore = useSettingsStore();
@@ -66,57 +63,35 @@
   const deleteConfirm = createConfirmDialog<string>();
 
   const speedUnit = $derived(settingsStore.speedUnit);
-  let filterEnabled = $derived(settingsStore.historyFilterEnabled);
-  let minSpeed = $derived(settingsStore.historyFilterMinSpeed);
-  let minAccuracy = $derived(settingsStore.historyFilterMinAccuracy);
-
-  const maxSpeedSlider = $derived(speedUnit === "cpm" ? 1500 : 300);
-  const speedStep = $derived(speedUnit === "cpm" ? 5 : 1);
-  const currentSpeedDisplay = $derived(
-    speedUnit === "cpm" ? Math.round(minSpeed * 5) : Math.round(minSpeed)
-  );
-
-  function handleSpeedChange(val: number) {
-    const wpm = speedUnit === "cpm" ? Math.round(val / 5) : Math.round(val);
-    settingsStore.historyFilterMinSpeed = wpm;
-  }
-
-  function handleAccuracyChange(val: number) {
-    settingsStore.historyFilterMinAccuracy = Math.round(val);
-  }
-
-  function handleToggleFilter(e: Event) {
-    const target = e.target as HTMLInputElement;
-    settingsStore.historyFilterEnabled = target.checked;
-  }
+  const filterEnabled = $derived(settingsStore.historyFilterEnabled);
+  const minSpeed = $derived(settingsStore.historyFilterMinSpeed);
+  const minAccuracy = $derived(settingsStore.historyFilterMinAccuracy);
 
   let isFilterModalOpen = $state(false);
 
-  const speedPresets = $derived(
-    speedUnit === "cpm"
-      ? [
-          { label: t("history.presetOff"), value: 0 },
-          { label: "150 CPM", value: 30 },
-          { label: "250 CPM", value: 50 },
-          { label: "350 CPM", value: 70 },
-          { label: "500 CPM", value: 100 },
-        ]
-      : [
-          { label: t("history.presetOff"), value: 0 },
-          { label: "30 WPM", value: 30 },
-          { label: "50 WPM", value: 50 },
-          { label: "70 WPM", value: 70 },
-          { label: "100 WPM", value: 100 },
-        ]
+  const filterViewModel = $derived.by(() =>
+    buildSaveFilterViewModel(
+      {
+        enabled: filterEnabled,
+        minSpeedWpm: minSpeed,
+        minAccuracy,
+        speedUnit,
+      },
+      t,
+    ),
   );
 
-  const accuracyPresets = $derived([
-    { label: t("history.presetOff"), value: 0 },
-    { label: "75%", value: 75 },
-    { label: "85%", value: 85 },
-    { label: "90%", value: 90 },
-    { label: "95%", value: 95 },
-  ]);
+  function handleToggleFilter(enabled: boolean) {
+    settingsStore.historyFilterEnabled = enabled;
+  }
+
+  function handleSpeedChange(wpm: number) {
+    settingsStore.historyFilterMinSpeed = wpm;
+  }
+
+  function handleAccuracyChange(accuracy: number) {
+    settingsStore.historyFilterMinAccuracy = accuracy;
+  }
 
   function getDisplaySpeed(wpm: number): number {
     return Math.round(toUnit(wpm, speedUnit));
@@ -229,34 +204,50 @@
 </script>
 
 <AppPage maxWidth="max-w-5xl" class="select-none animate-fade-in">
-  <!-- Header -->
-  <div
-    class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-tt-separator/50 pb-5"
-  >
-    <div class="min-w-0">
-      <h1
-        class="text-2xl font-bold tracking-tight flex items-center gap-2.5 text-tt-text"
+  <!-- Header (2-Tier Masthead + Control Bar) -->
+  <header class="flex flex-col gap-4 border-b border-tt-separator/50 pb-4">
+    <!-- Tier 1: Masthead & Save Filter Trigger -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-2xl font-bold tracking-tight flex items-center gap-2.5 text-tt-text">
+          <ClockCounterClockwise class="w-6 h-6 text-tt-primary shrink-0" aria-hidden="true" />
+          <span>{t("nav.history")}</span>
+        </h1>
+        <p class="text-sm text-tt-text-secondary mt-1 font-normal max-w-[65ch]">
+          {t("history.subtitle")}
+        </p>
+      </div>
+
+      <AppButton
+        variant={filterEnabled ? "tonal" : "outline"}
+        class={[
+          "min-h-[44px] px-4 text-sm font-medium shrink-0 self-start sm:self-auto",
+          filterEnabled ? "border-tt-primary/60 text-tt-text" : "text-tt-text-secondary hover:text-tt-text",
+        ].join(" ")}
+        aria-pressed={filterEnabled}
+        onclick={() => (isFilterModalOpen = true)}
+        title={t("history.filterButtonTitle")}
       >
-        <ClockCounterClockwise class="w-6 h-6 text-tt-primary shrink-0" />
-        {t("nav.history")}
-      </h1>
-      <p class="text-xs text-tt-text-secondary/90 mt-1 font-normal">
-        {t("history.subtitle")}
-      </p>
+        <SlidersHorizontal
+          class={["w-4 h-4 shrink-0", filterEnabled ? "text-tt-primary" : ""].filter(Boolean).join(" ")}
+          aria-hidden="true"
+        />
+        <span>{filterViewModel.triggerLabel}</span>
+      </AppButton>
     </div>
 
-    <!-- Controls: Mode filter & (Sort + Save Filter column) -->
-    <div class="flex flex-wrap sm:flex-nowrap items-center gap-3.5 shrink-0">
+    <!-- Tier 2: Mode Segmented & Sort Control Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <!-- Desktop Mode Segmented Buttons -->
       <AppSegmented
         rounded
         strong
-        class="hidden sm:flex sm:w-[520px] sm:shrink-0"
+        class="hidden sm:inline-flex shrink-0"
       >
         {#each modeOptions as opt (opt.value)}
           <AppSegmentedButton
             active={selectedMode === opt.value}
-            class="whitespace-nowrap"
+            class="whitespace-nowrap px-3.5"
             onclick={() => {
               selectedMode = opt.value;
               currentPage = 1;
@@ -269,11 +260,11 @@
       </AppSegmented>
 
       <!-- Mobile Mode Dropdown -->
-      <div class="sm:hidden w-36 shrink-0">
+      <div class="sm:hidden flex-1 min-w-[140px]">
         <AppSelect
           bind:modelValue={selectedMode}
           options={modeOptions}
-          size="sm"
+          size="md"
           class="w-full"
           onchange={() => {
             currentPage = 1;
@@ -282,62 +273,32 @@
         />
       </div>
 
-      <!-- Sort & Save Filter Stack: Save Filter neatly placed right below Sort -->
-      <div class="flex flex-col items-end gap-1.5 shrink-0">
-        <div class="flex items-center gap-2">
-          <span
-            class="text-xs text-tt-text-secondary font-medium shrink-0 font-ios"
-          >{t("history.sort")}</span>
-          <AppSelect
-            bind:modelValue={sortBy}
-            options={sortOptions}
-            size="sm"
-            class="!w-40 sm:!w-44 shrink-0"
-            onchange={() => {
-              currentPage = 1;
-            }}
-          />
-        </div>
-
-        <AppButton
-          variant={filterEnabled ? "tonal" : "outline"}
-          size="small"
-          class="h-7 gap-1.5 shrink-0 px-2.5 cursor-pointer text-[11px] {filterEnabled ? 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10' : 'text-tt-text-secondary hover:text-tt-text border-tt-separator/60'}"
-          onclick={() => (isFilterModalOpen = true)}
-          title={t("history.filterButtonTitle")}
-        >
-          <SlidersHorizontal class="w-3 h-3" />
-          <span>{t("history.filterButton")}</span>
-          {#if filterEnabled}
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-          {/if}
-        </AppButton>
-      </div>
-    </div>
-  </div>
-
-  <!-- Active Filter Status Notice (Pill ber-kontras tajam & jelas saat filter aktif) -->
-  {#if filterEnabled}
-    <div
-      class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/25 text-xs animate-fade-in"
-    >
-      <div class="flex items-center gap-2 text-tt-text font-medium truncate">
-        <HardDrive class="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-        <span class="truncate">
-          {t("history.activeFilterNotice", {
-            speed: `${currentSpeedDisplay} ${speedUnit.toUpperCase()}`,
-            acc: `${minAccuracy}%`,
-          })}
+      <!-- Sort Control -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="text-sm text-tt-text-secondary font-medium shrink-0">
+          {t("history.sort")}
         </span>
+        <AppSelect
+          bind:modelValue={sortBy}
+          options={sortOptions}
+          size="md"
+          align="right"
+          class="w-44 shrink-0"
+          onchange={() => {
+            currentPage = 1;
+          }}
+        />
       </div>
-      <button
-        type="button"
-        class="text-xs font-semibold text-tt-primary hover:text-tt-primary/80 transition-colors cursor-pointer shrink-0 ml-3"
-        onclick={() => (isFilterModalOpen = true)}
-      >
-        {t("history.configureFilter")}
-      </button>
     </div>
+  </header>
+
+  <!-- Active Save Filter Status Strip -->
+  {#if filterEnabled}
+    <HistorySaveFilterNotice
+      summaryText={filterViewModel.activeSummaryText}
+      configureLabel={t("history.configureFilter")}
+      onconfigure={() => (isFilterModalOpen = true)}
+    />
   {/if}
 
   {#if loadError}
@@ -508,163 +469,15 @@
   />
 
   <!-- History Save Filter Modal Dialog -->
-  <AppDialog
+  <HistorySaveFilterDialog
     opened={isFilterModalOpen}
-    title={t("history.filterTitle")}
+    enabled={filterEnabled}
+    minSpeedWpm={minSpeed}
+    minAccuracy={minAccuracy}
+    viewModel={filterViewModel}
     onclose={() => (isFilterModalOpen = false)}
-    maxWidth="max-w-lg"
-  >
-    <div class="py-1 space-y-4 text-left select-none">
-      <!-- Master Toggle Row -->
-      <div
-        class="flex items-center justify-between gap-4 p-3 rounded-xl bg-tt-surface-2 border border-tt-separator/50"
-      >
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="text-sm font-semibold text-tt-text">
-              {t("history.filterEnabled")}
-            </span>
-            <span
-              class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium {filterEnabled
-                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                : 'bg-tt-surface-3 text-tt-text-secondary'}"
-            >
-              {filterEnabled ? t("history.filterStatusActive") : t("history.filterStatusOff")}
-            </span>
-          </div>
-          <p class="text-xs text-tt-text-secondary mt-0.5 leading-relaxed">
-            {t("history.filterDescription")}
-          </p>
-        </div>
-        <div class="shrink-0">
-          <AppToggle
-            checked={filterEnabled}
-            onchange={handleToggleFilter}
-            aria-label={t("history.filterEnabled")}
-          />
-        </div>
-      </div>
-
-      <!-- Settings Sliders & Quick Presets -->
-      <div
-        class="space-y-3.5 transition-opacity duration-150 {filterEnabled
-          ? 'opacity-100'
-          : 'opacity-40 pointer-events-none'}"
-      >
-        <!-- Min Speed Control -->
-        <div
-          class="p-3.5 rounded-xl bg-tt-surface-2 border border-tt-separator/50 space-y-2.5"
-        >
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-medium text-tt-text flex items-center gap-1.5">
-              <Gauge class="w-4 h-4 text-tt-primary" />
-              {t("history.minSpeed")}
-            </span>
-            <span
-              class="font-mono font-semibold text-tt-primary bg-tt-primary/10 px-2 py-0.5 rounded text-xs"
-            >
-              {currentSpeedDisplay}
-              {speedUnit.toUpperCase()}
-            </span>
-          </div>
-
-          <AppRange
-            value={currentSpeedDisplay}
-            min={0}
-            max={maxSpeedSlider}
-            step={speedStep}
-            disabled={!filterEnabled}
-            oninput={handleSpeedChange}
-          />
-
-          <!-- Quick Preset Chips -->
-          <div class="flex flex-wrap items-center gap-1.5 pt-1">
-            {#each speedPresets as preset (preset.value)}
-              <button
-                type="button"
-                disabled={!filterEnabled}
-                class={[
-                  "px-2.5 py-1 text-[11px] font-medium rounded-lg border transition-all cursor-pointer select-none",
-                  minSpeed === preset.value
-                    ? "bg-tt-primary text-white border-tt-primary shadow-xs"
-                    : "bg-tt-surface-3/60 hover:bg-tt-surface-3 text-tt-text-secondary hover:text-tt-text border-tt-separator/50",
-                ].join(" ")}
-                onclick={() => {
-                  settingsStore.historyFilterMinSpeed = preset.value;
-                }}
-              >
-                {preset.label}
-              </button>
-            {/each}
-          </div>
-        </div>
-
-        <!-- Min Accuracy Control -->
-        <div
-          class="p-3.5 rounded-xl bg-tt-surface-2 border border-tt-separator/50 space-y-2.5"
-        >
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-medium text-tt-text flex items-center gap-1.5">
-              <Target class="w-4 h-4 text-tt-primary" />
-              {t("history.minAccuracy")}
-            </span>
-            <span
-              class="font-mono font-semibold text-tt-primary bg-tt-primary/10 px-2 py-0.5 rounded text-xs"
-            >
-              {minAccuracy}%
-            </span>
-          </div>
-
-          <AppRange
-            value={minAccuracy}
-            min={0}
-            max={100}
-            step={1}
-            disabled={!filterEnabled}
-            oninput={handleAccuracyChange}
-          />
-
-          <!-- Quick Preset Chips -->
-          <div class="flex flex-wrap items-center gap-1.5 pt-1">
-            {#each accuracyPresets as preset (preset.value)}
-              <button
-                type="button"
-                disabled={!filterEnabled}
-                class={[
-                  "px-2.5 py-1 text-[11px] font-medium rounded-lg border transition-all cursor-pointer select-none",
-                  minAccuracy === preset.value
-                    ? "bg-tt-primary text-white border-tt-primary shadow-xs"
-                    : "bg-tt-surface-3/60 hover:bg-tt-surface-3 text-tt-text-secondary hover:text-tt-text border-tt-separator/50",
-                ].join(" ")}
-                onclick={() => {
-                  settingsStore.historyFilterMinAccuracy = preset.value;
-                }}
-              >
-                {preset.label}
-              </button>
-            {/each}
-          </div>
-        </div>
-      </div>
-
-      <!-- Explanatory note -->
-      <p class="text-[11px] text-tt-text-secondary/80 leading-relaxed px-1">
-        {t("history.filterExplanation")}
-      </p>
-    </div>
-
-    {#snippet buttonsSlot()}
-      <div class="flex items-center justify-end p-2">
-        <AppButton
-          variant="primary"
-          size="small"
-          rounded
-          class="px-5 py-2 text-xs font-semibold cursor-pointer"
-          onclick={() => (isFilterModalOpen = false)}
-        >
-          {t("history.done")}
-        </AppButton>
-      </div>
-    {/snippet}
-  </AppDialog>
+    ontoggle={handleToggleFilter}
+    onspeedchange={handleSpeedChange}
+    onaccuracychange={handleAccuracyChange}
+  />
 </AppPage>

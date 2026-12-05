@@ -111,6 +111,7 @@
     "filterDescription": "Tes di bawah ambang batas ini tidak akan disimpan ke riwayat, menghemat penggunaan database.",
     "filterEnabled": "Aktifkan filter",
     "filterButton": "Filter Simpan",
+    "filterButtonActive": "Filter Simpan: Aktif",
     "filterButtonTitle": "Atur filter penyimpanan riwayat ke database",
     "activeFilterNotice": "Filter simpan aktif: Min {speed} · Akurasi min {acc}",
     "configureFilter": "Atur",

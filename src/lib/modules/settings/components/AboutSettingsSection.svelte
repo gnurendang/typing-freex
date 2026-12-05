@@ -18,99 +18,65 @@
 
 <script lang="ts">
   /**
-   * About & License Information Section
-   * Modular sub-component adhering to UNIX Rule of Modularity & Rule of Separation.
-   * Displays canonical Typing FreeX branding, AGPL-3.0 copyleft license, and core architecture stack.
+   * About & License Information Section (Stage 3 of About UNIX Pipeline).
+   * Pure presentation view consuming `resolveAboutPresentation()`.
+   * Flat Layer 2 specification sheet: zero nested cards, zero decorative badges,
+   * zero micro-text (< 13px), and 100% WCAG 2.2 AA semantic `--tt-*` tokens.
    */
 
-  import { APP_VERSION } from '$core/app/app-version';
+  import { Info } from 'phosphor-svelte';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
-  import { AppCard, AppBadge, AppBrandMark, AppSectionHeader } from '#lib/shared/ui/index.js';
-  import { Info, Scales, Cpu, ShieldCheck } from 'phosphor-svelte';
+  import { AppBrandMark, AppCard, AppSectionHeader } from '#lib/shared/ui/index.js';
+  import { resolveAboutPresentation } from '../logic/about-presenter.js';
 
   const { t } = useI18n();
-
-  const techBadges = [
-    'Tauri v2',
-    'Rust Core',
-    'SvelteKit 3',
-    'Svelte 5 Runes',
-    'Skeleton UI v5',
-    'Tailwind v4',
-    'SQLite Local',
-  ];
+  const about = $derived.by(() => resolveAboutPresentation(t));
 </script>
 
-<div class="flex flex-col gap-3">
+<section class="flex flex-col gap-3 [contain:layout_style]" aria-label={about.sectionTitle}>
   <AppSectionHeader
-    title={t('settings.about')}
+    title={about.sectionTitle}
     icon={Info}
   />
 
-  <AppCard padding="p-6">
-    <!-- Brand Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-surface-200-800">
-      <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-tt-surface-2 flex items-center justify-center shrink-0">
-          <AppBrandMark class="w-9 h-9" variant="emblem" />
-        </div>
-        <div>
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <h3 class="text-base font-bold text-tt-text tracking-wide">Typing FreeX</h3>
-            <AppBadge variant="primary" size="sm" shape="pill">
-              {t('settings.aboutVersion', { version: APP_VERSION })}
-            </AppBadge>
-            <AppBadge variant="success" size="sm" shape="pill">
-              <span class="flex items-center gap-1">
-                <ShieldCheck class="w-3.5 h-3.5" />
-                <span>{t('settings.aboutStatus')}</span>
-              </span>
-            </AppBadge>
-          </div>
-          <p class="text-xs text-tt-text-secondary mt-1 leading-relaxed">
-            {t('settings.aboutDesc')}
-          </p>
-        </div>
+  <AppCard padding="p-5 sm:p-6">
+    <!-- Brand Masthead -->
+    <div class="flex items-start gap-4 pb-5 border-b border-tt-separator/40">
+      <AppBrandMark class="w-12 h-12 shrink-0" variant="emblem" />
+      <div class="min-w-0 flex-1">
+        <h3 class="text-base sm:text-lg font-bold tracking-tight text-tt-text">
+          {about.brandName}
+        </h3>
+        <p class="text-sm text-tt-text-secondary leading-relaxed max-w-[65ch] mt-1">
+          {about.description}
+        </p>
       </div>
     </div>
 
-    <!-- Details Grid: License & Core Architecture -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-5">
-      <!-- License Box -->
-      <div class="rounded-lg bg-surface-100-900/60 p-4 border border-surface-200-800 flex flex-col justify-between">
-        <div class="space-y-2">
-          <div class="flex items-center gap-2 text-xs font-semibold text-tt-text">
-            <Scales class="w-4 h-4 text-tt-primary" />
-            <span>{t('settings.aboutLicenseTitle')}</span>
-          </div>
-          <div class="text-xs font-medium text-tt-primary bg-tt-primary/10 px-2.5 py-1 rounded inline-block">
-            {t('settings.aboutLicenseType')}
-          </div>
-          <p class="text-[11px] text-tt-text-secondary leading-relaxed">
-            {t('settings.aboutLicenseDesc')}
-          </p>
+    <!-- Flat Specification Sheet -->
+    <dl class="divide-y divide-tt-separator/35">
+      {#each about.rows as row (row.id)}
+        <div class="py-4 last:pb-0 grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-1 sm:gap-6 items-baseline">
+          <dt class="text-[0.8125rem] font-medium text-tt-text-secondary">
+            {row.label}
+          </dt>
+          <dd class="min-w-0 flex flex-col gap-1">
+            <span
+              class={[
+                'text-sm font-semibold text-tt-text',
+                row.tabular ? 'tabular-nums' : '',
+              ].filter(Boolean).join(' ')}
+            >
+              {row.value}
+            </span>
+            {#if row.detail}
+              <p class="text-sm text-tt-text-secondary leading-relaxed max-w-[65ch]">
+                {row.detail}
+              </p>
+            {/if}
+          </dd>
         </div>
-      </div>
-
-      <!-- Architecture Box -->
-      <div class="rounded-lg bg-surface-100-900/60 p-4 border border-surface-200-800 flex flex-col justify-between">
-        <div class="space-y-2.5">
-          <div class="flex items-center gap-2 text-xs font-semibold text-tt-text">
-            <Cpu class="w-4 h-4 text-tt-primary" />
-            <span>{t('settings.aboutArchitectureTitle')}</span>
-          </div>
-          <p class="text-[11px] text-tt-text-secondary leading-relaxed">
-            {t('settings.aboutArchitectureDesc')}
-          </p>
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            {#each techBadges as badge (badge)}
-              <AppBadge variant="surface" size="sm" shape="pill">
-                <span class="font-mono text-[10px]">{badge}</span>
-              </AppBadge>
-            {/each}
-          </div>
-        </div>
-      </div>
-    </div>
+      {/each}
+    </dl>
   </AppCard>
-</div>
+</section>
