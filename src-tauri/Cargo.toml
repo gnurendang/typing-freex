@@ -16,7 +16,7 @@
 
 [package]
 name = "typing_freex"
-version = "0.1.1"
+version = "0.1.2"
 description = "Typing FreeX - Offline Typing Test Engine"
 authors = ["Typing FreeX Contributors"]
 license = "AGPL-3.0-only"
