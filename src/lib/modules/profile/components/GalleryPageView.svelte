@@ -114,7 +114,7 @@
   }
 </script>
 
-<AppPage maxWidth="max-w-5xl" class="select-none pb-16">
+<AppPage maxWidth="max-w-6xl" class="select-none pb-16">
   <TrophyPageHeader
     activeRoute="gallery"
     title={t('achievements.navGallery')}
@@ -133,24 +133,24 @@
     showProgressBar={false}
   >
     {#snippet actionsSlot()}
-      <AppSegmented>
+      <AppSegmented wrap={true} rounded={false} class="w-full sm:w-auto">
         <AppSegmentedButton
           active={activeCategory === 'all'}
-          class="min-h-[38px] text-[0.8125rem]"
+          class="flex-1 sm:flex-initial rounded-lg min-h-[38px] px-3 text-[0.8125rem]"
           onclick={() => (activeCategory = 'all')}
         >
           {t('achievements.filterAll')}
         </AppSegmentedButton>
         <AppSegmentedButton
           active={activeCategory === 'achievement'}
-          class="min-h-[38px] text-[0.8125rem]"
+          class="flex-1 sm:flex-initial rounded-lg min-h-[38px] px-3 text-[0.8125rem]"
           onclick={() => (activeCategory = 'achievement')}
         >
           {t('achievements.filterAchievements')}
         </AppSegmentedButton>
         <AppSegmentedButton
           active={activeCategory === 'advancement'}
-          class="min-h-[38px] text-[0.8125rem]"
+          class="flex-1 sm:flex-initial rounded-lg min-h-[38px] px-3 text-[0.8125rem]"
           onclick={() => (activeCategory = 'advancement')}
         >
           {t('achievements.filterAdvancements')}

@@ -39,8 +39,8 @@
   const { t } = useI18n();
 </script>
 
-<header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-tt-separator/45 pb-5">
-  <div class="flex items-center gap-3.5 min-w-0">
+<header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-tt-separator/45 pb-5">
+  <div class="flex items-start sm:items-center gap-3.5 min-w-0">
     <button
       type="button"
       onclick={() => goto('/profiles')}
@@ -52,7 +52,7 @@
     </button>
 
     <div class="min-w-0">
-      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-tt-text leading-tight truncate">
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-tt-text leading-tight">
         {title}
       </h1>
       <p class="text-[0.8125rem] sm:text-sm text-tt-text-secondary mt-0.5 leading-snug">
@@ -61,24 +61,28 @@
     </div>
   </div>
 
-  <AppSegmented class="self-start sm:self-center shrink-0">
+  <AppSegmented
+    wrap={true}
+    rounded={false}
+    class="w-full sm:w-auto self-start lg:self-center shrink-0"
+  >
     <AppSegmentedButton
       active={activeRoute === 'achievements'}
-      class="min-h-[38px] text-[0.8125rem]"
+      class="flex-1 sm:flex-initial rounded-lg min-h-[40px] px-3.5 text-[0.8125rem]"
       onclick={() => goto('/profiles/achievements')}
     >
       {t('achievements.navAchievements')}
     </AppSegmentedButton>
     <AppSegmentedButton
       active={activeRoute === 'advancements'}
-      class="min-h-[38px] text-[0.8125rem]"
+      class="flex-1 sm:flex-initial rounded-lg min-h-[40px] px-3.5 text-[0.8125rem]"
       onclick={() => goto('/profiles/advancements')}
     >
       {t('achievements.navAdvancements')}
     </AppSegmentedButton>
     <AppSegmentedButton
       active={activeRoute === 'gallery'}
-      class="min-h-[38px] text-[0.8125rem]"
+      class="flex-1 sm:flex-initial rounded-lg min-h-[40px] px-3.5 text-[0.8125rem]"
       onclick={() => goto('/profiles/gallery')}
     >
       {t('achievements.navGallery')}

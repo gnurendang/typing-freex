@@ -103,7 +103,7 @@
 <div
   role="region"
   aria-label={t('achievements.notificationsAriaLabel')}
-  class="fixed top-20 right-6 z-50 pointer-events-none flex flex-col gap-2.5 max-w-sm w-full select-none"
+  class="fixed top-16 sm:top-20 inset-x-4 sm:inset-x-auto sm:right-6 z-50 pointer-events-none flex flex-col gap-2.5 sm:max-w-sm sm:w-full select-none"
 >
   {#each activeToasts as toast (toast.id)}
     <div

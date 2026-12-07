@@ -17,6 +17,8 @@
  */
 
 import { cleanup, fireEvent, render } from '@testing-library/svelte';
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ACHIEVEMENT_DEFINITIONS } from '@/core/achievements';
 import type { ProfileDto, TrophyShowcaseDto } from '@/core/ipc/contracts';
@@ -36,12 +38,14 @@ import {
 import { buildTrophyCardViewModel } from '#lib/modules/profile/logic/trophy-card-presenter.js';
 import ProfileIdentityCard from '#lib/modules/profile/components/ProfileIdentityCard.svelte';
 import ProfileHubNav from '#lib/modules/profile/components/ProfileHubNav.svelte';
+import TrophyPageHeader from '#lib/modules/profile/components/TrophyPageHeader.svelte';
 import TrophyShowcase from '#lib/modules/profile/components/TrophyShowcase.svelte';
 import TrophyFilterToolbar from '#lib/modules/profile/components/TrophyFilterToolbar.svelte';
 import TrophyCard from '#lib/modules/profile/components/TrophyCard.svelte';
 import LazyTrophyCard from '#lib/modules/profile/components/LazyTrophyCard.svelte';
 import TierLadderDialog from '#lib/modules/profile/components/TierLadderDialog.svelte';
 import ShowcasePinSlotModal from '#lib/modules/profile/components/ShowcasePinSlotModal.svelte';
+import AchievementToast from '#lib/modules/profile/components/AchievementToast.svelte';
 import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
 
 function findDefId(category: 'achievement' | 'advancement'): string {
@@ -203,11 +207,21 @@ describe('Profile, Achievements, Advancements & Trophy Gallery UNIX Pipeline', (
     });
     assertAntiSlopHtml(navContainer.innerHTML);
     expect(navContainer.innerHTML).not.toContain('transition-[width]');
+    expect(navContainer.innerHTML).not.toContain('truncate');
     expect(navContainer.innerHTML).toContain('scaleX(');
   });
 
-  it('renders TrophyFilterToolbar with connected segmented controls, >= 44px controls, and zero 17-button wall', () => {
+  it('renders TrophyPageHeader & TrophyFilterToolbar without horizontal scrollbars or title truncation', () => {
     i18n.setLocale('en');
+    const { container: headerContainer, getByRole: getHeaderRole } = render(TrophyPageHeader, {
+      activeRoute: 'achievements',
+      title: 'Achievements',
+      description: 'Tier-based milestones and long-term progression',
+    });
+    assertAntiSlopHtml(headerContainer.innerHTML);
+    expect(getHeaderRole('heading', { level: 1 }).className).not.toContain('truncate');
+    cleanup();
+
     const { container, getByRole } = render(TrophyFilterToolbar, {
       query: '',
       difficulty: 'all',
@@ -225,8 +239,39 @@ describe('Profile, Achievements, Advancements & Trophy Gallery UNIX Pipeline', (
     });
 
     assertAntiSlopHtml(container.innerHTML);
+    expect(container.innerHTML).not.toContain('overflow-x-auto');
+    expect(container.innerHTML).toContain('flex-wrap');
     expect(container.querySelectorAll('[role="group"]')).toHaveLength(2);
     expect(getByRole('searchbox').className).toContain('min-h-[44px]');
+    cleanup();
+
+    // Verify single clear button (never duplicate native/custom clear buttons) and global CSS suppression
+    const onQueryChange = vi.fn();
+    const { container: activeSearchContainer, getAllByRole } = render(TrophyFilterToolbar, {
+      query: 'pace',
+      difficulty: 'all',
+      status: 'all',
+      group: 'all',
+      difficultyCounts: { all: 10, normal: 4, expert: 3, master: 2, hardcore: 5 },
+      statusCounts: { all: 10, unlocked: 2, in_progress: 3, locked: 5 },
+      totalCount: 10,
+      filteredCount: 1,
+      onQueryChange,
+      onDifficultyChange: vi.fn(),
+      onStatusChange: vi.fn(),
+      onGroupChange: vi.fn(),
+      onReset: vi.fn(),
+    });
+    const clearButtons = getAllByRole('button', { name: /clear/i });
+    expect(clearButtons).toHaveLength(1);
+    expect(activeSearchContainer.querySelector('input[type="search"]')?.className).toContain('search-input');
+
+    const baseCss = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/lib/shared/styles/base.css'),
+      'utf8',
+    );
+    expect(baseCss).toContain('input[type="search"]::-webkit-search-cancel-button');
+    expect(baseCss).toContain('input[type="search"]::-ms-clear');
   });
 
   it('renders TrophyCard & LazyTrophyCard cleanly with semantic badges and >= 44px actions', () => {
@@ -271,7 +316,7 @@ describe('Profile, Achievements, Advancements & Trophy Gallery UNIX Pipeline', (
     expect(lazyContainer.innerHTML).not.toContain('1c;');
   });
 
-  it('renders TrophyShowcase, TierLadderDialog & ShowcasePinSlotModal without micro-text or slop', () => {
+  it('renders TrophyShowcase, TierLadderDialog, ShowcasePinSlotModal & AchievementToast without clipping or slop', () => {
     i18n.setLocale('en');
     const item = makeSampleItem(findDefId('achievement'));
 
@@ -286,6 +331,7 @@ describe('Profile, Achievements, Advancements & Trophy Gallery UNIX Pipeline', (
     });
     const ladderDialog = getLadderRole('dialog');
     assertAntiSlopHtml(ladderDialog.innerHTML);
+    expect(ladderDialog.className).toContain('max-w-2xl');
     cleanup();
 
     const { getByRole: getPinRole } = render(ShowcasePinSlotModal, {
@@ -295,5 +341,10 @@ describe('Profile, Achievements, Advancements & Trophy Gallery UNIX Pipeline', (
     });
     const pinDialog = getPinRole('dialog');
     assertAntiSlopHtml(pinDialog.innerHTML);
+    expect(pinDialog.className).toContain('max-w-2xl');
+    cleanup();
+
+    const { getByRole: getToastRegion } = render(AchievementToast);
+    expect(getToastRegion('region').className).toContain('inset-x-4');
   });
 });

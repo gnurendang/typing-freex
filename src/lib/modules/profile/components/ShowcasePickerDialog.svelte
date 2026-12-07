@@ -79,11 +79,12 @@
 
 <AppDialog
   {opened}
+  size="lg"
   title="{t('achievements.showcase')} · {t('achievements.slotLabel', { slot })}"
   showCloseButton={true}
   onbackdropClick={onclose}
 >
-  <div class="flex flex-col gap-3.5 py-1 max-h-80 overflow-y-auto pr-1">
+  <div class="flex flex-col gap-3.5 py-1 max-h-[55vh] overflow-y-auto pr-1">
     {#if unlockedItems.length === 0}
       <div class="p-6 text-center text-tt-text-secondary text-sm">
         <p>{t('achievements.noUnlocks')}</p>
@@ -118,8 +119,8 @@
               unlocked={true}
               size="sm"
             />
-            <div class="min-w-0 flex-1">
-              <span class="block text-[0.8125rem] font-bold truncate">
+            <div class="min-w-0 flex-1 flex flex-col gap-0.5">
+              <span class="block text-[0.8125rem] font-bold leading-snug line-clamp-2">
                 {activeTierDef
                   ? (t(activeTierDef.labelKey) ||
                     t(`advancements.${item.definition.id}`) ||
@@ -127,7 +128,7 @@
                     item.definition.id)
                   : item.definition.id}
               </span>
-              <span class="block text-[0.8125rem] text-tt-text-secondary truncate">
+              <span class="block text-[0.8125rem] text-tt-text-secondary leading-snug line-clamp-2">
                 {activeTierDef ? formatMissionDescription(t(activeTierDef.descKey), speedUnit) : ''}
               </span>
             </div>
@@ -138,7 +139,7 @@
   </div>
 
   {#snippet buttonsSlot()}
-    <div class="flex items-center justify-between gap-2.5 w-full">
+    <div class="flex items-center justify-between flex-wrap gap-2.5 w-full">
       <AppButton
         tonal
         inline

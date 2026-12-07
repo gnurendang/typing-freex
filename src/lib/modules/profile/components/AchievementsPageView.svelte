@@ -109,7 +109,7 @@
   }
 </script>
 
-<AppPage maxWidth="max-w-5xl" class="select-none pb-16">
+<AppPage maxWidth="max-w-6xl" class="select-none pb-16">
   <TrophyPageHeader
     activeRoute="achievements"
     title={t('achievements.navAchievements')}

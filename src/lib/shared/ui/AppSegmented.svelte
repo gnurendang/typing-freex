@@ -25,6 +25,7 @@
     rounded?: boolean;
     strong?: boolean;
     outline?: boolean;
+    wrap?: boolean;
     class?: string;
     children?: Snippet;
     [key: string]: unknown;
@@ -35,6 +36,7 @@
     rounded = true,
     strong = true,
     outline = false,
+    wrap = false,
     class: className = '',
     children,
     ...rest
@@ -43,7 +45,7 @@
 
 <div
   class={[
-    'inline-flex items-center p-1 gap-1',
+    wrap ? 'flex flex-wrap items-center p-1 gap-1' : 'inline-flex items-center p-1 gap-1',
     rounded ? 'rounded-full' : 'rounded-xl',
     raised ? 'shadow-md' : 'shadow-2xs',
     strong ? 'bg-tt-surface-2' : 'bg-transparent',

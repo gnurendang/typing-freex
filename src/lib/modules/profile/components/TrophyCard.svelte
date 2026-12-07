@@ -69,7 +69,7 @@
 
 <article
   bind:this={cardEl}
-  class="trophy-card-root relative rounded-2xl p-5 flex flex-col justify-between gap-4 [contain:layout_style_paint] [content-visibility:auto] [contain-intrinsic-size:auto_256px] motion-safe:transition-[border-color,transform] duration-150 border {vm.isUnlocked
+  class="trophy-card-root relative rounded-2xl p-5 flex flex-col justify-between gap-4 [contain:layout_style_paint] [content-visibility:auto] [contain-intrinsic-size:auto_272px] motion-safe:transition-[border-color,transform] duration-150 border {vm.isUnlocked
     ? 'bg-tt-surface border-tt-separator/55 hover:border-tt-primary/60 motion-safe:hover:-translate-y-0.5'
     : 'bg-tt-surface/65 border-tt-separator/35 hover:border-tt-separator/65'}"
 >
@@ -156,14 +156,14 @@
       </p>
     </div>
 
-    <!-- Flat 1px Hairline-Divided Mission Requirements (Zero Nested Boxes) -->
+    <!-- Flat 1px Hairline-Divided Mission Requirements (Full-Width Balanced Rows) -->
     <dl class="border-t border-tt-separator/30 divide-y divide-tt-separator/25 pt-1 m-0">
       <!-- Difficulty Requirement Row -->
-      <div class="py-2 flex items-center justify-between gap-2 flex-wrap">
+      <div class="py-2.5 flex items-center justify-between gap-2 flex-wrap">
         <dt class="text-[0.8125rem] font-medium text-tt-text-secondary">
           {t('achievements.eligibleDifficulties')}
         </dt>
-        <dd class="flex items-center gap-1.5 flex-wrap justify-end m-0">
+        <dd class="flex items-center gap-1.5 flex-wrap m-0">
           {#each vm.difficultyItems as diff (diff.key)}
             <span
               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold leading-tight {diff.badgeClasses}"
@@ -182,22 +182,22 @@
       </div>
 
       <!-- Eligible Modes Row -->
-      <div class="py-2 flex items-baseline justify-between gap-3">
-        <dt class="text-[0.8125rem] font-medium text-tt-text-secondary shrink-0">
+      <div class="py-2.5 flex flex-col gap-1">
+        <dt class="text-[0.8125rem] font-medium text-tt-text-secondary">
           {t('achievements.eligibleModes')}
         </dt>
-        <dd class="text-[0.8125rem] font-medium text-tt-text text-right m-0">
+        <dd class="text-[0.8125rem] font-medium text-tt-text leading-snug m-0">
           {vm.eligibleModesText}
         </dd>
       </div>
 
       <!-- Rules / Constraints Row -->
       {#if vm.constraintBadges.length > 0}
-        <div class="py-2 last:pb-0 flex items-baseline justify-between gap-3">
-          <dt class="text-[0.8125rem] font-medium text-tt-text-secondary shrink-0">
+        <div class="py-2.5 last:pb-0 flex flex-col gap-1">
+          <dt class="text-[0.8125rem] font-medium text-tt-text-secondary">
             {t('achievements.requirementsLabel')}
           </dt>
-          <dd class="text-[0.8125rem] font-medium tabular-nums text-tt-text text-right m-0">
+          <dd class="text-[0.8125rem] font-medium tabular-nums text-tt-text leading-snug m-0">
             {vm.constraintsText}
           </dd>
         </div>

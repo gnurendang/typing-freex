@@ -26,8 +26,11 @@
     modelValue?: string;
     value?: string;
     placeholder?: string;
+    ariaLabel?: string;
+    surface?: 'surface' | 'surface-2';
     clearButton?: boolean;
     disableButton?: boolean;
+    class?: string;
     onclear?: () => void;
     oninput?: (event: Event) => void;
     onChange?: (event: Event) => void;
@@ -41,8 +44,11 @@
     modelValue = $bindable(undefined),
     value = $bindable(undefined),
     placeholder,
+    ariaLabel,
+    surface = 'surface',
     clearButton = true,
     disableButton = true,
+    class: className = '',
     onclear,
     oninput,
     onChange,
@@ -54,6 +60,12 @@
 
   const currentValue = $derived(value !== undefined ? value : (modelValue ?? ''));
   const resolvedPlaceholder = $derived(placeholder || t('common.searchPlaceholder'));
+  const resolvedAriaLabel = $derived(ariaLabel || resolvedPlaceholder);
+  const surfaceClasses = $derived(
+    surface === 'surface-2'
+      ? 'bg-tt-surface-2 border-tt-separator/45'
+      : 'bg-tt-surface border-tt-separator',
+  );
 
   function handleInput(event: Event) {
     const target = event.target as HTMLInputElement;
@@ -74,29 +86,33 @@
   }
 </script>
 
-<div class="w-full relative flex items-center">
-  <div class="absolute left-3 text-tt-text-secondary pointer-events-none flex items-center justify-center">
-    <MagnifyingGlass class="w-4 h-4" />
+<div class={['w-full relative flex items-center', className].filter(Boolean).join(' ')}>
+  <div class="absolute left-3.5 text-tt-text-secondary pointer-events-none flex items-center justify-center">
+    <MagnifyingGlass class="w-4 h-4" aria-hidden="true" />
   </div>
 
   <input
     type="search"
     value={currentValue ?? ''}
     placeholder={resolvedPlaceholder}
-    class="search-input w-full h-10 pl-9 pr-9 rounded-xl border border-tt-separator bg-tt-surface text-tt-text text-sm transition-colors focus:outline-none focus:border-tt-primary focus:ring-1 focus:ring-tt-primary placeholder:text-tt-text-secondary/60"
+    aria-label={resolvedAriaLabel}
+    class={[
+      'search-input w-full min-h-[44px] pl-10 pr-11 py-2 rounded-xl border text-tt-text text-sm motion-safe:transition-colors duration-150 focus:outline-none focus:border-tt-primary placeholder:text-tt-untyped',
+      surfaceClasses,
+    ].join(' ')}
     oninput={handleInput}
-    onfocus={onfocus}
-    onblur={onblur}
+    {onfocus}
+    {onblur}
   />
 
   {#if currentValue && clearButton}
     <button
       type="button"
       aria-label={t('common.clearSearch')}
-      class="absolute right-2.5 text-tt-text-secondary hover:text-tt-text p-1 cursor-pointer flex items-center justify-center"
+      class="absolute right-0.5 text-tt-text-secondary hover:text-tt-text min-h-[44px] min-w-[44px] rounded-xl cursor-pointer flex items-center justify-center motion-safe:transition-colors duration-150"
       onclick={handleClear}
     >
-      <XCircle class="w-4 h-4" weight="fill" />
+      <XCircle class="w-4 h-4" weight="fill" aria-hidden="true" />
     </button>
   {/if}
 </div>
@@ -109,5 +125,12 @@
     -webkit-appearance: none;
     appearance: none;
     display: none;
+  }
+
+  .search-input::-ms-clear,
+  .search-input::-ms-reveal {
+    display: none;
+    width: 0;
+    height: 0;
   }
 </style>

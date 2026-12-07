@@ -19,12 +19,13 @@
 <script lang="ts">
   /**
    * Unified Trophy Filter Toolbar (Stage 4 UNIX Pipeline)
-   * Connected `<AppSegmented>` & `<AppSelect>` controls — zero 17-button walls,
-   * zero `text-3xs` micro-pills, zero `ALL CAPS` kickers, and `>= 44px` touch ergonomics.
+   * Balanced 2-row responsive controls using `<AppSegmented wrap={true}>` + `<AppSelect>`:
+   * zero horizontal scrollbars, zero clipped buttons, >= 44px touch ergonomics.
    */
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import {
     AppCard,
+    AppSearchbar,
     AppSegmented,
     AppSegmentedButton,
     AppSelect,
@@ -35,7 +36,7 @@
     TrophyGroupFilter,
     TrophyStatusFilter,
   } from '../logic/trophy-filter';
-  import { Crown, Flame, MagnifyingGlass, ShieldCheck, X } from 'phosphor-svelte';
+  import { Crown, Flame, ShieldCheck } from 'phosphor-svelte';
 
   interface Props {
     query: string;
@@ -103,96 +104,32 @@
 <section aria-label={t('achievements.filterToolbarLabel')} class="[contain:layout_style]">
   <AppCard padding="p-4 sm:p-5">
     <div class="flex flex-col gap-3.5">
-      <!-- Top Row: Search Input + Status Segmented Control -->
-      <div class="flex flex-col lg:flex-row lg:items-center gap-3">
-        <div class="relative flex-1 min-w-0">
-          <MagnifyingGlass
-            class="w-4 h-4 text-tt-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
+      <!-- Top Row: Search + Category Select + Counter/Reset -->
+      <div class="flex flex-col md:flex-row md:items-center gap-3">
+        <div class="flex-1 min-w-0">
+          <AppSearchbar
+            surface="surface-2"
             value={query}
-            oninput={(e) => onQueryChange((e.currentTarget as HTMLInputElement).value)}
             placeholder={t('achievements.searchPlaceholder')}
-            aria-label={t('achievements.searchPlaceholder')}
-            class="w-full min-h-[44px] pl-10 pr-11 py-2 rounded-xl bg-tt-surface-2 border border-tt-separator/45 text-sm text-tt-text placeholder:text-tt-untyped focus:outline-none focus:border-tt-primary motion-safe:transition-colors duration-150"
+            ariaLabel={t('achievements.searchPlaceholder')}
+            oninput={(e) => onQueryChange((e.currentTarget as HTMLInputElement).value)}
+            onclear={() => onQueryChange('')}
           />
-          {#if query.trim().length > 0}
-            <button
-              type="button"
-              onclick={() => onQueryChange('')}
-              aria-label={t('common.clear')}
-              class="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-tt-text-secondary hover:text-tt-text motion-safe:transition-colors duration-150 cursor-pointer"
-            >
-              <X class="w-4 h-4" aria-hidden="true" />
-            </button>
-          {/if}
         </div>
 
-        <div class="overflow-x-auto max-w-full shrink-0">
-          <AppSegmented
-            rounded={false}
-            aria-label={t('achievements.filterStatusLabel')}
-            class="min-h-[44px]"
-          >
-            {#each statusOptions as opt (opt.key)}
-              {@const isActive = status === opt.key}
-              <AppSegmentedButton
-                active={isActive}
-                class="rounded-lg min-h-[36px] px-3 text-[0.8125rem] gap-1.5"
-                onclick={() => onStatusChange(opt.key)}
-              >
-                <span>{t(opt.labelKey)}</span>
-                <span class="tabular-nums opacity-75">({statusCounts[opt.key]})</span>
-              </AppSegmentedButton>
-            {/each}
-          </AppSegmented>
-        </div>
-      </div>
-
-      <!-- Bottom Row: Difficulty Segmented Control + Category Select + Counter/Reset -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t border-tt-separator/30">
-        <div class="overflow-x-auto max-w-full">
-          <AppSegmented
-            rounded={false}
-            aria-label={t('achievements.eligibleDifficulties')}
-            class="min-h-[44px]"
-          >
-            {#each difficultyOptions as opt (opt.key)}
-              {@const isActive = difficulty === opt.key}
-              <AppSegmentedButton
-                active={isActive}
-                class="rounded-lg min-h-[36px] px-3 text-[0.8125rem] gap-1.5"
-                onclick={() => onDifficultyChange(opt.key)}
-              >
-                {#if opt.key === 'normal'}
-                  <ShieldCheck class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                {:else if opt.key === 'expert'}
-                  <Flame class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                {:else if opt.key === 'master'}
-                  <Crown class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                {/if}
-                <span>{t(opt.labelKey)}</span>
-                <span class="tabular-nums opacity-75">({difficultyCounts[opt.key]})</span>
-              </AppSegmentedButton>
-            {/each}
-          </AppSegmented>
-        </div>
-
-        <div class="flex items-center justify-between md:justify-end gap-3 flex-wrap shrink-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between md:justify-end gap-3 shrink-0">
           {#if groups.length > 1}
             <AppSelect
               value={group}
               options={groupSelectOptions}
               ariaLabel={t('achievements.allGroups')}
               align="right"
-              class="min-w-[168px] [&_button]:min-h-[44px]"
+              class="w-full sm:w-52 [&_button]:w-full [&_button]:min-h-[44px]"
               onchange={(val) => onGroupChange(String(val) as TrophyGroupFilter)}
             />
           {/if}
 
-          <div class="flex items-center gap-2">
+          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
             <span class="text-[0.8125rem] font-medium tabular-nums text-tt-text-secondary whitespace-nowrap">
               {t('achievements.showingCount', { shown: filteredCount, total: totalCount })}
             </span>
@@ -208,6 +145,54 @@
             {/if}
           </div>
         </div>
+      </div>
+
+      <!-- Bottom Row: Status + Difficulty (Responsive Wrap, Zero Horizontal Scrollbar) -->
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pt-3 border-t border-tt-separator/30">
+        <AppSegmented
+          wrap={true}
+          rounded={false}
+          aria-label={t('achievements.filterStatusLabel')}
+          class="w-full xl:w-auto"
+        >
+          {#each statusOptions as opt (opt.key)}
+            {@const isActive = status === opt.key}
+            <AppSegmentedButton
+              active={isActive}
+              class="flex-1 sm:flex-initial rounded-lg min-h-[38px] px-3 text-[0.8125rem] gap-1.5"
+              onclick={() => onStatusChange(opt.key)}
+            >
+              <span>{t(opt.labelKey)}</span>
+              <span class="tabular-nums opacity-75">({statusCounts[opt.key]})</span>
+            </AppSegmentedButton>
+          {/each}
+        </AppSegmented>
+
+        <AppSegmented
+          wrap={true}
+          rounded={false}
+          aria-label={t('achievements.eligibleDifficulties')}
+          class="w-full xl:w-auto"
+        >
+          {#each difficultyOptions as opt (opt.key)}
+            {@const isActive = difficulty === opt.key}
+            <AppSegmentedButton
+              active={isActive}
+              class="flex-1 sm:flex-initial rounded-lg min-h-[38px] px-3 text-[0.8125rem] gap-1.5"
+              onclick={() => onDifficultyChange(opt.key)}
+            >
+              {#if opt.key === 'normal'}
+                <ShieldCheck class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              {:else if opt.key === 'expert'}
+                <Flame class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              {:else if opt.key === 'master'}
+                <Crown class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              {/if}
+              <span>{t(opt.labelKey)}</span>
+              <span class="tabular-nums opacity-75">({difficultyCounts[opt.key]})</span>
+            </AppSegmentedButton>
+          {/each}
+        </AppSegmented>
       </div>
     </div>
   </AppCard>

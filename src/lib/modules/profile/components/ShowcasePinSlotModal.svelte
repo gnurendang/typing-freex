@@ -123,6 +123,7 @@
 
 <AppDialog
   {opened}
+  size="lg"
   title={t('achievements.selectSlotTitle')}
   showCloseButton={true}
   onbackdropClick={() => {
@@ -148,7 +149,7 @@
 
         <div class="min-w-0 flex-1 flex flex-col gap-1">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-sm font-bold text-tt-text truncate">
+            <span class="text-sm font-bold text-tt-text leading-snug">
               {targetTitle}
             </span>
             <AppBadge
@@ -184,7 +185,7 @@
           {@const slotTier = isSlotAdv ? (slotItem?.definition.tiers[0]?.tier ?? 1) : (slotItem?.currentTier ?? 1)}
 
           <div
-            class="flex items-center justify-between gap-3 p-3 rounded-xl border motion-safe:transition-colors duration-150 {isThisItem
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border motion-safe:transition-colors duration-150 {isThisItem
               ? 'bg-tt-surface-2 border-tt-primary'
               : isEmpty
                 ? 'bg-tt-surface/60 border-dashed border-tt-separator/55 hover:border-tt-primary/60'

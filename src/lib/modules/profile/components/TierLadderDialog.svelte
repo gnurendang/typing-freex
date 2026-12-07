@@ -64,6 +64,7 @@
 
 <AppDialog
   {opened}
+  size="lg"
   title={t('achievements.tierLadderTitle')}
   showCloseButton={true}
   onbackdropClick={onclose}
@@ -86,7 +87,7 @@
             <span class="text-[0.8125rem] font-medium text-tt-text-secondary">
               {t(`achievements.group.${item.definition.group}`)}
             </span>
-            <span class="text-base font-bold text-tt-text truncate">
+            <span class="text-base font-bold text-tt-text leading-snug">
               {vm.title}
             </span>
             <span class="text-[0.8125rem] font-medium tabular-nums text-tt-text-secondary">
@@ -121,21 +122,21 @@
             </dd>
           </div>
 
-          <div class="py-2 flex items-baseline justify-between gap-3">
-            <dt class="text-[0.8125rem] font-medium text-tt-text-secondary shrink-0">
+          <div class="py-2 flex flex-col gap-1">
+            <dt class="text-[0.8125rem] font-medium text-tt-text-secondary">
               {t('achievements.eligibleModes')}
             </dt>
-            <dd class="text-[0.8125rem] font-medium text-tt-text text-right m-0">
+            <dd class="text-[0.8125rem] font-medium text-tt-text leading-snug m-0">
               {vm.eligibleModesText}
             </dd>
           </div>
 
           {#if vm.constraintBadges.length > 0}
-            <div class="py-2 last:pb-0 flex items-baseline justify-between gap-3">
-              <dt class="text-[0.8125rem] font-medium text-tt-text-secondary shrink-0">
+            <div class="py-2 last:pb-0 flex flex-col gap-1">
+              <dt class="text-[0.8125rem] font-medium text-tt-text-secondary">
                 {t('achievements.requirementsLabel')}
               </dt>
-              <dd class="text-[0.8125rem] font-medium tabular-nums text-tt-text text-right m-0">
+              <dd class="text-[0.8125rem] font-medium tabular-nums text-tt-text leading-snug m-0">
                 {vm.constraintsText}
               </dd>
             </div>
@@ -179,7 +180,7 @@
                 </AppBadge>
 
                 <div class="min-w-0">
-                  <span class="block text-[0.8125rem] font-bold text-tt-text truncate">
+                  <span class="block text-[0.8125rem] font-bold text-tt-text leading-snug">
                     {t(tierDef.labelKey)}
                   </span>
                   <span class="block text-[0.8125rem] text-tt-text-secondary tabular-nums">

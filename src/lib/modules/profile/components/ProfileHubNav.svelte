@@ -104,8 +104,8 @@
           ></div>
         </div>
 
-        <div class="flex items-center justify-between gap-2 text-[0.8125rem]">
-          <span class="tabular-nums font-medium text-tt-text-secondary truncate">
+        <div class="flex items-center justify-between flex-wrap gap-2 text-[0.8125rem]">
+          <span class="tabular-nums font-medium text-tt-text-secondary">
             {#if card.id === 'gallery'}
               {card.secondaryCounter} {t('achievements.trophiesCollected')}
             {:else}

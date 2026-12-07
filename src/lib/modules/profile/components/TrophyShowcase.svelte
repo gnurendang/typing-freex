@@ -63,7 +63,7 @@
         type="button"
         onclick={() => openPicker(slot)}
         aria-label="{t('achievements.slotLabel', { slot })}: {itemTitle}"
-        class="showcase-card group rounded-2xl bg-tt-surface border border-tt-separator/50 hover:border-tt-primary motion-safe:transition-[border-color,background-color] duration-150 flex flex-col items-center justify-center p-2.5 sm:p-4 text-center cursor-pointer w-full h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tt-primary"
+        class="showcase-card group rounded-2xl bg-tt-surface border border-tt-separator/50 hover:border-tt-primary motion-safe:transition-[border-color,background-color] duration-150 flex flex-col items-center justify-center p-2 sm:p-3.5 text-center cursor-pointer w-full h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tt-primary"
       >
         <TrophyIcon
           uniqueId={item.definition.id}
@@ -73,9 +73,10 @@
           advancementShape={item.definition.advancementShape}
           category={item.definition.category}
           unlocked={true}
-          size="lg"
+          size="md"
+          class="sm:w-14 sm:h-14"
         />
-        <span class="block text-[0.8125rem] font-semibold text-tt-text line-clamp-2 leading-snug group-hover:text-tt-primary motion-safe:transition-colors duration-150 max-w-full px-1">
+        <span class="block text-xs sm:text-[0.8125rem] font-semibold text-tt-text line-clamp-2 leading-tight group-hover:text-tt-primary motion-safe:transition-colors duration-150 max-w-full px-0.5">
           {itemTitle}
         </span>
       </button>
@@ -84,7 +85,7 @@
         type="button"
         onclick={() => openPicker(slot)}
         aria-label="{t('achievements.slotLabel', { slot })} · {t('achievements.showcaseEmpty')}"
-        class="showcase-card rounded-2xl border border-dashed border-tt-separator/55 hover:border-tt-primary hover:bg-tt-surface-2/40 bg-tt-surface/60 motion-safe:transition-[border-color,background-color] duration-150 flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2.5 sm:p-4 text-tt-text-secondary hover:text-tt-text cursor-pointer w-full h-full text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tt-primary"
+        class="showcase-card rounded-2xl border border-dashed border-tt-separator/55 hover:border-tt-primary hover:bg-tt-surface-2/40 bg-tt-surface/60 motion-safe:transition-[border-color,background-color] duration-150 flex flex-col items-center justify-center gap-1 sm:gap-2 p-2 sm:p-3.5 text-tt-text-secondary hover:text-tt-text cursor-pointer w-full h-full text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tt-primary"
       >
         <Plus class="w-5 h-5 shrink-0" aria-hidden="true" />
         <div class="flex flex-col items-center gap-0.5">
@@ -134,8 +135,8 @@
 
 <style>
   .showcase-slots-container {
-    --showcase-card-size: clamp(4.75rem, 21vw, 7.5rem);
-    --showcase-gap: 0.5rem;
+    --showcase-gap: clamp(0.5rem, 1.5vw, 1rem);
+    --showcase-card-size: min(10.25rem, calc((100% - 3 * var(--showcase-gap)) / 4));
 
     display: flex;
     flex-direction: column;
@@ -155,20 +156,6 @@
     max-width: 100%;
   }
 
-  @media (min-width: 640px) {
-    .showcase-slots-container {
-      --showcase-card-size: 9.5rem;
-      --showcase-gap: 0.875rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .showcase-slots-container {
-      --showcase-card-size: 10.25rem;
-      --showcase-gap: 1rem;
-    }
-  }
-
   .showcase-slot-item {
     width: var(--showcase-card-size);
     height: var(--showcase-card-size);
@@ -181,6 +168,6 @@
   .showcase-card {
     aspect-ratio: 1 / 1;
     box-sizing: border-box;
-    gap: 0.5rem;
+    gap: 0.375rem;
   }
 </style>

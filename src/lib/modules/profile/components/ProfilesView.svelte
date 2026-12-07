@@ -96,7 +96,7 @@
   }
 </script>
 
-<AppPage maxWidth="max-w-4xl" class="select-none pb-12">
+<AppPage maxWidth="max-w-5xl" class="select-none pb-12">
   <header class="border-b border-tt-separator/45 pb-5">
     <h1 class="text-2xl font-bold tracking-tight text-tt-text leading-tight">
       {t('profiles.title')}
