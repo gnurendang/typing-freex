@@ -26,11 +26,19 @@
  */
 
 import type { LearningCertificateDto } from '@/core/ipc/contracts';
+import type { SpeedUnit } from '@/core/typing-engine';
 import {
   getCertificateTierRank,
   type CertificateTier,
+  type ChapterCertificateEvaluation,
   type LearningChapterDef,
 } from '@/core/learning';
+import { convertLearningSpeed } from './learning-speed-format.js';
+import type {
+  CertificateLegendItemViewModel,
+  CertificateMiniCardViewModel,
+  CertificateUpgradeGuidance,
+} from '../types/learning-ui.types.js';
 
 export type CertificateBadgeVariant = 'muted' | 'warning' | 'success';
 
@@ -159,4 +167,80 @@ export function sortCertificatesByChapterOrder(
 
     return b.issued_at.localeCompare(a.issued_at);
   });
+}
+
+/**
+ * Single Source of Truth for certificate tier upgrade guidance across Gallery cards and Modal.
+ */
+export function resolveCertificateUpgradeGuidance(
+  tier: CertificateTier,
+  evalData: ChapterCertificateEvaluation | null,
+): CertificateUpgradeGuidance {
+  if (tier === 'distinction') {
+    return { kind: 'max_tier', starsNeeded: 0 };
+  }
+  if (evalData && evalData.nextTier) {
+    return {
+      kind: evalData.nextTier === 'gold' ? 'upgrade_gold' : 'upgrade_distinction',
+      starsNeeded: Math.max(1, evalData.starsNeededForNextTier),
+    };
+  }
+  return { kind: 'criteria_fallback', starsNeeded: 0 };
+}
+
+/**
+ * Projects the 3-tier certificate legend panel with deterministic per-tier earned counts.
+ */
+export function buildCertificateLegendViewModels(
+  certificates: readonly LearningCertificateDto[],
+): readonly CertificateLegendItemViewModel[] {
+  const stats = buildCertificateGalleryStats(certificates);
+  return ORDERED_CERTIFICATE_TIERS.map((tier) => {
+    const theme = resolveCertificateTierTheme(tier);
+    const count =
+      tier === 'distinction'
+        ? stats.distinctionCount
+        : tier === 'gold'
+          ? stats.goldCount
+          : stats.silverCount;
+    return {
+      tier,
+      romanRank: theme.romanRank,
+      filledStars: theme.filledStars,
+      titleKey: theme.titleKey,
+      criteriaShortKey: theme.criteriaShortKey,
+      count,
+    };
+  });
+}
+
+/**
+ * Projects a single miniature 16:9 gallery certificate card view-model.
+ */
+export function buildCertificateMiniCardViewModel(input: {
+  readonly cert: LearningCertificateDto;
+  readonly chapter: LearningChapterDef | null;
+  readonly evalData: ChapterCertificateEvaluation | null;
+  readonly speedUnit: SpeedUnit;
+}): CertificateMiniCardViewModel {
+  const { cert, chapter, evalData, speedUnit } = input;
+  const theme = resolveCertificateTierTheme(cert.tier);
+  return {
+    certificateId: cert.certificate_id,
+    chapterId: cert.chapter_id,
+    chapterOrder: chapter ? chapter.order : null,
+    tier: cert.tier,
+    romanRank: theme.romanRank,
+    filledStars: theme.filledStars,
+    titleKey: theme.titleKey,
+    sealSubtitleKey: theme.sealSubtitleKey,
+    serial: formatCertificateSerial(cert.certificate_id),
+    issuedDateText: cert.issued_at.slice(0, 10),
+    speedValue: convertLearningSpeed(cert.wpm, speedUnit),
+    accuracyRounded: Math.round(cert.accuracy),
+    earnedStars: evalData && evalData.maxStars > 0 ? evalData.earnedStars : null,
+    maxStars: evalData && evalData.maxStars > 0 ? evalData.maxStars : null,
+    upgradeGuidance: resolveCertificateUpgradeGuidance(cert.tier, evalData),
+    criteriaShortKey: theme.criteriaShortKey,
+  };
 }

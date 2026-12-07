@@ -167,11 +167,11 @@
           </p>
           <div class="tf-cert-chapter-line text-tt-text flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
             {#if chapterOrderLabel}
-              <span class="tf-cert-accent">{chapterOrderLabel} —</span>
+              <span class="tf-cert-accent">{chapterOrderLabel}:</span>
             {/if}
             <span>{chapterTitle}</span>
           </div>
-          <div class="text-xs font-mono text-tt-text-secondary flex flex-wrap items-center justify-center gap-x-2">
+          <div class="tf-cert-meta-line font-mono text-tt-text-secondary flex flex-wrap items-center justify-center gap-x-2">
             <span>{languageLabel}</span>
             <span aria-hidden="true">·</span>
             <span class="tf-cert-accent font-semibold">{t(tierTheme.taglineKey)}</span>
@@ -246,7 +246,7 @@
             />
           </svg>
           <div class="w-full max-w-[160px] h-px tf-cert-rule-line" aria-hidden="true"></div>
-          <span class="text-3xs sm:text-2xs uppercase tracking-wider text-tt-text-secondary leading-tight">
+          <span class="tf-cert-footer-label text-tt-text-secondary">
             {t('learning.certificates.authorizedBy')}
           </span>
         </div>
@@ -257,17 +257,17 @@
             class="tf-cert-seal-sizing"
             ariaLabel={t(tierTheme.sealSubtitleKey)}
           />
-          <span class="text-3xs font-mono font-bold uppercase tracking-widest tf-cert-accent leading-none">
+          <span class="tf-cert-seal-caption font-mono tf-cert-accent">
             {t(tierTheme.sealSubtitleKey)}
           </span>
         </div>
 
         <div class="flex flex-col items-center gap-1">
-          <span class="text-xs sm:text-sm font-mono font-bold text-tt-text tabular-nums tracking-wider">
+          <span class="text-[0.8125rem] sm:text-sm font-mono font-bold text-tt-text tabular-nums tracking-wide">
             {serialCode}
           </span>
           <div class="w-full max-w-[160px] h-px tf-cert-rule-line" aria-hidden="true"></div>
-          <span class="text-3xs sm:text-2xs uppercase tracking-wider text-tt-text-secondary leading-tight">
+          <span class="tf-cert-footer-label text-tt-text-secondary">
             {t('learning.certificates.verificationIdLabel')}
           </span>
         </div>

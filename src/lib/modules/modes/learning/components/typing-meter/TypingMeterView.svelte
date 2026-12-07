@@ -28,6 +28,7 @@
     type LearningLevelDef,
     type TypingMeterLens,
   } from '@/core/learning';
+  import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import TypingMeterOverviewBar from './TypingMeterOverviewBar.svelte';
   import TypingMeterFingerChart from './TypingMeterFingerChart.svelte';
   import TypingMeterRowZones from './TypingMeterRowZones.svelte';
@@ -52,6 +53,8 @@
     onopenlesson,
     oninspectchapter,
   }: Props = $props();
+
+  const { t } = useI18n();
 
   let activeLens = $state<TypingMeterLens>('mastery');
   let selectedFingerGroup = $state<FingerGroupId | null>(null);
@@ -80,6 +83,15 @@
 </script>
 
 <div class="flex flex-col gap-5 [contain:layout_style]">
+  <header class="flex flex-col gap-1">
+    <h1 class="text-xl sm:text-2xl font-bold text-tt-text tracking-tight">
+      {t('learning.typingMeter.pageTitle')}
+    </h1>
+    <p class="text-sm text-tt-text-secondary leading-relaxed max-w-[65ch]">
+      {t('learning.typingMeter.pageSubtitle')}
+    </p>
+  </header>
+
   <TypingMeterOverviewBar overview={snapshot.overview} {speedUnit} />
 
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">

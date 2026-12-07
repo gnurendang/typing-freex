@@ -69,7 +69,7 @@
     },
     "mastery": {
       "matrixTitle": "Matriks Penguasaan Tombol",
-      "matrixSubtitle": "Papan diagnostik interaktif 60 tombol — ganti lensa atau klik tombol untuk panduan kurikulum",
+      "matrixSubtitle": "Papan diagnostik interaktif 60 tombol: ganti lensa atau klik tombol untuk panduan kurikulum.",
       "tiers": {
         "mastered": "Dikuasai",
         "learning": "Berkembang",
@@ -78,6 +78,8 @@
       }
     },
     "typingMeter": {
+      "pageTitle": "Diagnostik TypingMeter",
+      "pageSubtitle": "Biomekanika jari langsung, cakupan baris keyboard, dan telemetri reaksi per tombol.",
       "overviewAria": "Ringkasan biomekanika TypingMeter",
       "kpi": {
         "masteredKeys": "Tombol Terkuasai",
@@ -399,7 +401,7 @@
       "tierLegendTitle": "Tingkatan Sertifikat Bab",
       "tierLegendDesc": "Tuntaskan 100% tahap pada suatu bab untuk meraih sertifikat. Meningkatkan bintang di level mana pun otomatis menaikkan tingkatan sertifikat Anda.",
       "statsTotal": "{count} Diraih",
-      "maxTierAchieved": "Tingkat tertinggi tercapai — penguasaan 3★ sempurna di seluruh tahap bab ini.",
+      "maxTierAchieved": "Tingkat tertinggi tercapai: penguasaan 3★ sempurna di seluruh tahap bab ini.",
       "maxTierShort": "Penguasaan 3★ sempurna bab tercapai",
       "upgradeHintGold": "Raih {stars} bintang lagi di bab ini untuk naik ke Tingkat II · Kehormatan Emas.",
       "upgradeHintDistinction": "Raih {stars} bintang lagi di bab ini untuk membuka Tingkat III · Predikat Istimewa.",

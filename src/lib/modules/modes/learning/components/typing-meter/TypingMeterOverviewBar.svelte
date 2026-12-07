@@ -18,14 +18,12 @@
 
 <script lang="ts">
   import type { SpeedUnit } from '@/core/typing-engine';
-  import type { TypingMeterOverview } from '@/core/learning';
+  import type { KeyMasteryTier, TypingMeterOverview } from '@/core/learning';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
-  import { AppBadge, AppCard, AppKpiCard } from '#lib/shared/ui/index.js';
-  import {
-    convertLearningSpeed,
-    resolveSpeedUnitLabelKey,
-  } from '../../logic/learning-speed-format.js';
+  import { AppCard } from '#lib/shared/ui/index.js';
   import { CheckCircle, Clock, Pulse, Target } from 'phosphor-svelte';
+  import { buildTypingMeterOverviewViewModel } from '../../logic/typing-meter-presenter.js';
+  import { resolveBarColorClass } from './typing-meter-ui-utils.js';
 
   interface Props {
     overview: TypingMeterOverview;
@@ -36,69 +34,12 @@
 
   const { t } = useI18n();
 
-  const unitLabel = $derived(t(resolveSpeedUnitLabelKey(speedUnit)));
+  const vm = $derived(buildTypingMeterOverviewViewModel(overview, speedUnit));
 
-  const latencyDisplay = $derived(
-    overview.avgLatencyMs !== null ? `${overview.avgLatencyMs}ms` : '—',
-  );
-
-  const speedSubtext = $derived(
-    overview.effectiveWpm !== null
-      ? `${convertLearningSpeed(overview.effectiveWpm, speedUnit)} ${unitLabel}`
-      : t('learning.typingMeter.noDataHint'),
-  );
-
-  const accuracyDisplay = $derived(
-    overview.overallAccuracyPct !== null ? `${overview.overallAccuracyPct}%` : '—',
-  );
-
-  const balanceDisplay = $derived(
-    overview.handBalance.balanceScorePct !== null
-      ? `${overview.handBalance.balanceScorePct}%`
-      : '—',
-  );
-
-  const balanceSubtext = $derived(
-    t(`learning.typingMeter.handDominance.${overview.handBalance.dominantSide}`),
-  );
-
-  const tierItems = $derived.by(() => {
-    const denom = Math.max(1, overview.totalTrackedKeys);
-    return [
-      {
-        id: 'mastered',
-        label: t('learning.mastery.tiers.mastered'),
-        count: overview.masteredCount,
-        ratio: overview.masteredCount / denom,
-        dotClass: 'bg-status-green',
-        barClass: 'bg-status-green',
-      },
-      {
-        id: 'learning',
-        label: t('learning.mastery.tiers.learning'),
-        count: overview.learningCount,
-        ratio: overview.learningCount / denom,
-        dotClass: 'bg-status-orange',
-        barClass: 'bg-status-orange',
-      },
-      {
-        id: 'weak',
-        label: t('learning.mastery.tiers.weak'),
-        count: overview.weakCount,
-        ratio: overview.weakCount / denom,
-        dotClass: 'bg-status-red',
-        barClass: 'bg-status-red',
-      },
-      {
-        id: 'untested',
-        label: t('learning.mastery.tiers.untested'),
-        count: overview.untestedCount,
-        ratio: overview.untestedCount / denom,
-        dotClass: 'bg-tt-surface-3',
-        barClass: 'bg-tt-text-secondary',
-      },
-    ];
-  });
+  function resolveTierDotClass(tier: KeyMasteryTier): string {
+    if (tier === 'untested') return 'bg-tt-text-secondary';
+    return resolveBarColorClass(tier);
+  }
 </script>
 
 <section
@@ -106,72 +47,89 @@
   aria-label={t('learning.typingMeter.overviewAria')}
 >
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-    <AppKpiCard
-      label={t('learning.typingMeter.kpi.masteredKeys')}
-      value={`${overview.masteredCount}/${overview.totalTrackedKeys}`}
-      subtext={t('learning.typingMeter.kpi.testedSubtext', {
-        tested: overview.testedCount,
-        total: overview.totalTrackedKeys,
-      })}
-      icon={CheckCircle}
-      highlight={overview.masteredCount > 0}
-    />
-    <AppKpiCard
-      label={t('learning.typingMeter.kpi.avgReaction')}
-      value={latencyDisplay}
-      subtext={speedSubtext}
-      icon={Clock}
-    />
-    <AppKpiCard
-      label={t('learning.typingMeter.kpi.weightedAccuracy')}
-      value={accuracyDisplay}
-      subtext={t('learning.typingMeter.kpi.attemptsSubtext', {
-        count: overview.totalAttempts,
-      })}
-      icon={Target}
-    />
-    <AppKpiCard
-      label={t('learning.typingMeter.kpi.handBalance')}
-      value={balanceDisplay}
-      subtext={balanceSubtext}
-      icon={Pulse}
-      highlight={overview.handBalance.dominantSide === 'balanced'}
-    />
+    {#each vm.kpis as kpi (kpi.id)}
+      <div
+        class={[
+          'rounded-2xl p-4 sm:p-5 bg-tt-surface flex flex-col justify-between border border-tt-separator/35 shadow-xs [contain:layout_style]',
+          kpi.highlight ? 'ring-1 ring-tt-primary/35' : '',
+        ].filter(Boolean).join(' ')}
+      >
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-[0.8125rem] font-semibold text-tt-text-secondary">
+            {t(kpi.labelKey)}
+          </span>
+          {#if kpi.id === 'mastered'}
+            <CheckCircle
+              class={['w-4 h-4 shrink-0', kpi.highlight ? 'text-tt-primary' : 'text-tt-text-secondary'].join(' ')}
+              aria-hidden="true"
+            />
+          {:else if kpi.id === 'latency'}
+            <Clock class="w-4 h-4 shrink-0 text-tt-text-secondary" aria-hidden="true" />
+          {:else if kpi.id === 'accuracy'}
+            <Target class="w-4 h-4 shrink-0 text-tt-text-secondary" aria-hidden="true" />
+          {:else}
+            <Pulse
+              class={['w-4 h-4 shrink-0', kpi.highlight ? 'text-tt-primary' : 'text-tt-text-secondary'].join(' ')}
+              aria-hidden="true"
+            />
+          {/if}
+        </div>
+
+        <div class="my-1">
+          <span
+            class={[
+              'text-2xl sm:text-3xl font-extrabold tracking-tight font-mono tabular-nums',
+              kpi.highlight ? 'text-tt-primary' : 'text-tt-text',
+            ].join(' ')}
+          >
+            {kpi.valueText}
+          </span>
+        </div>
+
+        <div class="text-[0.8125rem] text-tt-text-secondary mt-1 tabular-nums">
+          {#if kpi.subtextKind === 'speed' && kpi.subtextKey}
+            {kpi.subtextValue} {t(kpi.subtextKey)}
+          {:else if kpi.subtextKey}
+            {t(kpi.subtextKey, kpi.subtextParams)}
+          {/if}
+        </div>
+      </div>
+    {/each}
   </div>
 
-  <!-- 4-Tier Key Distribution Summary (GPU scaleX bars, WCAG 1.4.1 dual color + count) -->
+  <!-- Flat 1px-Divided 4-Tier Key Distribution Summary (GPU scaleX bars, WCAG 1.4.1 dual color + count) -->
   <AppCard padding="p-4 sm:p-5">
-    <div class="flex flex-col gap-3.5">
-      <div class="flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2.5">
         <div class="min-w-0">
-          <h2 class="text-sm sm:text-base font-bold text-tt-text">
+          <h2 class="text-base font-bold text-tt-text">
             {t('learning.typingMeter.distributionTitle')}
           </h2>
-          <p class="text-xs text-tt-text-secondary mt-0.5">
-            {t('learning.typingMeter.distributionSubtitle', { total: overview.totalTrackedKeys })}
+          <p class="text-[0.8125rem] text-tt-text-secondary mt-0.5 leading-relaxed">
+            {t('learning.typingMeter.distributionSubtitle', { total: vm.totalTrackedKeys })}
           </p>
         </div>
-        <AppBadge variant="primary" size="md">
-          {t('learning.typingMeter.coverageBadge', { pct: overview.masteryCoveragePct })}
-        </AppBadge>
+        <span class="text-sm font-mono font-bold tabular-nums text-tt-primary shrink-0">
+          {t('learning.typingMeter.coverageBadge', { pct: vm.masteryCoveragePct })}
+        </span>
       </div>
 
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {#each tierItems as tier (tier.id)}
-          <div class="rounded-xl bg-tt-surface-2 px-3 py-2.5 flex flex-col gap-1.5 [contain:layout_style]">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="inline-flex items-center gap-1.5 font-semibold text-tt-text">
-                <span class={['w-2.5 h-2.5 rounded-full shrink-0', tier.dotClass].join(' ')} aria-hidden="true"></span>
-                <span>{tier.label}</span>
+      <div class="border-t border-tt-separator/35 pt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-tt-separator/35">
+        {#each vm.tiers as tier (tier.id)}
+          <div class="py-2.5 sm:py-1.5 lg:py-0 lg:px-4 first:pt-0 lg:first:pl-0 last:pb-0 lg:last:pr-0 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2 text-[0.8125rem]">
+              <span class="inline-flex items-center gap-2 font-semibold text-tt-text">
+                <span class={['w-2.5 h-2.5 rounded-full shrink-0', resolveTierDotClass(tier.id)].join(' ')} aria-hidden="true"></span>
+                <span>{t(tier.labelKey)}</span>
               </span>
               <span class="font-mono font-bold tabular-nums text-tt-text">
                 {tier.count}
               </span>
             </div>
-            <div class="h-1.5 w-full rounded-full bg-tt-surface overflow-hidden">
+            <div class="h-1.5 w-full rounded-full bg-tt-surface-2 overflow-hidden">
               <div
-                class={['h-full w-full origin-left motion-safe:transition-transform duration-200', tier.barClass].join(' ')}
-                style="transform: scaleX({Math.max(0, Math.min(1, tier.ratio))});"
+                class={['h-full w-full origin-left motion-safe:transition-transform duration-200', tier.id === 'untested' ? 'bg-tt-text-secondary' : resolveBarColorClass(tier.id)].join(' ')}
+                style="transform: scaleX({tier.scaleRatio});"
               ></div>
             </div>
           </div>

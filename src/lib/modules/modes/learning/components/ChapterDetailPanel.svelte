@@ -109,9 +109,9 @@
   />
 
   <div class="flex flex-col gap-3">
-    <h3 class="text-xs font-semibold uppercase tracking-wider text-tt-text-secondary px-1">
+    <h2 class="text-sm font-semibold text-tt-text-secondary px-0.5">
       {t('learning.chapterDetail.levelsSectionTitle', { count: chapter.levels.length })}
-    </h3>
+    </h2>
 
     <!-- Single-Column Full-Width Level Cards (1 row per level) -->
     <div

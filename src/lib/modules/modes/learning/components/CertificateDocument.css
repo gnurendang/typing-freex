@@ -246,6 +246,23 @@
   margin-top: 0.25rem;
 }
 
+.tf-cert-meta-line {
+  font-size: clamp(0.75rem, 1.35cqi, 0.875rem);
+  line-height: 1.35;
+}
+
+.tf-cert-footer-label {
+  font-size: clamp(0.75rem, 1.3cqi, 0.875rem);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.tf-cert-seal-caption {
+  font-size: clamp(0.75rem, 1.25cqi, 0.8125rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
 .tf-cert-accent {
   color: var(--cert-accent);
 }
@@ -274,8 +291,10 @@
   transition: border-color 150ms ease, transform 150ms ease;
 }
 
-.tf-cert-mini-card:hover {
-  transform: translateY(-2px);
+@media (prefers-reduced-motion: no-preference) {
+  .tf-cert-mini-card:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .tf-cert-mini-inner {
@@ -288,6 +307,31 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+
+.tf-cert-mini-kicker {
+  font-size: clamp(0.75rem, 2.35cqi, 0.875rem);
+  line-height: 1.2;
+}
+
+.tf-cert-mini-doclabel {
+  font-size: clamp(0.75rem, 2.5cqi, 0.9375rem);
+  line-height: 1.25;
+}
+
+.tf-cert-mini-chapter {
+  font-size: clamp(0.95rem, 3.6cqi, 1.25rem);
+  line-height: 1.25;
+}
+
+.tf-cert-mini-meta {
+  font-size: clamp(0.75rem, 2.3cqi, 0.875rem);
+  line-height: 1.3;
+}
+
+.tf-cert-mini-metrics {
+  font-size: clamp(0.8125rem, 2.65cqi, 0.9375rem);
+  line-height: 1.25;
 }
 
 @media print {

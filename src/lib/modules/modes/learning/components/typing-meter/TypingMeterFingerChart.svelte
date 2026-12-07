@@ -24,6 +24,7 @@
   } from '@/core/learning';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { AppCard } from '#lib/shared/ui/index.js';
+  import { buildFingerChartViewModels } from '../../logic/typing-meter-presenter.js';
   import { resolveBarColorClass } from './typing-meter-ui-utils.js';
 
   interface Props {
@@ -41,94 +42,80 @@
   }: Props = $props();
 
   const { t } = useI18n();
+
+  const vm = $derived(buildFingerChartViewModels(fingers, handBalance));
 </script>
 
 <AppCard padding="p-4 sm:p-5" class="h-full [contain:layout_style]">
   <div class="flex flex-col h-full justify-between gap-4">
-    <div class="flex flex-wrap items-start justify-between gap-2.5 pb-3 border-b border-tt-separator/30">
+    <div class="flex flex-wrap items-baseline justify-between gap-2.5 pb-3 border-b border-tt-separator/35">
       <div class="min-w-0 flex-1">
         <h2 class="text-base font-bold text-tt-text">
           {t('learning.typingMeter.fingersTitle')}
         </h2>
-        <p class="text-xs text-tt-text-secondary mt-0.5">
+        <p class="text-[0.8125rem] text-tt-text-secondary mt-0.5 leading-snug">
           {t('learning.typingMeter.fingersSubtitle')}
         </p>
       </div>
-      <p class="text-2xs text-tt-text-secondary italic shrink-0">
+      <p class="text-[0.8125rem] text-tt-text-secondary shrink-0">
         {t('learning.typingMeter.clickToFilterHint')}
       </p>
     </div>
 
     <div class="overflow-x-auto py-1">
       <div class="min-w-[540px] grid grid-cols-9 gap-1.5 sm:gap-2">
-        {#each fingers as finger (finger.fingerGroup)}
-          {@const isSelected = selectedFingerGroup === finger.fingerGroup}
-          {@const score = finger.avgMasteryScore}
-          {@const ratio = score !== null ? Math.max(0.06, Math.min(1, score / 100)) : 0.04}
+        {#each vm.columns as col (col.fingerGroup)}
+          {@const isSelected = selectedFingerGroup === col.fingerGroup}
           <button
             type="button"
             aria-pressed={isSelected}
             aria-label={t('learning.typingMeter.fingerColumnAria', {
-              finger: t(`learning.typingMeter.fingerFull.${finger.fingerGroup}`),
-              score: score !== null ? Math.round(score) : 0,
+              finger: t(`learning.typingMeter.fingerFull.${col.fingerGroup}`),
+              score: col.ariaScore,
             })}
             class={[
-              'min-h-[44px] rounded-xl px-1.5 py-2.5 flex flex-col items-center gap-1.5 cursor-pointer select-none motion-safe:transition-[background-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tt-primary',
+              'min-h-[44px] rounded-xl px-1 py-2.5 flex flex-col items-center gap-1.5 cursor-pointer select-none motion-safe:transition-[background-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tt-primary',
               isSelected
-                ? 'bg-tt-primary/12 ring-2 ring-tt-primary'
+                ? 'bg-tt-surface-elevated ring-2 ring-tt-primary'
                 : 'bg-tt-surface-2 hover:bg-tt-surface-3/70',
             ].join(' ')}
-            onclick={() => onselectfinger(finger.fingerGroup)}
+            onclick={() => onselectfinger(col.fingerGroup)}
           >
-            <span class="text-xs font-mono font-bold tabular-nums text-tt-text">
-              {score !== null ? Math.round(score) : '—'}
+            <span class="text-[0.8125rem] font-mono font-bold tabular-nums text-tt-text leading-none">
+              {col.scoreText}
             </span>
 
             <!-- Vertical GPU scaleY bar -->
             <div class="h-24 w-full max-w-[30px] rounded-lg bg-tt-surface overflow-hidden flex items-end">
               <div
-                class={['w-full h-full origin-bottom motion-safe:transition-transform duration-200', resolveBarColorClass(finger.tier)].join(' ')}
-                style="transform: scaleY({ratio});"
+                class={['w-full h-full origin-bottom motion-safe:transition-transform duration-200', resolveBarColorClass(col.tier)].join(' ')}
+                style="transform: scaleY({col.scaleRatio});"
               ></div>
             </div>
 
-            <span class="text-2xs font-semibold text-tt-text leading-tight text-center">
-              {t(`learning.typingMeter.fingerShort.${finger.fingerGroup}`)}
+            <span class="text-[0.8125rem] font-semibold text-tt-text leading-tight text-center">
+              {t(`learning.typingMeter.fingerShort.${col.fingerGroup}`)}
             </span>
-            <span class="text-2xs font-mono tabular-nums text-tt-text-secondary leading-none">
-              {finger.avgLatencyMs !== null ? `${finger.avgLatencyMs}ms` : '—'}
+            <span class="text-[0.8125rem] font-mono tabular-nums text-tt-text-secondary leading-none">
+              {col.latencyText}
             </span>
           </button>
         {/each}
       </div>
     </div>
 
-    <!-- Left vs Right Hand Biomechanical Symmetry Strip -->
-    <div class="pt-3 border-t border-tt-separator/30 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-      <div class="rounded-xl bg-tt-surface-2 px-3 py-2.5 flex items-center justify-between gap-2">
-        <span class="font-semibold text-tt-text">
-          {t('learning.typingMeter.leftHandSummary')}
-        </span>
-        <span class="font-mono tabular-nums text-tt-text-secondary">
-          {#if handBalance.leftAvgLatencyMs !== null && handBalance.leftAccuracyPct !== null}
-            {handBalance.leftAvgLatencyMs}ms · {handBalance.leftAccuracyPct}%
-          {:else}
-            —
-          {/if}
-        </span>
-      </div>
-      <div class="rounded-xl bg-tt-surface-2 px-3 py-2.5 flex items-center justify-between gap-2">
-        <span class="font-semibold text-tt-text">
-          {t('learning.typingMeter.rightHandSummary')}
-        </span>
-        <span class="font-mono tabular-nums text-tt-text-secondary">
-          {#if handBalance.rightAvgLatencyMs !== null && handBalance.rightAccuracyPct !== null}
-            {handBalance.rightAvgLatencyMs}ms · {handBalance.rightAccuracyPct}%
-          {:else}
-            —
-          {/if}
-        </span>
-      </div>
+    <!-- Flat 1px-Divided Left vs Right Hand Biomechanical Symmetry Strip -->
+    <div class="pt-3 border-t border-tt-separator/35 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-tt-separator/35">
+      {#each vm.hands as hand (hand.side)}
+        <div class="py-2 sm:py-0 sm:px-3.5 first:pt-0 sm:first:pl-0 last:pb-0 sm:last:pr-0 flex items-center justify-between gap-2 text-[0.8125rem]">
+          <span class="font-semibold text-tt-text">
+            {t(hand.labelKey)}
+          </span>
+          <span class="font-mono tabular-nums text-tt-text-secondary">
+            {hand.metricText}
+          </span>
+        </div>
+      {/each}
     </div>
   </div>
 </AppCard>

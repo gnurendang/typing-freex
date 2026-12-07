@@ -69,7 +69,7 @@
     },
     "mastery": {
       "matrixTitle": "Per-Key Mastery Matrix",
-      "matrixSubtitle": "Interactive 60-key diagnostic board — switch lenses or click any key for curriculum guidance",
+      "matrixSubtitle": "Interactive 60-key diagnostic board: switch lenses or click any key for curriculum guidance.",
       "tiers": {
         "mastered": "Mastered",
         "learning": "Developing",
@@ -78,6 +78,8 @@
       }
     },
     "typingMeter": {
+      "pageTitle": "TypingMeter Diagnostics",
+      "pageSubtitle": "Live finger biomechanics, row coverage, and per-key reaction telemetry.",
       "overviewAria": "TypingMeter biomechanics summary",
       "kpi": {
         "masteredKeys": "Keys Mastered",
@@ -399,7 +401,7 @@
       "tierLegendTitle": "Chapter Certificate Tiers",
       "tierLegendDesc": "Complete 100% of a chapter's stages to earn a certificate. Improving stars across any level automatically upgrades your tier.",
       "statsTotal": "{count} Earned",
-      "maxTierAchieved": "Maximum tier achieved — 3★ mastered on every stage of this chapter.",
+      "maxTierAchieved": "Maximum tier achieved: 3★ mastered on every stage of this chapter.",
       "maxTierShort": "Perfect 3★ chapter mastery achieved",
       "upgradeHintGold": "Earn {stars} more stars across this chapter to upgrade to Tier II · Gold Honors.",
       "upgradeHintDistinction": "Earn {stars} more stars across this chapter to unlock Tier III · Distinction.",

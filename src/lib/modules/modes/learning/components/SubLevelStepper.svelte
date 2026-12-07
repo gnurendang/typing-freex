@@ -104,10 +104,10 @@
         : step.segmentTone === 'completed-blue'
           ? 'bg-tt-primary text-white'
           : step.segmentTone === 'completed-partial'
-            ? 'bg-tt-primary/40 ring-1 ring-inset ring-tt-primary/70 text-tt-text'
+            ? 'bg-tt-primary/25 ring-1 ring-inset ring-tt-primary text-tt-text'
             : step.segmentTone === 'ready-neutral'
               ? 'bg-tt-surface-2 text-tt-text hover:bg-tt-surface-elevated'
-              : 'bg-tt-surface-2/60 text-tt-text-secondary/60'}
+              : 'bg-tt-surface-2 text-tt-text-secondary'}
 
     <div role="listitem" class="relative flex-1 min-w-0">
       <button
@@ -146,7 +146,7 @@
         {#if isResultMode}
           <span
             class={[
-              'w-full h-7 sm:h-8 rounded-md px-1 flex items-center justify-center font-mono text-xs font-bold tabular-nums',
+              'w-full h-7 sm:h-8 rounded-md px-1 flex items-center justify-center font-mono text-[0.8125rem] font-bold tabular-nums',
               segmentToneClass,
             ].join(' ')}
           >
@@ -170,32 +170,32 @@
         <div
           role="tooltip"
           class={[
-            'pointer-events-none absolute bottom-full mb-1 z-40 min-w-[148px] rounded-xl bg-tt-surface-elevated border border-tt-separator px-3 py-2 text-center shadow-sm whitespace-nowrap',
+            'pointer-events-none absolute bottom-full mb-1 z-40 w-max min-w-[164px] max-w-[240px] rounded-xl bg-tt-surface-elevated border border-tt-separator px-3.5 py-2.5 text-center shadow-sm',
             resolveTooltipAlignClass(idx, stepViewModels.length),
           ].join(' ')}
         >
-          <div class="flex items-center justify-center gap-1.5 text-2xs font-medium text-tt-text-secondary">
+          <div class="flex items-center justify-center gap-1.5 text-[0.8125rem] font-medium text-tt-text-secondary">
             {#if step.screenCategory === 'intro'}
-              <Sparkle class="w-3 h-3 text-tt-primary shrink-0" weight="fill" aria-hidden="true" />
+              <Sparkle class="w-3.5 h-3.5 text-tt-primary shrink-0" weight="fill" aria-hidden="true" />
             {:else if step.screenCategory === 'exam'}
-              <Exam class="w-3 h-3 text-status-yellow shrink-0" weight="fill" aria-hidden="true" />
+              <Exam class="w-3.5 h-3.5 text-status-yellow shrink-0" weight="fill" aria-hidden="true" />
             {:else}
-              <Keyboard class="w-3 h-3 text-tt-primary shrink-0" weight="bold" aria-hidden="true" />
+              <Keyboard class="w-3.5 h-3.5 text-tt-primary shrink-0" weight="bold" aria-hidden="true" />
             {/if}
             <span>{screenTypeLabel}</span>
             {#if step.introducedKeyLabel}
-              <span class="px-1.5 py-0.2 rounded bg-tt-surface-2 font-mono font-bold text-tt-text">
+              <span class="px-1.5 py-0.5 rounded bg-tt-surface-2 font-mono font-bold text-tt-text">
                 {step.introducedKeyLabel}
               </span>
             {/if}
           </div>
 
-          <div class="mt-0.5 text-xs font-bold text-tt-text">
+          <div class="mt-0.5 text-sm font-bold text-tt-text leading-snug">
             {tooltipTitle}
           </div>
 
           {#if hasMixedLanguageScope}
-            <div class="mt-0.5 text-3xs font-medium text-tt-text-secondary">
+            <div class="mt-0.5 text-[0.8125rem] font-medium text-tt-text-secondary leading-snug">
               {step.supportsLanguage
                 ? t('learning.sublevels.stepper.scopeLanguage')
                 : t('learning.sublevels.stepper.scopeUniversal')}
@@ -203,7 +203,7 @@
           {/if}
 
           {#if !freeExploreEnabled}
-            <div class="mt-1 flex items-center justify-center gap-1" aria-hidden="true">
+            <div class="mt-1.5 flex items-center justify-center gap-1" aria-hidden="true">
               {#if !step.unlocked}
                 <LockSimple class="w-3.5 h-3.5 text-tt-text-secondary" weight="bold" />
               {:else}

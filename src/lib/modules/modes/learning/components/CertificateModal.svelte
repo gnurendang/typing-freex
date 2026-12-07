@@ -23,6 +23,7 @@
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { AppButton, AppDialog } from '#lib/shared/ui/index.js';
   import { ArrowUp, CheckCircle, Printer } from 'phosphor-svelte';
+  import { resolveCertificateUpgradeGuidance } from '../logic/certificate-presenter.js';
   import CertificateDocument from './CertificateDocument.svelte';
 
   interface Props {
@@ -70,6 +71,10 @@
     return resolveChapterEvaluation(matchedChapter, certificate.language);
   });
 
+  const upgradeGuidance = $derived(
+    certificate ? resolveCertificateUpgradeGuidance(certificate.tier, chapterEval) : null,
+  );
+
   function handlePrint() {
     if (typeof window !== 'undefined' && typeof window.print === 'function') {
       window.print();
@@ -81,6 +86,7 @@
   isOpen={Boolean(certificate)}
   maxWidth="w-[95vw] max-w-[960px]"
   title={t('learning.certificates.modalTitle')}
+  showCloseButton={true}
   {onclose}
 >
   {#if certificate}
@@ -95,22 +101,22 @@
         {chapterEval}
       />
 
-      <!-- Tier Progression / Upgrade Guide -->
-      {#if certificate.tier === 'distinction'}
-        <div class="px-4 py-2.5 rounded-xl bg-tt-surface-2 flex items-center justify-center gap-2 text-xs text-tt-text">
-          <CheckCircle class="w-4 h-4 text-status-green shrink-0" weight="fill" aria-hidden="true" />
+      <!-- Flat Left-Accented Tier Progression Guide (Zero Nested Card Cages) -->
+      {#if upgradeGuidance?.kind === 'max_tier'}
+        <div class="border-l-[3px] border-l-tt-success pl-3.5 py-1 flex items-center gap-2 text-[0.8125rem] text-tt-text">
+          <CheckCircle class="w-4 h-4 text-tt-success shrink-0" weight="fill" aria-hidden="true" />
           <span class="font-medium">{t('learning.certificates.maxTierAchieved')}</span>
         </div>
-      {:else if chapterEval && chapterEval.nextTier}
-        <div class="px-4 py-2.5 rounded-xl bg-tt-surface-2 flex flex-wrap items-center justify-center gap-2 text-xs text-tt-text-secondary">
+      {:else if upgradeGuidance?.kind === 'upgrade_gold' || upgradeGuidance?.kind === 'upgrade_distinction'}
+        <div class="border-l-[3px] border-l-tt-primary pl-3.5 py-1 flex flex-wrap items-center gap-2 text-[0.8125rem] text-tt-text-secondary">
           <ArrowUp class="w-4 h-4 text-tt-primary shrink-0" weight="bold" aria-hidden="true" />
           <span>
-            {chapterEval.nextTier === 'gold'
+            {upgradeGuidance.kind === 'upgrade_gold'
               ? t('learning.certificates.upgradeHintGold', {
-                  stars: Math.max(1, chapterEval.starsNeededForNextTier),
+                  stars: upgradeGuidance.starsNeeded,
                 })
               : t('learning.certificates.upgradeHintDistinction', {
-                  stars: Math.max(1, chapterEval.starsNeededForNextTier),
+                  stars: upgradeGuidance.starsNeeded,
                 })}
           </span>
         </div>

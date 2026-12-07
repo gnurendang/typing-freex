@@ -26,7 +26,6 @@
   } from '@/core/learning';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import {
-    AppBadge,
     AppButton,
     AppCard,
     AppSelect,
@@ -115,17 +114,17 @@
     class={[
       '[contain:layout_style] motion-safe:transition-colors',
       isLangMenuOpen ? 'relative z-30' : '',
-      vm.isRecommended ? 'ring-2 ring-tt-primary/70' : '',
+      vm.isRecommended ? 'ring-2 ring-tt-primary' : '',
       !vm.unlocked && !isLangMenuOpen ? 'opacity-80' : '',
     ].filter(Boolean).join(' ')}
   >
     <div class="flex flex-col gap-3.5">
-      <!-- Row 1: Identity, Metadata Badges, Language Selector, Stars, Primary Action -->
+      <!-- Row 1: Identity, Calm Typographic Metadata, Language Selector, Inline Stars, Primary CTA -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
           <span
             class={[
-              'w-10 h-10 rounded-xl flex items-center justify-center text-sm font-mono font-bold shrink-0',
+              'w-10 h-10 rounded-xl flex items-center justify-center text-sm font-mono font-bold shrink-0 tabular-nums',
               vm.isRecommended
                 ? 'bg-tt-primary text-white'
                 : 'bg-tt-surface-2 text-tt-text',
@@ -135,38 +134,35 @@
           </span>
 
           <div class="flex flex-col gap-1 min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <h3 class="text-base font-bold text-tt-text leading-snug mr-1">
+            <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <h3 class="text-base font-bold text-tt-text leading-snug">
                 {t(level.titleKey)}
               </h3>
-
               {#if vm.isRecommended}
-                <AppBadge variant="primary" size="sm">
+                <span class="text-[0.8125rem] font-semibold text-tt-primary shrink-0">
                   {t('learning.levelCard.recommendedBadge')}
-                </AppBadge>
+                </span>
               {/if}
+            </div>
 
-              <AppBadge variant={vm.archetypeVariant} size="sm">
-                {t(`learning.archetypes.${level.archetype}`)}
-              </AppBadge>
-
-              <AppBadge variant="muted" size="sm">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.8125rem] text-tt-text-secondary tabular-nums">
+              <span>{t(`learning.archetypes.${level.archetype}`)}</span>
+              <span aria-hidden="true">·</span>
+              <span>
                 {freeExploreEnabled
                   ? t('learning.sublevels.badgeTotalOnly', { total: vm.totalSubLevels })
                   : t('learning.sublevels.badgeProgress', {
                       completed: vm.completedSubLevels,
                       total: vm.totalSubLevels,
                     })}
-              </AppBadge>
-
+              </span>
               {#if !showLanguageSelector}
-                <AppBadge variant="muted" size="sm">
-                  {t('learning.levelCard.universalBadge')}
-                </AppBadge>
+                <span aria-hidden="true">·</span>
+                <span>{t('learning.levelCard.universalBadge')}</span>
               {:else if vm.unlockedViaOtherLanguage}
-                <AppBadge
-                  variant="success"
-                  size="sm"
+                <span aria-hidden="true">·</span>
+                <span
+                  class="font-medium text-tt-success"
                   aria-label={t('learning.levelCard.clearedOtherLangAria', {
                     count: vm.completedLanguageCount,
                   })}
@@ -174,17 +170,17 @@
                   {t('learning.levelCard.clearedOtherLangBadge', {
                     count: vm.completedLanguageCount,
                   })}
-                </AppBadge>
+                </span>
               {/if}
             </div>
 
-            <p class="text-xs sm:text-sm text-tt-text-secondary leading-relaxed">
+            <p class="text-sm text-tt-text-secondary leading-relaxed">
               {t(level.objectiveKey)}
             </p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0 lg:justify-end">
+        <div class="flex flex-wrap items-center gap-3 shrink-0 lg:justify-end">
           {#if showLanguageSelector}
             <div class="w-48 sm:w-52 shrink-0">
               <AppSelect
@@ -203,7 +199,7 @@
 
           {#if !freeExploreEnabled}
             <div
-              class="flex items-center gap-2 px-3 min-h-[44px] rounded-xl bg-tt-surface-2 shrink-0 tabular-nums"
+              class="flex items-center gap-1.5 px-1 min-h-[44px] shrink-0 tabular-nums"
               role="status"
               aria-label={t('learning.levelCard.starsSyncAria', {
                 earned: vm.earnedSubLevelStars,
@@ -214,14 +210,14 @@
                 {#each [1, 2, 3] as starIdx (starIdx)}
                   <Star
                     class={[
-                      'w-3.5 h-3.5',
+                      'w-4 h-4',
                       starIdx <= vm.stars ? 'text-status-yellow' : 'text-tt-text-secondary/40',
                     ].join(' ')}
                     weight={starIdx <= vm.stars ? 'fill' : 'regular'}
                   />
                 {/each}
               </div>
-              <span class="text-xs font-mono font-semibold text-tt-text">
+              <span class="text-[0.8125rem] font-mono font-semibold text-tt-text">
                 {vm.earnedSubLevelStars}/{vm.maxSubLevelStars}
               </span>
             </div>
@@ -263,13 +259,13 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5">
         <div class="flex flex-wrap items-center gap-1.5 min-w-0">
           {#each level.focusKeys.slice(0, 10) as k (k)}
-            <span class="px-2 py-0.5 rounded-md bg-tt-surface-2 text-xs font-mono font-semibold text-tt-text">
+            <span class="px-2 py-0.5 rounded-md bg-tt-surface-2 text-[0.8125rem] font-mono font-semibold text-tt-text">
               {k}
             </span>
           {/each}
         </div>
 
-        <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-tt-text-secondary shrink-0">
+        <div class="flex flex-wrap items-center gap-3 text-[0.8125rem] font-mono text-tt-text-secondary shrink-0 tabular-nums">
           <span>
             {freeExploreEnabled
               ? t('learning.levelCard.freeGoalLabel', {
@@ -313,4 +309,3 @@
     </div>
   </AppCard>
 </div>
-
