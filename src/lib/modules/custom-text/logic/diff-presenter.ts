@@ -84,6 +84,48 @@ export function hasCollapsibleContextHunks(hunks: readonly DiffHunk[]): boolean 
   return hunks.some((h) => h.type === 'context');
 }
 
+export interface DiffCompareSelectItem {
+  readonly value: string;
+  readonly label: string;
+}
+
+export interface DiffStatsSummary {
+  readonly additionsText: string;
+  readonly deletionsText: string;
+  readonly unchangedText: string;
+}
+
+export type DiffTranslator = (
+  key: string,
+  params?: Record<string, string | number>,
+) => string;
+
+/**
+ * Maps revision options to clean dropdown entries without duplicate `badgeText` pills.
+ */
+export function toDiffCompareSelectOptions(
+  items: readonly RevisionCompareOption[],
+): DiffCompareSelectItem[] {
+  return items.map((opt) => ({
+    value: opt.value,
+    label: opt.label,
+  }));
+}
+
+/**
+ * Formats flat typographic change counters for the diff toolbar summary row.
+ */
+export function buildDiffStatsSummary(
+  diff: { readonly additions: number; readonly deletions: number; readonly equal: number },
+  t: DiffTranslator,
+): DiffStatsSummary {
+  return {
+    additionsText: `+${t('customText.diffAdditions', { count: diff.additions })}`,
+    deletionsText: `−${t('customText.diffDeletions', { count: diff.deletions })}`,
+    unchangedText: t('customText.diffUnchangedCount', { count: diff.equal }),
+  };
+}
+
 /**
  * Returns true when every context hunk in `hunks` is currently expanded.
  */

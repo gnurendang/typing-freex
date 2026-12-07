@@ -18,12 +18,11 @@
 
 <script lang="ts">
   import {
-    GitDiff as PhGitDiff,
     CheckCircle as PhCheckCircle,
     ClockCounterClockwise as PhClockCounterClockwise,
   } from 'phosphor-svelte';
   import { AppDialog, AppButton } from '#lib/shared/ui/index.js';
-  import { i18n } from '#lib/shared/stores/i18n.svelte.js';
+  import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import type { RevisionDiffResult, TextRevision } from '@/core/ipc';
   import {
     pairModifiedLines,
@@ -68,7 +67,7 @@
     onrestore,
   }: Props = $props();
 
-  const t = i18n.t;
+  const { t } = useI18n();
 
   let viewMode = $state<DiffViewMode>('unified');
   let wrapLines = $state(true);
@@ -171,15 +170,10 @@
   onbackdropClick={onclose}
 >
   {#snippet titleSlot()}
-    <span class="flex items-center gap-2.5">
-      <span class="w-8 h-8 rounded-lg bg-tt-surface-2 border border-tt-separator/70 flex items-center justify-center shrink-0">
-        <PhGitDiff class="w-4 h-4 text-tt-primary" aria-hidden="true" />
-      </span>
-      <span class="flex flex-col">
-        <span>{t('customText.diffTitle')}</span>
-        <span class="text-xs font-normal text-tt-text-secondary">
-          {t('customText.diffComparing', { target: targetRevision, base: baseRevision })}
-        </span>
+    <span class="flex flex-col">
+      <span>{t('customText.diffTitle')}</span>
+      <span class="text-[0.8125rem] font-normal text-tt-text-secondary tabular-nums mt-0.5">
+        {t('customText.diffComparing', { target: targetRevision, base: baseRevision })}
       </span>
     </span>
   {/snippet}
@@ -230,11 +224,11 @@
         />
       {/if}
     {:else}
-      <div class="py-12 text-center text-sm text-tt-text-secondary rounded-2xl border border-tt-separator bg-tt-surface p-6 space-y-2">
+      <div class="py-12 text-center text-sm text-tt-text-secondary space-y-2">
         <PhCheckCircle class="w-8 h-8 text-tt-success mx-auto" weight="bold" aria-hidden="true" />
         <div class="font-bold text-tt-text">{t('customText.diffNoChanges')}</div>
         {#if isSameRevision}
-          <p class="text-xs text-tt-text-secondary max-w-md mx-auto">
+          <p class="text-[0.8125rem] text-tt-text-secondary max-w-md mx-auto leading-relaxed">
             {t('customText.diffSameRevisionsHint')}
           </p>
         {/if}
@@ -246,7 +240,6 @@
     <div class="w-full flex items-center justify-between gap-3">
       <AppButton
         tonal
-        rounded
         inline
         class="min-h-[44px] px-5 font-semibold text-sm"
         onclick={onclose}
@@ -256,7 +249,6 @@
 
       {#if diff && canRestoreTarget}
         <AppButton
-          rounded
           inline
           class="min-h-[44px] px-5 font-semibold text-sm"
           onclick={() => onrestore(diff.target_revision)}

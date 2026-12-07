@@ -29,11 +29,13 @@
     AppSelect,
     AppSegmented,
     AppSegmentedButton,
-    AppBadge,
-    type SelectOption,
   } from '#lib/shared/ui/index.js';
-  import { i18n } from '#lib/shared/stores/i18n.svelte.js';
+  import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import type { RevisionDiffResult } from '@/core/ipc';
+  import {
+    buildDiffStatsSummary,
+    toDiffCompareSelectOptions,
+  } from '../../logic/diff-presenter.js';
   import type { DiffViewMode } from '../../types/diff.types';
   import type { RevisionCompareOption } from '../../types/editor.types';
 
@@ -75,33 +77,25 @@
     oncopyPatch,
   }: Props = $props();
 
-  const t = i18n.t;
+  const { t } = useI18n();
 
-  function toSelectOptions(items: RevisionCompareOption[]): SelectOption[] {
-    return items.map((opt) => ({
-      value: opt.value,
-      label: opt.label,
-      badgeText: opt.isCurrent ? t('customText.revisionCurrent') : undefined,
-      badgeTone: opt.isCurrent ? 'primary' : undefined,
-    }));
-  }
-
-  let baseSelectOptions = $derived(toSelectOptions(baseOptions));
-  let targetSelectOptions = $derived(toSelectOptions(targetOptions));
-  let canSwap = $derived(baseRevision >= 1 && baseRevision !== targetRevision);
+  const baseSelectOptions = $derived(toDiffCompareSelectOptions(baseOptions));
+  const targetSelectOptions = $derived(toDiffCompareSelectOptions(targetOptions));
+  const canSwap = $derived(baseRevision >= 1 && baseRevision !== targetRevision);
+  const statsSummary = $derived(diff ? buildDiffStatsSummary(diff, t) : null);
 </script>
 
-<div class="space-y-3 p-3.5 rounded-2xl bg-tt-surface-2 border border-tt-separator/70 [contain:layout_style]">
+<div class="space-y-3.5 pb-4 border-b border-tt-separator/45 [contain:layout_style]">
   <!-- Top Controls Row: Base/Target Pickers + View/Action Controls -->
   <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-3">
     <!-- Revision Selectors -->
-    <div class="flex flex-wrap items-end gap-2">
-      <div class="space-y-1 min-w-[140px]">
-        <span class="block text-xs font-semibold text-tt-text-secondary">
+    <div class="flex flex-wrap items-end gap-2.5">
+      <div class="space-y-1 min-w-[156px]">
+        <span class="block text-[0.8125rem] font-medium text-tt-text-secondary">
           {t('customText.diffBaseLabel')}
         </span>
         <AppSelect
-          size="sm"
+          size="md"
           value={String(baseRevision)}
           options={baseSelectOptions}
           ariaLabel={t('customText.diffBaseLabel')}
@@ -111,7 +105,7 @@
 
       <button
         type="button"
-        class="min-h-[40px] min-w-[40px] rounded-xl bg-tt-surface hover:bg-tt-surface-3 border border-tt-separator/70 text-tt-text flex items-center justify-center motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+        class="min-h-[44px] min-w-[44px] rounded-lg bg-tt-surface hover:bg-tt-surface-2 border border-tt-separator/70 text-tt-text flex items-center justify-center motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
         disabled={!canSwap}
         title={t('customText.diffSwapRevisions')}
         aria-label={t('customText.diffSwapRevisions')}
@@ -120,12 +114,12 @@
         <PhArrowsLeftRight class="w-4 h-4" aria-hidden="true" />
       </button>
 
-      <div class="space-y-1 min-w-[140px]">
-        <span class="block text-xs font-semibold text-tt-text-secondary">
+      <div class="space-y-1 min-w-[156px]">
+        <span class="block text-[0.8125rem] font-medium text-tt-text-secondary">
           {t('customText.diffTargetLabel')}
         </span>
         <AppSelect
-          size="sm"
+          size="md"
           value={String(targetRevision)}
           options={targetSelectOptions}
           ariaLabel={t('customText.diffTargetLabel')}
@@ -136,17 +130,17 @@
 
     <!-- View Mode & Diff Tools -->
     <div class="flex flex-wrap items-center gap-2">
-      <AppSegmented class="bg-tt-surface border border-tt-separator/60">
+      <AppSegmented rounded={false} strong>
         <AppSegmentedButton
           active={viewMode === 'unified'}
-          class="min-h-[34px] text-xs px-3"
+          class="min-h-[38px] text-[0.8125rem] px-3.5"
           onclick={() => onviewModeChange('unified')}
         >
           {t('customText.diffViewUnified')}
         </AppSegmentedButton>
         <AppSegmentedButton
           active={viewMode === 'split'}
-          class="min-h-[34px] text-xs px-3"
+          class="min-h-[38px] text-[0.8125rem] px-3.5"
           onclick={() => onviewModeChange('split')}
         >
           {t('customText.diffViewSplit')}
@@ -157,10 +151,10 @@
         type="button"
         aria-pressed={wrapLines}
         class={[
-          'min-h-[40px] px-3 rounded-xl border text-xs font-semibold flex items-center gap-1.5 motion-safe:transition-colors duration-150 cursor-pointer',
+          'min-h-[44px] px-3.5 rounded-lg border text-[0.8125rem] font-semibold flex items-center gap-1.5 motion-safe:transition-colors duration-150 cursor-pointer',
           wrapLines
             ? 'bg-tt-primary text-white border-tt-primary'
-            : 'bg-tt-surface hover:bg-tt-surface-3 text-tt-text border-tt-separator/70',
+            : 'bg-tt-surface hover:bg-tt-surface-2 text-tt-text border-tt-separator/70',
         ].join(' ')}
         onclick={ontoggleWrap}
       >
@@ -171,7 +165,7 @@
       {#if hasCollapsibleContext}
         <button
           type="button"
-          class="min-h-[40px] px-3 rounded-xl bg-tt-surface hover:bg-tt-surface-3 border border-tt-separator/70 text-tt-text text-xs font-semibold flex items-center gap-1.5 motion-safe:transition-colors duration-150 cursor-pointer"
+          class="min-h-[44px] px-3.5 rounded-lg bg-tt-surface hover:bg-tt-surface-2 border border-tt-separator/70 text-tt-text text-[0.8125rem] font-semibold flex items-center gap-1.5 motion-safe:transition-colors duration-150 cursor-pointer"
           onclick={ontoggleExpandAll}
         >
           {#if allContextExpanded}
@@ -187,7 +181,7 @@
       {#if diff?.raw_diff}
         <button
           type="button"
-          class="min-h-[40px] px-3 rounded-xl bg-tt-surface hover:bg-tt-surface-3 border border-tt-separator/70 text-tt-text text-xs font-semibold flex items-center gap-1.5 motion-safe:transition-colors duration-150 cursor-pointer"
+          class="min-h-[44px] px-3.5 rounded-lg bg-tt-surface hover:bg-tt-surface-2 border border-tt-separator/70 text-tt-text text-[0.8125rem] font-semibold flex items-center gap-1.5 motion-safe:transition-colors duration-150 cursor-pointer"
           onclick={oncopyPatch}
         >
           {#if copiedPatch}
@@ -202,24 +196,20 @@
     </div>
   </div>
 
-  <!-- Bottom Row: Summary Counts & Beginner Visual Legend -->
-  <div class="pt-2.5 border-t border-tt-separator/50 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-    {#if diff}
-      <div class="flex items-center gap-2 flex-wrap font-mono text-xs font-bold">
-        <span class="px-2.5 py-1 rounded-md bg-tt-gitdiff-add-bg text-tt-gitdiff-add-fg">
-          + {t('customText.diffAdditions', { count: diff.additions })}
-        </span>
-        <span class="px-2.5 py-1 rounded-md bg-tt-gitdiff-del-bg text-tt-gitdiff-del-fg">
-          − {t('customText.diffDeletions', { count: diff.deletions })}
-        </span>
-        <AppBadge variant="surface" size="md" class="font-mono text-xs">
-          {t('customText.diffUnchangedCount', { count: diff.equal })}
-        </AppBadge>
+  <!-- Bottom Row: Flat Semantic Summary Counts & Beginner Visual Legend -->
+  <div class="pt-3 border-t border-tt-separator/35 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+    {#if statsSummary}
+      <div class="flex items-center gap-3 flex-wrap text-[0.8125rem] font-semibold tabular-nums">
+        <span class="text-tt-gitdiff-add-accent">{statsSummary.additionsText}</span>
+        <span class="text-tt-separator" aria-hidden="true">·</span>
+        <span class="text-tt-gitdiff-del-accent">{statsSummary.deletionsText}</span>
+        <span class="text-tt-separator" aria-hidden="true">·</span>
+        <span class="text-tt-text-secondary font-medium">{statsSummary.unchangedText}</span>
       </div>
     {/if}
 
     <!-- Beginner Legend (WCAG 1.4.1 non-color + label indicators) -->
-    <div class="flex items-center gap-3 flex-wrap text-xs text-tt-text-secondary">
+    <div class="flex items-center gap-4 flex-wrap text-[0.8125rem] text-tt-text-secondary">
       <span class="inline-flex items-center gap-1.5">
         <span class="inline-flex items-center justify-center w-5 h-5 rounded font-mono font-bold bg-tt-gitdiff-del-bg text-tt-gitdiff-del-fg">−</span>
         <span>{t('customText.diffLegendRemoved')}</span>
@@ -235,7 +225,7 @@
     </div>
   </div>
 
-  <p class="text-xs text-tt-text-secondary leading-relaxed">
+  <p class="text-[0.8125rem] text-tt-text-secondary leading-relaxed max-w-[65ch]">
     {t('customText.diffBeginnerHint')}
   </p>
 </div>

@@ -45,9 +45,9 @@
   );
 </script>
 
-<div class="rounded-2xl border border-tt-separator bg-tt-surface overflow-hidden font-mono text-xs sm:text-sm max-h-[55vh] overflow-y-auto overflow-x-auto flex flex-col">
+<div class="rounded-xl border border-tt-separator/70 bg-tt-surface overflow-hidden font-mono text-[0.8125rem] sm:text-sm max-h-[55vh] overflow-y-auto overflow-x-auto flex flex-col">
   <!-- Sticky Column Header -->
-  <div class="sticky top-0 z-10 flex items-stretch bg-tt-surface-2 border-b border-tt-separator text-xs font-bold text-tt-text-secondary select-none font-sans min-w-full">
+  <div class="sticky top-0 z-10 flex items-stretch bg-tt-surface-2 border-b border-tt-separator text-[0.8125rem] font-semibold text-tt-text-secondary select-none font-sans min-w-full">
     <div class="w-12 shrink-0 text-right pr-2.5 py-2 border-r border-tt-separator/60 font-mono tabular-nums">
       #{baseRevision}
     </div>
@@ -68,17 +68,17 @@
       {#if hunk.type === 'context' && !expandedHunks[hunk.id]}
         <button
           type="button"
-          class="w-full min-h-[40px] py-2 px-4 bg-tt-gitdiff-hunk-bg hover:brightness-95 text-tt-gitdiff-hunk-fg text-xs font-sans font-semibold flex items-center justify-center gap-2.5 cursor-pointer select-none border-y border-tt-gitdiff-hunk-border"
+          class="w-full min-h-[44px] py-2 px-4 bg-tt-gitdiff-hunk-bg hover:brightness-95 text-tt-gitdiff-hunk-fg text-[0.8125rem] font-sans font-semibold flex items-center justify-center gap-2.5 cursor-pointer select-none border-y border-tt-gitdiff-hunk-border"
           onclick={() => ontoggleHunk(hunk.id)}
         >
           <PhArrowsDownUp class="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span class="font-mono text-xs">{hunk.headerLabel}</span>
+          <span class="font-mono text-[0.8125rem]">{hunk.headerLabel}</span>
           <span>·</span>
           <span>{t('customText.diffShowHidden', { count: hunk.collapsedCount ?? hunk.lines.length })}</span>
         </button>
       {:else}
         {#if hunk.type === 'change'}
-          <div class="flex items-center gap-3 px-3.5 py-1.5 bg-tt-gitdiff-hunk-bg text-tt-gitdiff-hunk-fg border-y border-tt-gitdiff-hunk-border text-xs font-mono select-none">
+          <div class="flex items-center gap-3 px-3.5 py-1.5 bg-tt-gitdiff-hunk-bg text-tt-gitdiff-hunk-fg border-y border-tt-gitdiff-hunk-border text-[0.8125rem] font-mono select-none">
             <span>{hunk.headerLabel}</span>
           </div>
         {/if}
