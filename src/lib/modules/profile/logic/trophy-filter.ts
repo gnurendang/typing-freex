@@ -28,7 +28,7 @@ import {
   type AchievementGroup,
   type SpeedUnit,
 } from '@/core/achievements';
-import type { AchievementItem } from '../stores/achievement.store.svelte';
+import type { AchievementItem } from '../types/profile-ui.types';
 
 export type TrophyDifficultyFilter = 'all' | 'normal' | 'expert' | 'master' | 'hardcore';
 export type TrophyStatusFilter = 'all' | 'unlocked' | 'in_progress' | 'locked';

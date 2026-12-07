@@ -17,6 +17,11 @@
 -->
 
 <script lang="ts">
+  /**
+   * Achievement & Advancement Toast Notification (Stage 4 UNIX Pipeline)
+   * Solid Layer 3 surface (zero backdrop-blur, zero neon glow, zero hardcoded hex),
+   * >= 13px sentence-case typography, >= 44px dismiss control, and GPU scaleX timer.
+   */
   import { onDestroy } from 'svelte';
   import { fly } from 'svelte/transition';
   import { flip } from 'svelte/animate';
@@ -48,18 +53,17 @@
   let activeToasts = $state<ActiveToastEntry[]>([]);
 
   function dismissToast(id: string) {
-    const entry = activeToasts.find((t) => t.id === id);
+    const entry = activeToasts.find((entryItem) => entryItem.id === id);
     if (entry?.timer) {
       clearTimeout(entry.timer);
     }
     if (entry?.startTimer) {
       clearTimeout(entry.startTimer);
     }
-    activeToasts = activeToasts.filter((t) => t.id !== id);
+    activeToasts = activeToasts.filter((entryItem) => entryItem.id !== id);
   }
 
   $effect(() => {
-    // If we have room for more toasts and queue has items, dequeue and add to active list
     if (activeToasts.length < MAX_VISIBLE && achievementStore.toastQueue.length > 0) {
       void ensureGamificationLocalesRegistered();
       const next = achievementStore.dequeueToast();
@@ -69,10 +73,9 @@
           dismissToast(id);
         }, TOAST_DURATION_MS);
 
-        // Trigger linear countdown animation on next frame
         const startTimer = setTimeout(() => {
-          activeToasts = activeToasts.map((t) =>
-            t.id === id ? { ...t, isStarted: true } : t
+          activeToasts = activeToasts.map((entryItem) =>
+            entryItem.id === id ? { ...entryItem, isStarted: true } : entryItem,
           );
         }, 30);
 
@@ -95,24 +98,6 @@
       if (toast.startTimer) clearTimeout(toast.startTimer);
     }
   });
-
-  import { getAdvancementRankMeta } from '@/core/achievements/advancement-rank';
-
-  function getToastStyles(item: UnlockedAchievement) {
-    if (item.category === 'advancement') {
-      const rankMeta = getAdvancementRankMeta(item.tier);
-      return {
-        banner: `border-color: ${rankMeta.accentColor}70; box-shadow: 0 0 16px ${rankMeta.glowColor};`,
-        title: `color: ${rankMeta.accentColor};`,
-        progress: `background-color: ${rankMeta.fillColor};`,
-      };
-    }
-    return {
-      banner: 'border-color: rgba(6, 182, 212, 0.5);',
-      title: 'color: #22d3ee;',
-      progress: 'background-color: var(--tt-primary);',
-    };
-  }
 </script>
 
 <div
@@ -121,20 +106,18 @@
   class="fixed top-20 right-6 z-50 pointer-events-none flex flex-col gap-2.5 max-w-sm w-full select-none"
 >
   {#each activeToasts as toast (toast.id)}
-    {@const styles = getToastStyles(toast.item)}
     <div
       role="alert"
       aria-live="assertive"
-      transition:fly={{ x: 100, duration: 250 }}
-      animate:flip={{ duration: 250 }}
+      transition:fly={{ x: 100, duration: 220 }}
+      animate:flip={{ duration: 220 }}
       class="pointer-events-auto w-full"
     >
       <div
-        class="relative overflow-hidden rounded-2xl bg-tt-surface-elevated/95 backdrop-blur-md border shadow-xl p-4 flex items-center gap-3.5"
-        style={styles.banner}
+        class="relative overflow-hidden rounded-2xl bg-tt-surface-elevated border border-tt-separator/60 shadow-lg p-4 flex items-center gap-3.5"
       >
-        <!-- Trophy Icon with glow -->
         <TrophyIcon
+          uniqueId={`toast-${toast.id}`}
           icon={toast.item.icon}
           tier={toast.item.tier}
           shape={toast.item.trophyShape}
@@ -144,9 +127,8 @@
           size="md"
         />
 
-        <!-- Text content -->
-        <div class="flex-1 min-w-0 pr-4">
-          <span class="block text-2xs uppercase tracking-widest font-black" style={styles.title}>
+        <div class="flex-1 min-w-0">
+          <span class="block text-[0.8125rem] font-semibold text-tt-primary leading-tight">
             {toast.item.category === 'advancement'
               ? t('achievements.toastAdvancement')
               : t('achievements.toastTitle')}
@@ -154,27 +136,37 @@
           <h4 class="font-bold text-sm text-tt-text truncate leading-tight mt-0.5">
             {t(toast.item.labelKey)}
           </h4>
-          <p class="text-xs text-tt-text-secondary truncate mt-0.5">
+          <p class="text-[0.8125rem] text-tt-text-secondary truncate mt-0.5">
             {formatMissionDescription(t(toast.item.descKey), speedUnit)}
           </p>
         </div>
 
-        <!-- Dismiss button -->
         <button
           type="button"
-          aria-label={t('common.close') || 'Close'}
+          aria-label={t('common.close')}
           onclick={() => dismissToast(toast.id)}
-          class="shrink-0 p-1 rounded-lg text-tt-text-secondary hover:text-tt-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          class="shrink-0 min-h-[44px] min-w-[44px] -mr-2 rounded-xl flex items-center justify-center text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-2 motion-safe:transition-colors duration-150 cursor-pointer"
         >
-          <X class="w-4 h-4" />
+          <X class="w-4 h-4" aria-hidden="true" />
         </button>
 
-        <!-- Auto-dismiss linear countdown timer bar at bottom (GPU-only scaleX) -->
         <div
-          class="absolute bottom-0 left-0 w-full h-1 rounded-full origin-left"
-          style="{styles.progress} transform: scaleX({toast.isStarted ? 0 : 1}); transition: transform 4.5s linear;"
+          class="toast-countdown-bar absolute bottom-0 left-0 w-full h-1 origin-left bg-tt-primary"
+          style="transform: scaleX({toast.isStarted ? 0 : 1});"
         ></div>
       </div>
     </div>
   {/each}
 </div>
+
+<style>
+  .toast-countdown-bar {
+    transition: transform 4.5s linear;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast-countdown-bar {
+      transition: none !important;
+    }
+  }
+</style>

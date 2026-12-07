@@ -17,21 +17,21 @@
 -->
 
 <script lang="ts">
+  /**
+   * Trophy Mission Card (Stage 4 UNIX Pipeline)
+   * Pure presentation component consuming `buildTrophyCardViewModel()`.
+   * Flat Layer 2 surface with hairline-divided Difficulty / Modes / Rules rows,
+   * >= 44px touch targets, GPU scaleX progress bar, zero nested card cages or micro-pills.
+   */
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { useSettingsStore } from '#lib/modules/settings/stores/settings.store.svelte.js';
   import { AppBadge } from '#lib/shared/ui/index.js';
   import { observeViewport } from '#lib/shared/actions/viewport-observer.js';
   import { formatShortCalendarDate } from '#lib/shared/utils/date-format.js';
-  import type { AchievementItem } from '../stores/achievement.store.svelte';
+  import type { AchievementItem } from '../types/profile-ui.types';
   import { buildTrophyCardViewModel } from '../logic/trophy-card-presenter';
   import TrophyIcon from './TrophyIcon.svelte';
-  import {
-    PushPin,
-    ListNumbers,
-    Flame,
-    Crown,
-    ShieldCheck,
-  } from 'phosphor-svelte';
+  import { Crown, Flame, ListNumbers, PushPin, ShieldCheck } from 'phosphor-svelte';
 
   interface Props {
     item: AchievementItem;
@@ -69,14 +69,11 @@
 
 <article
   bind:this={cardEl}
-  class="trophy-card-root relative rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 [contain:layout_style_paint] [content-visibility:auto] [contain-intrinsic-size:auto_228px] transition-[border-color,background-color,transform] duration-150 border {vm.isUnlocked
-    ? 'bg-tt-surface-elevated hover:border-tt-primary/60 hover:-translate-y-0.5 shadow-xs'
-    : 'bg-tt-surface-2/45 border-tt-separator/35 hover:border-tt-separator/70'}"
-  style={vm.isUnlocked
-    ? `border-color: ${badgeAccentColor}3d;`
-    : undefined}
+  class="trophy-card-root relative rounded-2xl p-5 flex flex-col justify-between gap-4 [contain:layout_style_paint] [content-visibility:auto] [contain-intrinsic-size:auto_256px] motion-safe:transition-[border-color,transform] duration-150 border {vm.isUnlocked
+    ? 'bg-tt-surface border-tt-separator/55 hover:border-tt-primary/60 motion-safe:hover:-translate-y-0.5'
+    : 'bg-tt-surface/65 border-tt-separator/35 hover:border-tt-separator/65'}"
 >
-  <!-- Header: Viewport-Lazy Vector Emblem + Status Pill + Actions -->
+  <!-- Header: Viewport-Lazy Vector Emblem + Status Badge + 44px Actions -->
   <div class="flex items-start justify-between gap-3">
     {#if isIconVisible}
       <TrophyIcon
@@ -91,7 +88,7 @@
       />
     {:else}
       <div
-        class="w-16 h-16 rounded-2xl bg-tt-surface-2/40 border border-tt-separator/20 shrink-0"
+        class="w-16 h-16 rounded-2xl bg-tt-surface-2/60 shrink-0"
         aria-hidden="true"
       ></div>
     {/if}
@@ -118,9 +115,9 @@
           title={t('achievements.viewLadder')}
           aria-label={t('achievements.viewLadder')}
           onclick={() => onViewLadder(item)}
-          class="p-1.5 rounded-lg border bg-tt-surface-2 text-tt-text-secondary hover:text-tt-text border-tt-separator/50 transition-colors cursor-pointer"
+          class="min-h-[44px] min-w-[44px] rounded-xl bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text-secondary hover:text-tt-text flex items-center justify-center motion-safe:transition-colors duration-150 cursor-pointer"
         >
-          <ListNumbers class="w-3.5 h-3.5" />
+          <ListNumbers class="w-4 h-4" aria-hidden="true" />
         </button>
       {/if}
 
@@ -129,135 +126,112 @@
           type="button"
           title={isPinned ? t('achievements.unpinFromShowcase') : t('achievements.pinToShowcase')}
           aria-label={isPinned ? t('achievements.unpinFromShowcase') : t('achievements.pinToShowcase')}
+          aria-pressed={isPinned}
           onclick={() => onPin(item)}
-          class="p-1.5 rounded-lg border transition-colors cursor-pointer {isPinned
-            ? 'bg-tt-primary text-white border-tt-primary shadow-xs'
-            : 'bg-tt-surface-2 text-tt-text-secondary hover:text-tt-text border-tt-separator/50'}"
+          class="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center motion-safe:transition-colors duration-150 cursor-pointer {isPinned
+            ? 'bg-tt-primary text-white'
+            : 'bg-tt-surface-2 text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-3'}"
         >
-          <PushPin class="w-3.5 h-3.5 {isPinned ? 'fill-current' : ''}" />
+          <PushPin class="w-4 h-4 {isPinned ? 'fill-current' : ''}" aria-hidden="true" />
         </button>
       {/if}
     </div>
   </div>
 
-  <!-- Body: Title, Clear Description & Explicit Rules Metadata -->
-  <div class="space-y-2.5 flex-1">
-    <div class="space-y-1">
-      <div class="flex items-center justify-between gap-2">
-        <h3 class="font-bold text-sm text-tt-text leading-snug">
+  <!-- Body: Title, Description & Flat Hairline Specification Rows -->
+  <div class="flex flex-col gap-3 flex-1">
+    <div class="flex flex-col gap-1">
+      <div class="flex items-baseline justify-between gap-2">
+        <h3 class="font-bold text-sm sm:text-[0.9375rem] text-tt-text leading-snug">
           {vm.title}
         </h3>
         {#if !vm.isAdvancement && vm.nextTierLabel}
-          <span class="shrink-0 text-3xs font-mono font-semibold text-tt-text-secondary">
+          <span class="shrink-0 text-[0.8125rem] font-semibold tabular-nums text-tt-text-secondary">
             → {vm.nextTierLabel}
           </span>
         {/if}
       </div>
-      <p class="text-xs text-tt-text-secondary leading-relaxed">
+      <p class="text-[0.8125rem] text-tt-text-secondary leading-relaxed">
         {vm.description}
       </p>
     </div>
 
-    <!-- Explicit Mission Requirements Matrix: Difficulty + Modes + Constraints -->
-    <div class="rounded-xl bg-tt-surface-2/40 dark:bg-tt-surface/65 border border-tt-separator/35 p-2.5 space-y-2">
-      <!-- Difficulty Requirement Section -->
-      <div class="space-y-1">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-3xs font-bold text-tt-text-secondary uppercase tracking-wider leading-none">
-            {t('achievements.eligibleDifficulties')}
-          </span>
-          <span
-            class="text-3xs font-semibold leading-none {vm.difficultyScopeKind === 'master_only'
-              ? 'text-tt-diff-master-fg'
-              : vm.difficultyScopeKind === 'expert_only' || vm.difficultyScopeKind === 'hardcore'
-                ? 'text-tt-diff-expert-fg'
-                : 'text-tt-text-secondary'}"
-          >
-            {vm.difficultyScopeLabel}
-          </span>
-        </div>
-        <div class="flex items-center gap-1.5 flex-wrap">
+    <!-- Flat 1px Hairline-Divided Mission Requirements (Zero Nested Boxes) -->
+    <dl class="border-t border-tt-separator/30 divide-y divide-tt-separator/25 pt-1 m-0">
+      <!-- Difficulty Requirement Row -->
+      <div class="py-2 flex items-center justify-between gap-2 flex-wrap">
+        <dt class="text-[0.8125rem] font-medium text-tt-text-secondary">
+          {t('achievements.eligibleDifficulties')}
+        </dt>
+        <dd class="flex items-center gap-1.5 flex-wrap justify-end m-0">
           {#each vm.difficultyItems as diff (diff.key)}
             <span
-              class="inline-flex items-center gap-1 h-[22px] text-3xs font-bold px-2 rounded-md border leading-none {diff.badgeClasses}"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold leading-tight {diff.badgeClasses}"
             >
               {#if diff.key === 'normal'}
-                <ShieldCheck class="w-3 h-3 shrink-0" />
+                <ShieldCheck class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               {:else if diff.key === 'expert'}
-                <Flame class="w-3 h-3 shrink-0" />
+                <Flame class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               {:else}
-                <Crown class="w-3 h-3 shrink-0" />
+                <Crown class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               {/if}
               {diff.label}
             </span>
           {/each}
-        </div>
+        </dd>
       </div>
 
-      <!-- Eligible Modes Section -->
-      <div class="space-y-1 pt-1.5 border-t border-tt-separator/25">
-        <span class="block text-3xs font-bold text-tt-text-secondary uppercase tracking-wider leading-none">
+      <!-- Eligible Modes Row -->
+      <div class="py-2 flex items-baseline justify-between gap-3">
+        <dt class="text-[0.8125rem] font-medium text-tt-text-secondary shrink-0">
           {t('achievements.eligibleModes')}
-        </span>
-        <div class="flex items-center gap-1 flex-wrap">
-          {#each vm.modeItems as mode (mode.key)}
-            <span
-              class="inline-flex items-center h-[21px] text-3xs font-medium px-2 rounded-md bg-tt-surface-elevated/90 dark:bg-tt-surface-2/80 text-tt-text/90 border border-tt-separator/40 leading-none"
-            >
-              {mode.label}
-            </span>
-          {/each}
-        </div>
+        </dt>
+        <dd class="text-[0.8125rem] font-medium text-tt-text text-right m-0">
+          {vm.eligibleModesText}
+        </dd>
       </div>
 
-      <!-- Session Constraints Section (Duration, Accuracy, Punctuation, Numbers, Zero Backspace) -->
+      <!-- Rules / Constraints Row -->
       {#if vm.constraintBadges.length > 0}
-        <div class="space-y-1 pt-1.5 border-t border-tt-separator/25">
-          <span class="block text-3xs font-bold text-tt-text-secondary uppercase tracking-wider leading-none">
+        <div class="py-2 last:pb-0 flex items-baseline justify-between gap-3">
+          <dt class="text-[0.8125rem] font-medium text-tt-text-secondary shrink-0">
             {t('achievements.requirementsLabel')}
-          </span>
-          <div class="flex items-center gap-1 flex-wrap">
-            {#each vm.constraintBadges as badge (badge.key)}
-              <span
-                class="inline-flex items-center h-[21px] text-3xs font-mono font-semibold px-2 rounded-md bg-tt-surface-elevated/90 dark:bg-tt-surface-2/80 text-tt-text border border-tt-separator/45 leading-none"
-              >
-                {badge.label}
-              </span>
-            {/each}
-          </div>
+          </dt>
+          <dd class="text-[0.8125rem] font-medium tabular-nums text-tt-text text-right m-0">
+            {vm.constraintsText}
+          </dd>
         </div>
       {/if}
-    </div>
+    </dl>
   </div>
 
-  <!-- Footer: Accurate Progress Bar or Unlock Timestamp -->
-  <div class="space-y-1.5 pt-2 border-t border-tt-separator/30">
-    <div class="flex items-center justify-between text-2xs font-mono text-tt-text-secondary">
+  <!-- Footer: Tabular Progress & GPU-Only scaleX Track -->
+  <div class="flex flex-col gap-2 pt-3 border-t border-tt-separator/30">
+    <div class="flex items-center justify-between gap-2 text-[0.8125rem] tabular-nums text-tt-text-secondary">
       {#if vm.progress.isMaxTier}
         <span class="text-tt-success font-semibold">
           {vm.isAdvancement ? t('achievements.unlocked') : t('achievements.maxTierReached')}
         </span>
-        <span>{formatShortCalendarDate(item.progress.unlocked_at)}</span>
+        <span>{formatShortCalendarDate(vm.unlockedAt)}</span>
       {:else}
-        <span>
+        <span class="font-medium">
           {t('achievements.progress', {
             current: `${vm.progress.currentFormatted}${vm.progress.unitSuffix}`,
             target: `${vm.progress.targetFormatted}${vm.progress.unitSuffix}`,
           })}
         </span>
-        <span>{vm.progress.percent}%</span>
+        <span class="font-semibold">{vm.progress.percent}%</span>
       {/if}
     </div>
 
-    <!-- GPU-only scaleX Progress Track -->
     <div class="w-full h-1.5 rounded-full bg-tt-surface-2 overflow-hidden">
       <div
-        class="w-full h-full rounded-full origin-left transition-transform duration-300 {vm.progress.isMaxTier
+        class="w-full h-full rounded-full origin-left motion-safe:transition-transform duration-200 {vm.progress.isMaxTier
           ? 'bg-tt-success'
           : vm.isUnlocked
             ? 'bg-tt-primary'
             : vm.progress.ratio > 0
-              ? 'bg-tt-primary/75'
+              ? 'bg-tt-primary/80'
               : 'bg-tt-text-secondary/35'}"
         style="transform: scaleX({vm.progress.ratio});"
       ></div>

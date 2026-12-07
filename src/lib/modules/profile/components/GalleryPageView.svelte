@@ -17,45 +17,50 @@
 -->
 
 <script lang="ts">
+  /**
+   * Trophy Gallery Route Orchestrator (Stage 5 UNIX Pipeline)
+   * Flat 7-slot showcase + exhibition progress summary + unified filter toolbar +
+   * progressive batch 5-column exhibition grid (24 initial + rAF streaming).
+   */
   import { onMount } from 'svelte';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { useSettingsStore } from '#lib/modules/settings/stores/settings.store.svelte.js';
-  import {
-    useAchievementStore,
-    type AchievementItem,
-  } from '../stores/achievement.store.svelte';
+  import { useAchievementStore } from '../stores/achievement.store.svelte';
+  import type {
+    AchievementItem,
+    TrophyGalleryCategory,
+  } from '../types/profile-ui.types';
   import {
     AppPage,
-    AppCard,
     AppSegmented,
     AppSegmentedButton,
     AppSettingsSearchEmpty,
   } from '#lib/shared/ui/index.js';
-  import LazyTrophyCard from './LazyTrophyCard.svelte';
+  import { createProgressiveBatch } from '#lib/shared/actions/progressive-batch.svelte.js';
+  import TrophyPageHeader from './TrophyPageHeader.svelte';
   import TrophyShowcase from './TrophyShowcase.svelte';
-  import ShowcasePinSlotModal from './ShowcasePinSlotModal.svelte';
+  import TrophyProgressBanner from './TrophyProgressBanner.svelte';
   import TrophyFilterToolbar from './TrophyFilterToolbar.svelte';
+  import LazyTrophyCard from './LazyTrophyCard.svelte';
+  import ShowcasePinSlotModal from './ShowcasePinSlotModal.svelte';
   import { ensureGamificationLocalesRegistered } from '../logic/gamification-locales';
-  import { getPinnedItemsLookup } from '../logic/showcase-slot.logic';
+  import {
+    buildGalleryCardViewModels,
+    buildGallerySummary,
+    resolveEmptyFilterQuery,
+  } from '../logic/trophy-page-presenter';
   import {
     filterTrophyItems,
     type TrophyDifficultyFilter,
     type TrophyGroupFilter,
     type TrophyStatusFilter,
   } from '../logic/trophy-filter';
-  import { getTierMeta, formatTierDisplay } from '@/core/achievements/tier-system';
-  import {
-    getAdvancementRankMeta,
-    formatAdvancementDisplay,
-  } from '@/core/achievements/advancement-rank';
-  import { ArrowLeft, Trophy } from 'phosphor-svelte';
-  import { goto } from '$app/navigation';
 
   const { t } = useI18n();
   const settingsStore = useSettingsStore();
   const achievementStore = useAchievementStore();
 
-  let activeCategory = $state<'all' | 'achievement' | 'advancement'>('all');
+  let activeCategory = $state<TrophyGalleryCategory>('all');
   let searchQuery = $state('');
   let activeDifficulty = $state<TrophyDifficultyFilter>('all');
   let activeStatus = $state<TrophyStatusFilter>('all');
@@ -74,61 +79,27 @@
     return achievementStore.items.filter((item) => item.definition.category === activeCategory);
   });
 
+  const filterCriteria = $derived({
+    query: searchQuery,
+    difficulty: activeDifficulty,
+    status: activeStatus,
+    group: activeGroup,
+  });
+
   const filterResult = $derived(
-    filterTrophyItems(
-      categoryScopedItems,
-      {
-        query: searchQuery,
-        difficulty: activeDifficulty,
-        status: activeStatus,
-        group: activeGroup,
-      },
-      settingsStore.speedUnit,
-      t,
-    ),
+    filterTrophyItems(categoryScopedItems, filterCriteria, settingsStore.speedUnit, t),
   );
 
-  interface GalleryCardData {
-    item: AchievementItem;
-    isPinned: boolean;
-    tierMeta: {
-      accentColor: string;
-      fillColor: string;
-      name: string;
-    };
-    tierDisplay: {
-      title: string;
-      badge: string;
-    };
-    title: string;
-  }
+  const summary = $derived(
+    buildGallerySummary(achievementStore.unlockedCount, achievementStore.totalCount),
+  );
+  const emptyQueryLabel = $derived(resolveEmptyFilterQuery(filterCriteria, t));
 
-  const galleryCards = $derived.by<GalleryCardData[]>(() => {
-    const pinnedLookup = getPinnedItemsLookup(achievementStore.showcaseSlots);
-
-    return filterResult.items.map((item) => {
-      const isAdv = item.definition.category === 'advancement';
-      const firstTier = item.definition.tiers[0] ?? { tier: 1, target: 1, labelKey: '', descKey: '' };
-      const activeTierDef = isAdv
-        ? firstTier
-        : (item.definition.tiers.find((td) => td.tier === item.currentTier) ?? firstTier);
-
-      const tierMeta = isAdv
-        ? getAdvancementRankMeta(firstTier.tier)
-        : getTierMeta(item.currentTier);
-      const tierDisplay = isAdv
-        ? formatAdvancementDisplay(firstTier.tier, t)
-        : formatTierDisplay(item.currentTier, t);
-
-      return {
-        item,
-        isPinned: Boolean(pinnedLookup[item.definition.id]),
-        tierMeta,
-        tierDisplay,
-        title: activeTierDef?.labelKey ? t(activeTierDef.labelKey) : item.definition.id,
-      };
-    });
-  });
+  const visibleBatch = createProgressiveBatch(() => filterResult.items.length, 24, 24);
+  const visibleSourceItems = $derived(filterResult.items.slice(0, visibleBatch.visibleCount));
+  const galleryCards = $derived(
+    buildGalleryCardViewModels(visibleSourceItems, achievementStore.showcaseSlots, t),
+  );
 
   function resetFilters() {
     searchQuery = '';
@@ -143,93 +114,51 @@
   }
 </script>
 
-<AppPage maxWidth="max-w-5xl" class="select-none space-y-6 animate-fade-in pb-16">
-  <!-- Top Navigation Bar / Breadcrumb -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-tt-separator/50 pb-5">
-    <div class="flex items-center gap-3">
-      <button
-        type="button"
-        onclick={() => goto('/profiles')}
-        class="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-tt-surface-2 hover:bg-tt-surface-3 active:scale-95 border border-tt-separator/50 text-tt-text-secondary hover:text-tt-text transition-[background-color,color,transform] cursor-pointer shadow-xs"
-        title={t('achievements.backToProfile')}
-        aria-label={t('achievements.backToProfile')}
-      >
-        <ArrowLeft class="w-4 h-4" />
-      </button>
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-tt-text flex items-center gap-2">
-          <Trophy class="w-5 h-5 sm:w-6 sm:h-6 text-tt-primary" />
-          <span>{t('achievements.navGallery')}</span>
-        </h1>
-        <p class="text-xs text-tt-text-secondary mt-0.5">
-          {t('achievements.galleryDesc')}
-        </p>
-      </div>
-    </div>
+<AppPage maxWidth="max-w-5xl" class="select-none pb-16">
+  <TrophyPageHeader
+    activeRoute="gallery"
+    title={t('achievements.navGallery')}
+    description={t('achievements.galleryDesc')}
+  />
 
-    <!-- Quick Sub-Route Switcher -->
-    <AppSegmented class="self-start sm:self-center">
-      <AppSegmentedButton active={false} onclick={() => goto('/profiles/achievements')}>
-        {t('achievements.navAchievements')}
-      </AppSegmentedButton>
-      <AppSegmentedButton active={false} onclick={() => goto('/profiles/advancements')}>
-        {t('achievements.navAdvancements')}
-      </AppSegmentedButton>
-      <AppSegmentedButton active={true} onclick={() => goto('/profiles/gallery')}>
-        {t('achievements.navGallery')}
-      </AppSegmentedButton>
-    </AppSegmented>
-  </div>
-
-  <!-- Showcase Section (7 Slots) -->
-  <AppCard padding="p-5 sm:p-6" class="bg-tt-surface border border-tt-separator/40 dark:border-white/5 shadow-xs">
+  <section aria-label={t('achievements.showcase')}>
     <TrophyShowcase />
-  </AppCard>
+  </section>
 
-  <!-- Exhibition Summary & Category Segmented Control -->
-  <AppCard padding="p-5 sm:p-6" class="bg-tt-surface border border-tt-separator/40 dark:border-white/5 shadow-xs">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <span class="text-3xs uppercase tracking-wider font-bold text-tt-text-secondary">
-          {t('achievements.fullExhibition')}
-        </span>
-        <div class="flex items-baseline gap-2.5 mt-1">
-          <span class="text-2xl sm:text-3xl font-extrabold font-mono text-tt-text whitespace-nowrap">
-            {achievementStore.unlockedCount} / {achievementStore.totalCount}
-          </span>
-          <span class="text-xs sm:text-sm font-mono font-semibold text-tt-text-secondary whitespace-nowrap">
-            {t('achievements.unlocked')}
-          </span>
-          <span class="text-xs sm:text-sm font-mono font-bold text-tt-primary whitespace-nowrap">
-            ({achievementStore.completionPercent}%)
-          </span>
-        </div>
-      </div>
-
-      <AppSegmented class="self-start sm:self-center">
+  <TrophyProgressBanner
+    heading={t('achievements.fullExhibition')}
+    {summary}
+    countLabel={t('achievements.unlocked')}
+    displayMode="count-first"
+    showProgressBar={false}
+  >
+    {#snippet actionsSlot()}
+      <AppSegmented>
         <AppSegmentedButton
           active={activeCategory === 'all'}
+          class="min-h-[38px] text-[0.8125rem]"
           onclick={() => (activeCategory = 'all')}
         >
           {t('achievements.filterAll')}
         </AppSegmentedButton>
         <AppSegmentedButton
           active={activeCategory === 'achievement'}
+          class="min-h-[38px] text-[0.8125rem]"
           onclick={() => (activeCategory = 'achievement')}
         >
           {t('achievements.filterAchievements')}
         </AppSegmentedButton>
         <AppSegmentedButton
           active={activeCategory === 'advancement'}
+          class="min-h-[38px] text-[0.8125rem]"
           onclick={() => (activeCategory = 'advancement')}
         >
           {t('achievements.filterAdvancements')}
         </AppSegmentedButton>
       </AppSegmented>
-    </div>
-  </AppCard>
+    {/snippet}
+  </TrophyProgressBanner>
 
-  <!-- Unified Filter Toolbar -->
   <TrophyFilterToolbar
     query={searchQuery}
     difficulty={activeDifficulty}
@@ -246,8 +175,7 @@
     onReset={resetFilters}
   />
 
-  <!-- Pure Trophy Exhibition Grid (5 Columns) -->
-  {#if galleryCards.length > 0}
+  {#if filterResult.items.length > 0}
     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 [contain:layout_style]">
       {#each galleryCards as { item, isPinned, tierMeta, tierDisplay, title } (item.definition.id)}
         <LazyTrophyCard
@@ -262,7 +190,7 @@
     </div>
   {:else}
     <AppSettingsSearchEmpty
-      query={searchQuery || activeDifficulty}
+      query={emptyQueryLabel}
       noResultsText={t('achievements.emptyFilterResults')}
     />
   {/if}

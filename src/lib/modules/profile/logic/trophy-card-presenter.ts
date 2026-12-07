@@ -37,7 +37,7 @@ import {
   type SpeedUnit,
   type TierMeta,
 } from '@/core/achievements';
-import type { AchievementItem } from '../stores/achievement.store.svelte';
+import type { AchievementItem } from '../types/profile-ui.types';
 
 export interface ConstraintBadge {
   key: string;
@@ -78,8 +78,10 @@ export interface TrophyCardViewModel {
   difficultyScopeLabel: string;
   isHardcoreExclusive: boolean;
   eligibleModes: string[];
+  eligibleModesText: string;
   modeItems: ModeBadgeItem[];
   constraintBadges: ConstraintBadge[];
+  constraintsText: string;
   tierMeta: TierMeta;
   rankMeta: AdvancementRankMeta | null;
   badgeText: string;
@@ -88,7 +90,7 @@ export interface TrophyCardViewModel {
   accentColor: string;
   totalTiers: number;
   currentTier: number;
-  unlockedAtFormatted: string | null;
+  unlockedAt: string | null;
 }
 
 type Translator = (key: string, params?: Record<string, string | number>) => string;
@@ -101,12 +103,12 @@ export function getDifficultyLabel(diff: DifficultyScope, t: Translator): string
 
 export function getDifficultyBadgeClasses(diff: DifficultyScope): string {
   if (diff === 'expert') {
-    return 'bg-tt-diff-expert-bg text-tt-diff-expert-fg border-tt-diff-expert-fg/25';
+    return 'bg-tt-diff-expert-bg text-tt-diff-expert-fg border-0';
   }
   if (diff === 'master') {
-    return 'bg-tt-diff-master-bg text-tt-diff-master-fg border-tt-diff-master-fg/25';
+    return 'bg-tt-diff-master-bg text-tt-diff-master-fg border-0';
   }
-  return 'bg-tt-diff-normal-bg text-tt-diff-normal-fg border-tt-diff-normal-fg/25';
+  return 'bg-tt-diff-normal-bg text-tt-diff-normal-fg border-0';
 }
 
 export function getModeLabel(mode: string, t: Translator): string {
@@ -268,7 +270,7 @@ export function buildTrophyCardViewModel(
 
   if (isAdvancement && rankMeta) {
     badgeText = t(rankMeta.labelKey);
-    accentColor = isUnlocked ? rankMeta.accentColor : '#64748b';
+    accentColor = isUnlocked ? rankMeta.accentColor : 'var(--tt-text-secondary)';
     const target = Math.max(
       1,
       item.progress.target_value > 0
@@ -290,7 +292,7 @@ export function buildTrophyCardViewModel(
   } else {
     const tierDisplay = formatTierDisplay(isUnlocked ? currentTier : 0, t);
     badgeText = tierDisplay.badge;
-    accentColor = isUnlocked ? tierMeta.accentColor : '#64748b';
+    accentColor = isUnlocked ? tierMeta.accentColor : 'var(--tt-text-secondary)';
 
     const isMaxTier = !nextTierDef && currentTier >= totalTiers;
     const targetVal = nextTierDef
@@ -318,9 +320,9 @@ export function buildTrophyCardViewModel(
     };
   }
 
-  const unlockedAtFormatted = item.progress.unlocked_at
-    ? new Date(item.progress.unlocked_at).toLocaleDateString()
-    : null;
+  const eligibleModesText = modeItems.map((m) => m.label).join(' · ');
+  const constraintsText = constraintBadges.map((c) => c.label).join(' · ');
+  const unlockedAt = item.progress.unlocked_at ?? null;
 
   return {
     id: def.id,
@@ -335,8 +337,10 @@ export function buildTrophyCardViewModel(
     difficultyScopeLabel,
     isHardcoreExclusive,
     eligibleModes,
+    eligibleModesText,
     modeItems,
     constraintBadges,
+    constraintsText,
     tierMeta,
     rankMeta,
     badgeText,
@@ -345,6 +349,6 @@ export function buildTrophyCardViewModel(
     accentColor,
     totalTiers,
     currentTier,
-    unlockedAtFormatted,
+    unlockedAt,
   };
 }

@@ -17,17 +17,23 @@
 -->
 
 <script lang="ts">
+  /**
+   * Showcase Pin Slot Modal (Stage 4 UNIX Pipeline)
+   * Assigns an unlocked trophy to one of the 7 showcase slots.
+   * Flat summary header, >= 13px typography, zero hardcoded hex/red-500, >= 44px controls.
+   */
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
-  import { AppDialog, AppBadge } from '#lib/shared/ui/index.js';
-  import { useAchievementStore, type AchievementItem } from '../stores/achievement.store.svelte';
+  import { AppBadge, AppDialog } from '#lib/shared/ui/index.js';
+  import { useAchievementStore } from '../stores/achievement.store.svelte';
+  import type { AchievementItem } from '../types/profile-ui.types';
   import {
     buildSlotDisplayList,
     getPinnedSlot,
   } from '../logic/showcase-slot.logic';
   import TrophyIcon from './TrophyIcon.svelte';
-  import { getTierMeta, formatTierDisplay } from '@/core/achievements/tier-system';
-  import { getAdvancementRankMeta, formatAdvancementDisplay } from '@/core/achievements/advancement-rank';
-  import { PushPin, Plus, ArrowsClockwise, Trash } from 'phosphor-svelte';
+  import { formatTierDisplay, getTierMeta } from '@/core/achievements/tier-system';
+  import { formatAdvancementDisplay, getAdvancementRankMeta } from '@/core/achievements/advancement-rank';
+  import { ArrowsClockwise, Plus, PushPin, Trash } from 'phosphor-svelte';
 
   interface Props {
     opened: boolean;
@@ -118,17 +124,15 @@
 <AppDialog
   {opened}
   title={t('achievements.selectSlotTitle')}
+  showCloseButton={true}
   onbackdropClick={() => {
     if (!isSubmitting) onclose();
   }}
 >
   {#if item}
-    <div class="space-y-4 py-1 select-none">
-      <!-- Target Trophy Summary Header Banner -->
-      <div
-        class="flex items-center gap-3.5 p-3 sm:p-3.5 rounded-2xl border transition-colors duration-200 bg-tt-surface-2/70 border-tt-separator/50"
-        style="border-color: {targetTierMeta.accentColor}40;"
-      >
+    <div class="flex flex-col gap-4 py-1 select-none">
+      <!-- Flat Target Trophy Summary Banner -->
+      <div class="flex items-center gap-3.5 pb-3.5 border-b border-tt-separator/40">
         <div class="shrink-0 flex items-center justify-center">
           <TrophyIcon
             uniqueId={item.definition.id}
@@ -142,14 +146,14 @@
           />
         </div>
 
-        <div class="min-w-0 flex-1 space-y-1">
+        <div class="min-w-0 flex-1 flex flex-col gap-1">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs sm:text-sm font-bold text-tt-text truncate">
+            <span class="text-sm font-bold text-tt-text truncate">
               {targetTitle}
             </span>
             <AppBadge
               variant="custom"
-              size="sm"
+              size="md"
               accentColor={targetTierMeta.accentColor}
               fillColor={targetTierMeta.fillColor}
             >
@@ -157,7 +161,7 @@
             </AppBadge>
           </div>
 
-          <p class="text-2xs text-tt-text-secondary">
+          <p class="text-[0.8125rem] text-tt-text-secondary">
             {#if currentPinnedSlot !== null}
               <span class="text-tt-primary font-semibold">
                 {t('achievements.currentlyPinnedIn', { slot: currentPinnedSlot })}
@@ -170,7 +174,7 @@
       </div>
 
       <!-- 7 Showcase Slots Interactive List -->
-      <div class="space-y-2 max-h-[50vh] overflow-y-auto pr-1">
+      <div class="flex flex-col gap-2 max-h-[50vh] overflow-y-auto pr-1">
         {#each slotsList as slotData (slotData.slot)}
           {@const isThisItem = slotData.isTargetItem}
           {@const isEmpty = slotData.isEmpty}
@@ -180,31 +184,29 @@
           {@const slotTier = isSlotAdv ? (slotItem?.definition.tiers[0]?.tier ?? 1) : (slotItem?.currentTier ?? 1)}
 
           <div
-            class="flex items-center justify-between gap-3 p-2.5 sm:p-3 rounded-xl border transition-[background-color,border-color] duration-150 {isThisItem
-              ? 'bg-tt-primary/10 border-tt-primary shadow-xs ring-1 ring-tt-primary/30'
+            class="flex items-center justify-between gap-3 p-3 rounded-xl border motion-safe:transition-colors duration-150 {isThisItem
+              ? 'bg-tt-surface-2 border-tt-primary'
               : isEmpty
-                ? 'bg-tt-surface/60 border-dashed border-tt-separator/60 hover:border-tt-primary/60 hover:bg-tt-surface-2/40'
-                : 'bg-tt-surface-2/50 border-tt-separator/40 hover:bg-tt-surface-2 hover:border-tt-separator/80'}"
+                ? 'bg-tt-surface/60 border-dashed border-tt-separator/55 hover:border-tt-primary/60'
+                : 'bg-tt-surface border-tt-separator/45 hover:bg-tt-surface-2/60'}"
           >
-            <!-- Slot Badge & Item Preview -->
             <div class="flex items-center gap-3 min-w-0 flex-1">
-              <!-- Slot Number Badge -->
               <div
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 transition-colors {isThisItem
+                class="w-8 h-8 rounded-lg flex items-center justify-center text-[0.8125rem] font-bold tabular-nums shrink-0 {isThisItem
                   ? 'bg-tt-primary text-white'
-                  : 'bg-tt-surface-3 text-tt-text-secondary'}"
+                  : 'bg-tt-surface-2 text-tt-text-secondary'}"
               >
                 {slotData.slot}
               </div>
 
-              <!-- Slot Item Visual Preview -->
               <div class="shrink-0 flex items-center justify-center">
                 {#if isEmpty}
-                  <div class="w-7 h-7 rounded-lg border border-dashed border-tt-separator flex items-center justify-center text-tt-text-secondary/70">
-                    <Plus class="w-3.5 h-3.5" />
+                  <div class="w-8 h-8 rounded-lg border border-dashed border-tt-separator flex items-center justify-center text-tt-text-secondary">
+                    <Plus class="w-4 h-4" aria-hidden="true" />
                   </div>
                 {:else if slotItem}
                   <TrophyIcon
+                    uniqueId={`pin-slot-${slotData.slot}-${slotItem.definition.id}`}
                     icon={slotItem.definition.icon}
                     tier={slotTier}
                     shape={slotItem.definition.trophyShape}
@@ -216,61 +218,54 @@
                 {/if}
               </div>
 
-              <!-- Slot Description Texts -->
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-xs font-bold truncate {isThisItem ? 'text-tt-primary' : 'text-tt-text'}">
-                    {#if isEmpty}
-                      {t('achievements.showcaseEmpty')}
-                    {:else}
-                      {slotTitle}
-                    {/if}
-                  </span>
-                </div>
-                <span class="block text-3xs text-tt-text-secondary uppercase tracking-wider font-semibold">
+                <span class="block text-[0.8125rem] font-bold truncate {isThisItem ? 'text-tt-primary' : 'text-tt-text'}">
+                  {#if isEmpty}
+                    {t('achievements.showcaseEmpty')}
+                  {:else}
+                    {slotTitle}
+                  {/if}
+                </span>
+                <span class="block text-[0.8125rem] text-tt-text-secondary font-medium tabular-nums">
                   {t('achievements.slotLabel', { slot: slotData.slot })}
                   {#if isThisItem}
-                    · <span class="text-tt-primary font-bold">{t('achievements.currentlyPinnedBadge')}</span>
+                    · <span class="text-tt-primary font-semibold">{t('achievements.currentlyPinnedBadge')}</span>
                   {/if}
                 </span>
               </div>
             </div>
 
-            <!-- Action Buttons -->
             <div class="shrink-0 flex items-center gap-1.5">
               {#if isThisItem}
-                <!-- Unpin Action -->
                 <button
                   type="button"
                   disabled={isSubmitting}
                   onclick={() => handleUnpin(slotData.slot)}
-                  class="px-2.5 py-1.5 rounded-lg text-2xs font-semibold flex items-center gap-1 text-red-500 hover:text-red-400 bg-red-500/10 hover:bg-red-500/20 active:scale-95 transition-[background-color,color,transform] cursor-pointer disabled:opacity-50"
+                  class="min-h-[44px] px-3.5 py-2 rounded-xl text-[0.8125rem] font-semibold flex items-center gap-1.5 text-status-red bg-tt-surface hover:bg-tt-surface-3 border border-tt-separator/45 motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-50"
                   title={t('achievements.unpinFromShowcase')}
                 >
-                  <Trash class="w-3.5 h-3.5" />
+                  <Trash class="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{t('achievements.unpinSlot')}</span>
                 </button>
               {:else if isEmpty}
-                <!-- Place in Empty Slot -->
                 <button
                   type="button"
                   disabled={isSubmitting}
                   onclick={() => handleAssignSlot(slotData.slot)}
-                  class="px-3 py-1.5 rounded-lg text-2xs font-bold flex items-center gap-1 bg-tt-primary hover:bg-tt-primary/90 text-white active:scale-95 transition-[background-color,transform] cursor-pointer shadow-xs disabled:opacity-50"
+                  class="min-h-[44px] px-3.5 py-2 rounded-xl text-[0.8125rem] font-semibold flex items-center gap-1.5 bg-tt-primary hover:brightness-105 text-white motion-safe:transition-opacity duration-150 cursor-pointer disabled:opacity-50"
                 >
-                  <PushPin class="w-3.5 h-3.5 fill-current" />
+                  <PushPin class="w-4 h-4 fill-current shrink-0" aria-hidden="true" />
                   <span>{t('achievements.placeInSlot')}</span>
                 </button>
               {:else}
-                <!-- Swap Slot Action -->
                 <button
                   type="button"
                   disabled={isSubmitting}
                   onclick={() => handleAssignSlot(slotData.slot)}
-                  class="px-2.5 py-1.5 rounded-lg text-2xs font-semibold flex items-center gap-1 bg-tt-surface-3 hover:bg-tt-surface hover:text-tt-primary text-tt-text-secondary border border-tt-separator/50 active:scale-95 transition-[background-color,color,transform] cursor-pointer disabled:opacity-50"
+                  class="min-h-[44px] px-3.5 py-2 rounded-xl text-[0.8125rem] font-semibold flex items-center gap-1.5 bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text border border-tt-separator/45 motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-50"
                   title={t('achievements.swapWithSlot')}
                 >
-                  <ArrowsClockwise class="w-3.5 h-3.5" />
+                  <ArrowsClockwise class="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{t('achievements.swapWithSlot')}</span>
                 </button>
               {/if}
@@ -282,11 +277,11 @@
   {/if}
 
   {#snippet buttonsSlot()}
-    <div class="flex items-center justify-end p-2 w-full">
+    <div class="flex items-center justify-end w-full">
       <button
         type="button"
         disabled={isSubmitting}
-        class="px-4 py-2 rounded-xl text-xs font-semibold hover:bg-tt-surface-2 text-tt-text cursor-pointer transition-colors disabled:opacity-50"
+        class="min-h-[44px] px-4 py-2 rounded-xl text-[0.8125rem] font-semibold hover:bg-tt-surface-2 text-tt-text cursor-pointer motion-safe:transition-colors duration-150 disabled:opacity-50"
         onclick={onclose}
       >
         {t('common.cancel')}
@@ -294,4 +289,3 @@
     </div>
   {/snippet}
 </AppDialog>
-

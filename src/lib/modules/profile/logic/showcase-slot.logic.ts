@@ -23,7 +23,7 @@
  */
 
 import type { TrophyShowcaseDto } from '@/core/ipc/contracts';
-import type { AchievementItem } from '../stores/achievement.store.svelte';
+import type { AchievementItem } from '../types/profile-ui.types';
 
 export interface ShowcaseSlotDisplay {
   slot: number;

@@ -17,13 +17,17 @@
 -->
 
 <script lang="ts">
+  /**
+   * Trophy Showcase (Stage 4 UNIX Pipeline)
+   * Centered 7-slot 1:1 display grid (Row 1: 3 slots, Row 2: 4 slots).
+   * Flat Layer 2 surfaces, >= 13px typography, zero ALL CAPS kickers, zero hex alpha borders.
+   */
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
-  import { useAchievementStore, type AchievementItem } from '../stores/achievement.store.svelte';
+  import { useAchievementStore } from '../stores/achievement.store.svelte';
+  import type { AchievementItem } from '../types/profile-ui.types';
   import TrophyIcon from './TrophyIcon.svelte';
   import ShowcasePickerDialog from './ShowcasePickerDialog.svelte';
-  import { getTierMeta } from '@/core/achievements/tier-system';
-  import { getAdvancementRankMeta } from '@/core/achievements/advancement-rank';
-  import { Plus, PushPin } from 'phosphor-svelte';
+  import { Plus } from 'phosphor-svelte';
 
   const { t } = useI18n();
   const achievementStore = useAchievementStore();
@@ -37,20 +41,29 @@
   function closePicker() {
     activePickerSlot = null;
   }
+
+  function resolveItemTitle(item: AchievementItem): string {
+    const isAdv = item.definition.category === 'advancement';
+    const activeTierDef = isAdv
+      ? item.definition.tiers[0]
+      : (item.definition.tiers.find((td) => td.tier === item.currentTier) ?? item.definition.tiers[0]);
+    if (activeTierDef?.labelKey) {
+      return t(activeTierDef.labelKey);
+    }
+    return t(`advancements.${item.definition.id}`) || t(`achievements.${item.definition.id}`) || item.definition.id;
+  }
 </script>
 
 {#snippet slotCard({ slot, item }: { slot: number; item: AchievementItem | null })}
   <div class="showcase-slot-item">
     {#if item}
       {@const isAdv = item.definition.category === 'advancement'}
-      {@const activeTierDef = item.definition.tiers.find((td) => td.tier === item.currentTier) ?? item.definition.tiers[0]}
-      {@const meta = isAdv ? getAdvancementRankMeta(item.definition.tiers[0]?.tier ?? 1) : getTierMeta(item.currentTier)}
-      <!-- Filled Slot -->
+      {@const itemTitle = resolveItemTitle(item)}
       <button
         type="button"
         onclick={() => openPicker(slot)}
-        class="showcase-card group rounded-2xl bg-tt-surface border hover:border-tt-primary/60 shadow-xs transition-[border-color,box-shadow,background-color] duration-150 flex flex-col items-center justify-center p-2.5 sm:p-4 text-center cursor-pointer w-full h-full"
-        style={`border-color: ${meta.accentColor}33;`}
+        aria-label="{t('achievements.slotLabel', { slot })}: {itemTitle}"
+        class="showcase-card group rounded-2xl bg-tt-surface border border-tt-separator/50 hover:border-tt-primary motion-safe:transition-[border-color,background-color] duration-150 flex flex-col items-center justify-center p-2.5 sm:p-4 text-center cursor-pointer w-full h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tt-primary"
       >
         <TrophyIcon
           uniqueId={item.definition.id}
@@ -62,25 +75,23 @@
           unlocked={true}
           size="lg"
         />
-        <span class="block text-xs sm:text-sm font-bold text-tt-text line-clamp-2 leading-tight group-hover:text-tt-primary transition-colors max-w-full px-1">
-          {activeTierDef && activeTierDef.labelKey ? t(activeTierDef.labelKey) : (t(`advancements.${item.definition.id}`) || t(`achievements.${item.definition.id}`) || item.definition.id)}
+        <span class="block text-[0.8125rem] font-semibold text-tt-text line-clamp-2 leading-snug group-hover:text-tt-primary motion-safe:transition-colors duration-150 max-w-full px-1">
+          {itemTitle}
         </span>
       </button>
     {:else}
-      <!-- Empty Slot -->
       <button
         type="button"
         onclick={() => openPicker(slot)}
-        class="showcase-card rounded-2xl border-2 border-dashed border-tt-separator/40 hover:border-tt-primary/50 hover:bg-tt-surface-2/40 bg-tt-surface/50 transition-[border-color,background-color] duration-150 flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2.5 sm:p-4 text-tt-text-secondary hover:text-tt-text cursor-pointer w-full h-full text-center"
+        aria-label="{t('achievements.slotLabel', { slot })} · {t('achievements.showcaseEmpty')}"
+        class="showcase-card rounded-2xl border border-dashed border-tt-separator/55 hover:border-tt-primary hover:bg-tt-surface-2/40 bg-tt-surface/60 motion-safe:transition-[border-color,background-color] duration-150 flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2.5 sm:p-4 text-tt-text-secondary hover:text-tt-text cursor-pointer w-full h-full text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tt-primary"
       >
-        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-tt-surface-2 flex items-center justify-center text-tt-text-secondary shrink-0">
-          <Plus class="w-4 h-4 sm:w-5 sm:h-5" />
-        </div>
-        <div>
-          <span class="block text-3xs uppercase tracking-wider font-bold text-tt-text-secondary/70">
+        <Plus class="w-5 h-5 shrink-0" aria-hidden="true" />
+        <div class="flex flex-col items-center gap-0.5">
+          <span class="text-[0.8125rem] font-semibold text-tt-text tabular-nums leading-tight">
             {t('achievements.slotLabel', { slot })}
           </span>
-          <span class="block text-2xs sm:text-xs font-medium text-tt-text-secondary mt-0.5">
+          <span class="hidden sm:block text-[0.8125rem] font-medium text-tt-text-secondary leading-tight">
             {t('achievements.showcaseEmpty')}
           </span>
         </div>
@@ -89,28 +100,22 @@
   </div>
 {/snippet}
 
-<div class="space-y-3">
-  <!-- Section Header -->
-  <div class="flex items-center justify-between">
-    <div class="flex items-center gap-2">
-      <PushPin class="w-4 h-4 text-tt-primary" />
-      <h2 class="text-base font-bold text-tt-text">{t('achievements.showcase')}</h2>
-    </div>
-    <span class="text-2xs text-tt-text-secondary font-medium">
+<div class="flex flex-col gap-3">
+  <div class="flex items-baseline justify-between gap-3 flex-wrap">
+    <h2 class="text-base font-bold text-tt-text">{t('achievements.showcase')}</h2>
+    <span class="text-[0.8125rem] text-tt-text-secondary font-medium">
       {t('achievements.showcaseHint')}
     </span>
   </div>
 
   <!-- 7 Showcase Slots Grid (Row 1: 3 Centered Slots | Row 2: 4 Centered Slots — 1:1 Square) -->
   <div class="showcase-slots-container">
-    <!-- Row 1: 3 Cards Centered -->
     <div class="showcase-row">
       {#each achievementStore.showcaseItems.slice(0, 3) as slotData (slotData.slot)}
         {@render slotCard(slotData)}
       {/each}
     </div>
 
-    <!-- Row 2: 4 Cards Centered -->
     <div class="showcase-row">
       {#each achievementStore.showcaseItems.slice(3, 7) as slotData (slotData.slot)}
         {@render slotCard(slotData)}
@@ -129,7 +134,7 @@
 
 <style>
   .showcase-slots-container {
-    --showcase-card-size: clamp(4.5rem, 21vw, 7.5rem);
+    --showcase-card-size: clamp(4.75rem, 21vw, 7.5rem);
     --showcase-gap: 0.5rem;
 
     display: flex;

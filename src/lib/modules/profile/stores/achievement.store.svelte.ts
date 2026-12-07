@@ -46,29 +46,15 @@ import {
   reconcileAdvancementIntegrity,
   resolveAdvancementProgress,
   toLocalYmdInt,
-  type AchievementDefinition,
   type UnlockedAchievement,
 } from '@/core/achievements';
 import { ensureGamificationLocalesRegistered } from '../logic/gamification-locales';
+import type {
+  AchievementItem,
+  AchievementItemProgress,
+} from '../types/profile-ui.types';
 
-export interface AchievementItemProgress {
-  achievement_id: string;
-  category: string;
-  current_value: number;
-  target_value: number;
-  tier: number;
-  unlocked: boolean;
-  unlocked_at: string | null;
-  updated_at: string;
-}
-
-export interface AchievementItem {
-  definition: AchievementDefinition;
-  progress: AchievementItemProgress;
-  isUnlocked: boolean;
-  currentTier: number;
-  itemType: 'achievement' | 'advancement';
-}
+export type { AchievementItem, AchievementItemProgress };
 
 const achievementsMap = new SvelteMap<string, AchievementDto>();
 const advancementsMap = new SvelteMap<string, AdvancementDto>();
