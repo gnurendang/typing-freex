@@ -88,7 +88,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Configuration Management:**
   - Added `.contentpack` to `tauri.conf.json` asset resource configuration (`assets/contentpacks/**`).
 
-  # [0.1.2] - 2026-12-08
+  ## [0.1.2] - 2026-12-08
 
   ### Changed
   - **UI/UX Design Update:**
