@@ -57,27 +57,28 @@
     "chooseOne": "Pilih Mode Bermain",
     "back": "Kembali",
     "statusReady": "Siap",
-    "statusComingSoon": "Segera Hadir",
-    "navHint": "↑↓ navigasi · Enter pilih · Esc kembali",
+    "statusComingSoon": "Segera hadir",
+    "enterAction": "Masuk",
+    "navHint": "↑↓ Navigasi · Enter Pilih · Esc Kembali",
     "classic": {
       "title": "Klasik",
-      "subtitle": "Waktu · Kata · Kutipan · Zen",
-      "desc": "Tes mengetik klasik. Adu kecepatan, bangun akurasi dalam ronde 15d, 30d, 60d, dan 120 detik."
+      "subtitle": "Waktu · Kata · Kutipan · Teknis · Zen · Kustom",
+      "desc": "Enam mode mengetik dengan uji waktu, kutipan, latihan kode, tingkat kesulitan, dan telemetri langsung."
     },
     "arena": {
       "title": "Klasik",
-      "subtitle": "Waktu · Kata · Kutipan · Zen",
-      "desc": "Tes mengetik klasik. Adu kecepatan, bangun akurasi dalam ronde 15d, 30d, 60d, dan 120 detik."
+      "subtitle": "Waktu · Kata · Kutipan · Teknis · Zen · Kustom",
+      "desc": "Enam mode mengetik dengan uji waktu, kutipan, latihan kode, tingkat kesulitan, dan telemetri langsung."
     },
     "learning": {
       "title": "Belajar",
-      "subtitle": "10 Bab · 68 Level · Sertifikat",
-      "desc": "Kurikulum mengetik sepuluh jari terstruktur dengan klinik jari lemah adaptif, panduan jari langsung, dan sertifikat bab."
+      "subtitle": "16 Bab · 116 Pelajaran · Sertifikat",
+      "desc": "Kurikulum mengetik sepuluh jari dengan diagnostik TypingMeter, panduan tangan langsung, dan sertifikat bertingkat."
     },
     "games": {
       "title": "Permainan",
-      "subtitle": "Mini Games",
-      "desc": "Mini game mengetik yang seru dan menantang. Asah kemampuanmu sambil bersenang-senang."
+      "subtitle": "Mini Game",
+      "desc": "Tantangan mengetik arkade untuk melatih refleks dan kecepatan di sela sesi latihan."
     }
   },
   "profiles": {

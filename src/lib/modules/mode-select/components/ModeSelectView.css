@@ -19,9 +19,9 @@
 /* ═══════════════════════════════════════════════════
    ModeSelectView.css — Page Layout & Full-Bleed Ribbon Stage
    Console-style PS2 mode selection (Edge-to-Edge Ribbons)
+   Zero horizontal padding/margin on page & stage so ribbons stay 100% flush.
    ═══════════════════════════════════════════════════ */
 
-/* ─── Page Root & Isolation Barrier (Zero horizontal padding for edge-docked ribbons) ─── */
 .mode-select-page {
   isolation: isolate;
   contain: layout style;
@@ -32,7 +32,7 @@
   flex-direction: column;
   align-items: stretch;
   justify-content: space-between;
-  padding: 1rem 0;
+  padding: 0;
   background: var(--tt-bg);
   color: var(--tt-text);
   user-select: none;
@@ -40,7 +40,7 @@
   overflow-x: hidden;
 }
 
-/* ─── Backdrop & Ambient Light Containment ─── */
+/* ─── Restrained Layer-1 Structural Hairlines (Zero blur, zero neon orbs) ─── */
 .mode-select-backdrop {
   position: absolute;
   inset: 0;
@@ -51,77 +51,69 @@
   overflow: hidden;
 }
 
-.mode-select-page .mode-orb {
+.mode-select-rail {
   position: absolute;
-  width: 280px;
-  height: 280px;
-  border-radius: 9999px;
-  contain: strict;
-  transform: translateZ(0);
-  opacity: var(--tt-mode-orb-opacity, 0.25);
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--tt-separator);
+  opacity: 0.22;
 }
 
-.mode-select-page .mode-orb--classic,
-.mode-select-page .mode-orb--arena {
-  left: 2%;
-  top: 12%;
-  background: radial-gradient(circle, var(--tt-primary, #007aff) 0%, transparent 70%);
+.mode-select-rail--top {
+  top: 26%;
 }
 
-.mode-select-page .mode-orb--learning {
-  right: 2%;
-  top: 38%;
-  background: radial-gradient(circle, var(--color-ios-indigo, #5856d6) 0%, transparent 70%);
+.mode-select-rail--mid {
+  top: 52%;
 }
 
-.mode-select-page .mode-orb--games {
-  left: 4%;
-  bottom: 10%;
-  background: radial-gradient(circle, var(--color-ios-green, #34c759) 0%, transparent 70%);
+.mode-select-rail--low {
+  top: 78%;
 }
 
-/* ─── Header Chrome ─── */
+/* ─── Flat Architectural Header Bar ─── */
 .mode-select-page .mode-header {
   position: relative;
   z-index: 20;
-  width: calc(100% - 2rem);
-  max-width: 68rem;
-  margin: 0 auto;
-  display: flex;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 1rem;
-  border-radius: 16px;
-  background: var(--tt-glass-bg);
-  border: 1px solid var(--tt-mode-card-border);
-  box-shadow: var(--tt-glass-shadow);
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0.375rem 1rem;
+  background: var(--tt-bg);
+  border-bottom: 1px solid var(--tt-mode-footer-border);
   contain: layout style;
 }
 
-.mode-select-page .mode-header::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 5;
-  box-shadow: var(--tt-mode-card-rim);
+.mode-header__left {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.mode-header__right {
+  min-width: 0;
 }
 
 .mode-back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.5rem;
   min-height: 44px;
-  padding: 0.375rem 0.875rem;
-  border-radius: 12px;
-  border: none;
+  padding: 0.5rem 0.875rem;
+  border-radius: 10px;
+  border: 0;
   background: transparent;
   color: var(--tt-primary);
   font-weight: 600;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mode-back-btn:hover {
@@ -133,73 +125,68 @@
   outline-offset: 2px;
 }
 
-.mode-header__center {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
 .mode-header__title {
-  font-size: 0.9375rem;
+  font-size: 1.125rem;
   font-weight: 800;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   color: var(--tt-text);
   margin: 0;
+  text-align: center;
 }
 
-.mode-header__badge {
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 0.2rem 0.55rem;
-  border-radius: 9999px;
-  border: 0;
-  background: var(--tt-surface-2);
-  color: var(--tt-primary);
-}
-
-.mode-header__hint {
-  font-size: 0.6875rem;
-  font-family: var(--tt-font-typing);
-  color: var(--tt-text-secondary);
-}
-
-/* ─── Full-Bleed Ribbon Stack Stage (Flush to viewport left/right edges) ─── */
+/* ─── Full-Bleed Ribbon Stack Stage (Zero horizontal padding/margin) ─── */
 .mode-ribbon-stage {
   position: relative;
   z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 1.25rem;
-  flex: 1;
   justify-content: center;
-  padding: 1.5rem 0;
+  flex: 1 0 auto;
+  gap: clamp(0.875rem, 2.2vh, 1.75rem);
+  padding: clamp(1rem, 2.5vh, 2rem) 0;
   width: 100%;
   max-width: none;
-  margin: auto 0;
+  margin: 0;
 }
 
-@media (min-width: 768px) {
-  .mode-ribbon-stage {
-    gap: 1.75rem;
-    padding: 2rem 0;
+/* ─── Quiet Console Legend Footer (Safe clearance for bottom-right ThemeFab) ─── */
+.mode-select-page .mode-footer {
+  position: relative;
+  z-index: 15;
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 5.5rem 0.5rem 1.25rem;
+  border-top: 1px solid var(--tt-mode-footer-border);
+  background: var(--tt-bg);
+  contain: layout style;
+}
+
+.mode-footer__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--tt-text-secondary);
+  text-align: center;
+  line-height: 1.35;
+}
+
+@media (min-width: 640px) {
+  .mode-select-page .mode-header {
+    padding: 0.375rem 1.5rem;
   }
-}
-
-@media (min-width: 1024px) {
-  .mode-ribbon-stage {
-    gap: 2.25rem;
+  .mode-select-page .mode-footer {
+    padding: 0.5rem 6.5rem;
   }
 }
 
 /* ─── Reduced Motion (WCAG 2.3.1) ─── */
 @media (prefers-reduced-motion: reduce) {
-  .mode-select-page .mode-orb {
-    filter: none;
-    opacity: 0.15;
-  }
   .mode-back-btn {
     transition: none;
   }

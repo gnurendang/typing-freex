@@ -17,167 +17,148 @@
 -->
 
 <script lang="ts">
+  /**
+   * Stage 4e — Thin Mode Select Orchestrator (`ModeSelectView.svelte`).
+   * Wires controller + pure presenter + pure keyboard/overlay guard +
+   * edge-to-edge PS2 chevron ribbon stage.
+   */
   import { onDestroy } from 'svelte';
   import './ModeSelectView.css';
-  import { goto } from '$app/navigation';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
-  import { ArrowLeft } from 'phosphor-svelte';
+  import { createModeSelectController } from '../controllers/mode-select.controller.svelte.js';
+  import {
+    buildModeRibbonViewModels,
+    buildModeSelectHeaderViewModel,
+  } from '../logic/mode-select-presenter.js';
+  import { classifyModeSelectKeyEvent } from '../logic/mode-select-navigation.js';
+  import ModeSelectHeader from './ModeSelectHeader.svelte';
+  import ModeSelectFooter from './ModeSelectFooter.svelte';
   import ModeRibbon from './ModeRibbon.svelte';
-  import type { ModeConfig, RibbonFocusState } from './mode-select-types';
 
   const { t } = useI18n();
-
-  const MODES: readonly ModeConfig[] = [
-    {
-      key: 'classic',
-      asciiMode: 'classic',
-      i18nPrefix: 'modeSelect.classic',
-      available: true,
-      accentVar: 'var(--tt-primary)',
-      stagger: 'left',
-    },
-    {
-      key: 'learning',
-      asciiMode: 'learning',
-      i18nPrefix: 'modeSelect.learning',
-      available: true,
-      accentVar: 'var(--color-status-indigo)',
-      stagger: 'right',
-    },
-    {
-      key: 'games',
-      asciiMode: 'games',
-      i18nPrefix: 'modeSelect.games',
-      available: false,
-      accentVar: 'var(--color-status-green)',
-      stagger: 'left',
-    },
-  ] as const;
-
-  let focusedIndex = $state(0);
-  let comingSoonFlash = $state<string | null>(null);
-  let flashTimer: ReturnType<typeof setTimeout> | null = null;
-
-  function getFocusState(modeIndex: number): RibbonFocusState {
-    if (comingSoonFlash === MODES[modeIndex]!.key) return 'flash';
-    if (focusedIndex === modeIndex) return 'focused';
-    return 'idle';
-  }
-
-  async function goBack() {
-    try {
-      await goto('/main-menu');
-    } catch {
-      window.location.href = '/main-menu';
-    }
-  }
-
-  async function selectMode(modeKey: string) {
-    if (modeKey === 'classic' || modeKey === 'arena') {
-      try {
-        await goto('/');
-      } catch {
-        window.location.href = '/';
-      }
-      return;
-    }
-    if (modeKey === 'learning') {
-      try {
-        await goto('/learning');
-      } catch {
-        window.location.href = '/learning';
-      }
-      return;
-    }
-    comingSoonFlash = modeKey;
-    if (flashTimer) clearTimeout(flashTimer);
-    flashTimer = setTimeout(() => {
-      comingSoonFlash = null;
-      flashTimer = null;
-    }, 900);
-  }
+  const controller = createModeSelectController();
 
   let stageEl = $state<HTMLElement | null>(null);
 
+  const headerViewModel = $derived(buildModeSelectHeaderViewModel(t));
+  const ribbonViewModels = $derived(
+    buildModeRibbonViewModels(
+      controller.modes,
+      controller.focusedIndex,
+      controller.flashingModeKey,
+      t,
+    ),
+  );
+
   function focusRibbonDom(index: number) {
     const ribbons = stageEl?.querySelectorAll<HTMLElement>('.mode-ribbon[role="button"]');
-    ribbons?.[index]?.focus();
+    ribbons?.[index]?.focus({ preventScroll: true });
   }
 
   function handleGlobalKeydown(e: KeyboardEvent) {
-    if (e.defaultPrevented) return;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+    const activeEl =
+      typeof document !== 'undefined' && document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    const hasBlockingOverlay =
+      typeof document !== 'undefined' &&
+      Boolean(document.querySelector('[role="dialog"], #fab-capsule-menu'));
+
+    const isBackButtonFocused = Boolean(
+      activeEl?.hasAttribute('data-mode-select-back'),
+    );
+
+    const isFormControlFocused = Boolean(
+      activeEl &&
+        (activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable),
+    );
+
+    const command = classifyModeSelectKeyEvent(
+      {
+        key: e.key,
+        defaultPrevented: e.defaultPrevented,
+        isComposing: e.isComposing,
+        ctrlKey: e.ctrlKey,
+        metaKey: e.metaKey,
+        altKey: e.altKey,
+        hasBlockingOverlay,
+        isBackButtonFocused,
+        isFormControlFocused,
+      },
+      controller.modes.length,
+    );
+
+    if (command.type === 'none') return;
+
+    if (command.type === 'move') {
       e.preventDefault();
-      focusedIndex = (focusedIndex + 1) % MODES.length;
-      focusRibbonDom(focusedIndex);
-    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      const nextIndex = controller.moveFocus(command.delta);
+      focusRibbonDom(nextIndex);
+      return;
+    }
+
+    if (command.type === 'jump') {
       e.preventDefault();
-      focusedIndex = (focusedIndex + MODES.length - 1) % MODES.length;
-      focusRibbonDom(focusedIndex);
-    } else if (e.key === 'Enter') {
+      const nextIndex = controller.jumpFocus(command.index);
+      focusRibbonDom(nextIndex);
+      return;
+    }
+
+    if (command.type === 'activate_focused') {
       e.preventDefault();
-      selectMode(MODES[focusedIndex]!.key);
-    } else if (e.key === 'Escape') {
-      goBack();
+      void controller.activateFocused();
+      return;
+    }
+
+    if (command.type === 'back') {
+      e.preventDefault();
+      void controller.goBack();
     }
   }
 
   onDestroy(() => {
-    if (flashTimer) {
-      clearTimeout(flashTimer);
-      flashTimer = null;
-    }
+    controller.dispose();
   });
 </script>
 
 <svelte:window onkeydown={handleGlobalKeydown} />
 
 <div class="mode-select-page">
-  <!-- Ambient Backdrop Orbs -->
+  <!-- Subtle Layer-1 Console Horizon Hairlines (Zero neon blur orbs) -->
   <div class="mode-select-backdrop" aria-hidden="true">
-    <div class="mode-orb mode-orb--classic"></div>
-    <div class="mode-orb mode-orb--learning"></div>
-    <div class="mode-orb mode-orb--games"></div>
+    <div class="mode-select-rail mode-select-rail--top"></div>
+    <div class="mode-select-rail mode-select-rail--mid"></div>
+    <div class="mode-select-rail mode-select-rail--low"></div>
   </div>
 
-  <!-- Header Chrome -->
-  <header class="mode-header">
-    <button
-      type="button"
-      class="mode-back-btn"
-      aria-label={t('modeSelect.back')}
-      onclick={goBack}
-    >
-      <ArrowLeft class="w-4 h-4" weight="bold" aria-hidden="true" />
-      <span class="hidden sm:inline">{t('modeSelect.back')}</span>
-    </button>
+  <!-- Flat Architectural Top Header -->
+  <ModeSelectHeader
+    viewModel={headerViewModel}
+    onback={() => void controller.goBack()}
+  />
 
-    <div class="mode-header__center">
-      <h1 class="mode-header__title">{t('modeSelect.title')}</h1>
-      <span class="mode-header__badge">{t('modeSelect.chooseOne')}</span>
-    </div>
-
-    <div class="mode-header__hint hidden sm:block" aria-hidden="true">
-      {t('modeSelect.navHint')}
-    </div>
-  </header>
-
-  <!-- Ribbon Stack Stage -->
+  <!-- Full-Bleed Edge-Docked Chevron Ribbon Stack -->
   <div
     bind:this={stageEl}
     class="mode-ribbon-stage"
     role="group"
-    aria-label={t('modeSelect.chooseOne')}
+    aria-label={headerViewModel.title}
   >
-    {#each MODES as mode, idx (mode.key)}
+    {#each ribbonViewModels as vm, idx (vm.key)}
       <ModeRibbon
-        config={mode}
-        focusState={getFocusState(idx)}
-        onselect={() => selectMode(mode.key)}
+        viewModel={vm}
+        onselect={() => void controller.activateMode(vm.key)}
         onfocus={() => {
-          focusedIndex = idx;
+          controller.setFocusedIndex(idx);
         }}
       />
     {/each}
   </div>
+
+  <!-- Quiet Console Legend Bar -->
+  <ModeSelectFooter navHint={t('modeSelect.navHint')} />
 </div>

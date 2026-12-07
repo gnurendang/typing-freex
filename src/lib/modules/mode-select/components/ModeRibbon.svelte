@@ -17,47 +17,48 @@
 -->
 
 <script lang="ts">
+  /**
+   * Stage 4c — Pure $props() Edge-Docked PS2 Chevron Ribbon (`ModeRibbon.svelte`).
+   * Zero store imports, zero decorative status capsules, LTR-readable text across
+   * both left- and right-staggered blades, and unified unbroken chevron geometry.
+   */
   import './ModeRibbon.css';
-  import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import {
-    Keyboard,
     BookOpen,
+    CaretLeft,
+    CaretRight,
     GameController,
+    Keyboard,
     LockSimple,
   } from 'phosphor-svelte';
   import AsciiArtCanvas from './AsciiArtCanvas.svelte';
-  import type { ModeConfig, RibbonFocusState } from './mode-select-types';
+  import type { ModeRibbonViewModel } from '../types/mode-select.types.js';
 
   interface Props {
-    config: ModeConfig;
-    focusState: RibbonFocusState;
+    viewModel: ModeRibbonViewModel;
     onselect: () => void;
     onfocus: () => void;
   }
 
-  let { config, focusState, onselect, onfocus }: Props = $props();
-
-  const { t } = useI18n();
-  const titleKey = $derived(`${config.i18nPrefix}.title`);
-  const subtitleKey = $derived(`${config.i18nPrefix}.subtitle`);
-  const descKey = $derived(`${config.i18nPrefix}.desc`);
+  let { viewModel, onselect, onfocus }: Props = $props();
 </script>
 
 <div
   class={[
     'mode-ribbon',
-    `mode-ribbon--${config.key}`,
-    `mode-ribbon--stagger-${config.stagger}`,
-    !config.available ? 'mode-ribbon--locked' : '',
-    focusState === 'focused' ? 'mode-ribbon--focused' : '',
-    focusState === 'flash' ? 'mode-ribbon--flash' : '',
+    `mode-ribbon--${viewModel.key}`,
+    `mode-ribbon--stagger-${viewModel.stagger}`,
+    !viewModel.available ? 'mode-ribbon--locked' : '',
+    viewModel.focusState === 'focused' ? 'mode-ribbon--focused' : '',
+    viewModel.focusState === 'flash' ? 'mode-ribbon--flash' : '',
   ]
     .filter(Boolean)
     .join(' ')}
-  style="--ribbon-accent: {config.accentVar};"
+  style="--ribbon-accent: {viewModel.accentVar};"
   role="button"
   tabindex={0}
-  aria-label={t(titleKey)}
+  aria-label={viewModel.ariaLabel}
+  aria-disabled={!viewModel.available ? 'true' : undefined}
   onclick={onselect}
   onfocus={onfocus}
   onkeydown={(e) => {
@@ -68,47 +69,51 @@
     }
   }}
 >
-  <div class="mode-ribbon__body">
-    <!-- Mode Info Section (Text + Icon + Status Badge) -->
-    <div class="mode-ribbon__info">
-      <div class="mode-ribbon__icon" aria-hidden="true">
-        {#if config.key === 'classic' || config.key === 'arena'}
-          <Keyboard class="w-7 h-7" weight="fill" />
-        {:else if config.key === 'learning'}
-          <BookOpen class="w-7 h-7" weight="fill" />
-        {:else}
-          <GameController class="w-7 h-7" weight="fill" />
-        {/if}
-      </div>
+  <div class="mode-ribbon__frame">
+    <div class="mode-ribbon__surface">
+      <!-- Docked Edge Accent Rail -->
+      <span class="mode-ribbon__edge-rail" aria-hidden="true"></span>
 
-      <div class="mode-ribbon__text">
-        <div class="mode-ribbon__header-line">
-          <h2 class="mode-ribbon__title">{t(titleKey)}</h2>
-          <div class="mode-ribbon__status">
-            {#if config.available}
-              <span class="mode-ribbon__badge mode-ribbon__badge--ready">
-                {t('modeSelect.statusReady')}
-              </span>
-            {:else}
-              <span class="mode-ribbon__badge mode-ribbon__badge--locked">
-                <LockSimple class="w-3 h-3" aria-hidden="true" />
-                {t('modeSelect.statusComingSoon')}
+      <!-- Primary Info Block (Always LTR-aligned for effortless scanning) -->
+      <div class="mode-ribbon__info">
+        <div class="mode-ribbon__icon" aria-hidden="true">
+          {#if viewModel.key === 'classic'}
+            <Keyboard class="w-6 h-6 sm:w-7 sm:h-7" weight="fill" />
+          {:else if viewModel.key === 'learning'}
+            <BookOpen class="w-6 h-6 sm:w-7 sm:h-7" weight="fill" />
+          {:else}
+            <GameController class="w-6 h-6 sm:w-7 sm:h-7" weight="fill" />
+          {/if}
+        </div>
+
+        <div class="mode-ribbon__text">
+          <div class="mode-ribbon__header-line">
+            <h2 class="mode-ribbon__title">{viewModel.title}</h2>
+            {#if viewModel.statusLabel}
+              <span class="mode-ribbon__status-note">
+                <LockSimple class="w-3.5 h-3.5 shrink-0" weight="bold" aria-hidden="true" />
+                <span>{viewModel.statusLabel}</span>
               </span>
             {/if}
           </div>
+          <p class="mode-ribbon__subtitle">{viewModel.subtitle}</p>
+          <p class="mode-ribbon__desc">{viewModel.description}</p>
         </div>
-        <p class="mode-ribbon__subtitle">{t(subtitleKey)}</p>
-        <p class="mode-ribbon__desc">{t(descKey)}</p>
+      </div>
+
+      <!-- Integrated Art Bay + Chevron Directional Cue -->
+      <div class="mode-ribbon__tail">
+        <div class="mode-ribbon__preview">
+          <AsciiArtCanvas mode={viewModel.asciiMode} />
+        </div>
+        <span class="mode-ribbon__tip-cue" aria-hidden="true">
+          {#if viewModel.stagger === 'right'}
+            <CaretLeft class="w-5 h-5" weight="bold" />
+          {:else}
+            <CaretRight class="w-5 h-5" weight="bold" />
+          {/if}
+        </span>
       </div>
     </div>
-
-    <!-- ASCII Art Preview Box (positioned near the pointed chevron tip) -->
-    <div class="mode-ribbon__preview">
-      <AsciiArtCanvas mode={config.asciiMode} />
-    </div>
   </div>
-
-  <!-- Pointed Chevron Tip (Right for stagger-left, Left for stagger-right) -->
-  <div class="mode-ribbon__chevron" aria-hidden="true"></div>
 </div>
-

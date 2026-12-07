@@ -29,25 +29,34 @@ describe("ModeSelectView.svelte (Ribbon Layout)", () => {
     expect(ribbons.length).toBe(3);
   });
 
-  it("renders Classic mode ribbon as available (ready badge)", () => {
+  it("renders Classic mode ribbon as available without capsule badge or neon orb slop", () => {
     const { container } = render(ModeSelectView);
 
     const classicRibbon = container.querySelector(".mode-ribbon--classic");
     expect(classicRibbon).not.toBeNull();
     expect(classicRibbon?.textContent).toContain("Classic");
-    expect(classicRibbon?.querySelector(".mode-ribbon__badge--ready")).not.toBeNull();
+    expect(classicRibbon?.querySelector(".mode-ribbon__frame")).not.toBeNull();
+    expect(classicRibbon?.querySelector(".mode-ribbon__surface")).not.toBeNull();
+    expect(classicRibbon?.querySelector(".mode-ribbon__badge--ready")).toBeNull();
+    expect(classicRibbon?.getAttribute("aria-disabled")).toBeNull();
 
-    const classicOrb = container.querySelector(".mode-orb--classic");
-    expect(classicOrb).not.toBeNull();
+    expect(container.querySelector(".mode-orb--classic")).toBeNull();
+    expect(container.querySelector(".mode-select-rail--top")).not.toBeNull();
   });
 
-  it("renders Learning ribbon as available (ready) and Games ribbon as locked", () => {
+  it("renders Learning ribbon as available and Games ribbon as locked with inline status note", () => {
     const { container } = render(ModeSelectView);
 
     const learningRibbon = container.querySelector(".mode-ribbon--learning");
     const gamesRibbon = container.querySelector(".mode-ribbon--games");
-    expect(learningRibbon?.querySelector(".mode-ribbon__badge--ready")).not.toBeNull();
-    expect(gamesRibbon?.querySelector(".mode-ribbon__badge--locked")).not.toBeNull();
+    expect(learningRibbon?.querySelector(".mode-ribbon__badge--ready")).toBeNull();
+    expect(learningRibbon?.getAttribute("aria-disabled")).toBeNull();
+
+    expect(gamesRibbon?.classList.contains("mode-ribbon--locked")).toBe(true);
+    expect(gamesRibbon?.getAttribute("aria-disabled")).toBe("true");
+    expect(gamesRibbon?.querySelector(".mode-ribbon__status-note")?.textContent).toContain(
+      "Coming soon",
+    );
   });
 
   it("applies zigzag stagger classes", () => {

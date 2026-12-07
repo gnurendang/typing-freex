@@ -61,20 +61,19 @@
   --tt-donate-heart-bg-hover: rgba(209, 31, 91, 0.12);
   --tt-donate-qr-bg: #FFFFFF;
 
-  /* Mode Select & Interactive Cards Tokens */
-  --tt-mode-card-border: rgba(255, 255, 255, 0.72);
+  /* Mode Select & Interactive Cards Tokens (Light — WCAG 2.2 AA calibrated) */
+  --tt-mode-card-border: rgba(15, 23, 42, 0.14);
   --tt-mode-card-rim:
-    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.85),
-    inset 1px 0 0.5px rgba(255, 255, 255, 0.4),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04);
   --tt-mode-card-sheen: linear-gradient(135deg,
       rgba(255, 255, 255, 0.35) 0%,
       rgba(255, 255, 255, 0.08) 35%,
       transparent 60%);
   --tt-mode-thumb-bg: #0d1117;
-  --tt-mode-thumb-border: rgba(255, 255, 255, 0.12);
-  --tt-mode-thumb-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), 0 2px 8px -2px rgba(0, 0, 0, 0.08);
-  --tt-mode-footer-border: rgba(0, 0, 0, 0.07);
+  --tt-mode-thumb-border: rgba(15, 23, 42, 0.18);
+  --tt-mode-thumb-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  --tt-mode-footer-border: rgba(15, 23, 42, 0.1);
   --tt-mode-orb-opacity: 0.32;
 
   /* Semantic Accent & Status (Calibrated for WCAG AA readability in light mode) */
@@ -311,19 +310,19 @@
   --tt-donate-heart-bg-hover: rgba(244, 114, 156, 0.16);
   --tt-donate-qr-bg: #FFFFFF;
 
-  /* Mode Select & Interactive Cards Tokens */
-  --tt-mode-card-border: rgba(255, 255, 255, 0.12);
+  /* Mode Select & Interactive Cards Tokens (Dark — WCAG 2.2 AA calibrated) */
+  --tt-mode-card-border: rgba(255, 255, 255, 0.14);
   --tt-mode-card-rim:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.18),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.05);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
   --tt-mode-card-sheen: linear-gradient(135deg,
       rgba(255, 255, 255, 0.12) 0%,
       rgba(255, 255, 255, 0.03) 32%,
       transparent 55%);
   --tt-mode-thumb-bg: #080a0f;
-  --tt-mode-thumb-border: rgba(255, 255, 255, 0.08);
+  --tt-mode-thumb-border: rgba(255, 255, 255, 0.12);
   --tt-mode-thumb-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6);
-  --tt-mode-footer-border: rgba(255, 255, 255, 0.08);
+  --tt-mode-footer-border: rgba(255, 255, 255, 0.1);
   --tt-mode-orb-opacity: 0.38;
 
   /* Semantic Accent & Status (Calibrated for crisp readability in dark mode) */

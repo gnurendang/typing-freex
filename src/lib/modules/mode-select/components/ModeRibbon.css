@@ -17,224 +17,200 @@
  */
 
 /* ═══════════════════════════════════════════════════
-   ModeRibbon.css — Edge-to-Edge Horizontal Chevron Ribbon
-   PS2-style console mode selection ribbon
+   ModeRibbon.css — Edge-to-Edge Horizontal Chevron Blade
+   Seamless unified polygon geometry (PS2 console aesthetic)
    ═══════════════════════════════════════════════════ */
 
-/* ─── Ribbon Container ─── */
 .mode-ribbon {
-  --ribbon-accent: var(--tt-primary, #007aff);
+  --ribbon-accent: var(--tt-primary);
+  --chevron-tip: clamp(28px, 4.5vw, 64px);
 
   position: relative;
   display: flex;
   align-items: stretch;
-  width: 78%;
-  max-width: 68rem;
-  min-height: 136px;
+  width: clamp(300px, 84vw, 76rem);
+  max-width: 76rem;
+  min-height: 122px;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   outline: none;
   contain: layout style;
-  transition: transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ─── Edge-Docked Zigzag Stagger & Symmetric Direction ─── */
-/* Idle state pre-bleeds 10px past viewport edge so sliding on hover/focus
-   never detaches the ribbon base from the left/right screen edge */
+/* Pre-bleed 12px past viewport edge so sliding inward on hover/focus
+   never detaches the ribbon base from the screen edge */
 .mode-ribbon--stagger-left {
   align-self: flex-start;
-  margin-left: 0;
-  flex-direction: row;
-  transform: translateX(-10px);
+  margin-left: -12px;
+  transform: translate3d(0, 0, 0);
 }
 
 .mode-ribbon--stagger-right {
   align-self: flex-end;
-  margin-right: 0;
-  flex-direction: row-reverse;
-  transform: translateX(10px);
+  margin-right: -12px;
+  transform: translate3d(0, 0, 0);
 }
 
-/* ─── Ribbon Body (flush rectangular surface docked to screen edge) ─── */
-.mode-ribbon__body {
+/* ─── Unified Outer Border Shell (Single unbroken chevron polygon) ─── */
+.mode-ribbon__frame {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  background: var(--tt-mode-card-border);
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mode-ribbon--stagger-left .mode-ribbon__frame {
+  clip-path: polygon(0 0,
+      calc(100% - var(--chevron-tip)) 0,
+      100% 50%,
+      calc(100% - var(--chevron-tip)) 100%,
+      0 100%);
+}
+
+.mode-ribbon--stagger-right .mode-ribbon__frame {
+  clip-path: polygon(var(--chevron-tip) 0,
+      100% 0,
+      100% 100%,
+      var(--chevron-tip) 100%,
+      0 50%);
+}
+
+/* ─── Inner Blade Surface (Flush to screen edge, inset along top/bottom/tip) ─── */
+.mode-ribbon__surface {
   position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  padding: 1.125rem 1.5rem 1.125rem 2.25rem;
+  gap: clamp(1rem, 2.5vw, 2.25rem);
   background: var(--tt-surface);
-  border-top: 1px solid var(--tt-mode-card-border);
-  border-bottom: 1px solid var(--tt-mode-card-border);
-  border-left: none;
-  border-right: none;
-  border-radius: 0;
   contain: layout style;
-  z-index: 1;
-  transition:
-    border-color 180ms ease,
-    box-shadow 200ms ease;
+  transition: box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mode-ribbon--stagger-right .mode-ribbon__body {
+.mode-ribbon--stagger-left .mode-ribbon__surface {
+  margin: 1.5px 2px 1.5px 0;
+  padding: 1rem calc(var(--chevron-tip) + 1rem) 1rem clamp(2rem, 3.2vw, 3rem);
+  flex-direction: row;
+  clip-path: polygon(0 0,
+      calc(100% - var(--chevron-tip)) 0,
+      100% 50%,
+      calc(100% - var(--chevron-tip)) 100%,
+      0 100%);
+}
+
+.mode-ribbon--stagger-right .mode-ribbon__surface {
+  margin: 1.5px 0 1.5px 2px;
+  padding: 1rem clamp(2rem, 3.2vw, 3rem) 1rem calc(var(--chevron-tip) + 1rem);
   flex-direction: row-reverse;
-  padding: 1.125rem 2.25rem 1.125rem 1.5rem;
+  clip-path: polygon(var(--chevron-tip) 0,
+      100% 0,
+      100% 100%,
+      var(--chevron-tip) 100%,
+      0 50%);
 }
 
-/* Subtle accent tint overlay for body */
-.mode-ribbon__body::before {
+/* Directional subtle surface tint */
+.mode-ribbon__surface::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--ribbon-accent) 10%, transparent) 0%,
-    color-mix(in srgb, var(--ribbon-accent) 2%, transparent) 100%
-  );
+  background: linear-gradient(90deg,
+      color-mix(in srgb, var(--ribbon-accent) 9%, transparent) 0%,
+      color-mix(in srgb, var(--ribbon-accent) 2%, transparent) 65%,
+      transparent 100%);
 }
 
-.mode-ribbon--stagger-right .mode-ribbon__body::before {
-  background: linear-gradient(
-    270deg,
-    color-mix(in srgb, var(--ribbon-accent) 10%, transparent) 0%,
-    color-mix(in srgb, var(--ribbon-accent) 2%, transparent) 100%
-  );
+.mode-ribbon--stagger-right .mode-ribbon__surface::before {
+  background: linear-gradient(270deg,
+      color-mix(in srgb, var(--ribbon-accent) 9%, transparent) 0%,
+      color-mix(in srgb, var(--ribbon-accent) 2%, transparent) 65%,
+      transparent 100%);
 }
 
-/* Inner rim highlight */
-.mode-ribbon__body::after {
+/* Crisp inner specular edge */
+.mode-ribbon__surface::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 5;
+  z-index: 4;
   box-shadow: var(--tt-mode-card-rim);
 }
 
-/* ─── Chevron Arrow Tip (CSS clip-path triangle) ─── */
-.mode-ribbon__chevron {
-  position: relative;
-  flex-shrink: 0;
-  width: 72px;
-  align-self: stretch;
-  background: var(--tt-surface);
-  clip-path: polygon(0 0, 0% 100%, 100% 50%);
-  z-index: 1;
-}
-
-.mode-ribbon--stagger-right .mode-ribbon__chevron {
-  clip-path: polygon(100% 0, 100% 100%, 0 50%);
-}
-
-/* Border outline for chevron via pseudo-element */
-.mode-ribbon__chevron::before {
-  content: '';
+/* Docked screen-edge indicator rail (flush to screen edge when active) */
+.mode-ribbon__edge-rail {
   position: absolute;
-  inset: 0;
-  background: var(--tt-mode-card-border);
-  clip-path: polygon(
-    0 0,
-    0% 100%,
-    100% 50%,
-    calc(100% - 2px) 50%,
-    0 calc(100% - 1.5px),
-    0 1.5px
-  );
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--ribbon-accent);
+  opacity: 0;
+  z-index: 3;
   pointer-events: none;
-  transition: background-color 180ms ease;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mode-ribbon--stagger-right .mode-ribbon__chevron::before {
-  clip-path: polygon(
-    100% 0,
-    100% 100%,
-    0 50%,
-    2px 50%,
-    100% calc(100% - 1.5px),
-    100% 1.5px
-  );
+.mode-ribbon--stagger-left .mode-ribbon__edge-rail {
+  left: 0;
 }
 
-/* Chevron inner accent indicator */
-.mode-ribbon__chevron::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 38%;
-  width: 10px;
-  height: 10px;
-  transform: translate(-50%, -50%) rotate(45deg);
-  border-top: 2.5px solid var(--ribbon-accent);
-  border-right: 2.5px solid var(--ribbon-accent);
-  opacity: 0.65;
-  pointer-events: none;
-  transition:
-    transform 180ms ease,
-    opacity 180ms ease;
+.mode-ribbon--stagger-right .mode-ribbon__edge-rail {
+  right: 0;
 }
 
-.mode-ribbon--stagger-right .mode-ribbon__chevron::after {
-  left: 62%;
-  transform: translate(-50%, -50%) rotate(-135deg);
-}
-
-/* ─── Info Section (icon + text + status) ─── */
+/* ─── Info Block (Always LTR-aligned so titles & paragraphs read cleanly) ─── */
 .mode-ribbon__info {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex: 1;
-  min-width: 180px;
   position: relative;
   z-index: 2;
-}
-
-.mode-ribbon--stagger-right .mode-ribbon__info {
-  flex-direction: row-reverse;
-  text-align: right;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
 }
 
 .mode-ribbon__icon {
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 14px;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   color: var(--ribbon-accent);
-  background-color: color-mix(in srgb, var(--ribbon-accent) 14%, var(--tt-surface-2));
-  border: 1px solid color-mix(in srgb, var(--ribbon-accent) 28%, transparent);
+  background-color: color-mix(in srgb, var(--ribbon-accent) 13%, var(--tt-surface-2));
+  border: 1px solid color-mix(in srgb, var(--ribbon-accent) 26%, transparent);
 }
 
 .mode-ribbon__text {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 0.25rem;
   min-width: 0;
-}
-
-.mode-ribbon--stagger-right .mode-ribbon__text {
-  align-items: flex-end;
+  flex: 1 1 auto;
 }
 
 .mode-ribbon__header-line {
   display: flex;
-  align-items: center;
-  gap: 0.625rem;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.75rem;
   flex-wrap: wrap;
 }
 
-.mode-ribbon--stagger-right .mode-ribbon__header-line {
-  flex-direction: row-reverse;
-}
-
 .mode-ribbon__title {
-  font-size: 1.5rem;
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
   font-weight: 800;
   color: var(--tt-text);
   letter-spacing: -0.02em;
@@ -242,44 +218,65 @@
   margin: 0;
 }
 
+/* Honest plain-text status for locked mode (WCAG 1.4.1 non-color lock icon + >= 13px text, zero capsule slop) */
+.mode-ribbon__status-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tt-text-secondary);
+  line-height: 1.25;
+}
+
 .mode-ribbon__subtitle {
-  font-size: 0.6875rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--ribbon-accent);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  font-family: var(--tt-font-typing);
+  line-height: 1.35;
   margin: 0;
 }
 
 .mode-ribbon__desc {
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: 0.875rem;
+  font-weight: 400;
   color: var(--tt-text-secondary);
   line-height: 1.45;
   margin: 0.125rem 0 0;
-  max-width: 36ch;
+  max-width: 50ch;
 }
 
-/* ─── ASCII Art Preview Box ─── */
+/* ─── Tail: Integrated Art Bay + Directional Caret ─── */
+.mode-ribbon__tail {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.625rem, 1.5vw, 1.125rem);
+  flex-shrink: 0;
+}
+
+.mode-ribbon--stagger-right .mode-ribbon__tail {
+  flex-direction: row-reverse;
+}
+
 .mode-ribbon__preview {
   position: relative;
   flex-shrink: 0;
-  width: 264px;
+  width: clamp(176px, 22vw, 248px);
   aspect-ratio: 128 / 70;
-  border-radius: 12px;
+  border-radius: 6px;
   overflow: hidden;
   background: var(--tt-mode-thumb-bg);
   border: 1px solid var(--tt-mode-thumb-border);
   box-shadow: var(--tt-mode-thumb-shadow);
   contain: paint layout;
-  z-index: 2;
   transition:
-    opacity 180ms ease,
-    border-color 180ms ease;
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mode-ribbon__preview > .ascii-art-wrap {
+.mode-ribbon__preview>.ascii-art-wrap {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -287,222 +284,214 @@
   border-radius: 0;
 }
 
-/* ─── Status Badge (Solid surface tone, WCAG AA compliant, zero border-slop) ─── */
-.mode-ribbon__status {
+.mode-ribbon__tip-cue {
   display: inline-flex;
   align-items: center;
-  position: relative;
-  z-index: 2;
-}
-
-.mode-ribbon__badge {
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 0.25rem 0.625rem;
-  border-radius: 9999px;
-  border: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  white-space: nowrap;
-}
-
-.mode-ribbon__badge--ready {
-  background: color-mix(in srgb, var(--color-status-green) 18%, var(--tt-surface-2));
-  color: var(--tt-success);
-}
-
-.mode-ribbon__badge--locked {
-  background: var(--tt-surface-2);
-  color: var(--tt-text-secondary);
+  justify-content: center;
+  color: var(--ribbon-accent);
+  opacity: 0.55;
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ═══════════════════════════════════════════════════
-   INTERACTION STATES
+   INTERACTION STATES (GPU transform & opacity only)
    ═══════════════════════════════════════════════════ */
 
-/* Hover: slide inward toward chevron tip while staying flush to screen edge */
-.mode-ribbon--stagger-left:hover {
-  transform: translateX(0);
+.mode-ribbon--stagger-left:hover,
+.mode-ribbon--focused.mode-ribbon--stagger-left {
+  transform: translate3d(12px, 0, 0);
 }
 
-.mode-ribbon--stagger-right:hover {
-  transform: translateX(0);
+.mode-ribbon--stagger-right:hover,
+.mode-ribbon--focused.mode-ribbon--stagger-right {
+  transform: translate3d(-12px, 0, 0);
 }
 
-.mode-ribbon:hover .mode-ribbon__body {
-  border-color: color-mix(in srgb, var(--ribbon-accent) 48%, var(--tt-mode-card-border));
-  box-shadow:
-    0 8px 22px -6px color-mix(in srgb, var(--ribbon-accent) 22%, transparent),
-    0 2px 6px rgba(0, 0, 0, 0.04);
+.mode-ribbon:hover .mode-ribbon__frame {
+  background: color-mix(in srgb, var(--ribbon-accent) 62%, var(--tt-mode-card-border));
 }
 
-.mode-ribbon:hover .mode-ribbon__chevron::before {
-  background: color-mix(in srgb, var(--ribbon-accent) 48%, var(--tt-mode-card-border));
-}
-
-.mode-ribbon:hover .mode-ribbon__chevron::after {
+.mode-ribbon:hover .mode-ribbon__edge-rail,
+.mode-ribbon--focused .mode-ribbon__edge-rail {
   opacity: 1;
 }
 
-.mode-ribbon:hover .mode-ribbon__preview {
-  border-color: color-mix(in srgb, var(--ribbon-accent) 40%, var(--tt-mode-thumb-border));
+.mode-ribbon:hover .mode-ribbon__tip-cue,
+.mode-ribbon--focused .mode-ribbon__tip-cue {
+  opacity: 1;
 }
 
-/* Locked hover: subtler movement */
+.mode-ribbon--stagger-left:hover .mode-ribbon__tip-cue,
+.mode-ribbon--focused.mode-ribbon--stagger-left .mode-ribbon__tip-cue {
+  transform: translate3d(3px, 0, 0);
+}
+
+.mode-ribbon--stagger-right:hover .mode-ribbon__tip-cue,
+.mode-ribbon--focused.mode-ribbon--stagger-right .mode-ribbon__tip-cue {
+  transform: translate3d(-3px, 0, 0);
+}
+
+.mode-ribbon:hover .mode-ribbon__preview,
+.mode-ribbon--focused .mode-ribbon__preview {
+  border-color: color-mix(in srgb, var(--ribbon-accent) 45%, var(--tt-mode-thumb-border));
+}
+
+/* Locked Mode: subtle damped travel + calm visual tone */
 .mode-ribbon--locked.mode-ribbon--stagger-left:hover {
-  transform: translateX(-4px);
+  transform: translate3d(6px, 0, 0);
 }
 
 .mode-ribbon--locked.mode-ribbon--stagger-right:hover {
-  transform: translateX(4px);
+  transform: translate3d(-6px, 0, 0);
 }
 
 .mode-ribbon--locked .mode-ribbon__preview {
-  opacity: 0.86;
+  opacity: 0.78;
 }
 
 .mode-ribbon--locked:hover .mode-ribbon__preview,
 .mode-ribbon--focused.mode-ribbon--locked .mode-ribbon__preview {
-  opacity: 1;
+  opacity: 0.94;
 }
 
-/* Keyboard Focus: slide inward + accent ring */
-.mode-ribbon--focused.mode-ribbon--stagger-left {
-  transform: translateX(0);
+/* Override global base.css rectangular :focus-visible outline so focus follows the chevron contour */
+.mode-ribbon[role='button']:focus,
+.mode-ribbon[role='button']:focus-visible:not(input):not(textarea):not(select) {
+  outline: none;
+  outline-offset: 0;
 }
 
-.mode-ribbon--focused.mode-ribbon--stagger-right {
-  transform: translateX(0);
+/* Active / Keyboard Focus Ring inside unified chevron contour (no rectangular box) */
+.mode-ribbon--focused .mode-ribbon__frame,
+.mode-ribbon[role='button']:focus-visible .mode-ribbon__frame {
+  background: var(--ribbon-accent);
 }
 
-.mode-ribbon--focused .mode-ribbon__body {
-  border-color: color-mix(in srgb, var(--ribbon-accent) 65%, var(--tt-mode-card-border));
-  box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--ribbon-accent) 55%, transparent),
-    0 8px 24px -6px color-mix(in srgb, var(--ribbon-accent) 24%, transparent);
+.mode-ribbon--focused.mode-ribbon--stagger-left .mode-ribbon__surface,
+.mode-ribbon[role='button']:focus-visible.mode-ribbon--stagger-left .mode-ribbon__surface {
+  margin: 2px 2.5px 2px 0;
 }
 
-.mode-ribbon--focused .mode-ribbon__chevron::before {
-  background: color-mix(in srgb, var(--ribbon-accent) 65%, var(--tt-mode-card-border));
+.mode-ribbon--focused.mode-ribbon--stagger-right .mode-ribbon__surface,
+.mode-ribbon[role='button']:focus-visible.mode-ribbon--stagger-right .mode-ribbon__surface {
+  margin: 2px 0 2px 2.5px;
 }
 
-.mode-ribbon--focused .mode-ribbon__chevron::after {
-  opacity: 1;
-}
-
-.mode-ribbon:focus-visible .mode-ribbon__body {
-  box-shadow:
-    inset 0 0 0 2.5px var(--ribbon-accent),
-    0 8px 24px -6px color-mix(in srgb, var(--ribbon-accent) 26%, transparent);
-}
-
-/* Flash animation (coming soon feedback) */
+/* Flash feedback when activating locked mode */
 .mode-ribbon--flash {
-  animation: ribbon-flash 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: ribbon-flash 850ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes ribbon-flash {
-  0%   { opacity: 1; }
-  18%  { opacity: 0.78; }
-  100% { opacity: 1; }
+  0% {
+    opacity: 1;
+  }
+
+  20% {
+    opacity: 0.76;
+  }
+
+  100% {
+    opacity: 1;
+  }
 }
 
-/* Per-mode accent colors */
-.mode-ribbon--classic  { --ribbon-accent: var(--tt-primary, #007aff); }
-.mode-ribbon--learning { --ribbon-accent: var(--color-ios-indigo, #5856d6); }
-.mode-ribbon--games    { --ribbon-accent: var(--color-ios-green, #34c759); }
+/* Per-mode semantic accent colors */
+.mode-ribbon--classic {
+  --ribbon-accent: var(--tt-primary);
+}
+
+.mode-ribbon--learning {
+  --ribbon-accent: var(--color-status-indigo);
+}
+
+.mode-ribbon--games {
+  --ribbon-accent: var(--color-status-green);
+}
 
 /* ═══════════════════════════════════════════════════
    REDUCED MOTION (WCAG 2.3.1)
    ═══════════════════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
+
   .mode-ribbon,
-  .mode-ribbon__body,
-  .mode-ribbon__chevron::before,
-  .mode-ribbon__chevron::after,
-  .mode-ribbon__preview {
+  .mode-ribbon__frame,
+  .mode-ribbon__surface,
+  .mode-ribbon__edge-rail,
+  .mode-ribbon__preview,
+  .mode-ribbon__tip-cue {
     transition: none !important;
-    transform: none !important;
   }
+
   .mode-ribbon--stagger-left,
   .mode-ribbon--stagger-right,
   .mode-ribbon--stagger-left:hover,
   .mode-ribbon--stagger-right:hover,
   .mode-ribbon--focused.mode-ribbon--stagger-left,
-  .mode-ribbon--focused.mode-ribbon--stagger-right {
+  .mode-ribbon--focused.mode-ribbon--stagger-right,
+  .mode-ribbon--stagger-left:hover .mode-ribbon__tip-cue,
+  .mode-ribbon--stagger-right:hover .mode-ribbon__tip-cue {
     transform: none !important;
   }
+
   .mode-ribbon--flash {
     animation: none !important;
   }
 }
 
 /* ═══════════════════════════════════════════════════
-   RESPONSIVE BREAKPOINTS
+   RESPONSIVE BREAKPOINTS (All text stays >= 13px, zero clipping)
    ═══════════════════════════════════════════════════ */
 
-/* Tablet */
 @media (max-width: 1023px) {
   .mode-ribbon {
-    width: 88%;
-    min-height: 118px;
+    width: 92%;
+    min-height: 110px;
   }
+
   .mode-ribbon__preview {
-    width: 210px;
-  }
-  .mode-ribbon__chevron {
-    width: 54px;
-  }
-  .mode-ribbon__desc {
-    display: none;
+    width: clamp(148px, 24vw, 200px);
   }
 }
 
-/* Small Tablet / Large Mobile */
 @media (max-width: 767px) {
   .mode-ribbon {
-    width: 94%;
+    width: 95%;
     min-height: 98px;
+    --chevron-tip: clamp(22px, 5vw, 36px);
   }
-  .mode-ribbon__body {
-    gap: 0.875rem;
-    padding: 0.75rem 1rem 0.75rem 1.5rem;
+
+  .mode-ribbon--stagger-left .mode-ribbon__surface {
+    padding: 0.875rem calc(var(--chevron-tip) + 0.75rem) 0.875rem 1.375rem;
   }
-  .mode-ribbon--stagger-right .mode-ribbon__body {
-    padding: 0.75rem 1.5rem 0.75rem 1rem;
+
+  .mode-ribbon--stagger-right .mode-ribbon__surface {
+    padding: 0.875rem 1.375rem 0.875rem calc(var(--chevron-tip) + 0.75rem);
   }
+
   .mode-ribbon__info {
-    min-width: 120px;
-    gap: 0.625rem;
+    gap: 0.75rem;
   }
+
   .mode-ribbon__icon {
     width: 2.5rem;
     height: 2.5rem;
     border-radius: 10px;
   }
-  .mode-ribbon__title {
-    font-size: 1.125rem;
-  }
-  .mode-ribbon__subtitle {
-    font-size: 0.5625rem;
-  }
+
   .mode-ribbon__preview {
-    width: 150px;
+    width: 128px;
   }
-  .mode-ribbon__chevron {
-    width: 38px;
+
+  .mode-ribbon__desc {
+    font-size: 0.8125rem;
   }
 }
 
-/* Compact Mobile (<480px) */
-@media (max-width: 479px) {
+@media (max-width: 559px) {
   .mode-ribbon__preview {
     display: none;
-  }
-  .mode-ribbon__info {
-    flex: 1;
   }
 }

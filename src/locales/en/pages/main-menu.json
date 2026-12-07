@@ -57,27 +57,28 @@
     "chooseOne": "Choose a Mode",
     "back": "Back",
     "statusReady": "Ready",
-    "statusComingSoon": "Coming Soon",
-    "navHint": "↑↓ navigate · Enter select · Esc back",
+    "statusComingSoon": "Coming soon",
+    "enterAction": "Enter",
+    "navHint": "↑↓ Navigate · Enter Select · Esc Back",
     "classic": {
       "title": "Classic",
-      "subtitle": "Timed · Words · Quote · Zen",
-      "desc": "Classic typing test. Race against time, build speed and accuracy across 15s, 30s, 60s, and 120s rounds."
+      "subtitle": "Time · Words · Quote · Tech · Zen · Custom",
+      "desc": "Six typing modes with configurable sprints, quotes, code drills, difficulty tiers, and live telemetry."
     },
     "arena": {
       "title": "Classic",
-      "subtitle": "Timed · Words · Quote · Zen",
-      "desc": "Classic typing test. Race against time, build speed and accuracy across 15s, 30s, 60s, and 120s rounds."
+      "subtitle": "Time · Words · Quote · Tech · Zen · Custom",
+      "desc": "Six typing modes with configurable sprints, quotes, code drills, difficulty tiers, and live telemetry."
     },
     "learning": {
       "title": "Learning",
-      "subtitle": "10 Chapters · 68 Levels · Certificates",
-      "desc": "Structured touch-typing curriculum with adaptive weak-key clinics, live finger guidance, and chapter certifications."
+      "subtitle": "16 Chapters · 116 Lessons · Certificates",
+      "desc": "Structured touch-typing curriculum with TypingMeter diagnostics, live hand guidance, and tiered certificates."
     },
     "games": {
       "title": "Games",
       "subtitle": "Mini Games",
-      "desc": "Fun typing mini-games and challenges. Sharpen your skills while having fun."
+      "desc": "Arcade typing challenges designed to sharpen reflexes and speed between practice sessions."
     }
   },
   "profiles": {
