@@ -4,8 +4,9 @@
 # Modular macOS Release Pipeline (UNIX single-responsibility module).
 # Supports both reusable `workflow_call` (from release.yml) and standalone `workflow_dispatch`.
 # Consolidates arm64 & x86_64 DMG builds onto a single runner allocation per attempt
-# with automatic 3-pool fallback (macos-15-intel -> macos-15 -> macos-26) so the
-# most reliable pool succeeds on the first try without ARM64 acquisition timeouts.
+# with automatic 4-pool fallback (macos-15-intel -> macos-26-intel -> macos-15 -> macos-26)
+# plus an optional custom/self-hosted fallback pool, prioritizing Intel x64 pools
+# ahead of capacity-constrained Apple Silicon arm64 pools.
 
 name: macOS Release
 
@@ -28,15 +29,25 @@ on:
         type: string
         default: 'macos-15-intel'
       secondary_fallback_runner:
-        description: 'Secondary macOS fallback runner pool label'
+        description: 'Secondary macOS fallback runner pool label (defaults to macos-26-intel)'
+        required: false
+        type: string
+        default: 'macos-26-intel'
+      tertiary_fallback_runner:
+        description: 'Tertiary macOS fallback runner pool label (defaults to macos-15)'
         required: false
         type: string
         default: 'macos-15'
-      tertiary_fallback_runner:
-        description: 'Tertiary macOS fallback runner pool label'
+      quaternary_fallback_runner:
+        description: 'Quaternary macOS fallback runner pool label (defaults to macos-26)'
         required: false
         type: string
         default: 'macos-26'
+      custom_fallback_runner:
+        description: 'Optional 5th fallback runner label (e.g. self-hosted or larger runner); skipped when empty'
+        required: false
+        type: string
+        default: ''
       build_arm64:
         description: 'Build Apple Silicon (arm64) DMG'
         required: false
@@ -65,15 +76,25 @@ on:
         type: string
         default: 'macos-15-intel'
       secondary_fallback_runner:
-        description: 'Secondary macOS fallback runner pool label'
+        description: 'Secondary macOS fallback runner pool label (defaults to macos-26-intel)'
+        required: false
+        type: string
+        default: 'macos-26-intel'
+      tertiary_fallback_runner:
+        description: 'Tertiary macOS fallback runner pool label (defaults to macos-15)'
         required: false
         type: string
         default: 'macos-15'
-      tertiary_fallback_runner:
-        description: 'Tertiary macOS fallback runner pool label'
+      quaternary_fallback_runner:
+        description: 'Quaternary macOS fallback runner pool label (defaults to macos-26)'
         required: false
         type: string
         default: 'macos-26'
+      custom_fallback_runner:
+        description: 'Optional 5th fallback runner label (e.g. self-hosted or larger runner); skipped when empty'
+        required: false
+        type: string
+        default: ''
       build_arm64:
         description: 'Build Apple Silicon (arm64) DMG'
         required: false
@@ -169,9 +190,61 @@ jobs:
           build_arm64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
           build_x86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
 
+  build-macos-fallback-quaternary:
+    name: macOS (Fallback Pool 4)
+    needs: [build-macos-primary, build-macos-fallback-secondary, build-macos-fallback-tertiary]
+    if: ${{ always() && needs.build-macos-primary.result != 'success' && needs.build-macos-fallback-secondary.result != 'success' && needs.build-macos-fallback-tertiary.result != 'success' }}
+    runs-on: ${{ inputs.quaternary_fallback_runner }}
+    timeout-minutes: 60
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 1
+
+      - name: Build macOS dual-target DMGs
+        uses: ./.github/actions/build-macos-dual
+        with:
+          cache_prefix: 'macos-pool-${{ inputs.quaternary_fallback_runner }}'
+          expected_version: ${{ inputs.version }}
+          build_arm64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
+          build_x86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
+
+  build-macos-fallback-custom:
+    name: macOS (Fallback Pool 5 — Custom)
+    needs: [build-macos-primary, build-macos-fallback-secondary, build-macos-fallback-tertiary, build-macos-fallback-quaternary]
+    if: ${{ always() && inputs.custom_fallback_runner != '' && needs.build-macos-primary.result != 'success' && needs.build-macos-fallback-secondary.result != 'success' && needs.build-macos-fallback-tertiary.result != 'success' && needs.build-macos-fallback-quaternary.result != 'success' }}
+    runs-on: ${{ inputs.custom_fallback_runner || 'macos-26' }}
+    timeout-minutes: 60
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 1
+
+      - name: Build macOS dual-target DMGs
+        uses: ./.github/actions/build-macos-dual
+        with:
+          cache_prefix: 'macos-pool-custom'
+          expected_version: ${{ inputs.version }}
+          build_arm64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
+          build_x86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
+
   resolve-macos:
     name: Resolve macOS Build Status
-    needs: [build-macos-primary, build-macos-fallback-secondary, build-macos-fallback-tertiary]
+    needs: [build-macos-primary, build-macos-fallback-secondary, build-macos-fallback-tertiary, build-macos-fallback-quaternary, build-macos-fallback-custom]
     if: always()
     runs-on: ubuntu-24.04
     outputs:
@@ -182,13 +255,40 @@ jobs:
         id: status
         shell: bash
         run: |
-          if [[ "${{ needs.build-macos-primary.result }}" == "success" ]] || \
-             [[ "${{ needs.build-macos-fallback-secondary.result }}" == "success" ]] || \
-             [[ "${{ needs.build-macos-fallback-tertiary.result }}" == "success" ]]; then
+          R1="${{ needs.build-macos-primary.result }}"
+          R2="${{ needs.build-macos-fallback-secondary.result }}"
+          R3="${{ needs.build-macos-fallback-tertiary.result }}"
+          R4="${{ needs.build-macos-fallback-quaternary.result }}"
+          R5="${{ needs.build-macos-fallback-custom.result }}"
+
+          {
+            echo "### macOS Runner Pool Acquisition Summary"
+            echo "| Pool | Runner Label | Result |"
+            echo "| :--- | :--- | :--- |"
+            echo "| Primary | \`${{ inputs.primary_runner }}\` | \`${R1}\` |"
+            echo "| Fallback 2 | \`${{ inputs.secondary_fallback_runner }}\` | \`${R2}\` |"
+            echo "| Fallback 3 | \`${{ inputs.tertiary_fallback_runner }}\` | \`${R3}\` |"
+            echo "| Fallback 4 | \`${{ inputs.quaternary_fallback_runner }}\` | \`${R4}\` |"
+            if [[ -n "${{ inputs.custom_fallback_runner }}" ]]; then
+              echo "| Fallback 5 (Custom) | \`${{ inputs.custom_fallback_runner }}\` | \`${R5}\` |"
+            else
+              echo "| Fallback 5 (Custom) | _(not configured)_ | \`${R5}\` |"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$R1" == "success" ]] || \
+             [[ "$R2" == "success" ]] || \
+             [[ "$R3" == "success" ]] || \
+             [[ "$R4" == "success" ]] || \
+             [[ "$R5" == "success" ]]; then
             echo "built=true" >> "$GITHUB_OUTPUT"
             echo "macOS DMGs built successfully."
           else
             echo "built=false" >> "$GITHUB_OUTPUT"
-            echo "::error::All macOS runner pools failed to complete the build."
+            if [[ "$R1" == "abandoned" && "$R2" == "abandoned" && "$R3" == "abandoned" && "$R4" == "abandoned" ]]; then
+              echo "::error::All 4 standard GitHub-hosted macOS runner pools (${{ inputs.primary_runner }}, ${{ inputs.secondary_fallback_runner }}, ${{ inputs.tertiary_fallback_runner }}, ${{ inputs.quaternary_fallback_runner }}) were abandoned by GitHub before runner acquisition (hosted capacity/broker outage). Re-run once GitHub macOS runner capacity recovers or pass custom_fallback_runner (e.g. self-hosted)."
+            else
+              echo "::error::All macOS runner pools failed to complete the build (results: ${R1}, ${R2}, ${R3}, ${R4}, ${R5})."
+            fi
             exit 1
           fi

@@ -229,6 +229,22 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       `${wf}: exposes macos_built output and uses build-macos-dual composite action`,
       `${wf}: must expose macos_built output and use ./.github/actions/build-macos-dual`,
     );
+    const hasAll4Pools =
+      content.includes('macos-15-intel') &&
+      content.includes('macos-26-intel') &&
+      content.includes('macos-15') &&
+      content.includes('macos-26') &&
+      content.includes('custom_fallback_runner');
+    check(
+      hasAll4Pools,
+      `${wf}: configures 4-pool fallback (macos-15-intel -> macos-26-intel -> macos-15 -> macos-26) + custom_fallback_runner`,
+      `${wf}: must configure 4-pool fallback (macos-15-intel, macos-26-intel, macos-15, macos-26) and custom_fallback_runner`,
+    );
+    check(
+      !/\bmacos-14\b/.test(content),
+      `${wf}: free of retired macos-14 runner label`,
+      `${wf}: must NOT reference retired macos-14 runner label`,
+    );
     const hasExprInJobName = /^\s+name:\s*.*\$\{\{\s*inputs\./m.test(content);
     check(
       !hasExprInJobName,

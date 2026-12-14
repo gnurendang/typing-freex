@@ -48,6 +48,11 @@ on:
         required: false
         type: boolean
         default: true
+      macos_custom_runner:
+        description: 'Optional 5th macOS fallback runner label (e.g. self-hosted) if all hosted pools fail'
+        required: false
+        type: string
+        default: ''
       require_all_targets:
         description: 'Fail Stage 3 if any enabled OS target fails (false keeps succeeded OS builds for Draft)'
         required: false
@@ -105,6 +110,7 @@ jobs:
     with:
       ref: ${{ needs.resolve-release.outputs.commit_sha }}
       version: ${{ needs.resolve-release.outputs.version }}
+      custom_fallback_runner: ${{ inputs.macos_custom_runner }}
       build_appimage_deb: true
       build_flatpak: true
 
@@ -116,6 +122,7 @@ jobs:
     with:
       ref: ${{ needs.resolve-release.outputs.commit_sha }}
       version: ${{ needs.resolve-release.outputs.version }}
+      custom_fallback_runner: ${{ inputs.macos_custom_runner }}
 
   macos-release:
     name: Stage 2c — macOS Release Build
@@ -125,6 +132,7 @@ jobs:
     with:
       ref: ${{ needs.resolve-release.outputs.commit_sha }}
       version: ${{ needs.resolve-release.outputs.version }}
+      custom_fallback_runner: ${{ inputs.macos_custom_runner }}
 
   publish-release:
     name: Stage 3 — Checksums, Provenance & Publish Release
