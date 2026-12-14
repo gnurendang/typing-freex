@@ -272,6 +272,170 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
   }
 }
 
+// 3a. Validate reusable workflow_call caller `with:` keys against callee `on.workflow_call.inputs:`
+function parseWorkflowCallInputs(yamlText) {
+  const lines = yamlText.split(/\r?\n/);
+  const inputs = new Set();
+  let inOn = false;
+  let onIndent = -1;
+  let inWorkflowCall = false;
+  let wcIndent = -1;
+  let inInputs = false;
+  let inputsIndent = -1;
+  let keyIndent = -1;
+
+  for (const rawLine of lines) {
+    if (!rawLine.trim() || rawLine.trim().startsWith('#')) continue;
+    const indent = rawLine.match(/^(\s*)/)[1].length;
+    const trimmed = rawLine.trim();
+
+    if (!inOn) {
+      if (trimmed === 'on:') {
+        inOn = true;
+        onIndent = indent;
+      }
+      continue;
+    }
+
+    if (indent <= onIndent) break;
+
+    if (!inWorkflowCall) {
+      if (trimmed === 'workflow_call:') {
+        inWorkflowCall = true;
+        wcIndent = indent;
+      }
+      continue;
+    }
+
+    if (indent <= wcIndent) break;
+
+    if (!inInputs) {
+      if (trimmed === 'inputs:') {
+        inInputs = true;
+        inputsIndent = indent;
+      }
+      continue;
+    }
+
+    if (indent <= inputsIndent) break;
+
+    if (keyIndent === -1) keyIndent = indent;
+    if (indent === keyIndent) {
+      const m = trimmed.match(/^([A-Za-z0-9_-]+)\s*:/);
+      if (m) inputs.add(m[1]);
+    }
+  }
+  return inputs;
+}
+
+function parseReusableWorkflowCalls(yamlText) {
+  const lines = yamlText.split(/\r?\n/);
+  const calls = [];
+  let inJobs = false;
+  let jobsIndent = -1;
+  let jobIndent = -1;
+  let currentJob = null;
+  let inWith = false;
+  let withIndent = -1;
+  let keyIndent = -1;
+
+  const flushJob = () => {
+    if (currentJob && currentJob.usesPath) {
+      calls.push(currentJob);
+    }
+    currentJob = null;
+    inWith = false;
+    withIndent = -1;
+    keyIndent = -1;
+  };
+
+  for (const rawLine of lines) {
+    if (!rawLine.trim() || rawLine.trim().startsWith('#')) continue;
+    const indent = rawLine.match(/^(\s*)/)[1].length;
+    const trimmed = rawLine.trim();
+
+    if (!inJobs) {
+      if (trimmed === 'jobs:') {
+        inJobs = true;
+        jobsIndent = indent;
+      }
+      continue;
+    }
+
+    if (indent <= jobsIndent) {
+      flushJob();
+      break;
+    }
+
+    if (jobIndent === -1 || indent === jobIndent) {
+      jobIndent = indent;
+      flushJob();
+      const jm = trimmed.match(/^([A-Za-z0-9_-]+)\s*:/);
+      if (jm) {
+        currentJob = { jobId: jm[1], usesPath: null, withKeys: [] };
+      }
+      continue;
+    }
+
+    if (!currentJob) continue;
+
+    if (inWith) {
+      if (indent <= withIndent) {
+        inWith = false;
+        withIndent = -1;
+        keyIndent = -1;
+      } else {
+        if (keyIndent === -1) keyIndent = indent;
+        if (indent === keyIndent) {
+          const km = trimmed.match(/^([A-Za-z0-9_-]+)\s*:/);
+          if (km) currentJob.withKeys.push(km[1]);
+        }
+        continue;
+      }
+    }
+
+    const usesMatch = trimmed.match(/^uses:\s*\.\/(\.github\/workflows\/[^\s#]+\.ya?ml)\b/);
+    if (usesMatch) {
+      currentJob.usesPath = usesMatch[1];
+      continue;
+    }
+
+    if (trimmed === 'with:') {
+      inWith = true;
+      withIndent = indent;
+      keyIndent = -1;
+    }
+  }
+  flushJob();
+  return calls;
+}
+
+const workflowCallInputsByPath = new Map();
+for (const wf of githubWorkflows) {
+  workflowCallInputsByPath.set(wf, parseWorkflowCallInputs(readText(wf)));
+}
+
+for (const wf of githubWorkflows) {
+  const calls = parseReusableWorkflowCalls(readText(wf));
+  for (const call of calls) {
+    const allowedInputs = workflowCallInputsByPath.get(call.usesPath);
+    check(
+      Boolean(allowedInputs),
+      `${wf} (${call.jobId}): referenced reusable workflow exists (${call.usesPath})`,
+      `${wf} (${call.jobId}): references missing reusable workflow ${call.usesPath}`,
+    );
+    if (allowedInputs) {
+      for (const key of call.withKeys) {
+        check(
+          allowedInputs.has(key),
+          `${wf} (${call.jobId}): input '${key}' defined in ${call.usesPath}`,
+          `${wf} (${call.jobId}): invalid workflow_call input '${key}' is NOT defined in ${call.usesPath}`,
+        );
+      }
+    }
+  }
+}
+
 // 3b. Verify Flatpak manifest & app.html anti-regression runtime contracts
 const flatpakManifest = readText('flatpak/com.typing_freex.app.yml');
 check(
