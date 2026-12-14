@@ -31,7 +31,7 @@
     AppSelect,
     type SelectOption,
   } from '#lib/shared/ui/index.js';
-  import { LockSimple, Play, Star, Trophy } from 'phosphor-svelte';
+  import { GraduationCap, LockSimple, Medal, Play, Star, Trophy } from 'phosphor-svelte';
   import {
     convertLearningSpeed,
     resolveSpeedUnitLabelKey,
@@ -52,6 +52,10 @@
     subLevelProgressById: Readonly<Record<string, LearningProgressDto>>;
     subLevelUnlockMap: Readonly<Record<string, boolean>>;
     speedUnit?: SpeedUnit;
+    chapterOrder?: number | null;
+    isChapterFinalLevel?: boolean;
+    nextChapterOrder?: number | null;
+    nextChapterTitleKey?: string | null;
     onlevellanguagechange: (levelId: string, lang: string) => void;
     onstartlevel: (level: LearningLevelDef) => void;
     onstartsublevel: (level: LearningLevelDef, subLevel: LearningSubLevelDef) => void;
@@ -70,6 +74,10 @@
     subLevelProgressById,
     subLevelUnlockMap,
     speedUnit = 'wpm',
+    chapterOrder = null,
+    isChapterFinalLevel,
+    nextChapterOrder = null,
+    nextChapterTitleKey = null,
     onlevellanguagechange,
     onstartlevel,
     onstartsublevel,
@@ -89,6 +97,9 @@
       freeExploreEnabled,
       activeLanguage: levelLanguage,
       completedLanguages,
+      isChapterFinalLevel,
+      nextChapterOrder,
+      nextChapterTitleKey,
     }),
   );
 
@@ -108,12 +119,17 @@
   });
 </script>
 
-<div role="listitem" class={['relative', isLangMenuOpen ? 'z-30' : 'z-0'].join(' ')}>
+<div
+  role="listitem"
+  data-chapter-final-level={vm.isChapterFinalLevel ? 'true' : undefined}
+  class={['relative', isLangMenuOpen ? 'z-30' : 'z-0'].join(' ')}
+>
   <AppCard
     padding="p-4 sm:p-5"
     class={[
       '[contain:layout_style] motion-safe:transition-colors',
       isLangMenuOpen ? 'relative z-30' : '',
+      vm.isChapterFinalLevel ? 'border-l-[3px] border-l-[var(--tt-chapter-finale-bar)]' : '',
       vm.isRecommended ? 'ring-2 ring-tt-primary' : '',
       !vm.unlocked && !isLangMenuOpen ? 'opacity-80' : '',
     ].filter(Boolean).join(' ')}
@@ -127,7 +143,9 @@
               'w-10 h-10 rounded-xl flex items-center justify-center text-sm font-mono font-bold shrink-0 tabular-nums',
               vm.isRecommended
                 ? 'bg-tt-primary text-white'
-                : 'bg-tt-surface-2 text-tt-text',
+                : vm.isChapterFinalLevel
+                  ? 'bg-[var(--tt-chapter-finale-bg)] text-[var(--tt-chapter-finale-fg)] border border-[var(--tt-chapter-finale-border)]'
+                  : 'bg-tt-surface-2 text-tt-text',
             ].join(' ')}
           >
             {vm.orderLabel}
@@ -146,7 +164,24 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.8125rem] text-tt-text-secondary tabular-nums">
-              <span>{t(`learning.archetypes.${level.archetype}`)}</span>
+              <span
+                class={vm.isChapterFinalLevel
+                  ? 'inline-flex items-center gap-1 font-semibold text-[var(--tt-chapter-finale-accent)]'
+                  : level.archetype === 'chapter_exam'
+                    ? 'inline-flex items-center gap-1 font-semibold text-tt-text'
+                    : ''}
+              >
+                {#if vm.isChapterFinalLevel}
+                  <GraduationCap
+                    class="w-3.5 h-3.5 text-[var(--tt-chapter-finale-accent)] shrink-0"
+                    weight="fill"
+                    aria-hidden="true"
+                  />
+                {:else if level.archetype === 'chapter_exam'}
+                  <Medal class="w-3.5 h-3.5 text-tt-primary shrink-0" weight="fill" aria-hidden="true" />
+                {/if}
+                <span>{t(`learning.archetypes.${level.archetype}`)}</span>
+              </span>
               <span aria-hidden="true">·</span>
               <span>
                 {freeExploreEnabled
@@ -177,6 +212,19 @@
             <p class="text-sm text-tt-text-secondary leading-relaxed">
               {t(level.objectiveKey)}
             </p>
+            {#if vm.isChapterFinalLevel}
+              <p class="text-[0.8125rem] font-medium text-[var(--tt-chapter-finale-accent)] leading-snug">
+                {#if vm.nextChapterOrder !== null && vm.nextChapterTitleKey && chapterOrder !== null}
+                  {t('learning.levelCard.unlocksNextChapter', {
+                    order: chapterOrder,
+                    nextOrder: vm.nextChapterOrder,
+                    nextTitle: t(vm.nextChapterTitleKey),
+                  })}
+                {:else}
+                  {t('learning.levelCard.finalCurriculumLevel')}
+                {/if}
+              </p>
+            {/if}
           </div>
         </div>
 
@@ -302,6 +350,7 @@
           {subLevelProgressById}
           {subLevelUnlockMap}
           {freeExploreEnabled}
+          isChapterFinaleLevel={vm.isChapterFinalLevel}
           variant="card"
           onselectsublevel={(sub) => onstartsublevel(level, sub)}
         />

@@ -20,9 +20,24 @@
   import type { ArenaDrillDisplayMode } from '@/core/learning/stage-instruction';
   import type { StageTypographySpec } from '@/core/learning/stage-typography';
   import type { EngineState, WordState } from '@/core/typing-engine';
-  import type { CaretStyle } from '#lib/modules/settings/logic/settings-defaults.js';
+  import {
+    normalizeSmoothCaretSpeed,
+    type CaretVisualStyle,
+    type SmoothCaretSpeed,
+  } from '@/core/caret';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
+  import Caret from '#lib/modules/typing-shared/components/Caret.svelte';
   import WordStream from '#lib/modules/typing-shared/components/WordStream.svelte';
+  import {
+    detectCaretImmediateSnap,
+    type CaretPlacementSnapshot,
+  } from '#lib/modules/typing-shared/logic/caret-placement-policy.js';
+  import {
+    computeOffsetRelativeToAncestor,
+    resolveWordStripCaretBox,
+    type OffsetBox,
+    type WordStripCaretLayout,
+  } from '../logic/word-strip-caret-layout.js';
 
   interface Props {
     displayMode: ArenaDrillDisplayMode;
@@ -33,8 +48,9 @@
     showStartTypingCallout: boolean;
     lastMistypedChar: string | null;
     errorFlashSeq: number;
-    caretStyle: CaretStyle;
-    smoothCaret: boolean;
+    caretStyle: CaretVisualStyle;
+    smoothCaret: SmoothCaretSpeed | boolean;
+    resetKey?: number;
     typography: StageTypographySpec;
   }
 
@@ -49,10 +65,13 @@
     errorFlashSeq,
     caretStyle,
     smoothCaret,
+    resetKey = 0,
     typography,
   }: Props = $props();
 
   const { t } = useI18n();
+
+  let normalizedSmoothSpeed = $derived(normalizeSmoothCaretSpeed(smoothCaret));
 
   // Stable window of words for 'word_strip' display mode (5 or 6 words based on token density)
   const wordStripSlice = $derived.by(() => {
@@ -62,6 +81,128 @@
     return {
       start,
       items: words.slice(start, start + pageSize),
+    };
+  });
+
+  let stripViewportEl: HTMLDivElement | undefined = $state();
+  let stripCaret: Caret | undefined = $state();
+  let hasStripCaretTarget = $state(false);
+  let prevStripSliceStart = -1;
+  let prevStripPlacement: CaretPlacementSnapshot | null = null;
+
+  function measureStripTarget(
+    viewportEl: HTMLElement,
+    targetEl: HTMLElement,
+  ): WordStripCaretLayout {
+    const chain: OffsetBox[] = [];
+    let cur: HTMLElement | null = targetEl;
+    let reachedViewport = false;
+    while (cur && cur !== viewportEl) {
+      chain.push({
+        offsetLeft: cur.offsetLeft,
+        offsetTop: cur.offsetTop,
+        offsetWidth: cur.offsetWidth,
+        offsetHeight: cur.offsetHeight,
+      });
+      const parent = cur.offsetParent as HTMLElement | null;
+      if (parent === viewportEl) {
+        reachedViewport = true;
+        break;
+      }
+      cur = parent;
+    }
+    if (reachedViewport && chain.length > 0) {
+      return computeOffsetRelativeToAncestor(chain);
+    }
+    const vRect = viewportEl.getBoundingClientRect();
+    const tRect = targetEl.getBoundingClientRect();
+    return resolveWordStripCaretBox(
+      tRect.left - vRect.left,
+      tRect.top - vRect.top,
+      tRect.width,
+      tRect.height,
+    );
+  }
+
+  function syncWordStripCaret(forceImmediate = false): void {
+    if (displayMode !== 'word_strip' || !stripViewportEl || !stripCaret) {
+      hasStripCaretTarget = false;
+      return;
+    }
+
+    const activeWord = words[currentWordIndex];
+    if (!activeWord) {
+      hasStripCaretTarget = false;
+      return;
+    }
+
+    const isSpace = currentCharIndex >= activeWord.target.length;
+    const selector = isSpace
+      ? `[data-ws-target="${currentWordIndex}:space"]`
+      : `[data-ws-target="${currentWordIndex}:${currentCharIndex}"]`;
+    const targetEl = stripViewportEl.querySelector(selector) as HTMLElement | null;
+    if (!targetEl) {
+      hasStripCaretTarget = false;
+      return;
+    }
+
+    const windowSlid =
+      prevStripSliceStart !== -1 && wordStripSlice.start !== prevStripSliceStart;
+    prevStripSliceStart = wordStripSlice.start;
+
+    const box = measureStripTarget(stripViewportEl, targetEl);
+    const nextSnapshot: Omit<CaretPlacementSnapshot, 'hasPlacedOnce'> = {
+      wordIndex: currentWordIndex,
+      charIndex: currentCharIndex,
+      firstWordTarget: words[0]?.target ?? null,
+      wordsLength: words.length,
+      caretStyle,
+      smoothSpeed: normalizedSmoothSpeed,
+      showCaret: true,
+      resetKey,
+    };
+
+    const immediate = detectCaretImmediateSnap(prevStripPlacement, nextSnapshot, {
+      forceImmediate,
+      windowSlid,
+    });
+    prevStripPlacement = { ...nextSnapshot, hasPlacedOnce: true };
+    hasStripCaretTarget = true;
+    stripCaret.place(box.caretX, box.caretY, box.caretW, box.caretH, immediate);
+  }
+
+  $effect(() => {
+    if (displayMode !== 'word_strip') {
+      hasStripCaretTarget = false;
+      prevStripSliceStart = -1;
+      prevStripPlacement = null;
+      return;
+    }
+    void caretStyle;
+    void normalizedSmoothSpeed;
+    void resetKey;
+    void words;
+    void currentWordIndex;
+    void currentCharIndex;
+    void typography.cacheKey;
+    syncWordStripCaret();
+  });
+
+  $effect(() => {
+    if (displayMode !== 'word_strip' || !stripViewportEl) return;
+    let lastWidth = stripViewportEl.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (!stripViewportEl) return;
+      const w = stripViewportEl.clientWidth;
+      if (w === lastWidth) return;
+      lastWidth = w;
+      syncWordStripCaret(true);
+    });
+    ro.observe(stripViewportEl);
+    const handleFontReady = () => syncWordStripCaret(true);
+    document.fonts?.ready.then(handleFontReady);
+    return () => {
+      ro.disconnect();
     };
   });
 </script>
@@ -77,7 +218,17 @@
     style:--stage-space-h={typography.wordStripSpaceHCss}
     style:--stage-space-font={typography.wordStripSpaceFontCss}
   >
-    <div class="pt-7 pb-1 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+    <div
+      bind:this={stripViewportEl}
+      class="relative pt-7 pb-1 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"
+    >
+      <Caret
+        bind:this={stripCaret}
+        styleType={caretStyle}
+        visible={hasStripCaretTarget}
+        isTyping={engineState === 'Running'}
+        smooth={normalizedSmoothSpeed}
+      />
       {#each wordStripSlice.items as word, localIdx (wordStripSlice.start + localIdx)}
         {@const globalWordIdx = wordStripSlice.start + localIdx}
         {@const isWordActive = globalWordIdx === currentWordIndex}
@@ -127,7 +278,7 @@
                   hasCharMistype
                     ? `bg-status-red/20 text-status-red font-bold ${errorFlashSeq % 2 === 0 ? 'tf-char-shake-a' : 'tf-char-shake-b'}`
                     : isCharActive
-                      ? 'text-tt-primary font-bold underline decoration-2 underline-offset-4'
+                      ? 'text-tt-primary font-bold'
                       : ch.status === 'correct'
                         ? 'text-status-green'
                         : ch.status === 'incorrect'
@@ -135,7 +286,7 @@
                           : 'text-tt-text',
                 ].join(' ')}
               >
-                <span>{ch.char}</span>
+                <span data-ws-target={`${globalWordIdx}:${cIdx}`}>{ch.char}</span>
                 {#if hasCharMistype && lastMistypedChar}
                   <span class="absolute -bottom-3 text-2xs font-mono font-bold text-status-red leading-none">
                     {lastMistypedChar}
@@ -170,7 +321,7 @@
                 hasSpaceMistype
                   ? `bg-status-red/15 text-status-red border-status-red ${errorFlashSeq % 2 === 0 ? 'tf-tile-error-shake-a' : 'tf-tile-error-shake-b'}`
                   : isSpaceActive
-                    ? 'bg-tt-primary text-white border-tt-primary shadow-2xs'
+                    ? 'bg-tt-surface text-tt-text border-tt-primary shadow-2xs'
                     : isWordDone
                       ? word.hasError
                         ? 'bg-status-red/10 text-status-red border-status-red/40'
@@ -179,7 +330,7 @@
               ].join(' ')}
               aria-hidden="true"
             >
-              <span>␣</span>
+              <span data-ws-target={`${globalWordIdx}:space`}>␣</span>
               {#if hasSpaceMistype && lastMistypedChar}
                 <span
                   class="absolute -bottom-2.5 right-0.5 px-1 rounded bg-status-red text-white font-mono text-2xs font-bold leading-tight shadow-2xs"
@@ -209,7 +360,8 @@
       visibleLines={3}
       rowGapPx={4}
       compactPadding={true}
-      {smoothCaret}
+      smoothCaret={normalizedSmoothSpeed}
+      {resetKey}
       highlightActiveWord={true}
       tapeEnabled={false}
     />

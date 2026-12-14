@@ -24,21 +24,15 @@
  */
 
 import type { TrophyShowcaseDto } from '@/core/ipc/contracts';
-import {
-  formatAdvancementDisplay,
-  formatTierDisplay,
-  getAdvancementRankMeta,
-  getTierMeta,
-} from '@/core/achievements';
 import type {
   AchievementItem,
   GalleryCardViewModel,
   TrophyProgressSummaryViewModel,
 } from '../types/profile-ui.types';
 import { getPinnedItemsLookup } from './showcase-slot.logic';
+import { resolveGalleryDifficultyTag } from './trophy-card-presenter';
+import { resolveTrophyTierDetails, type Translator } from './trophy-item-resolver';
 import type { TrophyFilterCriteria } from './trophy-filter';
-
-type Translator = (key: string, params?: Record<string, string | number>) => string;
 
 function toSummary(
   unlockedCount: number,
@@ -102,30 +96,17 @@ export function buildGalleryCardViewModels(
   const pinnedLookup = getPinnedItemsLookup(showcaseSlots);
 
   return visibleItems.map((item) => {
-    const isAdv = item.definition.category === 'advancement';
-    const firstTier = item.definition.tiers[0] ?? {
-      tier: 1,
-      target: 1,
-      labelKey: '',
-      descKey: '',
-    };
-    const activeTierDef = isAdv
-      ? firstTier
-      : (item.definition.tiers.find((td) => td.tier === item.currentTier) ?? firstTier);
-
-    const tierMeta = isAdv
-      ? getAdvancementRankMeta(firstTier.tier)
-      : getTierMeta(item.currentTier);
-    const tierDisplay = isAdv
-      ? formatAdvancementDisplay(firstTier.tier, t)
-      : formatTierDisplay(item.currentTier, t);
+    const details = resolveTrophyTierDetails(item, t);
+    const pinnedSlot = pinnedLookup[item.definition.id] ?? null;
 
     return {
       item,
-      isPinned: Boolean(pinnedLookup[item.definition.id]),
-      tierMeta,
-      tierDisplay,
-      title: activeTierDef?.labelKey ? t(activeTierDef.labelKey) : item.definition.id,
+      isPinned: pinnedSlot !== null,
+      pinnedSlot,
+      difficultyTag: resolveGalleryDifficultyTag(item.definition),
+      tierMeta: details.palette,
+      tierDisplay: details.tierDisplay,
+      title: details.title,
     };
   });
 }

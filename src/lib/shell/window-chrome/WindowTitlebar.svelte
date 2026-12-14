@@ -28,6 +28,7 @@
   import AppBrandMark from './AppBrandMark.svelte';
   import WindowControls from './WindowControls.svelte';
   import WindowSupportButton from './WindowSupportButton.svelte';
+  import WindowMenuButton from './WindowMenuButton.svelte';
 
   interface Props {
     alignment: WindowControlAlignment;
@@ -39,10 +40,14 @@
     isMaximizable?: boolean;
     isClosable?: boolean;
     isSupportOpen?: boolean;
+    isMenuOpen?: boolean;
+    hasAvailableUpdate?: boolean;
+    menuButtonEl?: HTMLButtonElement | null;
     onminimize: () => void;
     ontogglemaximize: () => void;
     ontogglefullscreen: () => void;
     onsupport?: () => void;
+    onmenu?: () => void;
     onclose: () => void;
   }
 
@@ -56,10 +61,14 @@
     isMaximizable = true,
     isClosable = true,
     isSupportOpen = false,
+    isMenuOpen = false,
+    hasAvailableUpdate = false,
+    menuButtonEl = $bindable<HTMLButtonElement | null>(null),
     onminimize,
     ontogglemaximize,
     ontogglefullscreen,
     onsupport,
+    onmenu,
     onclose,
   }: Props = $props();
 
@@ -125,9 +134,19 @@
     {/if}
   </div>
 
-  {#if alignment === 'left' && onsupport}
+  {#if alignment === 'left' && (onsupport || onmenu)}
     <div class="flex items-stretch h-full shrink-0 pr-1.5 select-none">
-      <WindowSupportButton active={isSupportOpen} onclick={onsupport} />
+      {#if onsupport}
+        <WindowSupportButton active={isSupportOpen} onclick={onsupport} />
+      {/if}
+      {#if onmenu}
+        <WindowMenuButton
+          bind:buttonEl={menuButtonEl}
+          active={isMenuOpen}
+          hasUpdate={hasAvailableUpdate}
+          onclick={onmenu}
+        />
+      {/if}
     </div>
   {:else if alignment === 'right'}
     <WindowControls
@@ -138,10 +157,14 @@
       {isMaximizable}
       {isClosable}
       {isSupportOpen}
+      {isMenuOpen}
+      {hasAvailableUpdate}
+      bind:menuButtonEl
       {onminimize}
       {ontogglemaximize}
       {ontogglefullscreen}
       {onsupport}
+      {onmenu}
       {onclose}
     />
   {/if}

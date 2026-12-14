@@ -28,7 +28,10 @@
   } from '#lib/shared/ui/index.js';
   import { Gauge } from 'phosphor-svelte';
   import { useLearningSettingsStore } from '../../stores/learning-settings.store.svelte.js';
-  import { VALID_LEARNING_CARET_STYLES } from '../../logic/learning-settings-defaults.js';
+  import {
+    VALID_LEARNING_CARET_STYLES,
+    VALID_LEARNING_SMOOTH_CARET_SPEEDS,
+  } from '../../logic/learning-settings-defaults.js';
 
   interface Props {
     isItemVisible?: (itemId: string) => boolean;
@@ -75,21 +78,21 @@
       {/if}
 
       {#if isItemVisible('learning_smooth_caret')}
-      <div class="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 first:pt-0 last:pb-0">
         <div class="min-w-0 flex-1">
           <div class="font-semibold text-sm text-tt-text">{t('learning.settings.smoothCaret')}</div>
-          <div class="text-xs text-tt-text-secondary mt-0.5">{t('learning.settings.smoothCaretDesc')}</div>
+          <div class="text-[0.8125rem] text-tt-text-secondary mt-0.5">{t('learning.settings.smoothCaretDesc')}</div>
         </div>
-        <AppToggle
-          checked={learningSettings.smoothCaret}
-          aria-label={t('learning.settings.smoothCaret')}
-          onchange={(e) =>
-            onupdate(
-              'learning.pref.smooth_caret',
-              String((e.currentTarget as HTMLInputElement).checked),
-            )
-          }
-        />
+        <AppSegmented rounded strong class="w-full sm:w-80 shrink-0">
+          {#each VALID_LEARNING_SMOOTH_CARET_SPEEDS as speed (speed)}
+            <AppSegmentedButton
+              active={learningSettings.smoothCaret === speed}
+              onclick={() => onupdate('learning.pref.smooth_caret', speed)}
+            >
+              {t(`learning.settings.smoothCaretOptions.${speed}`)}
+            </AppSegmentedButton>
+          {/each}
+        </AppSegmented>
       </div>
       {/if}
 

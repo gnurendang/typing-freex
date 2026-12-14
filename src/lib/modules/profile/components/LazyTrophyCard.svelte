@@ -19,24 +19,22 @@
 <script lang="ts">
   /**
    * Gallery Exhibition Card (Stage 4 UNIX Pipeline)
-   * Pure presentation card using standardized `<AppBadge>`, WCAG 2.2 AA difficulty tokens,
-   * viewport-lazy vector emblem mounting, and zero ad-hoc translucent pills.
+   * Pure presentation card consuming projected props, standardized `<AppBadge>`,
+   * zero-layout-shift corner `<TrophyPinButton>`, and viewport-lazy emblem mounting.
    */
   import { observeViewport } from '#lib/shared/actions/viewport-observer.js';
   import { AppBadge } from '#lib/shared/ui/index.js';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
-  import {
-    getDifficultyScopeKind,
-    getMissionEligibleDifficulties,
-  } from '@/core/achievements';
-  import type { AchievementItem } from '../types/profile-ui.types';
+  import type { AchievementItem, GalleryDifficultyTag } from '../types/profile-ui.types';
   import TrophyIcon from './TrophyIcon.svelte';
-  import { getDifficultyBadgeClasses } from '../logic/trophy-card-presenter';
-  import { Crown, Flame, PushPin, ShieldCheck } from 'phosphor-svelte';
+  import TrophyPinButton from './TrophyPinButton.svelte';
+  import { Crown, Flame, ShieldCheck } from 'phosphor-svelte';
 
   interface Props {
     item: AchievementItem;
     isPinned: boolean;
+    pinnedSlot?: number | null;
+    difficultyTag?: GalleryDifficultyTag | null;
     tierMeta: {
       accentColor: string;
       fillColor: string;
@@ -50,25 +48,29 @@
     onPin: (item: AchievementItem) => void;
   }
 
-  let { item, isPinned, tierMeta, tierDisplay, title, onPin }: Props = $props();
+  let {
+    item,
+    isPinned,
+    pinnedSlot = null,
+    difficultyTag = null,
+    tierMeta,
+    tierDisplay,
+    title,
+    onPin,
+  }: Props = $props();
 
   const { t } = useI18n();
-
-  const diffScope = $derived(
-    getDifficultyScopeKind(getMissionEligibleDifficulties(item.definition)),
-  );
 
   let cardEl = $state<HTMLDivElement | null>(null);
   let isVisible = $state(false);
 
   $effect(() => {
     if (!cardEl || isVisible) return;
-    const cleanup = observeViewport(cardEl, (visible) => {
+    return observeViewport(cardEl, (visible) => {
       if (visible) {
         isVisible = true;
       }
     });
-    return cleanup;
   });
 </script>
 
@@ -78,54 +80,34 @@
     ? 'bg-tt-surface border-tt-separator/55 hover:border-tt-primary/60 motion-safe:hover:-translate-y-0.5'
     : 'bg-tt-surface/65 border-tt-separator/35 opacity-80 hover:opacity-100 hover:border-tt-separator/70'}"
 >
-  <!-- Top Bar: Optional Exclusive Difficulty Tag + Accessible Pin Action -->
-  <div class="w-full flex items-center justify-between gap-1.5 min-h-[40px]">
-    <div class="min-w-0 flex items-center">
-      {#if diffScope === 'normal_only' || diffScope === 'expert_only' || diffScope === 'master_only' || diffScope === 'hardcore'}
-        <span
-          class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md leading-tight {diffScope === 'master_only'
-            ? getDifficultyBadgeClasses('master')
-            : diffScope === 'normal_only'
-              ? getDifficultyBadgeClasses('normal')
-              : getDifficultyBadgeClasses('expert')}"
-        >
-          {#if diffScope === 'master_only'}
-            <Crown class="w-3 h-3 shrink-0" aria-hidden="true" />
-            {t('arena.diffMaster')}
-          {:else if diffScope === 'expert_only'}
-            <Flame class="w-3 h-3 shrink-0" aria-hidden="true" />
-            {t('arena.diffExpert')}
-          {:else if diffScope === 'normal_only'}
-            <ShieldCheck class="w-3 h-3 shrink-0" aria-hidden="true" />
-            {t('arena.diffNormal')}
-          {:else}
-            <Flame class="w-3 h-3 shrink-0" aria-hidden="true" />
-            {t('achievements.difficultyHardcore')}
-          {/if}
-        </span>
-      {/if}
-    </div>
+  <!-- Corner-Anchored Clean Pin Toggle (Zero Layout/Size Impact) -->
+  {#if item.isUnlocked}
+    <TrophyPinButton
+      {isPinned}
+      {pinnedSlot}
+      class="absolute top-1.5 right-1.5 z-10"
+      onclick={(e) => {
+        e.stopPropagation();
+        onPin(item);
+      }}
+    />
+  {/if}
 
-    {#if item.isUnlocked}
-      <button
-        type="button"
-        onclick={(e) => {
-          e.stopPropagation();
-          onPin(item);
-        }}
-        aria-pressed={isPinned}
-        class="shrink-0 min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center motion-safe:transition-colors duration-150 cursor-pointer {isPinned
-          ? 'bg-tt-primary text-white'
-          : 'bg-tt-surface-2 text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-3'}"
-        title={isPinned
-          ? t('achievements.unpinFromShowcase')
-          : t('achievements.pinToShowcase')}
-        aria-label={isPinned
-          ? t('achievements.unpinFromShowcase')
-          : t('achievements.pinToShowcase')}
+  <!-- Top Left Difficulty Tag (Fixed Height Row with Right Clearance) -->
+  <div class="w-full flex items-center justify-start min-h-[24px] pr-9">
+    {#if difficultyTag}
+      <span
+        class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md leading-tight {difficultyTag.badgeClasses}"
       >
-        <PushPin class="w-4 h-4 {isPinned ? 'fill-current' : ''}" aria-hidden="true" />
-      </button>
+        {#if difficultyTag.key === 'master'}
+          <Crown class="w-3 h-3 shrink-0" aria-hidden="true" />
+        {:else if difficultyTag.key === 'normal'}
+          <ShieldCheck class="w-3 h-3 shrink-0" aria-hidden="true" />
+        {:else}
+          <Flame class="w-3 h-3 shrink-0" aria-hidden="true" />
+        {/if}
+        {t(difficultyTag.labelKey)}
+      </span>
     {/if}
   </div>
 

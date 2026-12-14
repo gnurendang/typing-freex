@@ -30,6 +30,7 @@
 import type { FingerId, KeyboardLayoutDef } from '../../hand-guide/finger-map';
 import type {
   HandGuideHands,
+  HandGuideLegendStyle,
   HandVisualState,
   VisualFingerState,
 } from '../../hand-guide/hand-state';
@@ -57,22 +58,15 @@ import {
 } from './hand-sprite-catalog';
 import {
   resolveSpriteFingerBaseLabels,
+  type ActiveKeyTargetPoint,
   type LearningFingerBaseLabelNode,
 } from './finger-base-labels';
+import {
+  projectFingertipGlowNodes,
+  type HandFingertipGlowNode,
+} from './fingertip-glow';
 
-export interface HandFingertipGlowNode {
-  readonly role: HandFingerRole;
-  readonly fingerId: FingerId;
-  /** Fingertip X inside `<g class="lho-hand-motion">` local coordinates (`u`). */
-  readonly localXU: number;
-  /** Fingertip Y inside `<g class="lho-hand-motion">` local coordinates (`u`). */
-  readonly localYU: number;
-  /** Final world keyboard-unit coordinates after reach translation (`u`). */
-  readonly worldXU: number;
-  readonly worldYU: number;
-  readonly state: VisualFingerState;
-  readonly isPrimaryTarget: boolean;
-}
+export type { HandFingertipGlowNode };
 
 export interface HandSpritePlacement {
   readonly poseId: HandSpritePoseId;
@@ -123,8 +117,6 @@ const handSpriteCache = new Map<string, HandSideSpriteBlueprint>();
 
 const CROP_ASPECT_HEIGHT_PER_WIDTH =
   SPRITE_HALF_CROP_PIXEL_HEIGHT / SPRITE_HALF_CROP_PIXEL_WIDTH;
-
-const FINGER_ROLES: readonly HandFingerRole[] = ['pinky', 'ring', 'middle', 'index', 'thumb'];
 
 function isBottomRowReach(finger: FingerOverlayPose): boolean {
   return finger.tipYU - finger.homeYU > 0.55;
@@ -255,14 +247,16 @@ function buildCacheKey(
   innerGapU: number,
   targetChar: string | null,
   legendStyle: KeymapLegendStyle,
+  handGuideLegendStyle: HandGuideLegendStyle,
   isShiftActive: boolean,
   layoutId: string,
   pressedLabels: Readonly<Partial<Record<FingerId, string>>> | undefined,
+  activeKeyTargets: readonly ActiveKeyTargetPoint[],
 ): string {
   const effectiveShift = legendStyle === 'dynamic' && isShiftActive ? 1 : 0;
   let key =
     `${hand.side}|${hand.rotationDeg}|${Math.round(innerGapU * 100)}|` +
-    `${targetChar ?? ''}|${legendStyle}|${effectiveShift}|${layoutId}|` +
+    `${targetChar ?? ''}|${legendStyle}|${handGuideLegendStyle}|${effectiveShift}|${layoutId}|` +
     `${Math.round(hand.originXU * 100)},${Math.round(hand.originYU * 100)}`;
 
   for (let i = 0; i < hand.fingers.length; i++) {
@@ -270,6 +264,10 @@ function buildCacheKey(
     key +=
       `|${f.fingerId}:${f.state}:${Math.round(f.homeXU * 100)},${Math.round(f.homeYU * 100)}>` +
       `${Math.round(f.tipXU * 100)},${Math.round(f.tipYU * 100)}:${pressedLabels?.[f.fingerId] ?? ''}`;
+  }
+  for (let i = 0; i < activeKeyTargets.length; i++) {
+    const t = activeKeyTargets[i]!;
+    key += `|t:${Math.round(t.xU * 100)},${Math.round(t.yU * 100)}`;
   }
   return key;
 }
@@ -292,7 +290,6 @@ function computeSideSpritePlacement(
     pinky && index ? Math.abs(index.homeXU - pinky.homeXU) : 3.346;
 
   // Keep resting 4-finger span aligned 1:1 with A-S-D-F / J-K-L-; across all 7 geometries.
-  // G & H already separate the two index fingers by 3.35u (thumb gap > 1.85u with zero bias).
   const widthU = clamp(fourFingerSpanU / SPRITE_FOUR_FINGER_SPAN_NORM, 5.4, 6.45);
   const heightU = widthU * CROP_ASPECT_HEIGHT_PER_WIDTH;
 
@@ -300,7 +297,9 @@ function computeSideSpritePlacement(
     pinky && index ? (pinky.homeXU + index.homeXU) * 0.5 : hand.palmCenterXU;
 
   const homeRowSamples: number[] = [];
-  if (pinky) homeRowSamples.push(pinky.homeYU);
+  const pinkyHasTallOffset =
+    Boolean(pinky && index && Math.abs(pinky.homeYU - index.homeYU) > 0.35);
+  if (pinky && !pinkyHasTallOffset) homeRowSamples.push(pinky.homeYU);
   if (ring) homeRowSamples.push(ring.homeYU);
   if (middle) homeRowSamples.push(middle.homeYU);
   if (index) homeRowSamples.push(index.homeYU);
@@ -336,11 +335,13 @@ function computeSideSpritePlacement(
     const rawDx = active.tipXU - baseTipXU;
     const rawDy = active.tipYU - baseTipYU;
 
-    // Calm Home-Row Stabilization: keep palms rock-steady when tapping A-S-D-F / J-K-L-;
-    // while keeping full 1:1 targeting for off-home reaches across all 7 keyboard geometries.
+    // Rock-steady home-row poise (0.000u wobble across A-S-D-F / J-K-L-;);
+    // only compensate on Steno tall keys or genuine off-home reaches across all 7 geometries.
     if (isHomeRowPose(poseId)) {
-      reachShiftXU = clamp(rawDx * 0.20, -0.10, 0.10);
-      reachShiftYU = clamp(rawDy * 0.14, -0.08, 0.08);
+      const homeRowDeltaY = active.homeYU - homeRowYU;
+      reachShiftXU = 0;
+      reachShiftYU =
+        Math.abs(homeRowDeltaY) > 0.35 ? clamp(homeRowDeltaY * 0.45, -0.25, 0.25) : 0;
     } else {
       reachShiftXU = clamp(rawDx, -3.25, 3.25);
       reachShiftYU = clamp(rawDy, -2.75, 2.25);
@@ -351,7 +352,7 @@ function computeSideSpritePlacement(
 
   const strikePressYU =
     active && (active.state === 'pressed' || active.state === 'pressed_error')
-      ? 0.03
+      ? 0.028
       : 0;
 
   return {
@@ -371,35 +372,6 @@ function computeSideSpritePlacement(
     activeTipWorldXU,
     activeTipWorldYU,
   };
-}
-
-function projectFingertipGlowNodes(
-  hand: HandSideOverlayPose,
-  sprite: HandSpritePlacement,
-  primaryActive: FingerOverlayPose | null,
-): readonly HandFingertipGlowNode[] {
-  const archetype = HAND_SPRITE_ARCHETYPES[sprite.poseId];
-  const sidePrefix = hand.side === 'left' ? 'l_' : 'r_';
-
-  return FINGER_ROLES.map((role) => {
-    const fingerId = `${sidePrefix}${role}` as FingerId;
-    const fingerPose = hand.fingers.find((f) => f.fingerId === fingerId);
-    const tipNorm = archetype.leftFingerTipsNorm[role];
-    const normX = hand.side === 'left' ? tipNorm.x : 1 - tipNorm.x;
-    const localXU = sprite.xU + sprite.widthU * normX;
-    const localYU = sprite.yU + sprite.heightU * tipNorm.y;
-
-    return {
-      role,
-      fingerId,
-      localXU,
-      localYU,
-      worldXU: localXU + sprite.reachShiftXU,
-      worldYU: localYU + sprite.reachShiftYU,
-      state: fingerPose?.state ?? 'idle',
-      isPrimaryTarget: primaryActive?.fingerId === fingerId,
-    };
-  });
 }
 
 function rotatePoint(
@@ -480,16 +452,20 @@ function buildHandSideSpriteBlueprint(
   visualState: HandVisualState | undefined,
   layout: KeyboardLayoutDef | undefined,
   legendStyle: KeymapLegendStyle,
+  handGuideLegendStyle: HandGuideLegendStyle,
   isShiftActive: boolean,
+  activeKeyTargets: readonly ActiveKeyTargetPoint[],
 ): HandSideSpriteBlueprint {
   const key = buildCacheKey(
     hand,
     innerGapU,
     visualState?.targetChar ?? null,
     legendStyle,
+    handGuideLegendStyle,
     isShiftActive,
     layout?.id ?? 'default',
     visualState?.pressedLabels,
+    activeKeyTargets,
   );
   const cached = handSpriteCache.get(key);
   if (cached) {
@@ -510,7 +486,9 @@ function buildHandSideSpriteBlueprint(
     visualState: resolvedVisualState,
     layout,
     keymapLegendStyle: legendStyle,
+    handGuideLegendStyle,
     isShiftActive,
+    activeKeyTargets,
   });
 
   const result: HandSideSpriteBlueprint = {
@@ -535,15 +513,36 @@ function buildHandSideSpriteBlueprint(
   return result;
 }
 
+function collectHandActiveTargets(
+  hand: HandSideOverlayPose,
+  otherHand: HandSideOverlayPose,
+): readonly ActiveKeyTargetPoint[] {
+  const pts: ActiveKeyTargetPoint[] = [];
+  for (const f of hand.fingers) {
+    if (f.state !== 'idle') {
+      pts.push({ xU: f.tipXU, yU: f.tipYU });
+    }
+  }
+  if (hand.rotationDeg === 0 && otherHand.rotationDeg === 0) {
+    for (const f of otherHand.fingers) {
+      if (f.state !== 'idle') {
+        pts.push({ xU: f.tipXU, yU: f.tipYU });
+      }
+    }
+  }
+  return pts;
+}
+
 /**
  * Computes independent Left & Right hand sprite blueprints with 1:1 keycap alignment,
- * calm home-row stability, 5-digit fingertip glow coordinates, knuckle-base labels, and LRU memoization.
+ * calm home-row stability, active-only fingertip glow coordinates, knuckle-base labels, and LRU memoization.
  */
 export function computeHandSpriteBlueprint(options: {
   readonly pose: HandOverlayGeometryResult;
   readonly visualState?: HandVisualState;
   readonly layout?: KeyboardLayoutDef;
   readonly keymapLegendStyle?: KeymapLegendStyle;
+  readonly handGuideLegendStyle?: HandGuideLegendStyle;
   readonly isShiftActive?: boolean;
 }): HandSpriteOverlayBlueprint {
   const {
@@ -551,6 +550,7 @@ export function computeHandSpriteBlueprint(options: {
     visualState,
     layout,
     keymapLegendStyle = 'dynamic',
+    handGuideLegendStyle = 'dynamic',
     isShiftActive = false,
   } = options;
   const lIndex = pose.leftHand.fingers.find((f) => f.fingerId === 'l_index');
@@ -563,7 +563,9 @@ export function computeHandSpriteBlueprint(options: {
     visualState,
     layout,
     keymapLegendStyle,
+    handGuideLegendStyle,
     isShiftActive,
+    collectHandActiveTargets(pose.leftHand, pose.rightHand),
   );
   const rightHand = buildHandSideSpriteBlueprint(
     pose.rightHand,
@@ -571,7 +573,9 @@ export function computeHandSpriteBlueprint(options: {
     visualState,
     layout,
     keymapLegendStyle,
+    handGuideLegendStyle,
     isShiftActive,
+    collectHandActiveTargets(pose.rightHand, pose.leftHand),
   );
   const leftBounds = computeRotatedSpriteBounds(leftHand);
   const rightBounds = computeRotatedSpriteBounds(rightHand);

@@ -271,8 +271,13 @@
     onrefocus?.();
   }
 
+  function toggleArenaCardless() {
+    store.toggleArenaCardless();
+    onrefocus?.();
+  }
+
   function toggleSmoothCaret() {
-    store.toggleSmoothCaret();
+    store.cycleSmoothCaret();
     onrefocus?.();
   }
 
@@ -340,6 +345,7 @@
     onselectvisiblelines={selectVisibleLines}
     onselectdifficulty={selectDifficulty}
     ontoggletape={toggleTape}
+    ontogglearenacardless={toggleArenaCardless}
     ontogglelivestats={toggleLiveStats}
     ontogglesmoothcaret={toggleSmoothCaret}
     ontogglehighlightword={toggleHighlightWord}

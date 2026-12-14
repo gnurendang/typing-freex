@@ -144,7 +144,7 @@ describe('settings.store (Svelte 5 Runes)', () => {
     expect(store.fontSizePreset).toBe('md');
     expect(store.visibleLines).toBe(3);
     expect(store.arenaWidth).toBe('lg');
-    expect(store.smoothCaret).toBe(false);
+    expect(store.smoothCaret).toBe('medium');
     expect(store.highlightActiveWord).toBe(false);
     expect(store.showLiveStats).toBe(true);
 
@@ -165,7 +165,13 @@ describe('settings.store (Svelte 5 Runes)', () => {
     expect(store.arenaWidth).toBe('sm');
 
     await store.updateSetting('test.smooth_caret', 'true');
-    expect(store.smoothCaret).toBe(true);
+    expect(store.smoothCaret).toBe('medium');
+
+    await store.updateSetting('test.smooth_caret', 'fast');
+    expect(store.smoothCaret).toBe('fast');
+
+    await store.updateSetting('test.smooth_caret', 'false');
+    expect(store.smoothCaret).toBe('off');
 
     await store.updateSetting('test.highlight_active_word', 'true');
     expect(store.highlightActiveWord).toBe(true);
@@ -185,7 +191,7 @@ describe('settings.store (Svelte 5 Runes)', () => {
     expect(store.fontSizePreset).toBe('md');
     expect(store.visibleLines).toBe(3);
     expect(store.arenaWidth).toBe('lg');
-    expect(store.smoothCaret).toBe(false);
+    expect(store.smoothCaret).toBe('medium');
     expect(store.highlightActiveWord).toBe(false);
     expect(store.showLiveStats).toBe(true);
   });

@@ -65,7 +65,9 @@
       "languageMenuScopeHybrid": "{langCount} tahap kata/kalimat · {universalCount} latihan tombol tetap universal",
       "languageMenuScopeAll": "Berlaku untuk seluruh {total} tahap kata & kalimat",
       "clearedOtherLangBadge": "Lulus {count} bahasa",
-      "clearedOtherLangAria": "Seluruh tahap selesai di {count} opsi bahasa; pelajaran berikutnya tetap terbuka"
+      "clearedOtherLangAria": "Seluruh tahap selesai di {count} opsi bahasa; pelajaran berikutnya tetap terbuka",
+      "unlocksNextChapter": "Menuntaskan Bab {order} dan membuka Bab {nextOrder}: {nextTitle}",
+      "finalCurriculumLevel": "Evaluasi akhir dari seluruh kurikulum 16 bab"
     },
     "mastery": {
       "matrixTitle": "Matriks Penguasaan Tombol",
@@ -190,6 +192,7 @@
       },
       "quickSettings": {
         "closeAria": "Tutup pengaturan keyboard",
+        "smoothCaretLabel": "Kursor Halus",
         "coachDisplayLabel": "Mode Panduan Visual",
         "handStyleLabel": "Gaya Blueprint Tangan",
         "styleRobot": "ORCA Mekanik",
@@ -215,14 +218,31 @@
         "press": "Tekan",
         "restart": "untuk ulangi tahap",
         "continue": "untuk konfirmasi / lanjut",
-        "exitCurriculum": "ke kurikulum"
+        "exitCurriculum": "ke kurikulum",
+        "allShortcuts": "pintasan"
       }
     },
     "result": {
       "passedTitle": "Pelajaran Lulus",
+      "chapterFinalePassedTitle": "Bab {order} Tuntas",
       "retryTitle": "Perlu Latihan Lagi",
       "freeExploreTitle": "Latihan Bebas Selesai",
-      "freeExploreNotice": "Mode Eksplorasi Bebas aktif — progres bintang dan sertifikat tidak disimpan.",
+      "freeExploreNotice": "Mode Eksplorasi Bebas aktif: rating bintang dan sertifikat tidak disimpan.",
+      "chapterContext": "Bab {order}: {title}",
+      "stageContext": "Layar {order} dari {total}",
+      "finalStageTag": "Uji Penguasaan Akhir",
+      "chapterFinalStageTag": "Ujian Kelulusan Bab",
+      "nextChapterButton": "Bab {order} Berikutnya (Enter)",
+      "nextChapterHeading": "Berikutnya: Bab {order} · {title}",
+      "nextChapterReadyDesc": "Ujian akhir Bab {order} selesai. Anda siap melanjut ke Bab {nextOrder}.",
+      "nextChapterFreeExploreDesc": "Eksplorasi Bebas aktif: Anda dapat langsung lanjut ke Bab {nextOrder}.",
+      "nextChapterRetryDesc": "Lulus ujian akhir bab ini untuk membuka Bab {nextOrder}.",
+      "grandFinaleHeading": "Tonggak Akhir Kurikulum",
+      "grandFinaleDesc": "Anda telah mencapai tahap ujian akhir dari seluruh 16 bab Akademi Typing FreeX.",
+      "targetMetLabel": "Target tercapai",
+      "targetMissedLabel": "Di bawah target",
+      "focusKeyPassAria": "{key}: akurasi {acc}%, sesuai target",
+      "focusKeyNeedsWorkAria": "{key}: akurasi {acc}%, di bawah target",
       "nextStarHint": "Target bintang berikutnya: {wpm} {unit} dan akurasi {acc}%",
       "starTierTarget": "{wpm}+ {unit} · {acc}%",
       "levelStarsSummary": "Tahap {stage}/{total} · Bintang Pelajaran: {earned}/{max}",
@@ -263,7 +283,13 @@
         "outline": "Kerangka"
       },
       "smoothCaret": "Gerakan Kursor Halus",
-      "smoothCaretDesc": "Animasikan perpindahan kursor secara mulus antar karakter.",
+      "smoothCaretDesc": "Animasikan perpindahan kursor secara mulus antar huruf dan kata (Mati, Lambat, Sedang, Cepat).",
+      "smoothCaretOptions": {
+        "off": "Mati",
+        "slow": "Lambat",
+        "medium": "Sedang",
+        "fast": "Cepat"
+      },
       "showLiveTargets": "Tampilkan Target Langsung",
       "showLiveTargetsDesc": "Tampilkan target WPM, akurasi, dan bilah progres di atas teks latihan.",
       "coachDisplay": "Tata Letak Panduan",
@@ -350,7 +376,7 @@
         "right": "Tangan Kanan"
       },
       "handGuideTipGlow": "Glow Ujung Jari Target",
-      "handGuideTipGlowDesc": "Tampilkan glow interaktif proporsional pada setiap ujung jari yang menyorot jari target untuk karakter yang akan diketik.",
+      "handGuideTipGlowDesc": "Tampilkan indikator presisi yang bersih pada ujung jari target, shift, tekan, atau salah ketik tanpa mengotori jari yang istirahat.",
       "handGuideFingerLabels": "Label Karakter di Pangkal Jari",
       "handGuideFingerLabelsDesc": "Tampilkan lencana karakter keycap yang rapi di pangkal setiap jari untuk menunjukkan tombol yang akan diketik.",
       "handGuideSize": "Skala Panduan Jari & Keyboard",
@@ -683,7 +709,15 @@
         "statusCompleted": "Lulus dengan {stars} bintang",
         "stepAria": "Layar {order} dari {total}: {kind}. {status}",
         "scopeUniversal": "Latihan tombol universal",
-        "scopeLanguage": "Latihan kosakata bahasa"
+        "scopeLanguage": "Latihan kosakata bahasa",
+        "finalExamLabel": "Uji Penguasaan Akhir",
+        "finalExamHint": "Tahap evaluasi akhir pada target penuh 100%",
+        "finalExamPassed": "Uji Penguasaan Lulus",
+        "legendPractice": "Tahap 1-{count}: Latihan",
+        "legendFinalExam": "Tahap {order}: Uji Penguasaan Akhir",
+        "chapterFinaleLabel": "Tahap Kelulusan Bab",
+        "chapterFinaleHint": "Layar terakhir bab ini sebelum beralih ke bab berikutnya",
+        "legendChapterFinale": "Tahap {order}: Gerbang Kelulusan Bab"
       },
       "kinds": {
         "key_discovery": {
@@ -907,6 +941,68 @@
           "weak_spot_clinic": "Stabilkan ketepatan pada {keys} sebelum mendorong kecepatan.",
           "chapter_exam": "Ujian Bab: capai {wpm} WPM dengan minimal akurasi {acc}%."
         }
+      }
+    },
+    "shortcuts": {
+      "modalTitle": "Pintasan Keyboard Mode Belajar",
+      "openButtonAria": "Tampilkan pintasan keyboard Mode Belajar",
+      "openButtonTooltip": "Pintasan Keyboard (Ctrl + /)",
+      "activeContextPrefix": "Layar aktif:",
+      "activeGroupMarker": "Aktif",
+      "typingSafeNote": "Pintasan otomatis nonaktif saat mengetik",
+      "orSeparator": "atau",
+      "hintFooter": "Tekan {key} untuk menutup",
+      "contexts": {
+        "global": "Mode Belajar",
+        "browse": "Tab Jelajah",
+        "curriculum": "Kurikulum",
+        "arenaIdle": "Arena Latihan (Siap)",
+        "arenaIntro": "Gerbang Pengenalan Tombol",
+        "arenaTyping": "Sedang Mengetik",
+        "result": "Hasil Pelajaran"
+      },
+      "categories": {
+        "navigation": "Navigasi",
+        "curriculum": "Kurikulum",
+        "arena": "Kontrol Arena",
+        "typing": "Saat Mengetik & Intro",
+        "result": "Layar Hasil",
+        "app": "Aplikasi"
+      },
+      "categorySubtitles": {
+        "navigation": "Aktif di seluruh layar Mode Belajar saat tidak mengetik",
+        "curriculum": "Tersedia saat membuka tab Kurikulum",
+        "arena": "Atur panduan visual dan tahap di Arena Latihan",
+        "typing": "Aksi cepat selama latihan dan layar intro tombol",
+        "result": "Navigasi cepat setelah menyelesaikan tahap pelajaran",
+        "app": "Kontrol jendela aplikasi global"
+      },
+      "items": {
+        "help": "Tampilkan pintasan keyboard",
+        "navCurriculum": "Buka Kurikulum",
+        "navMastery": "Buka TypingMeter",
+        "navCertificates": "Buka Sertifikat",
+        "navSettings": "Buka Pengaturan Belajar",
+        "navModes": "Kembali ke Pilih Mode",
+        "prevChapter": "Pilih bab sebelumnya",
+        "nextChapter": "Pilih bab berikutnya",
+        "startLesson": "Mulai pelajaran yang disarankan",
+        "toggleFreeExplore": "Aktif/nonaktifkan Eksplorasi Bebas",
+        "toggleHandGuide": "Aktif/nonaktifkan panduan jari",
+        "toggleKeymap": "Aktif/nonaktifkan peta tombol",
+        "cycleCoachMode": "Ganti mode tampilan panduan",
+        "toggleFingerLabels": "Aktif/nonaktifkan label pangkal jari",
+        "toggleTipGlow": "Aktif/nonaktifkan glow ujung jari",
+        "toggleSound": "Aktif/nonaktifkan suara ketikan",
+        "toggleLiveTargets": "Aktif/nonaktifkan target langsung",
+        "prevSubLevel": "Tahap terbuka sebelumnya",
+        "nextSubLevel": "Tahap terbuka berikutnya",
+        "restartStage": "Ulangi tahap saat ini",
+        "confirmIntro": "Konfirmasi petunjuk tombol intro",
+        "backToCurriculum": "Kembali ke Kurikulum",
+        "resultNextStage": "Lanjut ke tahap berikutnya",
+        "resultRetryStage": "Ulangi tahap saat ini",
+        "fullscreen": "Aktif/nonaktifkan layar penuh"
       }
     }
   }

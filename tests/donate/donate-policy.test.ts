@@ -55,7 +55,7 @@ describe('donate-policy', () => {
   });
 
   it('resolves compact vs enlarged QR dimension classes deterministically', () => {
-    expect(resolveDonateQrDimensionClass(false)).toBe('w-36 h-36 sm:w-40 sm:h-40');
+    expect(resolveDonateQrDimensionClass(false)).toBe('w-32 h-32 sm:w-36 sm:h-36');
     expect(resolveDonateQrDimensionClass(true)).toBe('w-52 h-52 sm:w-60 sm:h-60');
   });
 });

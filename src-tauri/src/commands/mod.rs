@@ -28,6 +28,7 @@ pub mod settings;
 pub mod stats;
 pub mod tracking_state;
 pub mod trophy_showcase;
+pub mod update;
 pub mod window;
 
 use crate::error::{AppError, AppResult};

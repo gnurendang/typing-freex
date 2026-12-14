@@ -23,25 +23,49 @@ import type {
     AdvancementUpdateDto,
     TrackingStateUpdateDto,
 } from '../contracts';
-import { getMockStore, nowIso, readArg, type MockHandler } from './store';
+import {
+    getActiveProfileSettings,
+    getMockStore,
+    nowIso,
+    readArg,
+    type MockHandler,
+} from './store';
 
 export const settingsGamificationHandlers: Record<string, MockHandler> = {
-    // Settings
+    // Settings (mirrors src-tauri/src/db/settings_repo.rs dual-DB scoping)
     settings_get: (args) => {
-        const settings = getMockStore().settings;
+        const store = getMockStore();
+        const profileSettings = getActiveProfileSettings();
         const result: Record<string, string> = {};
         for (const key of (args?.keys as string[] | undefined) ?? []) {
-            const value = settings[key];
-            if (value !== undefined) result[key] = value;
+            if (key.startsWith('app.')) {
+                const value = store.globalSettings[key];
+                if (value !== undefined) result[key] = value;
+            } else {
+                const profileVal = profileSettings[key];
+                if (profileVal !== undefined) {
+                    result[key] = profileVal;
+                } else if (key === 'ui.theme' || key === 'ui.locale') {
+                    const globalVal = store.globalSettings[key];
+                    if (globalVal !== undefined) result[key] = globalVal;
+                }
+            }
         }
         return result;
     },
 
     settings_set: (args) => {
-        Object.assign(
-            getMockStore().settings,
-            (args?.entries as Record<string, string> | undefined) ?? {},
-        );
+        const store = getMockStore();
+        const profileSettings = getActiveProfileSettings();
+        const entries = (args?.entries as Record<string, string> | undefined) ?? {};
+        for (const [key, value] of Object.entries(entries)) {
+            if (key.startsWith('app.') || key === 'ui.theme' || key === 'ui.locale') {
+                store.globalSettings[key] = value;
+            }
+            if (!key.startsWith('app.')) {
+                profileSettings[key] = value;
+            }
+        }
     },
 
     // Achievements & Trophies

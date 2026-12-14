@@ -539,12 +539,54 @@ export class TypingEngine {
   }
 
   private finishTest(timestamp: number): void {
+    this.flushTrailingTimelineSample(timestamp);
     this.timer.suspend(timestamp);
     const transitionEvent = this.config.mode === 'zen' ? 'END_ZEN' : 'TARGET_REACHED';
     this.stateMachine.transition(transitionEvent, timestamp);
     this.stateMachine.transition('METRICS_FROZEN');
     this.revision++;
     this.notify(timestamp);
+  }
+
+  /**
+   * Flushes any unsampled trailing partial second (or trailing keystroke errors)
+   * into the recorder timeline when a test finishes or fails mid-second.
+   */
+  private flushTrailingTimelineSample(timestamp: number): void {
+    const activeSeconds = this.timer.getActiveElapsedSeconds(timestamp);
+    const totalErrors = this.characterProducingKeystrokes - this.correctKeystrokes;
+    const deltaErrors = Math.max(0, totalErrors - this.lastSampledErrors);
+
+    if (activeSeconds <= 0 && deltaErrors <= 0) {
+      return;
+    }
+
+    const counts = this.buffer.getCharCounts();
+    const safeSeconds = Math.max(activeSeconds, 0.1);
+    const liveWpm = calculateNetWpm(counts.correct, safeSeconds);
+    const liveRawWpm = calculateRawWpm(this.characterProducingKeystrokes, safeSeconds);
+    const roundedSecond = Math.max(0.1, Math.round(safeSeconds * 10) / 10);
+
+    if (this.lastSampledSecond === 0) {
+      this.recorder.recordTimelinePoint(roundedSecond, liveWpm, liveRawWpm, deltaErrors);
+      this.lastSampledSecond = roundedSecond;
+      this.lastSampledErrors = totalErrors;
+      return;
+    }
+
+    if (roundedSecond > this.lastSampledSecond) {
+      this.recorder.recordTimelinePoint(roundedSecond, liveWpm, liveRawWpm, deltaErrors);
+      this.lastSampledSecond = roundedSecond;
+      this.lastSampledErrors = totalErrors;
+      return;
+    }
+
+    if (deltaErrors > 0) {
+      if (!this.recorder.appendErrorsToLastPoint(deltaErrors, liveWpm, liveRawWpm)) {
+        this.recorder.recordTimelinePoint(roundedSecond, liveWpm, liveRawWpm, deltaErrors);
+      }
+      this.lastSampledErrors = totalErrors;
+    }
   }
 
   getSnapshot(nowTimestamp?: number): EngineSnapshot {
@@ -617,9 +659,14 @@ export class TypingEngine {
     const durationSeconds = snapshot.activeElapsedMs / 1000;
 
     const timeline = this.recorder.getTimeline();
+    const fullSecondRawWpms = timeline
+      .filter((t) => Number.isInteger(t.second))
+      .map((t) => t.rawWpm);
     const consistency =
       snapshot.metrics.consistency ??
-      (timeline.length > 0 ? calculateConsistency(timeline.map((t) => t.rawWpm)) : null);
+      (durationSeconds >= 3 && fullSecondRawWpms.length >= 3
+        ? calculateConsistency(fullSecondRawWpms)
+        : null);
 
     return {
       uuid: this.testUuid,

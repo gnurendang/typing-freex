@@ -72,7 +72,7 @@ import {
 } from '@/core/keymap';
 import { hintForChar } from '@/core/hand-guide';
 import { useRaf } from '#lib/shared/actions/raf.svelte.js';
-import { useHandGuideController } from '#lib/modules/modes/classic/controllers/hand-guide.controller.svelte.js';
+import { useLearningHandGuideController } from './learning-hand-guide.controller.svelte.js';
 import { useTypingSoundController } from '#lib/modules/typing-sound/controllers/typing-sound.controller.svelte.js';
 import { typingActivity } from '#lib/shared/stores/typing-activity.svelte.js';
 import { useLearningStore } from '../stores/learning.store.svelte.js';
@@ -111,7 +111,7 @@ const INITIAL_METRICS: LiveMetrics = Object.freeze({
 export function useLearningSessionController() {
   const learningStore = useLearningStore();
   const learningSettings = useLearningSettingsStore();
-  const handController = useHandGuideController();
+  const handController = useLearningHandGuideController();
   const soundController = useTypingSoundController();
 
   let engine: TypingEngine | null = null;
@@ -128,6 +128,7 @@ export function useLearningSessionController() {
   let words = $state.raw<WordState[]>([]);
   let currentWordIndex = $state<number>(0);
   let currentCharIndex = $state<number>(0);
+  let sessionRevision = $state<number>(0);
   let engineState = $state<EngineState>('Idle');
   let metrics = $state.raw<LiveMetrics>(INITIAL_METRICS);
   let elapsedSeconds = $state<number>(0);
@@ -244,6 +245,7 @@ export function useLearningSessionController() {
   }
 
   function mountEngineWithText(text: string, engineLanguage: string) {
+    sessionRevision += 1;
     stopTicker();
     unsubscribeEngine?.();
     handController.reset();
@@ -666,6 +668,9 @@ export function useLearningSessionController() {
     },
     get currentCharIndex() {
       return currentCharIndex;
+    },
+    get sessionRevision() {
+      return sessionRevision;
     },
     get engineState() {
       return engineState;

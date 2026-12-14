@@ -67,7 +67,7 @@ function computeLuminance(r: number, g: number, b: number): number {
 
 /**
  * Returns true when an RGB pixel matches the neutral light-gray sprite sheet
- * backdrop or grid divider rather than warm skin or dark ink contours.
+ * backdrop, grid divider, or residual cyan/teal chroma fringe rather than warm skin or dark ink contours.
  */
 export function isNeutralSpriteBackdropPixel(
   r: number,
@@ -80,7 +80,17 @@ export function isNeutralSpriteBackdropPixel(
   const minC = Math.min(r, g, b);
   const chroma = maxC - minC;
   const lum = computeLuminance(r, g, b);
-  return chroma <= maxBgChroma && lum >= minBgLuminance;
+  if (chroma <= maxBgChroma && lum >= minBgLuminance) {
+    return true;
+  }
+  // Catch residual cyan/teal halo pixels left over from chroma-keyed sprite extractions
+  return (
+    g - r > 12 &&
+    b - r > 12 &&
+    Math.abs(g - b) <= 24 &&
+    chroma <= 80 &&
+    lum >= 130
+  );
 }
 
 /**

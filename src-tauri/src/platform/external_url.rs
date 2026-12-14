@@ -20,7 +20,11 @@
 use crate::error::{AppError, AppResult};
 use std::process::{Command, Stdio};
 
-pub const ALLOWED_EXTERNAL_URLS: &[&str] = &["https://trakteer.id/gnurendang"];
+pub const ALLOWED_EXTERNAL_URLS: &[&str] = &[
+    "https://trakteer.id/gnurendang",
+    "https://typing-freex.unix.my.id/download/",
+    "https://github.com/gnurendang/typing-freex/releases",
+];
 
 /// Validates that `url` matches an entry in `ALLOWED_EXTERNAL_URLS` and returns
 /// the static string slice so arbitrary user input never reaches OS launchers.
@@ -99,6 +103,14 @@ mod tests {
         assert_eq!(
             validate_external_url("  https://trakteer.id/gnurendang  ").unwrap(),
             "https://trakteer.id/gnurendang"
+        );
+        assert_eq!(
+            validate_external_url("https://typing-freex.unix.my.id/download/").unwrap(),
+            "https://typing-freex.unix.my.id/download/"
+        );
+        assert_eq!(
+            validate_external_url("https://github.com/gnurendang/typing-freex/releases").unwrap(),
+            "https://github.com/gnurendang/typing-freex/releases"
         );
     }
 

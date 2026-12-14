@@ -18,7 +18,7 @@
 
 <script lang="ts">
   import '#lib/shared/styles/typing-arena.css';
-  import { onDestroy, onMount } from 'svelte';
+  import { onMount } from 'svelte';
   import type { LearningProgressDto } from '@/core/ipc/contracts';
   import {
     resolveStageTypography,
@@ -48,6 +48,7 @@
     onrestart: () => void;
     onexit: () => void;
     onopensettings: () => void;
+    onopenshortcuts?: () => void;
   }
 
   let {
@@ -56,6 +57,7 @@
     onrestart,
     onexit,
     onopensettings,
+    onopenshortcuts,
   }: Props = $props();
 
   const { t } = useI18n();
@@ -69,7 +71,6 @@
   let isInputBlurredDebounced = $state<boolean>(false);
   let isQuickSettingsOpen = $state<boolean>(false);
   let blurTimer: ReturnType<typeof setTimeout> | null = null;
-  let restartFocusTimer: ReturnType<typeof setTimeout> | null = null;
 
   const totalWords = $derived(controller.words.length);
   const completedWords = $derived(
@@ -149,18 +150,76 @@
     isWindowBlurred = false;
   }
 
-  function handleArenaKeydown(e: KeyboardEvent) {
-    if (e.key === 'Tab') {
+  function hasBlockingArenaOverlay(): boolean {
+    if (isQuickSettingsOpen) return true;
+    if (typeof document === 'undefined') return false;
+    return Boolean(
+      document.querySelector(
+        '[role="dialog"], [aria-modal="true"], #window-header-menu, #fab-capsule-menu, [data-app-select-menu="true"]',
+      ),
+    );
+  }
+
+  function handleWindowKeydown(e: KeyboardEvent) {
+    if (e.defaultPrevented || hasBlockingArenaOverlay()) return;
+    if (e.target === inputEl) return;
+    if (e.isComposing || e.key === 'Dead' || e.key === 'Process') return;
+
+    if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
-      onrestart();
-      if (restartFocusTimer !== null) clearTimeout(restartFocusTimer);
-      restartFocusTimer = setTimeout(() => {
-        restartFocusTimer = null;
-        focusArenaInput();
-      }, 20);
+      onexit();
       return;
     }
-    if (e.key === 'Escape') {
+
+    if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+      e.preventDefault();
+      onrestart();
+      focusArenaInput();
+      return;
+    }
+
+    const target = e.target;
+    if (
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLSelectElement ||
+      (target instanceof HTMLElement && target.isContentEditable)
+    ) {
+      return;
+    }
+
+    if (
+      target instanceof HTMLButtonElement &&
+      (e.key === ' ' || e.code === 'Space' || e.key === 'Enter' || e.code === 'NumpadEnter')
+    ) {
+      return;
+    }
+
+    const isAltGr = Boolean(
+      (typeof e.getModifierState === 'function' && e.getModifierState('AltGraph')) ||
+        (e.ctrlKey && e.altKey && !e.metaKey),
+    );
+    const hasBlockingModifier =
+      e.metaKey || ((e.ctrlKey || e.altKey) && !(isAltGr && e.key.length === 1));
+
+    if (
+      !hasBlockingModifier &&
+      (e.key.length === 1 || e.code === 'Space' || e.key === 'Enter')
+    ) {
+      focusArenaInput();
+      controller.handleKeyDown(e);
+    }
+  }
+
+  function handleArenaKeydown(e: KeyboardEvent) {
+    if (e.defaultPrevented || hasBlockingArenaOverlay()) return;
+    if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+      e.preventDefault();
+      onrestart();
+      focusArenaInput();
+      return;
+    }
+    if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       onexit();
       return;
@@ -180,16 +239,9 @@
   onMount(() => {
     focusArenaInput();
   });
-
-  onDestroy(() => {
-    if (restartFocusTimer !== null) {
-      clearTimeout(restartFocusTimer);
-      restartFocusTimer = null;
-    }
-  });
 </script>
 
-<svelte:window onblur={handleWindowBlur} onfocus={handleWindowFocus} />
+<svelte:window onblur={handleWindowBlur} onfocus={handleWindowFocus} onkeydown={handleWindowKeydown} />
 
 <div
   class={[
@@ -237,6 +289,7 @@
         errorFlashSeq={controller.errorFlashSeq}
         caretStyle={learningSettings.caretStyle}
         smoothCaret={learningSettings.smoothCaret}
+        resetKey={controller.sessionRevision}
         typography={stageTypography}
         onfocusinput={focusArenaInput}
         onconfirmintro={() => {
@@ -299,24 +352,37 @@
   <!-- Zone 3: Quiet Shortcut Hint Footer (Classic Mode Parity) -->
   <div
     class={[
-      'flex-none w-full text-center text-xs text-tt-text-secondary py-1 motion-safe:transition-opacity duration-150 select-none',
+      'flex-none w-full flex flex-wrap items-center justify-center gap-y-1 text-[0.8125rem] text-tt-text-secondary py-1 motion-safe:transition-opacity duration-150 select-none',
       controller.engineState === 'Running' ? 'opacity-20 hover:opacity-100' : 'opacity-85',
     ].join(' ')}
   >
     <span>{t('learning.arena.shortcuts.press')}</span>
-    <kbd class="mx-0.5 px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator/70 text-[11px]">
+    <kbd class="mx-1 px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator/70 text-[0.8125rem] tabular-nums">
       Tab
     </kbd>
     <span>{t('learning.arena.shortcuts.restart')}</span>
-    <span class="mx-1.5 text-tt-text-secondary/50" aria-hidden="true">·</span>
-    <kbd class="mx-0.5 px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator/70 text-[11px]">
+    <span class="mx-2 text-tt-text-secondary/50" aria-hidden="true">·</span>
+    <kbd class="mx-1 px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator/70 text-[0.8125rem] tabular-nums">
       Enter
     </kbd>
     <span>{t('learning.arena.shortcuts.continue')}</span>
-    <span class="mx-1.5 text-tt-text-secondary/50" aria-hidden="true">·</span>
-    <kbd class="mx-0.5 px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator/70 text-[11px]">
+    <span class="mx-2 text-tt-text-secondary/50" aria-hidden="true">·</span>
+    <kbd class="mx-1 px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator/70 text-[0.8125rem] tabular-nums">
       Esc
     </kbd>
     <span>{t('learning.arena.shortcuts.exitCurriculum')}</span>
+    {#if onopenshortcuts}
+      <span class="mx-2 text-tt-text-secondary/50" aria-hidden="true">·</span>
+      <button
+        type="button"
+        class="inline-flex items-center gap-1 text-tt-text-secondary hover:text-tt-text cursor-pointer focus-visible:outline-2 focus-visible:outline-tt-primary rounded-md px-1"
+        onclick={onopenshortcuts}
+      >
+        <kbd class="px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator/70 text-[0.8125rem] tabular-nums">
+          Ctrl + /
+        </kbd>
+        <span>{t('learning.arena.shortcuts.allShortcuts')}</span>
+      </button>
+    {/if}
   </div>
 </div>

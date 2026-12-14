@@ -207,6 +207,7 @@
           visualState: handVisualState,
           layout,
           keymapLegendStyle,
+          handGuideLegendStyle,
           isShiftActive,
         })
       : null,

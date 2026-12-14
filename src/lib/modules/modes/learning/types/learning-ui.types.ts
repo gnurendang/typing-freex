@@ -187,4 +187,139 @@ export interface CertificateMiniCardViewModel {
   readonly criteriaShortKey: string;
 }
 
+export type SubLevelSegmentRole = 'intro' | 'practice' | 'final_exam';
+
+export type LessonResultStatusKind = 'free_explore' | 'passed' | 'retry';
+
+export interface ChapterSummaryRef {
+  readonly id: string;
+  readonly order: number;
+  readonly titleKey: string;
+}
+
+export interface LessonResultChapterFinaleViewModel {
+  readonly isChapterFinalLevel: boolean;
+  readonly isChapterFinalStage: boolean;
+  readonly isCurriculumGrandFinale: boolean;
+  readonly currentChapterOrder: number | null;
+  readonly currentChapterTitleKey: string | null;
+  readonly nextChapter: ChapterSummaryRef | null;
+}
+
+export interface LessonResultHeaderViewModel {
+  readonly statusKind: LessonResultStatusKind;
+  readonly titleKey: string;
+  readonly titleParams?: Readonly<Record<string, string | number>>;
+  readonly levelTitleKey: string | null;
+  readonly chapterOrder: number | null;
+  readonly chapterTitleKey: string | null;
+  readonly stageOrder: number;
+  readonly totalStages: number;
+  readonly showStageCounter: boolean;
+  readonly isFinalExamStage: boolean;
+  readonly isChapterFinalStage: boolean;
+  readonly isFreeExplore: boolean;
+}
+
+export interface LessonResultKpiItem {
+  readonly id: 'speed' | 'accuracy' | 'consistency' | 'duration';
+  readonly labelKey: string;
+  readonly valueText: string;
+  readonly targetValueText: string | null;
+  readonly targetMet: boolean | null;
+  readonly isPrimaryHighlight: boolean;
+}
+
+export interface LessonResultFocusKeyItem {
+  readonly key: string;
+  readonly keyLabel: string;
+  readonly accuracyValue: number;
+  readonly accuracyText: string;
+  readonly latencyText: string;
+  readonly isPassed: boolean;
+}
+
+export interface LessonResultCertificateCallout {
+  readonly titleKey: string;
+  readonly filledStars: 1 | 2 | 3;
+}
+
+export interface LessonResultActionState {
+  readonly canAdvance: boolean;
+  readonly advanceButtonKey: string;
+  readonly advanceButtonParams?: Readonly<Record<string, string | number>>;
+  readonly retryVariant: 'primary' | 'tonal';
+}
+
+export interface LessonResultViewModel {
+  readonly header: LessonResultHeaderViewModel;
+  readonly chapterFinale: LessonResultChapterFinaleViewModel;
+  readonly starAnimationKey: string;
+  readonly hasNextStarHint: boolean;
+  readonly nextStarWpmConverted: number | null;
+  readonly nextStarSpeedUnitKey: 'unit.wpm' | 'unit.cpm';
+  readonly nextStarAccuracy: number | null;
+  readonly isPerfectStars: boolean;
+  readonly certificateCallout: LessonResultCertificateCallout | null;
+  readonly kpis: readonly [
+    LessonResultKpiItem,
+    LessonResultKpiItem,
+    LessonResultKpiItem,
+    LessonResultKpiItem,
+  ];
+  readonly focusKeys: readonly LessonResultFocusKeyItem[];
+  readonly actions: LessonResultActionState;
+  readonly completedScreensCount: number;
+  readonly totalScreensCount: number;
+  readonly isFinalExamCompleted: boolean;
+}
+
+export type LessonResultKeyIntent = 'retry' | 'advance' | 'curriculum' | 'none';
+
+export interface IntroGateConfirmActionViewModel {
+  readonly prefixKey: string;
+  readonly enterKeyLabelKey: string;
+  readonly suffixKey: string;
+}
+
+export interface IntroGateDiscoverViewModel {
+  readonly phase: 'discover_key';
+  readonly greetingKey: string;
+  readonly promptLeadKey: string;
+  readonly promptLeadParams: Readonly<Record<string, string | number>>;
+  readonly requiresShift: boolean;
+  readonly shiftLabelKey: string | null;
+  readonly isSpaceTarget: boolean;
+  readonly isEnterTarget: boolean;
+  readonly keyLabel: string;
+  readonly typeKeyPrefixKey: string;
+  readonly typeKeySuffixKey: string;
+  readonly holdShiftPrefixKey: string;
+  readonly mistypedHintKey: string | null;
+  readonly mistypedHintParams: Readonly<Record<string, string | number>> | null;
+}
+
+export interface IntroGateFoundConfirmViewModel {
+  readonly phase: 'found_confirm';
+  readonly headingKey: string;
+  readonly keyLabel: string;
+  readonly rememberKey: string;
+  readonly rememberParams: Readonly<Record<string, string | number>>;
+  readonly confirmAction: IntroGateConfirmActionViewModel;
+}
+
+export interface IntroGateBriefingViewModel {
+  readonly phase: 'stage_briefing';
+  readonly headingKey: string;
+  readonly subtextKey: string;
+  readonly subtextParams: Readonly<Record<string, string | number>>;
+  readonly confirmAction: IntroGateConfirmActionViewModel;
+}
+
+export type IntroGateCardViewModel =
+  | { readonly phase: 'hidden' }
+  | IntroGateDiscoverViewModel
+  | IntroGateFoundConfirmViewModel
+  | IntroGateBriefingViewModel;
+
 export type { TypingMeterLens };

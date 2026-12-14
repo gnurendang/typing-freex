@@ -64,6 +64,13 @@ export const SETTINGS_ITEMS: readonly SettingsItemDef[] = [
     keywords: ['caret', 'cursor', 'kursor', 'line', 'block', 'underline', 'outline', 'blinking', 'style'],
   },
   {
+    id: 'smooth_caret',
+    sectionId: 'engine',
+    labelKey: 'settings.smoothCaret',
+    descKey: 'settings.smoothCaretDesc',
+    keywords: ['smooth', 'caret', 'cursor', 'kursor', 'halus', 'glide', 'speed', 'off', 'slow', 'medium', 'fast'],
+  },
+  {
     id: 'backspace_through_words',
     sectionId: 'engine',
     labelKey: 'settings.backspaceThroughWords',
@@ -76,6 +83,26 @@ export const SETTINGS_ITEMS: readonly SettingsItemDef[] = [
     labelKey: 'settings.forgivingAccuracy',
     descKey: 'settings.forgivingAccuracyDesc',
     keywords: ['accuracy', 'akurasi', 'forgiving', 'mistake', 'error', 'kesalahan', 'koreksi'],
+  },
+  {
+    id: 'remember_language',
+    sectionId: 'engine',
+    labelKey: 'settings.rememberLanguage',
+    descKey: 'settings.rememberLanguageDesc',
+    keywords: [
+      'language',
+      'bahasa',
+      'remember',
+      'ingat',
+      'persist',
+      'simpan',
+      'random',
+      'acak',
+      'last',
+      'terakhir',
+      'classic',
+      'default',
+    ],
   },
 
   // Sound Section

@@ -60,6 +60,29 @@
   --tt-donate-heart-hover: #B8164D;
   --tt-donate-heart-bg-hover: rgba(209, 31, 91, 0.12);
   --tt-donate-qr-bg: #FFFFFF;
+  --tt-donate-panel-bg: #F5F5F8;
+  --tt-donate-panel-border: rgba(15, 23, 42, 0.08);
+  --tt-donate-control-bg: #E5E5EA;
+  --tt-donate-control-hover: #D6D6DD;
+  --tt-donate-text-muted: #48484A;
+  --tt-update-panel-bg: #F5F5F8;
+  --tt-update-panel-border: rgba(15, 23, 42, 0.08);
+  --tt-update-control-bg: #E5E5EA;
+  --tt-update-control-hover: #D6D6DD;
+  --tt-update-text-muted: #48484A;
+  --tt-menu-bg: #FFFFFF;
+  --tt-menu-border: rgba(15, 23, 42, 0.12);
+  --tt-menu-hover: rgba(15, 23, 42, 0.06);
+  --tt-menu-divider: rgba(15, 23, 42, 0.10);
+  --tt-menu-shortcut: #52525B;
+  --tt-about-panel-bg: #F5F5F8;
+  --tt-about-panel-border: rgba(15, 23, 42, 0.08);
+  --tt-about-panel-divider: rgba(15, 23, 42, 0.08);
+  --tt-about-row-hover: rgba(15, 23, 42, 0.05);
+  --tt-about-pill-bg: #E0EEFF;
+  --tt-about-pill-hover: #CEE3FF;
+  --tt-about-pill-fg: #0055B3;
+  --tt-about-text-muted: #48484A;
 
   /* Mode Select & Interactive Cards Tokens (Light — WCAG 2.2 AA calibrated) */
   --tt-mode-card-border: rgba(15, 23, 42, 0.14);
@@ -140,22 +163,33 @@
   --tt-hand-wire-callout: #CC291F;
   --tt-hand-wire-surface-tint: rgba(255, 255, 255, 0.36);
 
-  /* Learning Mode Knuckle-Base Finger Label Tokens (Light — Minimal Translucent Frost, WCAG 2.2 AA) */
-  --tt-lhand-label-idle-bg: rgba(255, 255, 255, 0.58);
-  --tt-lhand-label-idle-fg: #1E293B;
-  --tt-lhand-label-idle-stroke: rgba(51, 65, 85, 0.26);
-  --tt-lhand-label-target-bg: rgba(219, 238, 255, 0.80);
-  --tt-lhand-label-target-fg: #003E87;
-  --tt-lhand-label-target-stroke: rgba(0, 102, 214, 0.82);
-  --tt-lhand-label-shift-bg: rgba(235, 232, 255, 0.80);
-  --tt-lhand-label-shift-fg: #312E81;
-  --tt-lhand-label-shift-stroke: rgba(79, 70, 229, 0.82);
-  --tt-lhand-label-pressed-bg: rgba(220, 252, 231, 0.82);
-  --tt-lhand-label-pressed-fg: #14532D;
-  --tt-lhand-label-pressed-stroke: rgba(22, 163, 74, 0.84);
-  --tt-lhand-label-error-bg: rgba(254, 226, 226, 0.84);
-  --tt-lhand-label-error-fg: #7F1D1D;
-  --tt-lhand-label-error-stroke: rgba(220, 38, 38, 0.86);
+  /* Learning Mode Knuckle-Base Keycap Labels & Fingertip Glow Tokens (Light — Translucent Keycap Material, WCAG 2.2 AA) */
+  --tt-lhand-label-idle-bg: rgba(255, 255, 255, 0.74);
+  --tt-lhand-label-idle-bevel: rgba(100, 116, 139, 0.56);
+  --tt-lhand-label-idle-fg: #0F172A;
+  --tt-lhand-label-idle-stroke: rgba(71, 85, 105, 0.52);
+  --tt-lhand-label-target-bg: rgba(0, 102, 214, 0.86);
+  --tt-lhand-label-target-bevel: rgba(0, 68, 148, 0.90);
+  --tt-lhand-label-target-fg: #FFFFFF;
+  --tt-lhand-label-target-stroke: rgba(0, 78, 168, 0.90);
+  --tt-lhand-label-shift-bg: rgba(67, 56, 202, 0.86);
+  --tt-lhand-label-shift-bevel: rgba(49, 46, 129, 0.90);
+  --tt-lhand-label-shift-fg: #FFFFFF;
+  --tt-lhand-label-shift-stroke: rgba(55, 48, 163, 0.90);
+  --tt-lhand-label-pressed-bg: rgba(21, 128, 61, 0.88);
+  --tt-lhand-label-pressed-bevel: rgba(20, 83, 45, 0.92);
+  --tt-lhand-label-pressed-fg: #FFFFFF;
+  --tt-lhand-label-pressed-stroke: rgba(22, 101, 52, 0.90);
+  --tt-lhand-label-error-bg: rgba(185, 28, 28, 0.88);
+  --tt-lhand-label-error-bevel: rgba(127, 29, 29, 0.92);
+  --tt-lhand-label-error-fg: #FFFFFF;
+  --tt-lhand-label-error-stroke: rgba(153, 27, 27, 0.90);
+  --tt-lhand-tip-target: #0066D6;
+  --tt-lhand-tip-shift: #4338CA;
+  --tt-lhand-tip-pressed: #15803D;
+  --tt-lhand-tip-error: #B91C1C;
+  --tt-lhand-tip-rim: rgba(255, 255, 255, 0.94);
+  --tt-lhand-tip-contrast: rgba(15, 23, 42, 0.55);
 
   /* Learning Mode Tiered Certificate Tokens (Light — Archival Paper, WCAG 2.2 AA) */
   --tt-cert-silver-paper: #FCFDFF;
@@ -187,6 +221,50 @@
   --tt-cert-distinction-seal-fg: #FEF3C7;
   --tt-cert-distinction-ribbon: #047857;
   --tt-cert-distinction-star: #047857;
+
+  /* Learning Mode Result 3-Star Showcase & Final Mastery Check Stepper (Light — WCAG 2.2 AA) */
+  --tt-star-gold-top: #FDE047;
+  --tt-star-gold-mid: #FACC15;
+  --tt-star-gold-bottom: #CA8A04;
+  --tt-star-gold-stroke: #A16207;
+  --tt-star-gold-highlight: #FEF9C3;
+  --tt-star-burst: #EAB308;
+
+  --tt-stepper-exam-ready-bg: #EEF4FF;
+  --tt-stepper-exam-ready-border: #007AFF;
+  --tt-stepper-exam-ready-fg: #0051B3;
+  --tt-stepper-exam-locked-bg: #E5E5EA;
+  --tt-stepper-exam-locked-border: #8E8E93;
+  --tt-stepper-exam-locked-fg: #48484A;
+  --tt-stepper-exam-partial-bg: #DBEAFE;
+  --tt-stepper-exam-partial-border: #007AFF;
+  --tt-stepper-exam-partial-fg: #003E87;
+  --tt-stepper-exam-done-bg: #0066D6;
+  --tt-stepper-exam-done-border: #004EA8;
+  --tt-stepper-exam-done-fg: #FFFFFF;
+  --tt-stepper-exam-active-bg: #FFCC00;
+  --tt-stepper-exam-active-border: #B45309;
+  --tt-stepper-exam-active-fg: #111827;
+
+  /* Learning Mode Chapter Finale & Next-Chapter Graduation Gate (Light — WCAG 2.2 AA) */
+  --tt-chapter-finale-accent: #92400E;
+  --tt-chapter-finale-fg: #78350F;
+  --tt-chapter-finale-bg: #FFFBEB;
+  --tt-chapter-finale-border: rgba(180, 83, 9, 0.34);
+  --tt-chapter-finale-bar: #D97706;
+
+  --tt-stepper-finale-ready-bg: #FEF3C7;
+  --tt-stepper-finale-ready-border: #D97706;
+  --tt-stepper-finale-ready-fg: #78350F;
+  --tt-stepper-finale-done-bg: #B45309;
+  --tt-stepper-finale-done-border: #78350F;
+  --tt-stepper-finale-done-fg: #FFFFFF;
+
+  /* Learning Mode Intro Gate Confirmation & Tactile Enter Keycap (Light — WCAG 2.2 AA >= 5:1) */
+  --tt-intro-success-fg: #15803D;
+  --tt-intro-enter-bg: #0066D6;
+  --tt-intro-enter-fg: #FFFFFF;
+  --tt-intro-enter-border: #0052AD;
 
   /* Custom Text Git Diff Tokens (Light — WCAG 2.2 AA >= 4.5:1 / >= 7:1) */
   --tt-gitdiff-add-bg: #ECFDF3;
@@ -309,6 +387,29 @@
   --tt-donate-heart-hover: #FB85AC;
   --tt-donate-heart-bg-hover: rgba(244, 114, 156, 0.16);
   --tt-donate-qr-bg: #FFFFFF;
+  --tt-donate-panel-bg: #36363A;
+  --tt-donate-panel-border: rgba(255, 255, 255, 0.08);
+  --tt-donate-control-bg: #46464B;
+  --tt-donate-control-hover: #54545A;
+  --tt-donate-text-muted: #B8B8C0;
+  --tt-update-panel-bg: #36363A;
+  --tt-update-panel-border: rgba(255, 255, 255, 0.08);
+  --tt-update-control-bg: #46464B;
+  --tt-update-control-hover: #54545A;
+  --tt-update-text-muted: #B8B8C0;
+  --tt-menu-bg: #262629;
+  --tt-menu-border: rgba(255, 255, 255, 0.12);
+  --tt-menu-hover: rgba(255, 255, 255, 0.08);
+  --tt-menu-divider: rgba(255, 255, 255, 0.10);
+  --tt-menu-shortcut: #A1A1AA;
+  --tt-about-panel-bg: #36363A;
+  --tt-about-panel-border: rgba(255, 255, 255, 0.08);
+  --tt-about-panel-divider: rgba(255, 255, 255, 0.08);
+  --tt-about-row-hover: rgba(255, 255, 255, 0.06);
+  --tt-about-pill-bg: rgba(10, 132, 255, 0.22);
+  --tt-about-pill-hover: rgba(10, 132, 255, 0.32);
+  --tt-about-pill-fg: #60A5FA;
+  --tt-about-text-muted: #B8B8C0;
 
   /* Mode Select & Interactive Cards Tokens (Dark — WCAG 2.2 AA calibrated) */
   --tt-mode-card-border: rgba(255, 255, 255, 0.14);
@@ -419,22 +520,33 @@
   --tt-hand-wire-callout: #EE6853;
   --tt-hand-wire-surface-tint: rgba(18, 17, 15, 0.44);
 
-  /* Learning Mode Knuckle-Base Finger Label Tokens (Dark — Minimal Translucent Glass, WCAG 2.2 AA) */
-  --tt-lhand-label-idle-bg: rgba(20, 22, 28, 0.48);
-  --tt-lhand-label-idle-fg: rgba(244, 244, 245, 0.90);
-  --tt-lhand-label-idle-stroke: rgba(255, 255, 255, 0.22);
-  --tt-lhand-label-target-bg: rgba(12, 46, 78, 0.68);
-  --tt-lhand-label-target-fg: #E0F2FE;
-  --tt-lhand-label-target-stroke: rgba(56, 189, 248, 0.88);
-  --tt-lhand-label-shift-bg: rgba(38, 32, 74, 0.68);
-  --tt-lhand-label-shift-fg: #E0E7FF;
-  --tt-lhand-label-shift-stroke: rgba(129, 140, 248, 0.88);
-  --tt-lhand-label-pressed-bg: rgba(12, 48, 28, 0.70);
-  --tt-lhand-label-pressed-fg: #DCFCE7;
-  --tt-lhand-label-pressed-stroke: rgba(48, 209, 88, 0.88);
-  --tt-lhand-label-error-bg: rgba(66, 16, 20, 0.72);
-  --tt-lhand-label-error-fg: #FEE2E2;
-  --tt-lhand-label-error-stroke: rgba(255, 69, 58, 0.90);
+  /* Learning Mode Knuckle-Base Keycap Labels & Fingertip Glow Tokens (Dark — Translucent Keycap Material, WCAG 2.2 AA) */
+  --tt-lhand-label-idle-bg: rgba(18, 22, 32, 0.66);
+  --tt-lhand-label-idle-bevel: rgba(255, 255, 255, 0.20);
+  --tt-lhand-label-idle-fg: #F8FAFC;
+  --tt-lhand-label-idle-stroke: rgba(255, 255, 255, 0.24);
+  --tt-lhand-label-target-bg: rgba(10, 132, 255, 0.84);
+  --tt-lhand-label-target-bevel: rgba(147, 197, 253, 0.72);
+  --tt-lhand-label-target-fg: #FFFFFF;
+  --tt-lhand-label-target-stroke: rgba(147, 197, 253, 0.84);
+  --tt-lhand-label-shift-bg: rgba(91, 92, 230, 0.84);
+  --tt-lhand-label-shift-bevel: rgba(165, 180, 252, 0.72);
+  --tt-lhand-label-shift-fg: #FFFFFF;
+  --tt-lhand-label-shift-stroke: rgba(165, 180, 252, 0.84);
+  --tt-lhand-label-pressed-bg: rgba(34, 197, 94, 0.86);
+  --tt-lhand-label-pressed-bevel: rgba(187, 247, 208, 0.78);
+  --tt-lhand-label-pressed-fg: #052E16;
+  --tt-lhand-label-pressed-stroke: rgba(134, 239, 172, 0.88);
+  --tt-lhand-label-error-bg: rgba(239, 68, 68, 0.88);
+  --tt-lhand-label-error-bevel: rgba(254, 202, 202, 0.78);
+  --tt-lhand-label-error-fg: #FFFFFF;
+  --tt-lhand-label-error-stroke: rgba(252, 165, 165, 0.88);
+  --tt-lhand-tip-target: #38BDF8;
+  --tt-lhand-tip-shift: #818CF8;
+  --tt-lhand-tip-pressed: #30D158;
+  --tt-lhand-tip-error: #FF453A;
+  --tt-lhand-tip-rim: rgba(255, 255, 255, 0.94);
+  --tt-lhand-tip-contrast: rgba(11, 15, 23, 0.65);
 
   /* Learning Mode Tiered Certificate Tokens (Dark — Archival Obsidian, WCAG 2.2 AA) */
   --tt-cert-silver-paper: #16191F;
@@ -466,6 +578,50 @@
   --tt-cert-distinction-seal-fg: #FEF3C7;
   --tt-cert-distinction-ribbon: #059669;
   --tt-cert-distinction-star: #34D399;
+
+  /* Learning Mode Result 3-Star Showcase & Final Mastery Check Stepper (Dark — WCAG 2.2 AA) */
+  --tt-star-gold-top: #FEF08A;
+  --tt-star-gold-mid: #FACC15;
+  --tt-star-gold-bottom: #CA8A04;
+  --tt-star-gold-stroke: #A16207;
+  --tt-star-gold-highlight: #FEFCE8;
+  --tt-star-burst: #FDE047;
+
+  --tt-stepper-exam-ready-bg: rgba(10, 132, 255, 0.16);
+  --tt-stepper-exam-ready-border: #38BDF8;
+  --tt-stepper-exam-ready-fg: #BAE6FD;
+  --tt-stepper-exam-locked-bg: #242428;
+  --tt-stepper-exam-locked-border: #636366;
+  --tt-stepper-exam-locked-fg: #98989D;
+  --tt-stepper-exam-partial-bg: rgba(10, 132, 255, 0.24);
+  --tt-stepper-exam-partial-border: #0A84FF;
+  --tt-stepper-exam-partial-fg: #E0F2FE;
+  --tt-stepper-exam-done-bg: #0A84FF;
+  --tt-stepper-exam-done-border: #60A5FA;
+  --tt-stepper-exam-done-fg: #FFFFFF;
+  --tt-stepper-exam-active-bg: #FFD60A;
+  --tt-stepper-exam-active-border: #FEF08A;
+  --tt-stepper-exam-active-fg: #09090B;
+
+  /* Learning Mode Chapter Finale & Next-Chapter Graduation Gate (Dark — WCAG 2.2 AA) */
+  --tt-chapter-finale-accent: #FBBF24;
+  --tt-chapter-finale-fg: #FEF3C7;
+  --tt-chapter-finale-bg: rgba(245, 158, 11, 0.11);
+  --tt-chapter-finale-border: rgba(251, 191, 36, 0.34);
+  --tt-chapter-finale-bar: #F59E0B;
+
+  --tt-stepper-finale-ready-bg: rgba(245, 158, 11, 0.16);
+  --tt-stepper-finale-ready-border: #FBBF24;
+  --tt-stepper-finale-ready-fg: #FEF3C7;
+  --tt-stepper-finale-done-bg: #D97706;
+  --tt-stepper-finale-done-border: #FDE68A;
+  --tt-stepper-finale-done-fg: #FFFFFF;
+
+  /* Learning Mode Intro Gate Confirmation & Tactile Enter Keycap (Dark — WCAG 2.2 AA >= 5:1) */
+  --tt-intro-success-fg: #4ADE80;
+  --tt-intro-enter-bg: #0066D6;
+  --tt-intro-enter-fg: #FFFFFF;
+  --tt-intro-enter-border: #3B82F6;
 
   /* Custom Text Git Diff Tokens (Dark — WCAG 2.2 AA >= 4.5:1 / >= 7:1) */
   --tt-gitdiff-add-bg: #0F2418;

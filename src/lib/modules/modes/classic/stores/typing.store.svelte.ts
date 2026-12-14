@@ -20,6 +20,7 @@ import {
   useSettingsStore,
   type FontSizePreset,
   type ArenaWidthPreset,
+  type SmoothCaretSpeed,
   type KeymapStyle,
   type KeymapLegendStyle,
   type KeymapShowKeys,
@@ -28,6 +29,10 @@ import {
   type HandGuideHands,
   type TapeMode,
 } from "#lib/modules/settings/stores/settings.store.svelte.js";
+import {
+  cycleSmoothCaretSpeed,
+  normalizeSmoothCaretSpeed,
+} from "@/core/caret";
 import { typingActivity } from "#lib/shared/stores/typing-activity.svelte.js";
 import type {
   TypingMode,
@@ -37,6 +42,22 @@ import type {
   FinalResult,
   QuoteLengthFilter,
 } from "@/core/typing-engine";
+
+export type LastResultSaveStatus =
+  | "pending"
+  | "saved"
+  | "filtered"
+  | "zen"
+  | "failed"
+  | "error";
+
+export interface LastResultContext {
+  quoteSource: string | null;
+  customTextTitle: string;
+  customTimeLimit: number | null;
+  saveStatus: LastResultSaveStatus;
+  isPersonalBest: boolean;
+}
 
 const DEFAULTS = {
   mode: "time" as TypingMode,
@@ -48,6 +69,7 @@ const DEFAULTS = {
   quoteLengthFilter: "all" as QuoteLengthFilter,
   activeQuoteSource: null as string | null,
   lastResult: null as FinalResult | null,
+  lastResultContext: null as LastResultContext | null,
   customText: "",
   customTextTitle: "",
   customTextId: null as string | null,
@@ -70,6 +92,7 @@ class TypingStore {
   quoteLengthFilter = $state(DEFAULTS.quoteLengthFilter);
   activeQuoteSource = $state(DEFAULTS.activeQuoteSource);
   lastResult = $state(DEFAULTS.lastResult);
+  lastResultContext = $state(DEFAULTS.lastResultContext);
   customText = $state(DEFAULTS.customText);
   customTextTitle = $state(DEFAULTS.customTextTitle);
   customTextId = $state(DEFAULTS.customTextId);
@@ -189,10 +212,10 @@ class TypingStore {
   set arenaWidth(v: ArenaWidthPreset) {
     settings().arenaWidth = v;
   }
-  get smoothCaret() {
+  get smoothCaret(): SmoothCaretSpeed {
     return settings().smoothCaret;
   }
-  set smoothCaret(v: boolean) {
+  set smoothCaret(v: SmoothCaretSpeed) {
     settings().smoothCaret = v;
   }
   get highlightActiveWord() {
@@ -206,6 +229,12 @@ class TypingStore {
   }
   set showLiveStats(v: boolean) {
     settings().showLiveStats = v;
+  }
+  get arenaCardless() {
+    return settings().arenaCardless;
+  }
+  set arenaCardless(v: boolean) {
+    settings().arenaCardless = v;
   }
   get caretStyle() {
     return settings().caretStyle;
@@ -289,6 +318,19 @@ class TypingStore {
   setActiveQuoteSource = (v: string | null) => void (this.activeQuoteSource = v);
   setCustomTimeLimit = (v: number | null) => void (this.customTimeLimit = v);
   setLastResult = (v: FinalResult | null) => void (this.lastResult = v);
+  setLastResultContext = (v: LastResultContext | null) =>
+    void (this.lastResultContext = v);
+  patchLastResultSaveState = (
+    saveStatus: LastResultSaveStatus,
+    isPersonalBest: boolean,
+  ) => {
+    if (!this.lastResultContext) return;
+    this.lastResultContext = {
+      ...this.lastResultContext,
+      saveStatus,
+      isPersonalBest,
+    };
+  };
   setIsTyping = (v: boolean) => void (this.isTyping = v);
   togglePunctuation = () => void (this.punctuation = !this.punctuation);
   toggleNumbers = () => void (this.numbers = !this.numbers);
@@ -477,10 +519,19 @@ class TypingStore {
     persist("test.arena_width", v);
   };
 
+  setSmoothCaret = (v: SmoothCaretSpeed | boolean) => {
+    const normalized = normalizeSmoothCaretSpeed(v);
+    this.smoothCaret = normalized;
+    persist("test.smooth_caret", normalized);
+  };
+
+  cycleSmoothCaret = () => {
+    const next = cycleSmoothCaretSpeed(this.smoothCaret);
+    this.setSmoothCaret(next);
+  };
+
   toggleSmoothCaret = () => {
-    const next = !this.smoothCaret;
-    this.smoothCaret = next;
-    persist("test.smooth_caret", String(next));
+    this.cycleSmoothCaret();
   };
 
   toggleHighlightActiveWord = () => {
@@ -493,6 +544,12 @@ class TypingStore {
     const next = !this.showLiveStats;
     this.showLiveStats = next;
     persist("test.show_live_stats", String(next));
+  };
+
+  toggleArenaCardless = () => {
+    const next = !this.arenaCardless;
+    this.arenaCardless = next;
+    persist("test.arena_cardless", String(next));
   };
 
   cycleCaretStyle = () => {
@@ -578,12 +635,17 @@ export const {
   setFontSizePreset,
   setVisibleLines,
   setArenaWidth,
+  setSmoothCaret,
+  cycleSmoothCaret,
   toggleSmoothCaret,
   toggleHighlightActiveWord,
   toggleShowLiveStats,
+  toggleArenaCardless,
   cycleCaretStyle,
   setSpeedUnit,
   setLastResult,
+  setLastResultContext,
+  patchLastResultSaveState,
   setIsTyping,
   getEngineConfig,
   resetTypingState,

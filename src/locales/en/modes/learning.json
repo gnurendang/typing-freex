@@ -65,7 +65,9 @@
       "languageMenuScopeHybrid": "{langCount} word/sentence stages · {universalCount} key drills stay universal",
       "languageMenuScopeAll": "Applies to all {total} word & sentence stages",
       "clearedOtherLangBadge": "Cleared in {count} lang",
-      "clearedOtherLangAria": "All stages completed in {count} language option; next lesson stays unlocked"
+      "clearedOtherLangAria": "All stages completed in {count} language option; next lesson stays unlocked",
+      "unlocksNextChapter": "Completes Chapter {order} and unlocks Chapter {nextOrder}: {nextTitle}",
+      "finalCurriculumLevel": "Final assessment of the entire 16-chapter curriculum"
     },
     "mastery": {
       "matrixTitle": "Per-Key Mastery Matrix",
@@ -190,6 +192,7 @@
       },
       "quickSettings": {
         "closeAria": "Close keyboard settings",
+        "smoothCaretLabel": "Smooth Caret",
         "coachDisplayLabel": "Visual Guide Mode",
         "handStyleLabel": "Hand Blueprint Style",
         "styleRobot": "ORCA Mech",
@@ -215,14 +218,31 @@
         "press": "Press",
         "restart": "to restart stage",
         "continue": "to confirm / continue",
-        "exitCurriculum": "to curriculum"
+        "exitCurriculum": "to curriculum",
+        "allShortcuts": "shortcuts"
       }
     },
     "result": {
       "passedTitle": "Lesson Passed",
+      "chapterFinalePassedTitle": "Chapter {order} Complete",
       "retryTitle": "Keep Practicing",
       "freeExploreTitle": "Free Practice Complete",
-      "freeExploreNotice": "Free Explore mode is active — no star or certificate progress was recorded.",
+      "freeExploreNotice": "Free Explore mode is active: star ratings and certificates are not recorded.",
+      "chapterContext": "Chapter {order}: {title}",
+      "stageContext": "Screen {order} of {total}",
+      "finalStageTag": "Final Mastery Check",
+      "chapterFinalStageTag": "Chapter Graduation Exam",
+      "nextChapterButton": "Next Chapter: Ch. {order} (Enter)",
+      "nextChapterHeading": "Up Next: Chapter {order} · {title}",
+      "nextChapterReadyDesc": "Chapter {order} certification complete. Ready to advance to Chapter {nextOrder}.",
+      "nextChapterFreeExploreDesc": "Free Explore active: advance directly to Chapter {nextOrder} whenever ready.",
+      "nextChapterRetryDesc": "Pass this final chapter assessment to unlock Chapter {nextOrder}.",
+      "grandFinaleHeading": "Final Curriculum Milestone",
+      "grandFinaleDesc": "You completed the final assessment across all 16 chapters of Typing FreeX Academy.",
+      "targetMetLabel": "Target met",
+      "targetMissedLabel": "Below target",
+      "focusKeyPassAria": "{key}: {acc}% accuracy, on target",
+      "focusKeyNeedsWorkAria": "{key}: {acc}% accuracy, below target",
       "nextStarHint": "Next star target: {wpm} {unit} and {acc}% accuracy",
       "starTierTarget": "{wpm}+ {unit} · {acc}%",
       "levelStarsSummary": "Stage {stage}/{total} · Lesson Stars: {earned}/{max}",
@@ -263,7 +283,13 @@
         "outline": "Outline"
       },
       "smoothCaret": "Smooth Caret Motion",
-      "smoothCaretDesc": "Animate cursor transitions smoothly between characters.",
+      "smoothCaretDesc": "Animate cursor transitions smoothly between characters and words (Off, Slow, Medium, Fast).",
+      "smoothCaretOptions": {
+        "off": "Off",
+        "slow": "Slow",
+        "medium": "Medium",
+        "fast": "Fast"
+      },
       "showLiveTargets": "Show Live Target Gauges",
       "showLiveTargetsDesc": "Display WPM, accuracy targets, and progress bar above the lesson stream.",
       "coachDisplay": "Coach Layout",
@@ -350,7 +376,7 @@
         "right": "Right Hand"
       },
       "handGuideTipGlow": "Fingertip Target Glow",
-      "handGuideTipGlowDesc": "Display a proportional interactive glow on every fingertip that highlights the target finger for the upcoming key.",
+      "handGuideTipGlowDesc": "Display a crisp precision indicator on the active target, shift, pressed, or error fingertip without cluttering resting fingers.",
       "handGuideFingerLabels": "Finger Base Keycap Labels",
       "handGuideFingerLabelsDesc": "Display crisp keycap character badges at the base of each finger showing upcoming keys to type.",
       "handGuideSize": "Hand Guide & Keymap Scale",
@@ -683,7 +709,15 @@
         "statusCompleted": "Completed with {stars} stars",
         "stepAria": "Screen {order} of {total}: {kind}. {status}",
         "scopeUniversal": "Universal key drill",
-        "scopeLanguage": "Language vocabulary drill"
+        "scopeLanguage": "Language vocabulary drill",
+        "finalExamLabel": "Final Mastery Check",
+        "finalExamHint": "Final assessment stage at 100% lesson target",
+        "finalExamPassed": "Mastery Check Passed",
+        "legendPractice": "Stages 1-{count}: Practice",
+        "legendFinalExam": "Stage {order}: Final Mastery Check",
+        "chapterFinaleLabel": "Chapter Graduation Stage",
+        "chapterFinaleHint": "Final screen of this chapter before advancing to the next chapter",
+        "legendChapterFinale": "Stage {order}: Chapter Graduation Gate"
       },
       "kinds": {
         "key_discovery": {
@@ -907,6 +941,68 @@
           "weak_spot_clinic": "Stabilize accuracy on {keys} before pushing speed.",
           "chapter_exam": "Chapter Exam: reach {wpm} WPM with at least {acc}% accuracy."
         }
+      }
+    },
+    "shortcuts": {
+      "modalTitle": "Learning Keyboard Shortcuts",
+      "openButtonAria": "Show Learning keyboard shortcuts",
+      "openButtonTooltip": "Keyboard Shortcuts (Ctrl + /)",
+      "activeContextPrefix": "Active screen:",
+      "activeGroupMarker": "Active",
+      "typingSafeNote": "Shortcuts pause automatically while typing",
+      "orSeparator": "or",
+      "hintFooter": "Press {key} to close",
+      "contexts": {
+        "global": "Learning Mode",
+        "browse": "Browse Tabs",
+        "curriculum": "Curriculum",
+        "arenaIdle": "Practice Arena (Ready)",
+        "arenaIntro": "Key Discovery Gate",
+        "arenaTyping": "Active Typing",
+        "result": "Lesson Result"
+      },
+      "categories": {
+        "navigation": "Navigation",
+        "curriculum": "Curriculum",
+        "arena": "Arena Controls",
+        "typing": "While Typing & Intro",
+        "result": "Result Screen",
+        "app": "Application"
+      },
+      "categorySubtitles": {
+        "navigation": "Works on any Learning screen when not typing",
+        "curriculum": "Available while browsing the Curriculum tab",
+        "arena": "Adjust guides and stages in Practice Arena",
+        "typing": "Quick stage actions during lessons and intro gate",
+        "result": "Review actions after finishing a lesson stage",
+        "app": "Global desktop window controls"
+      },
+      "items": {
+        "help": "Show keyboard shortcuts",
+        "navCurriculum": "Go to Curriculum",
+        "navMastery": "Go to TypingMeter",
+        "navCertificates": "Go to Certificates",
+        "navSettings": "Go to Learning Settings",
+        "navModes": "Back to Mode Select",
+        "prevChapter": "Select previous chapter",
+        "nextChapter": "Select next chapter",
+        "startLesson": "Start recommended lesson",
+        "toggleFreeExplore": "Toggle Free Explore mode",
+        "toggleHandGuide": "Toggle hand guide",
+        "toggleKeymap": "Toggle keymap",
+        "cycleCoachMode": "Cycle coach display mode",
+        "toggleFingerLabels": "Toggle finger base labels",
+        "toggleTipGlow": "Toggle fingertip target glow",
+        "toggleSound": "Toggle typing sound",
+        "toggleLiveTargets": "Toggle live speed targets",
+        "prevSubLevel": "Previous unlocked stage",
+        "nextSubLevel": "Next unlocked stage",
+        "restartStage": "Restart current stage",
+        "confirmIntro": "Confirm intro key prompt",
+        "backToCurriculum": "Back to Curriculum",
+        "resultNextStage": "Continue to next stage",
+        "resultRetryStage": "Retry current stage",
+        "fullscreen": "Toggle fullscreen"
       }
     }
   }

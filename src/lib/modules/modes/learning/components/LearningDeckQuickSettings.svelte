@@ -25,6 +25,7 @@
     LEARNING_SCALE_MAX,
     LEARNING_SCALE_MIN,
     LEARNING_SCALE_STEP,
+    VALID_LEARNING_SMOOTH_CARET_SPEEDS,
   } from '../logic/learning-settings-defaults.js';
   import type { CoachDisplayState } from '../logic/learning-settings-codec.js';
   import { useLearningSettingsStore } from '../stores/learning-settings.store.svelte.js';
@@ -148,13 +149,13 @@
         aria-label={t('learning.stageInstruction.keyboardSettingsButton')}
         class="fixed right-4 sm:right-6 top-16 z-[70] w-[360px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl bg-tt-surface border border-tt-separator/80 shadow-2xl p-4 flex flex-col gap-3 text-left [contain:layout_style]"
       >
-        <div class="flex items-center justify-between border-b border-tt-separator/40 pb-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-tt-text">
+        <div class="flex items-center justify-between border-b border-tt-separator/40 pb-2.5">
+          <span class="text-sm font-semibold text-tt-text">
             {t('learning.stageInstruction.keyboardSettingsButton')}
           </span>
           <button
             type="button"
-            class="min-h-[32px] min-w-[32px] rounded-lg bg-tt-surface-2 hover:bg-tt-surface-3 inline-flex items-center justify-center text-tt-text-secondary hover:text-tt-text cursor-pointer"
+            class="min-h-[36px] min-w-[36px] rounded-lg bg-tt-surface-2 hover:bg-tt-surface-3 inline-flex items-center justify-center text-tt-text-secondary hover:text-tt-text cursor-pointer"
             aria-label={t('learning.arena.quickSettings.closeAria')}
             onclick={() => setOpen(false)}
           >
@@ -164,7 +165,7 @@
 
         <!-- Unambiguous 4-Mode Visual Guide Selector (Compact 2x2 Grid with High-Contrast Buttons) -->
         <div class="flex flex-col gap-1.5">
-          <span class="text-2xs font-semibold uppercase tracking-wider text-tt-text-secondary">
+          <span class="text-[0.8125rem] font-medium text-tt-text-secondary">
             {t('learning.arena.quickSettings.coachDisplayLabel')}
           </span>
           <div class="grid grid-cols-2 gap-1.5">
@@ -172,7 +173,7 @@
               <button
                 type="button"
                 class={[
-                  'min-h-[32px] px-2.5 rounded-lg text-2xs font-medium cursor-pointer transition-colors border',
+                  'min-h-[36px] px-2.5 rounded-lg text-[0.8125rem] font-medium cursor-pointer transition-colors border',
                   learningSettings.coachDisplayState === mode.id
                     ? 'bg-tt-primary border-tt-primary text-white font-semibold'
                     : 'bg-tt-surface-2 border-tt-separator/50 text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-3',
@@ -185,9 +186,32 @@
           </div>
         </div>
 
+        <!-- Smooth Caret Speed -->
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[0.8125rem] font-medium text-tt-text-secondary">
+            {t('learning.arena.quickSettings.smoothCaretLabel')}
+          </span>
+          <div class="grid grid-cols-4 gap-1.5">
+            {#each VALID_LEARNING_SMOOTH_CARET_SPEEDS as speed (speed)}
+              <button
+                type="button"
+                class={[
+                  'min-h-[36px] px-2 rounded-lg text-[0.8125rem] font-medium cursor-pointer transition-colors border',
+                  learningSettings.smoothCaret === speed
+                    ? 'bg-tt-primary border-tt-primary text-white font-semibold'
+                    : 'bg-tt-surface-2 border-tt-separator/50 text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-3',
+                ].join(' ')}
+                onclick={() => void learningSettings.setSmoothCaret(speed)}
+              >
+                {t(`learning.settings.smoothCaretOptions.${speed}`)}
+              </button>
+            {/each}
+          </div>
+        </div>
+
         <!-- Active Hands -->
         <div class="flex flex-col gap-1.5">
-          <span class="text-2xs font-semibold uppercase tracking-wider text-tt-text-secondary">
+          <span class="text-[0.8125rem] font-medium text-tt-text-secondary">
             {t('learning.arena.quickSettings.handsSideLabel')}
           </span>
           <div class="grid grid-cols-3 gap-1.5">
@@ -195,7 +219,7 @@
               <button
                 type="button"
                 class={[
-                  'min-h-[32px] px-2 rounded-lg text-2xs font-medium cursor-pointer transition-colors border',
+                  'min-h-[36px] px-2 rounded-lg text-[0.8125rem] font-medium cursor-pointer transition-colors border',
                   learningSettings.handGuideHands === side.id
                     ? 'bg-tt-primary border-tt-primary text-white font-semibold'
                     : 'bg-tt-surface-2 border-tt-separator/50 text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-3',
@@ -210,7 +234,7 @@
 
         <!-- Fingertip Target Glow Toggle (Default ON) -->
         <div class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-2xs font-semibold uppercase tracking-wider text-tt-text-secondary truncate">
+          <span class="text-[0.8125rem] font-medium text-tt-text-secondary">
             {t('learning.arena.quickSettings.tipGlowLabel')}
           </span>
           <AppToggle
@@ -228,7 +252,7 @@
 
         <!-- Knuckle-Base Finger Labels Toggle (Default ON) -->
         <div class="flex items-center justify-between gap-2">
-          <span class="text-2xs font-semibold uppercase tracking-wider text-tt-text-secondary truncate">
+          <span class="text-[0.8125rem] font-medium text-tt-text-secondary">
             {t('learning.arena.quickSettings.fingerLabelsLabel')}
           </span>
           <AppToggle
@@ -246,7 +270,7 @@
 
         <!-- Keyboard Geometry -->
         <div class="flex flex-col gap-1.5">
-          <span class="text-2xs font-semibold uppercase tracking-wider text-tt-text-secondary">
+          <span class="text-[0.8125rem] font-medium text-tt-text-secondary">
             {t('learning.arena.quickSettings.geometryLabel')}
           </span>
           <div class="flex flex-wrap gap-1.5">
@@ -254,7 +278,7 @@
               <button
                 type="button"
                 class={[
-                  'min-h-[30px] px-2.5 rounded-lg text-2xs font-mono cursor-pointer transition-colors border',
+                  'min-h-[34px] px-2.5 rounded-lg text-[0.8125rem] font-mono cursor-pointer transition-colors border',
                   learningSettings.keymapStyle === kStyle.id
                     ? 'bg-tt-primary border-tt-primary text-white font-semibold'
                     : 'bg-tt-surface-2 border-tt-separator/50 text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-3',
@@ -269,7 +293,7 @@
 
         <!-- Key Scope -->
         <div class="flex flex-col gap-1.5">
-          <span class="text-2xs font-semibold uppercase tracking-wider text-tt-text-secondary">
+          <span class="text-[0.8125rem] font-medium text-tt-text-secondary">
             {t('learning.arena.quickSettings.scopeLabel')}
           </span>
           <div class="grid grid-cols-3 gap-1.5">
@@ -277,7 +301,7 @@
               <button
                 type="button"
                 class={[
-                  'min-h-[32px] px-2 rounded-lg text-2xs font-medium cursor-pointer transition-colors border',
+                  'min-h-[36px] px-2 rounded-lg text-[0.8125rem] font-medium cursor-pointer transition-colors border',
                   learningSettings.keymapShowKeys === scope.id
                     ? 'bg-tt-primary border-tt-primary text-white font-semibold'
                     : 'bg-tt-surface-2 border-tt-separator/50 text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-3',
@@ -290,12 +314,11 @@
           </div>
         </div>
 
-        <!-- Independent Side-by-Side Scale Controls (0.5x–2.0x) -->
         <!-- Synchronized Keyboard & Hand Scale (Always 1:1 Locked) -->
         <div class="flex flex-col gap-1.5 pt-2 border-t border-tt-separator/40">
-          <div class="flex items-center justify-between text-2xs font-semibold uppercase tracking-wider text-tt-text-secondary">
-            <span class="truncate">{t('learning.arena.quickSettings.unifiedScaleLabel')}</span>
-            <span class="font-mono text-tt-primary font-bold shrink-0">{learningSettings.keymapSize.toFixed(1)}x</span>
+          <div class="flex items-center justify-between text-[0.8125rem] font-medium text-tt-text-secondary">
+            <span>{t('learning.arena.quickSettings.unifiedScaleLabel')}</span>
+            <span class="font-mono text-tt-primary font-bold tabular-nums shrink-0">{learningSettings.keymapSize.toFixed(1)}x</span>
           </div>
           <AppRange
             value={learningSettings.keymapSize}
@@ -310,7 +333,7 @@
         {#if onopenfullsettings}
           <button
             type="button"
-            class="min-h-[38px] w-full rounded-xl bg-tt-surface-2 hover:bg-tt-surface-3 border border-tt-separator/50 text-xs font-medium text-tt-text inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            class="min-h-[44px] w-full rounded-xl bg-tt-surface-2 hover:bg-tt-surface-3 border border-tt-separator/50 text-[0.8125rem] font-medium text-tt-text inline-flex items-center justify-center gap-1.5 cursor-pointer"
             onclick={() => {
               setOpen(false);
               onopenfullsettings();

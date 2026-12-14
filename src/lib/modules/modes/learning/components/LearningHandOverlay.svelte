@@ -18,9 +18,9 @@
 
 <script lang="ts">
   /**
-   * Stage 7 — Pure $props() Original 2x HD Poised Hand Sprite Overlay + Knuckle-Base Labels.
-   * Preserves 100% of the original poised hand artwork while adding crisp 2x HD clarity,
-   * calm home-row stability, toggleable knuckle-base keycap labels, and fingertip target glow.
+   * Stage 8 — Pure $props() Orchestrator for 2x HD Poised Hand Sprite Overlay.
+   * Composes HandSpriteLayer, HandFingerBaseLabelsLayer, and HandFingertipGlowLayer
+   * with decoupled Reach Glide vs 0ms Strike Depth groups.
    */
   import './LearningHandOverlay.css';
   import { onMount } from 'svelte';
@@ -35,15 +35,10 @@
   import type { KeymapLegendStyle } from '@/core/keymap';
   import type { HandOverlayGeometryResult } from '@/core/learning/hand-overlay-geometry';
   import {
-    SPRITE_SHEET_ASSET_URL,
-    SPRITE_SHEET_PIXEL_HEIGHT,
-    SPRITE_SHEET_PIXEL_WIDTH,
     computeHandSpriteBlueprint,
     resolveSpriteOverlayViewBox,
-    type HandFingertipGlowNode,
     type HandSideSpriteBlueprint,
     type HandSpriteOverlayBlueprint,
-    type LearningFingerLabelTone,
   } from '@/core/learning/hand-sprite-guide';
   import {
     areSpriteSlicesReady,
@@ -51,6 +46,9 @@
     preloadAllHandSpriteSlices,
     subscribeSpriteSlicesReady,
   } from '../logic/hand-sprite-preloader.js';
+  import HandSpriteLayer from './hand-guide/HandSpriteLayer.svelte';
+  import HandFingerBaseLabelsLayer from './hand-guide/HandFingerBaseLabelsLayer.svelte';
+  import HandFingertipGlowLayer from './hand-guide/HandFingertipGlowLayer.svelte';
 
   interface Props {
     pose: HandOverlayGeometryResult;
@@ -67,7 +65,7 @@
     blueprint?: HandSpriteOverlayBlueprint | null;
     /** Preserved on Props for backward-compatible caller contracts; Learning Mode enforces 1 canonical sprite style. */
     style?: HandGuideStyle;
-    /** Preserved on Props for backward-compatible caller contracts. */
+    /** Active knuckle-base label mode (`dynamic`, `keys`, `finger_name`, `blank`). */
     legendStyle?: HandGuideLegendStyle;
     targetChar?: string | null;
     standalone?: boolean;
@@ -84,18 +82,17 @@
     showFingerLabels = true,
     blueprint = null,
     style: _style = 'robot',
-    legendStyle: _legendStyle = 'dynamic',
+    legendStyle = 'dynamic',
     targetChar = null,
     standalone = false,
   }: Props = $props();
 
-  const instanceId = Math.floor(Math.random() * 1_000_000_000).toString(36);
+  const instanceId = $props.id();
   const gradIds = {
-    idle: `lho-tip-idle-${instanceId}`,
     target: `lho-tip-target-${instanceId}`,
-    shift_target: `lho-tip-shift-${instanceId}`,
+    shift: `lho-tip-shift-${instanceId}`,
     pressed: `lho-tip-pressed-${instanceId}`,
-    pressed_error: `lho-tip-error-${instanceId}`,
+    error: `lho-tip-error-${instanceId}`,
   } as const;
 
   let sliceEpoch = $state(areSpriteSlicesReady() ? 1 : 0);
@@ -135,6 +132,7 @@
       visualState: fallbackVisualState,
       layout,
       keymapLegendStyle,
+      handGuideLegendStyle: legendStyle,
       isShiftActive,
     }),
   );
@@ -165,36 +163,12 @@
     }
   }
 
-  function labelToneCssClass(tone: LearningFingerLabelTone): string {
-    switch (tone) {
-      case 'target':
-        return 'lho-label-target';
-      case 'shift':
-        return 'lho-label-shift';
-      case 'pressed':
-        return 'lho-label-pressed';
-      case 'error':
-        return 'lho-label-error';
-      case 'idle':
-      default:
-        return 'lho-label-idle';
-    }
+  function resolveReachTransform(hand: HandSideSpriteBlueprint): string {
+    return `translate(${hand.sprite.reachShiftXU.toFixed(3)}px, ${hand.sprite.reachShiftYU.toFixed(3)}px)`;
   }
 
-  function resolveMirrorTransform(hand: HandSideSpriteBlueprint): string | undefined {
-    if (!hand.sprite.source.mirrorX) return undefined;
-    const centerX = hand.sprite.xU + hand.sprite.widthU * 0.5;
-    return `translate(${(centerX * 2).toFixed(3)} 0) scale(-1 1)`;
-  }
-
-  function resolveMotionTransform(hand: HandSideSpriteBlueprint): string {
-    const dx = hand.sprite.reachShiftXU;
-    const dy = hand.sprite.reachShiftYU + hand.sprite.strikePressYU;
-    return `translate(${dx.toFixed(3)}px, ${dy.toFixed(3)}px)`;
-  }
-
-  function resolveTipGradientId(tip: HandFingertipGlowNode): string {
-    return gradIds[tip.state];
+  function resolveStrikeTransform(hand: HandSideSpriteBlueprint): string {
+    return `translate(0px, ${hand.sprite.strikePressYU.toFixed(3)}px)`;
   }
 </script>
 
@@ -207,37 +181,32 @@
   preserveAspectRatio="xMidYMin meet"
   aria-hidden="true"
   data-hand-style={_style}
-  data-hand-legend={_legendStyle}
+  data-hand-legend={legendStyle}
   data-tip-glow={showFingertipGlow ? 'on' : 'off'}
   data-finger-labels={showFingerLabels ? 'on' : 'off'}
   data-target-char={targetChar ?? ''}
 >
   {#if showFingertipGlow}
     <defs>
-      <radialGradient id={gradIds.idle} cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="var(--tt-text)" stop-opacity="0.34" />
-        <stop offset="55%" stop-color="var(--tt-text)" stop-opacity="0.10" />
-        <stop offset="100%" stop-color="var(--tt-text)" stop-opacity="0" />
-      </radialGradient>
       <radialGradient id={gradIds.target} cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="var(--tt-primary)" stop-opacity="0.88" />
-        <stop offset="48%" stop-color="var(--tt-primary)" stop-opacity="0.42" />
-        <stop offset="100%" stop-color="var(--tt-primary)" stop-opacity="0" />
+        <stop offset="0%" stop-color="var(--tt-lhand-tip-target)" stop-opacity="0.46" />
+        <stop offset="58%" stop-color="var(--tt-lhand-tip-target)" stop-opacity="0.18" />
+        <stop offset="100%" stop-color="var(--tt-lhand-tip-target)" stop-opacity="0" />
       </radialGradient>
-      <radialGradient id={gradIds.shift_target} cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="var(--color-status-orange)" stop-opacity="0.86" />
-        <stop offset="48%" stop-color="var(--color-status-orange)" stop-opacity="0.38" />
-        <stop offset="100%" stop-color="var(--color-status-orange)" stop-opacity="0" />
+      <radialGradient id={gradIds.shift} cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="var(--tt-lhand-tip-shift)" stop-opacity="0.46" />
+        <stop offset="58%" stop-color="var(--tt-lhand-tip-shift)" stop-opacity="0.18" />
+        <stop offset="100%" stop-color="var(--tt-lhand-tip-shift)" stop-opacity="0" />
       </radialGradient>
       <radialGradient id={gradIds.pressed} cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="var(--color-status-green)" stop-opacity="0.92" />
-        <stop offset="48%" stop-color="var(--color-status-green)" stop-opacity="0.45" />
-        <stop offset="100%" stop-color="var(--color-status-green)" stop-opacity="0" />
+        <stop offset="0%" stop-color="var(--tt-lhand-tip-pressed)" stop-opacity="0.52" />
+        <stop offset="58%" stop-color="var(--tt-lhand-tip-pressed)" stop-opacity="0.20" />
+        <stop offset="100%" stop-color="var(--tt-lhand-tip-pressed)" stop-opacity="0" />
       </radialGradient>
-      <radialGradient id={gradIds.pressed_error} cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="var(--color-status-red)" stop-opacity="0.94" />
-        <stop offset="48%" stop-color="var(--color-status-red)" stop-opacity="0.46" />
-        <stop offset="100%" stop-color="var(--color-status-red)" stop-opacity="0" />
+      <radialGradient id={gradIds.error} cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="var(--tt-lhand-tip-error)" stop-opacity="0.54" />
+        <stop offset="58%" stop-color="var(--tt-lhand-tip-error)" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="var(--tt-lhand-tip-error)" stop-opacity="0" />
       </radialGradient>
     </defs>
   {/if}
@@ -252,131 +221,30 @@
         ? `rotate(${hand.rotationDeg} ${hand.originXU} ${hand.originYU})`
         : undefined}
     >
+      <!-- Outer Reach Layer: smooth 95ms ease-out glide even across keydown events -->
       <g
-        class={[
-          'lho-hand-motion',
-          stateCssClass(hand.activeState),
-        ].join(' ')}
-        style:transform={resolveMotionTransform(hand)}
+        class="lho-hand-reach"
+        style:transform={resolveReachTransform(hand)}
       >
+        <!-- Inner Strike Layer: instant 0ms tactile tap depth on pressed/error -->
         <g
-          class={[
-            'lho-hand-sprite-layer',
-            hand.hasActiveFinger ? 'lho-hand-active' : 'lho-hand-resting',
-          ].join(' ')}
-          transform={resolveMirrorTransform(hand)}
+          class={['lho-hand-strike', stateCssClass(hand.activeState)].join(' ')}
+          style:transform={resolveStrikeTransform(hand)}
         >
-          {#if sliceUrl}
-            <image
-              href={sliceUrl}
-              x={hand.sprite.xU.toFixed(3)}
-              y={hand.sprite.yU.toFixed(3)}
-              width={hand.sprite.widthU.toFixed(3)}
-              height={hand.sprite.heightU.toFixed(3)}
-              preserveAspectRatio="none"
-              class="lho-sprite-image"
+          <HandSpriteLayer {hand} {sliceUrl} />
+
+          {#if showFingerLabels}
+            <HandFingerBaseLabelsLayer side={hand.side} labels={hand.baseLabels} />
+          {/if}
+
+          {#if showFingertipGlow}
+            <HandFingertipGlowLayer
+              side={hand.side}
+              fingertips={hand.fingertips}
+              {gradIds}
             />
-          {:else}
-            <svg
-              x={hand.sprite.xU.toFixed(3)}
-              y={hand.sprite.yU.toFixed(3)}
-              width={hand.sprite.widthU.toFixed(3)}
-              height={hand.sprite.heightU.toFixed(3)}
-              viewBox={`${hand.sprite.pixelRect.x} ${hand.sprite.pixelRect.y} ${hand.sprite.pixelRect.width} ${hand.sprite.pixelRect.height}`}
-              preserveAspectRatio="none"
-              overflow="hidden"
-            >
-              <image
-                href={SPRITE_SHEET_ASSET_URL}
-                x="0"
-                y="0"
-                width={SPRITE_SHEET_PIXEL_WIDTH}
-                height={SPRITE_SHEET_PIXEL_HEIGHT}
-                preserveAspectRatio="none"
-                class="lho-sprite-image"
-              />
-            </svg>
           {/if}
         </g>
-
-        <!-- Toggleable Stationary Knuckle-Base Keycap Character Labels -->
-        {#if showFingerLabels}
-          <g class="lho-base-labels-layer" data-finger-labels-hand={hand.side}>
-            {#each hand.baseLabels as label (label.fingerId)}
-              <g
-                data-base-label-finger={label.fingerId}
-                data-label-tone={label.tone}
-                data-label-emphasized={label.isEmphasized ? 'true' : 'false'}
-                class={[
-                  'lho-base-label',
-                  labelToneCssClass(label.tone),
-                  label.isEmphasized ? 'lho-label-emphasized' : 'lho-label-calm',
-                ].join(' ')}
-              >
-                <rect
-                  x={(label.localXU - label.widthU * 0.5).toFixed(3)}
-                  y={(label.localYU - label.heightU * 0.5).toFixed(3)}
-                  width={label.widthU.toFixed(3)}
-                  height={label.heightU.toFixed(3)}
-                  rx={label.radiusU.toFixed(3)}
-                  class="lho-base-label-pill"
-                />
-                <text
-                  x={label.localXU.toFixed(3)}
-                  y={(label.localYU + 0.008).toFixed(3)}
-                  text-anchor="middle"
-                  dominant-baseline="central"
-                  class={[
-                    'lho-base-label-text',
-                    label.isCompactGlyph ? 'lho-base-label-text-compact' : '',
-                  ].join(' ')}
-                >{label.text}</text>
-              </g>
-            {/each}
-          </g>
-        {/if}
-
-        <!-- Toggleable Interactive Per-Fingertip Target Glow -->
-        {#if showFingertipGlow}
-          <g class="lho-fingertip-glow-layer" data-fingertip-glow-hand={hand.side}>
-            {#each hand.fingertips as tip (tip.fingerId)}
-              {@const isActiveTip = tip.state !== 'idle'}
-              <g
-                data-fingertip-role={tip.role}
-                data-fingertip-state={tip.state}
-                class={[
-                  'lho-tip-node',
-                  stateCssClass(tip.state),
-                  isActiveTip ? 'lho-tip-active' : 'lho-tip-resting',
-                ].join(' ')}
-              >
-                <circle
-                  cx={tip.localXU.toFixed(3)}
-                  cy={tip.localYU.toFixed(3)}
-                  r={isActiveTip ? '0.32' : '0.14'}
-                  fill={`url(#${resolveTipGradientId(tip)})`}
-                  class="lho-tip-halo"
-                />
-                <circle
-                  cx={tip.localXU.toFixed(3)}
-                  cy={tip.localYU.toFixed(3)}
-                  r={isActiveTip ? '0.095' : '0.038'}
-                  class="lho-tip-core"
-                />
-                {#if isActiveTip}
-                  <circle
-                    cx={tip.localXU.toFixed(3)}
-                    cy={tip.localYU.toFixed(3)}
-                    r="0.165"
-                    fill="none"
-                    stroke-width="0.026"
-                    class="lho-tip-ring"
-                  />
-                {/if}
-              </g>
-            {/each}
-          </g>
-        {/if}
       </g>
     </g>
   {/each}

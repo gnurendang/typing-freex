@@ -30,6 +30,7 @@ import type {
   ProfileIdentitySummary,
   ProfileRenameValidation,
 } from '../types/profile-ui.types';
+import { countFilledShowcaseSlots, SHOWCASE_SLOT_COUNT } from './showcase-slot.logic';
 
 export const PROFILE_NAME_MAX_LENGTH = 32;
 
@@ -96,8 +97,11 @@ export function buildProfileHubCards(
   const advRatio = clampRatio(advUnlocked, advTotal);
   const advPercent = Math.round(advRatio * 100);
 
-  const showcaseFilled = showcaseSlots.filter((s) => s.item_id !== null).length;
-  const showcaseTotal = showcaseSlots.length;
+  const showcaseFilled = countFilledShowcaseSlots(
+    showcaseSlots,
+    items.length > 0 ? items : undefined,
+  );
+  const showcaseTotal = SHOWCASE_SLOT_COUNT;
   const galleryRatio = clampRatio(unlockedTrophyCount, totalTrophyCount);
   const galleryPercent = Math.round(galleryRatio * 100);
 

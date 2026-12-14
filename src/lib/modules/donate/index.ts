@@ -16,5 +16,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-export { default as DonateDialog } from './components/DonateDialog.svelte';
-export { createDonateController } from './controllers/donate.controller.svelte.js';
+/**
+ * Public non-UI barrel for the Donate module.
+ * Keep `.svelte` components lazily imported from `WindowChromeFrame.svelte`
+ * so Initial JS bundle impact remains 0 KB.
+ */
+
+export * from './types/donate-ui.types.js';
+export {
+  DONATE_GUIDE_STEPS,
+  DONATE_HERO_MODEL,
+  DONATE_TRUST_FOOTER_MODEL,
+  buildDonateDialogViewModel,
+} from './logic/donate-presenter.js';

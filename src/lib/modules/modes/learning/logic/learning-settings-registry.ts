@@ -101,7 +101,7 @@ export const LEARNING_SETTINGS_ITEMS: readonly SettingsItemDef[] = [
     sectionId: 'arena',
     labelKey: 'learning.settings.smoothCaret',
     descKey: 'learning.settings.smoothCaretDesc',
-    keywords: ['smooth', 'caret', 'cursor', 'halus', 'kursor', 'motion', 'gerakan', 'animasi'],
+    keywords: ['smooth', 'caret', 'cursor', 'halus', 'kursor', 'motion', 'gerakan', 'animasi', 'glide', 'speed', 'kecepatan', 'off', 'slow', 'medium', 'fast'],
   },
   {
     id: 'learning_show_live_targets',

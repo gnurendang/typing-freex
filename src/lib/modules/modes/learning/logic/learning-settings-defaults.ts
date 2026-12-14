@@ -32,9 +32,15 @@ import type {
   HandGuideStyle,
 } from '@/core/hand-guide';
 import type { SpeedUnit } from '@/core/typing-engine';
-import type { CaretStyle } from '#lib/modules/settings/logic/settings-defaults.js';
+import {
+  DEFAULT_CLASSIC_SMOOTH_CARET,
+  VALID_SMOOTH_CARET_SPEEDS,
+  type CaretVisualStyle,
+  type SmoothCaretSpeed,
+} from '@/core/caret';
 
 export type LearningCoachMode = 'static' | 'react' | 'next';
+export type { CaretVisualStyle, SmoothCaretSpeed };
 
 export const LEARNING_SCALE_MIN = 0.5;
 export const LEARNING_SCALE_MAX = 2.0;
@@ -75,12 +81,17 @@ export const LEARNING_SETTING_DB_KEYS: readonly string[] = [
 
 export const VALID_LEARNING_SPEED_UNITS: readonly SpeedUnit[] = ['wpm', 'cpm'];
 
-export const VALID_LEARNING_CARET_STYLES: readonly CaretStyle[] = [
+export const VALID_LEARNING_CARET_STYLES: readonly CaretVisualStyle[] = [
   'line',
   'block',
   'underline',
   'outline',
 ];
+
+export const VALID_LEARNING_SMOOTH_CARET_SPEEDS: readonly SmoothCaretSpeed[] =
+  VALID_SMOOTH_CARET_SPEEDS;
+
+export const DEFAULT_LEARNING_SMOOTH_CARET: SmoothCaretSpeed = DEFAULT_CLASSIC_SMOOTH_CARET;
 
 export const VALID_LEARNING_KEYMAP_MODES: readonly LearningCoachMode[] = [
   'static',
@@ -138,8 +149,8 @@ export const VALID_LEARNING_HAND_VISIBILITY: readonly HandGuideHands[] = [
 
 export const DEFAULT_LEARNING_SETTINGS = {
   speedUnit: 'wpm' as SpeedUnit,
-  caretStyle: 'line' as CaretStyle,
-  smoothCaret: true,
+  caretStyle: 'line' as CaretVisualStyle,
+  smoothCaret: DEFAULT_LEARNING_SMOOTH_CARET as SmoothCaretSpeed,
   showLiveTargets: true,
   keymapEnabled: true,
   handGuideEnabled: true,

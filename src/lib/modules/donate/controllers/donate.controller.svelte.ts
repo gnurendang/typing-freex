@@ -16,12 +16,17 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { DONATE_TRAKTEER_URL, type DonateLaunchState } from '$core/donate';
+import {
+  DONATE_TRAKTEER_URL,
+  resolveAllowedExternalUrl,
+  type DonateCopyState,
+  type DonateLaunchState,
+} from '$core/donate';
 import { externalApi } from '@/core/ipc/client';
 import { playMenuClick, playMenuConfirm } from '#lib/shared/audio/menu-sfx.js';
 
-const COPIED_RESET_MS = 2000;
-const OPENED_RESET_MS = 3500;
+const COPIED_RESET_MS = 2200;
+const STATUS_RESET_MS = 3500;
 
 async function writeTextToClipboard(text: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
@@ -54,15 +59,18 @@ async function writeTextToClipboard(text: string): Promise<boolean> {
 }
 
 /**
- * Isolated Donate / Support modal controller (Svelte 5 Runes).
+ * Isolated Donate / Support modal controller (Stage 4 of Donate UNIX Pipeline).
+ * Uses a monotonic `lifecycleEpoch` so closing/reopening mid-flight never leaks stale async results.
  */
 export function createDonateController() {
   let launchState = $state<DonateLaunchState>('idle');
-  let copied = $state(false);
+  let copyState = $state<DonateCopyState>('idle');
   let qrZoomed = $state(false);
+  let qrLoadFailed = $state(false);
 
   let copyResetTimer: ReturnType<typeof setTimeout> | null = null;
   let openResetTimer: ReturnType<typeof setTimeout> | null = null;
+  let lifecycleEpoch = 0;
   let disposed = false;
 
   function clearTimers() {
@@ -78,6 +86,13 @@ export function createDonateController() {
 
   async function openTrakteer(): Promise<void> {
     if (disposed || launchState === 'opening') return;
+    const safeUrl = resolveAllowedExternalUrl(DONATE_TRAKTEER_URL);
+    if (!safeUrl) {
+      launchState = 'error';
+      return;
+    }
+
+    const epoch = lifecycleEpoch;
     playMenuConfirm();
     launchState = 'opening';
     if (openResetTimer !== null) {
@@ -86,35 +101,55 @@ export function createDonateController() {
     }
 
     try {
-      await externalApi.openUrl(DONATE_TRAKTEER_URL);
-      if (disposed) return;
+      await externalApi.openUrl(safeUrl);
+      if (disposed || epoch !== lifecycleEpoch) return;
       launchState = 'opened';
       openResetTimer = setTimeout(() => {
         openResetTimer = null;
-        if (!disposed && launchState === 'opened') {
+        if (!disposed && epoch === lifecycleEpoch && launchState === 'opened') {
           launchState = 'idle';
         }
-      }, OPENED_RESET_MS);
+      }, STATUS_RESET_MS);
     } catch {
-      if (disposed) return;
+      if (disposed || epoch !== lifecycleEpoch) return;
       launchState = 'error';
     }
   }
 
   async function copyLink(): Promise<boolean> {
     if (disposed) return false;
-    playMenuClick();
-    const ok = await writeTextToClipboard(DONATE_TRAKTEER_URL);
-    if (disposed || !ok) return false;
+    const safeUrl = resolveAllowedExternalUrl(DONATE_TRAKTEER_URL);
+    if (!safeUrl) {
+      copyState = 'error';
+      return false;
+    }
 
-    copied = true;
+    const epoch = lifecycleEpoch;
+    playMenuClick();
+    const ok = await writeTextToClipboard(safeUrl);
+    if (disposed || epoch !== lifecycleEpoch) return false;
+
     if (copyResetTimer !== null) {
       clearTimeout(copyResetTimer);
+      copyResetTimer = null;
     }
+
+    if (!ok) {
+      copyState = 'error';
+      copyResetTimer = setTimeout(() => {
+        copyResetTimer = null;
+        if (!disposed && epoch === lifecycleEpoch && copyState === 'error') {
+          copyState = 'idle';
+        }
+      }, STATUS_RESET_MS);
+      return false;
+    }
+
+    copyState = 'copied';
     copyResetTimer = setTimeout(() => {
       copyResetTimer = null;
-      if (!disposed) {
-        copied = false;
+      if (!disposed && epoch === lifecycleEpoch && copyState === 'copied') {
+        copyState = 'idle';
       }
     }, COPIED_RESET_MS);
     return true;
@@ -126,14 +161,22 @@ export function createDonateController() {
     qrZoomed = !qrZoomed;
   }
 
+  function markQrLoadFailed(): void {
+    if (disposed) return;
+    qrLoadFailed = true;
+  }
+
   function resetTransientState(): void {
+    lifecycleEpoch += 1;
     clearTimers();
     launchState = 'idle';
-    copied = false;
+    copyState = 'idle';
     qrZoomed = false;
+    qrLoadFailed = false;
   }
 
   function dispose(): void {
+    lifecycleEpoch += 1;
     disposed = true;
     clearTimers();
   }
@@ -142,15 +185,22 @@ export function createDonateController() {
     get launchState() {
       return launchState;
     },
+    get copyState() {
+      return copyState;
+    },
     get copied() {
-      return copied;
+      return copyState === 'copied';
     },
     get qrZoomed() {
       return qrZoomed;
     },
+    get qrLoadFailed() {
+      return qrLoadFailed;
+    },
     openTrakteer,
     copyLink,
     toggleQrZoom,
+    markQrLoadFailed,
     resetTransientState,
     dispose,
   };

@@ -37,10 +37,10 @@ describe('Caret (Svelte 5)', () => {
 
     const el = container.firstElementChild as HTMLElement;
     expect(el).not.toBeNull();
-    expect(el?.getAttribute('style')).toContain('translate3d(42px, 18px, 0)');
+    expect(el?.getAttribute('style')).toContain('translate3d(40.75px, 18px, 0)');
     expect(el?.getAttribute('style')).toContain('width: 2.5px');
     expect(el?.getAttribute('style')).toContain('height: 28px');
-    expect(el?.classList.contains('caret-pulse')).toBe(true);
+    expect(el?.classList.contains('caret-blink-hard')).toBe(true);
   });
 
   it('does not pulse caret when user is actively typing (isTyping: true)', () => {
@@ -58,7 +58,8 @@ describe('Caret (Svelte 5)', () => {
 
     const el = container.firstElementChild as HTMLElement;
     expect(el).not.toBeNull();
-    expect(el?.classList.contains('caret-pulse')).toBe(false);
+    expect(el?.classList.contains('caret-blink-hard')).toBe(false);
+    expect(el?.classList.contains('caret-blink-smooth')).toBe(false);
     expect(el?.classList.contains('bg-tt-primary')).toBe(true);
   });
 

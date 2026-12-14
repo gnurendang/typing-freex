@@ -97,7 +97,7 @@ describe("typing.store (Svelte 5 Runes)", () => {
     expect(store.fontSizePreset).toBe("md");
     expect(store.visibleLines).toBe(3);
     expect(store.arenaWidth).toBe("lg");
-    expect(store.smoothCaret).toBe(false);
+    expect(store.smoothCaret).toBe("medium");
     expect(store.highlightActiveWord).toBe(false);
     expect(store.showLiveStats).toBe(true);
     expect(store.caretStyle).toBe("line");
@@ -118,7 +118,11 @@ describe("typing.store (Svelte 5 Runes)", () => {
     expect(store.arenaWidth).toBe("sm");
 
     store.toggleSmoothCaret();
-    expect(store.smoothCaret).toBe(true);
+    expect(store.smoothCaret).toBe("fast");
+    store.setSmoothCaret("off");
+    expect(store.smoothCaret).toBe("off");
+    store.cycleSmoothCaret();
+    expect(store.smoothCaret).toBe("slow");
 
     store.toggleHighlightActiveWord();
     expect(store.highlightActiveWord).toBe(true);

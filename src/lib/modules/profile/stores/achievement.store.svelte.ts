@@ -49,6 +49,10 @@ import {
   type UnlockedAchievement,
 } from '@/core/achievements';
 import { ensureGamificationLocalesRegistered } from '../logic/gamification-locales';
+import {
+  normalizeShowcaseSlots,
+  SHOWCASE_SLOT_COUNT,
+} from '../logic/showcase-slot.logic';
 import type {
   AchievementItem,
   AchievementItemProgress,
@@ -74,6 +78,42 @@ let toastQueue = $state<UnlockedAchievement[]>([]);
 let isLoading = $state<boolean>(false);
 let isLoaded = $state<boolean>(false);
 let loadPromise: Promise<void> | null = null;
+let showcaseMutationQueue: Promise<void> = Promise.resolve();
+
+function enqueueShowcaseMutation<T>(task: () => Promise<T>): Promise<T> {
+  const run = showcaseMutationQueue.then(task, task);
+  showcaseMutationQueue = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+function isValidShowcaseSlot(slot: number): boolean {
+  return Number.isInteger(slot) && slot >= 1 && slot <= SHOWCASE_SLOT_COUNT;
+}
+
+function resolveShowcaseItemType(
+  itemId: string,
+  preferredType?: 'achievement' | 'advancement' | null,
+): 'achievement' | 'advancement' | null {
+  if (preferredType) return preferredType;
+  if (achievementsMap.has(itemId)) return 'achievement';
+  if (advancementsMap.has(itemId)) return 'advancement';
+  return null;
+}
+
+function isTrophyUnlockedInStore(
+  itemId: string,
+  itemType: 'achievement' | 'advancement',
+): boolean {
+  if (itemType === 'achievement') {
+    const ach = achievementsMap.get(itemId);
+    return Boolean(ach && (ach.unlocked || ach.tier > 0));
+  }
+  const adv = advancementsMap.get(itemId);
+  return Boolean(adv && adv.unlocked);
+}
 
 export async function loadAchievements(force = false): Promise<void> {
   if (isLoaded && !force) return;
@@ -157,7 +197,7 @@ export async function loadAchievements(force = false): Promise<void> {
       }
 
       if (showcase && showcase.length > 0) {
-        showcaseSlots = showcase;
+        showcaseSlots = normalizeShowcaseSlots(showcase).map((entry) => entry.raw);
       }
 
       // Self-heal any false-positive persisted advancement rows against canonical achievement state
@@ -316,34 +356,87 @@ export async function setTrophyShowcase(
   slot: number,
   itemId: string | null,
   itemType?: 'achievement' | 'advancement' | null,
-): Promise<void> {
-  let resolvedType: 'achievement' | 'advancement' | null = itemType ?? null;
+): Promise<boolean> {
+  if (!isValidShowcaseSlot(slot)) return false;
 
-  if (itemId && !resolvedType) {
-    if (achievementsMap.has(itemId)) {
-      resolvedType = 'achievement';
-    } else if (advancementsMap.has(itemId)) {
-      resolvedType = 'advancement';
+  const resolvedType = itemId ? resolveShowcaseItemType(itemId, itemType) : null;
+  if (itemId) {
+    if (!resolvedType || !isTrophyUnlockedInStore(itemId, resolvedType)) {
+      return false;
     }
   }
 
-  if (itemId && resolvedType) {
-    if (resolvedType === 'achievement') {
-      const ach = achievementsMap.get(itemId);
-      if (!ach || (!ach.unlocked && ach.tier <= 0)) return;
-    } else if (resolvedType === 'advancement') {
-      const adv = advancementsMap.get(itemId);
-      if (!adv || !adv.unlocked) return;
+  return enqueueShowcaseMutation(async () => {
+    try {
+      await trophyShowcaseApi.set(slot, itemId, resolvedType);
+      const updated = await trophyShowcaseApi.get();
+      showcaseSlots = normalizeShowcaseSlots(updated).map((entry) => entry.raw);
+      return true;
+    } catch (err) {
+      console.error('Failed to set trophy showcase:', err);
+      return false;
     }
+  });
+}
+
+export async function swapTrophyShowcaseSlots(
+  fromSlot: number,
+  toSlot: number,
+): Promise<boolean> {
+  if (!isValidShowcaseSlot(fromSlot) || !isValidShowcaseSlot(toSlot) || fromSlot === toSlot) {
+    return false;
   }
 
-  try {
-    await trophyShowcaseApi.set(slot, itemId, resolvedType);
-    const updated = await trophyShowcaseApi.get();
-    showcaseSlots = updated;
-  } catch (err) {
-    console.error('Failed to set trophy showcase:', err);
-  }
+  return enqueueShowcaseMutation(async () => {
+    const normalized = normalizeShowcaseSlots(showcaseSlots);
+    const fromEntry = normalized.find((s) => s.slot === fromSlot)?.raw;
+    const toEntry = normalized.find((s) => s.slot === toSlot)?.raw;
+
+    if (!fromEntry?.item_id) return false;
+    const fromType = resolveShowcaseItemType(fromEntry.item_id, fromEntry.item_type);
+    if (!fromType || !isTrophyUnlockedInStore(fromEntry.item_id, fromType)) {
+      return false;
+    }
+
+    if (!toEntry?.item_id) {
+      try {
+        await trophyShowcaseApi.set(toSlot, fromEntry.item_id, fromType);
+        const updated = await trophyShowcaseApi.get();
+        showcaseSlots = normalizeShowcaseSlots(updated).map((entry) => entry.raw);
+        return true;
+      } catch (err) {
+        console.error('Failed to move trophy showcase slot:', err);
+        return false;
+      }
+    }
+
+    const toType = resolveShowcaseItemType(toEntry.item_id, toEntry.item_type);
+    if (!toType || !isTrophyUnlockedInStore(toEntry.item_id, toType)) {
+      return false;
+    }
+
+    try {
+      await trophyShowcaseApi.set(toSlot, fromEntry.item_id, fromType);
+      try {
+        await trophyShowcaseApi.set(fromSlot, toEntry.item_id, toType);
+      } catch (innerErr) {
+        // Atomic rollback on second-step failure so neither trophy is evicted
+        await trophyShowcaseApi.set(fromSlot, fromEntry.item_id, fromType).catch(() => undefined);
+        await trophyShowcaseApi.set(toSlot, toEntry.item_id, toType).catch(() => undefined);
+        throw innerErr;
+      }
+      const updated = await trophyShowcaseApi.get();
+      showcaseSlots = normalizeShowcaseSlots(updated).map((entry) => entry.raw);
+      return true;
+    } catch (err) {
+      console.error('Failed to swap trophy showcase slots:', err);
+      const refreshed = await trophyShowcaseApi.get().catch(() => null);
+      if (refreshed) {
+        showcaseSlots = normalizeShowcaseSlots(refreshed).map((entry) => entry.raw);
+      }
+      return false;
+    }
+  });
 }
 
 export function useAchievementStore() {
@@ -428,11 +521,10 @@ export function useAchievementStore() {
   });
 
   const showcaseItems = $derived.by(() => {
-    return showcaseSlots.map((slot) => {
-      if (!slot.item_id) return { slot: slot.slot, item: null };
-      const found = items.find((i) => i.definition.id === slot.item_id);
-      return { slot: slot.slot, item: found ?? null };
-    });
+    return normalizeShowcaseSlots(showcaseSlots, items).map((entry) => ({
+      slot: entry.slot,
+      item: entry.item,
+    }));
   });
 
   return {
@@ -479,6 +571,7 @@ export function useAchievementStore() {
     applyUpdates: applyAchievementUpdates,
     dequeueToast,
     setShowcase: setTrophyShowcase,
+    swapShowcase: swapTrophyShowcaseSlots,
   };
 }
 

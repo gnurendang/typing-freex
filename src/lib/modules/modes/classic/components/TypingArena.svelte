@@ -25,19 +25,20 @@
   import { useHandGuideController } from "#lib/modules/modes/classic/controllers/hand-guide.controller.svelte.js";
   import { useTypingSoundController } from "#lib/modules/typing-sound/controllers/typing-sound.controller.svelte.js";
   import { useSettingsStore } from "#lib/modules/settings/stores/settings.store.svelte.js";
+  import { useI18n } from "#lib/shared/stores/i18n.svelte.js";
   import { useCapsLock, useMouseCursorHider } from "#lib/shared/actions/index.js";
-  import { AppCard } from "#lib/shared/ui/index.js";
   import type { CustomTextDetail } from "@/core/ipc";
   import ModeBar from "./ModeBar.svelte";
-  import LiveStats from "#lib/modules/typing-shared/components/LiveStats.svelte";
   import WordStream from "#lib/modules/typing-shared/components/WordStream.svelte";
   import CustomTextSelector from "./CustomTextSelector.svelte";
   import HandGuide from "#lib/modules/typing-shared/components/HandGuide.svelte";
   import Keymap from "#lib/modules/typing-shared/components/Keymap.svelte";
-  import ArenaStatusBar from "./arena/ArenaStatusBar.svelte";
-  import ArenaCapsLockBanner from "./arena/ArenaCapsLockBanner.svelte";
-  import ArenaFocusOverlay from "./arena/ArenaFocusOverlay.svelte";
+  import ArenaSurfaceFrame from "./arena/ArenaSurfaceFrame.svelte";
   import ArenaShortcutFooter from "./arena/ArenaShortcutFooter.svelte";
+  import {
+    buildCardlessHeaderViewModel,
+    resolveArenaSurfaceVariant,
+  } from "#lib/modules/modes/classic/logic/arena-surface-presenter.js";
   import { classifyArenaKeyInput } from "#lib/modules/modes/classic/logic/arena-key-filter.js";
   import { usePreviewShift } from "#lib/modules/typing-shared/logic/use-preview-shift.svelte.js";
   import { resolveClassicArenaLayout } from "@/core/classic";
@@ -53,6 +54,7 @@
   const handController = useHandGuideController();
   const soundController = useTypingSoundController();
   const settingsStore = useSettingsStore();
+  const { t } = useI18n();
   const capsLock = useCapsLock();
   const liveShift = usePreviewShift();
   const viewportBudget = useArenaViewportBudget();
@@ -351,6 +353,7 @@
         (store.mode !== "custom" || Boolean(store.customText)) &&
         !isSelectingCustomText,
       isCustomDrawerOpen: isCustomBarOpen,
+      arenaCardless: store.arenaCardless,
       visualAssist,
       keymapSize: store.keymapSize,
       keymapStyle: store.keymapStyle,
@@ -358,6 +361,49 @@
       handGuideSize: store.handGuideSize,
       handGuideHands: store.handGuideHands,
     }),
+  );
+
+  const isCustomSelecting = $derived(
+    store.mode === "custom" && (!store.customText || isSelectingCustomText),
+  );
+
+  const surfaceVariant = $derived(
+    resolveArenaSurfaceVariant(store.arenaCardless, isCustomSelecting),
+  );
+
+  const cardlessHeaderVm = $derived(
+    buildCardlessHeaderViewModel({
+      mode: store.mode,
+      difficulty: store.difficulty,
+      isRunning,
+      showLiveStats: store.showLiveStats,
+      speedDisplay: controller.speedDisplay,
+      accuracyDisplay: controller.accuracyDisplay,
+      speedUnit: store.speedUnit,
+      timeRemainingSeconds: controller.timeRemainingSeconds,
+      remainingWordsCount: controller.remainingWordsCount,
+      quoteWordsCount: controller.quoteWordsCount,
+      zenSpacesCount: controller.zenSpacesCount,
+      customText: store.customText,
+      customTextTitle: store.customTextTitle,
+      customTimeLimit: store.customTimeLimit,
+      isSelectingCustomText,
+      wordlistLanguage:
+        store.mode === "words" ? store.wordsLanguage : store.timeLanguage,
+      quoteLanguage: store.quoteLanguage,
+      techLanguage: store.techLanguage,
+      randomLabel: t("arena.languageRandom"),
+      zenLabel: t("arena.modeZen"),
+      customFallbackLabel: t("arena.modeCustom"),
+    }),
+  );
+
+  const difficultyLabel = $derived(
+    cardlessHeaderVm.difficultyAccent === "master"
+      ? t("arena.diffMaster")
+      : cardlessHeaderVm.difficultyAccent === "expert"
+        ? t("arena.diffExpert")
+        : null,
   );
 
   function handleKeyInput(e: KeyboardEvent) {
@@ -567,93 +613,76 @@
           arenaWidthClasses[store.arenaWidth] ?? "max-w-5xl",
         ].join(" ")}
       >
-        <AppCard
-          class={[
-            "w-full relative !m-0 transition-[border-color,box-shadow] duration-150 z-10 bg-tt-surface shadow-sm",
-            layoutSpec.density === "compact" ? "min-h-0" : "min-h-[140px] sm:min-h-[160px]",
-          ].join(" ")}
-          padding="p-0 flex flex-col justify-between"
-          style="contain: layout style;"
-        >
-    <!-- Top Quiet Header: Mode & Countdown/Progress Only (Zero Visual Noise) -->
-    <ArenaStatusBar
-      mode={store.mode}
-      difficulty={store.difficulty}
-      customText={store.customText}
-      customTextTitle={store.customTextTitle}
-      customTimeLimit={store.customTimeLimit}
-      {isSelectingCustomText}
-      {isRunning}
-      density={layoutSpec.density}
-      remainingWordsCount={controller.remainingWordsCount}
-      quoteWordsCount={controller.quoteWordsCount}
-      zenSpacesCount={controller.zenSpacesCount}
-      timeRemainingSeconds={controller.timeRemainingSeconds}
-      onOpenCustomTextSelector={openCustomTextSelector}
-    />
-
-    <!-- Caps Lock Floating Warning Badge (Zero Layout Shift) -->
-    <ArenaCapsLockBanner visible={showCapsLockWarning} />
-
-
-    <!-- Word Stream View (Pure Focus Zone) OR Direct Passage Selector (Typing Master Flow) -->
-    {#if store.mode === "custom" && (!store.customText || isSelectingCustomText)}
-      <div class="w-full my-auto">
-        <CustomTextSelector
-          embedded
-          currentTextId={store.customTextId}
-          canCancel={Boolean(store.customText)}
-          onselect={handleSelectCustomText}
-          onclose={closeCustomTextSelector}
-        />
-      </div>
-    {:else}
-      <div
-        class={[
-          "my-auto transition-[filter,opacity] duration-200",
-          layoutSpec.density === "compact" ? "py-0.5" : "py-1.5 sm:py-2",
-          showFocusOverlay ? "blur-[3px] opacity-25 select-none pointer-events-none" : "",
-        ].filter(Boolean).join(" ")}
-      >
-        <WordStream
-          words={controller.words}
-          currentWordIndex={controller.currentWordIndex}
-          currentCharIndex={controller.currentCharIndex}
-          caretStyle={store.caretStyle}
+        <ArenaSurfaceFrame
+          variant={surfaceVariant}
+          density={layoutSpec.density}
           mode={store.mode}
-          isTyping={isRunning}
-          fontSizePreset={store.fontSizePreset}
-          arenaFontSizeCss={layoutSpec.arenaFontSizeCss}
-          arenaLineHeightCss={layoutSpec.arenaLineHeightCss}
-          rowGapPx={layoutSpec.rowGapPx}
-          compactPadding={layoutSpec.density === "compact"}
-          typographyKey={layoutSpec.typographyKey}
-          visibleLines={layoutSpec.effectiveVisibleLines}
-          smoothCaret={store.smoothCaret}
-          highlightActiveWord={store.highlightActiveWord}
-          tapeEnabled={store.tapeEnabled}
-          tapeMode={store.tapeMode}
-          tapeMargin={store.tapeMargin}
-        />
-      </div>
-    {/if}
-
-    <!-- Focus Lost Overlay (Monkeytype Style) -->
-    <ArenaFocusOverlay
-      visible={showFocusOverlay}
-      onRefocus={controller.focusInput}
-    />
-
-    <!-- Bottom Card Footer: Refined Live Telemetry (WPM/CPM & ACC) -->
-    {#if store.showLiveStats && (store.mode !== "custom" || Boolean(store.customText)) && !isSelectingCustomText}
-      <LiveStats
-        speed={controller.speedDisplay}
-        accuracy={controller.accuracyDisplay}
-        {isRunning}
-        compact={layoutSpec.density !== "spacious"}
-      />
-    {/if}
-        </AppCard>
+          difficulty={store.difficulty}
+          customText={store.customText}
+          customTextTitle={store.customTextTitle}
+          customTimeLimit={store.customTimeLimit}
+          {isSelectingCustomText}
+          {isRunning}
+          showLiveStats={store.showLiveStats}
+          {showFocusOverlay}
+          capsLockVisible={showCapsLockWarning}
+          remainingWordsCount={controller.remainingWordsCount}
+          quoteWordsCount={controller.quoteWordsCount}
+          zenSpacesCount={controller.zenSpacesCount}
+          timeRemainingSeconds={controller.timeRemainingSeconds}
+          speedDisplay={controller.speedDisplay}
+          accuracyDisplay={controller.accuracyDisplay}
+          {cardlessHeaderVm}
+          changeTextLabel={t("arena.changeText")}
+          restartLabel={t("arena.restart")}
+          {difficultyLabel}
+          onOpenCustomTextSelector={openCustomTextSelector}
+          onRefocus={controller.focusInput}
+          onRestart={controller.restartTest}
+        >
+          <!-- Word Stream View (Pure Focus Zone) OR Direct Passage Selector (Typing Master Flow) -->
+          {#if isCustomSelecting}
+            <div class="w-full my-auto">
+              <CustomTextSelector
+                embedded
+                currentTextId={store.customTextId}
+                canCancel={Boolean(store.customText)}
+                onselect={handleSelectCustomText}
+                onclose={closeCustomTextSelector}
+              />
+            </div>
+          {:else}
+            <div
+              class={[
+                "my-auto transition-[filter,opacity] duration-200",
+                layoutSpec.density === "compact" ? "py-0.5" : "py-1.5 sm:py-2",
+                showFocusOverlay ? "blur-[3px] opacity-25 select-none pointer-events-none" : "",
+              ].filter(Boolean).join(" ")}
+            >
+              <WordStream
+                words={controller.words}
+                currentWordIndex={controller.currentWordIndex}
+                currentCharIndex={controller.currentCharIndex}
+                caretStyle={store.caretStyle}
+                mode={store.mode}
+                isTyping={isRunning}
+                fontSizePreset={store.fontSizePreset}
+                arenaFontSizeCss={layoutSpec.arenaFontSizeCss}
+                arenaLineHeightCss={layoutSpec.arenaLineHeightCss}
+                rowGapPx={layoutSpec.rowGapPx}
+                compactPadding={layoutSpec.density === "compact"}
+                typographyKey={layoutSpec.typographyKey}
+                visibleLines={layoutSpec.effectiveVisibleLines}
+                smoothCaret={store.smoothCaret}
+                resetKey={controller.testSessionRevision}
+                highlightActiveWord={store.highlightActiveWord}
+                tapeEnabled={store.tapeEnabled}
+                tapeMode={store.tapeMode}
+                tapeMargin={store.tapeMargin}
+              />
+            </div>
+          {/if}
+        </ArenaSurfaceFrame>
       </div>
 
       <!-- Hand Guide Integrated Sub-Stage (Adaptive spacing & horizontal-safe scale) -->

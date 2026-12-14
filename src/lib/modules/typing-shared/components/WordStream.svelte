@@ -18,9 +18,17 @@
 
 <script lang="ts">
   import type { WordState, TypingMode } from "@/core/typing-engine";
+  import {
+    normalizeSmoothCaretSpeed,
+    type SmoothCaretSpeed,
+  } from "@/core/caret";
   import type { FontSizePreset } from "#lib/modules/settings/stores/settings.store.svelte.js";
   import { useI18n } from "#lib/shared/stores/i18n.svelte.js";
   import Caret from "./Caret.svelte";
+  import {
+    detectCaretImmediateSnap,
+    type CaretPlacementSnapshot,
+  } from "../logic/caret-placement-policy";
   import { computeTapeLayout, TAPE_LINE_PADDING_Y } from "../logic/tape-sync";
   import {
     segmentIntoTapeLines,
@@ -50,7 +58,8 @@
     compactPadding?: boolean;
     typographyKey?: string;
     visibleLines?: number;
-    smoothCaret?: boolean;
+    smoothCaret?: SmoothCaretSpeed | boolean;
+    resetKey?: number;
     highlightActiveWord?: boolean;
     tapeEnabled?: boolean;
     tapeMode?: "letter" | "word";
@@ -73,6 +82,7 @@
     typographyKey,
     visibleLines = 3,
     smoothCaret = false,
+    resetKey = 0,
     highlightActiveWord = false,
     tapeEnabled = false,
     tapeMode = "letter",
@@ -135,6 +145,9 @@
   let appliedScrollY = -1;
   let prevWindowStart = -1;
   let relayoutMounted = false;
+  let prevPlacementSnapshot: CaretPlacementSnapshot | null = null;
+
+  let normalizedSmoothSpeed = $derived(normalizeSmoothCaretSpeed(smoothCaret));
 
   function rebuildNormalCaches() {
     if (!stream) return;
@@ -191,7 +204,34 @@
     return { top, step: estStep };
   }
 
-  function syncNormal() {
+  function placeCaretWithPolicy(
+    caretX: number,
+    caretY: number,
+    caretW: number,
+    caretH: number,
+    forceImmediate: boolean,
+    windowSlid: boolean,
+  ): void {
+    const nextSnapshot: Omit<CaretPlacementSnapshot, "hasPlacedOnce"> = {
+      wordIndex: currentWordIndex,
+      charIndex: currentCharIndex,
+      firstWordTarget: words[0]?.target ?? null,
+      wordsLength: words.length,
+      caretStyle,
+      smoothSpeed: normalizedSmoothSpeed,
+      showCaret,
+      resetKey,
+    };
+    const immediate = detectCaretImmediateSnap(
+      prevPlacementSnapshot,
+      nextSnapshot,
+      { forceImmediate, windowSlid },
+    );
+    prevPlacementSnapshot = { ...nextSnapshot, hasPlacedOnce: true };
+    caret?.place(caretX, caretY, caretW, caretH, immediate);
+  }
+
+  function syncNormal(forceImmediate = false) {
     if (!viewport || !track || !stream) return;
 
     const isFreshReset =
@@ -213,7 +253,9 @@
       activeExtraCount !== prevActiveExtraCount;
 
     // Invalidate line metrics when the DOM window slides
+    let windowSlid = false;
     if (windowStart !== prevWindowStart) {
+      windowSlid = true;
       metrics = null;
       needsCacheRebuild = true;
       prevWindowStart = windowStart;
@@ -316,14 +358,23 @@
       appliedScroll = layout.scrollY;
       track.style.transform = `translateY(-${layout.scrollY}px)`;
     }
-    caret?.place(layout.caretX, layout.caretY, layout.caretW, layout.caretH);
+    placeCaretWithPolicy(
+      layout.caretX,
+      layout.caretY,
+      layout.caretW,
+      layout.caretH,
+      forceImmediate,
+      windowSlid,
+    );
   }
 
-  function syncTape() {
+  function syncTape(forceImmediate = false) {
     if (!viewport || !track || !stream) return;
 
     // Invalidate stale scroll and disable transition when the DOM sliding window shifts
+    let windowSlid = false;
     if (windowStart !== prevWindowStart) {
+      windowSlid = true;
       prevWindowStart = windowStart;
       appliedScrollX = -1;
       appliedScrollY = -1;
@@ -371,14 +422,21 @@
       track.style.transform = `translate3d(-${layout.scrollX}px, -${layout.scrollY}px, 0)`;
     }
 
-    caret?.place(layout.caretX, layout.caretY, layout.caretW, layout.caretH);
+    placeCaretWithPolicy(
+      layout.caretX,
+      layout.caretY,
+      layout.caretW,
+      layout.caretH,
+      forceImmediate,
+      windowSlid,
+    );
   }
 
-  function sync() {
+  function sync(forceImmediate = false) {
     if (tapeEnabled) {
-      syncTape();
+      syncTape(forceImmediate);
     } else {
-      syncNormal();
+      syncNormal(forceImmediate);
     }
   }
 
@@ -396,12 +454,15 @@
     if (track) {
       track.style.transform = "";
     }
-    sync();
+    sync(true);
   }
 
   // Runs after Svelte has patched the DOM, in the same flush as the keystroke.
   $effect(() => {
     void caretStyle;
+    void normalizedSmoothSpeed;
+    void showCaret;
+    void resetKey;
     void words;
     void currentWordIndex;
     void currentCharIndex;
@@ -480,7 +541,7 @@
       styleType={caretStyle}
       visible={showCaret}
       {isTyping}
-      smooth={smoothCaret}
+      smooth={normalizedSmoothSpeed}
     />
 
     <!-- Scrolling track (translateY in normal mode, translateX in tape mode) -->

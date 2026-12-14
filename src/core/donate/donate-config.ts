@@ -21,10 +21,14 @@
  * Pure module: zero Svelte, DOM, or Tauri runtime dependencies.
  */
 
-export const DONATE_TRAKTEER_URL = 'https://trakteer.id/gnurendang';
+import {
+  ALLOWED_EXTERNAL_URLS,
+  DONATE_TRAKTEER_URL,
+  type AllowedExternalUrl,
+} from '../external/external-url-policy';
+
+export { ALLOWED_EXTERNAL_URLS, DONATE_TRAKTEER_URL, type AllowedExternalUrl };
 export const DONATE_TRAKTEER_HANDLE = 'trakteer.id/gnurendang';
 export const DONATE_QR_ASSET_PATH = '/assets/donate/trakteer-qr.webp';
-
-export const ALLOWED_EXTERNAL_URLS = [DONATE_TRAKTEER_URL] as const;
-
-export type AllowedExternalUrl = (typeof ALLOWED_EXTERNAL_URLS)[number];
+export const DONATE_SUPPORTED_CHANNELS = ['QRIS', 'E-Wallet'] as const;
+export const DONATE_LICENSE_LABEL = 'AGPL-3.0';

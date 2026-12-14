@@ -71,9 +71,19 @@ export {
 } from './hand-guide/hand-sprite-selector';
 
 export {
+  FINGER_BASE_LABEL_SPEC,
   resolveSpriteFingerBaseLabels,
+  type ActiveKeyTargetPoint,
   type LearningFingerBaseLabelNode,
+  type LearningFingerGlyphKind,
   type LearningFingerLabelTone,
   type ResolveSpriteFingerBaseLabelsInput,
 } from './hand-guide/finger-base-labels';
+
+export {
+  FINGERTIP_GLOW_SPEC,
+  projectFingertipGlowNodes,
+  type FingertipGlowRingStyle,
+  type FingertipGlowTone,
+} from './hand-guide/fingertip-glow';
 

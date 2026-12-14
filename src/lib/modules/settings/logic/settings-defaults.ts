@@ -17,6 +17,11 @@
  */
 
 import type { SpeedUnit } from "@/core/typing-engine";
+import {
+  DEFAULT_CLASSIC_SMOOTH_CARET,
+  VALID_SMOOTH_CARET_SPEEDS,
+  type SmoothCaretSpeed,
+} from "@/core/caret";
 import type {
   KeymapMode,
   KeymapStyle,
@@ -31,6 +36,7 @@ import type {
 } from "@/core/hand-guide";
 
 export type {
+  SmoothCaretSpeed,
   KeymapMode,
   KeymapStyle,
   KeymapLegendStyle,
@@ -61,8 +67,11 @@ export const SETTING_DB_KEYS: readonly string[] = [
   "ui.theme",
   "ui.locale",
   "test.target_language",
+  "test.time_language",
+  "test.words_language",
   "test.quote_language",
   "test.tech_language",
+  "test.remember_language",
   "test.speed_unit",
   "test.caret_style",
   "ui.hand_guide.enabled",
@@ -81,6 +90,7 @@ export const SETTING_DB_KEYS: readonly string[] = [
   "test.smooth_caret",
   "test.highlight_active_word",
   "test.show_live_stats",
+  "test.arena_cardless",
   "app.first_run_done",
   "ui.sidebar_collapsed",
   "history.filter.enabled",
@@ -114,6 +124,7 @@ export const VALID_HAND_GUIDE_LEGENDS: readonly HandGuideLegendStyle[] = [
 ];
 export const VALID_HAND_GUIDE_HANDS: readonly HandGuideHands[] = ["both", "left", "right"];
 export const VALID_ARENA_WIDTHS: readonly ArenaWidthPreset[] = ["sm", "md", "lg", "xl"];
+export { VALID_SMOOTH_CARET_SPEEDS, DEFAULT_CLASSIC_SMOOTH_CARET };
 export const VALID_KEYMAP_STYLES: readonly KeymapStyle[] = [
   "staggered",
   "alice",
@@ -141,6 +152,7 @@ export const DEFAULT_SETTINGS = {
   theme: "dark" as ThemeMode,
   locale: "en" as LocaleCode,
   speedUnit: "wpm" as SpeedUnit,
+  rememberLanguage: true,
   timeLanguage: "random",
   wordsLanguage: "random",
   targetLanguage: "random",
@@ -160,9 +172,10 @@ export const DEFAULT_SETTINGS = {
   fontSizePreset: "md" as FontSizePreset,
   visibleLines: 3,
   arenaWidth: "lg" as ArenaWidthPreset,
-  smoothCaret: false,
+  smoothCaret: DEFAULT_CLASSIC_SMOOTH_CARET as SmoothCaretSpeed,
   highlightActiveWord: false,
   showLiveStats: true,
+  arenaCardless: false,
   firstRunDone: true,
   sidebarCollapsed: false,
   historyFilterEnabled: false,

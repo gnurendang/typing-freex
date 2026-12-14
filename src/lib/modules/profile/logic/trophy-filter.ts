@@ -29,6 +29,7 @@ import {
   type SpeedUnit,
 } from '@/core/achievements';
 import type { AchievementItem } from '../types/profile-ui.types';
+import { resolveActiveTierDef, type Translator } from './trophy-item-resolver';
 
 export type TrophyDifficultyFilter = 'all' | 'normal' | 'expert' | 'master' | 'hardcore';
 export type TrophyStatusFilter = 'all' | 'unlocked' | 'in_progress' | 'locked';
@@ -49,8 +50,6 @@ export interface TrophyFilterResult {
   statusCounts: Record<TrophyStatusFilter, number>;
 }
 
-type Translator = (key: string, params?: Record<string, string | number>) => string;
-
 function matchesStatus(item: AchievementItem, status: TrophyStatusFilter): boolean {
   if (status === 'all') return true;
   if (status === 'unlocked') return item.isUnlocked;
@@ -68,13 +67,10 @@ function matchesSearchQuery(
 ): boolean {
   if (!normalizedQuery) return true;
   const def = item.definition;
-  const displayTier =
-    def.category === 'advancement'
-      ? def.tiers[0]
-      : (def.tiers.find((td) => td.tier === item.currentTier) ?? def.tiers[0]);
+  const displayTier = resolveActiveTierDef(item);
 
-  const title = displayTier ? t(displayTier.labelKey).toLowerCase() : def.id.toLowerCase();
-  const desc = displayTier
+  const title = displayTier.labelKey ? t(displayTier.labelKey).toLowerCase() : def.id.toLowerCase();
+  const desc = displayTier.descKey
     ? formatMissionDescription(t(displayTier.descKey), speedUnit).toLowerCase()
     : '';
   const idMatch = def.id.toLowerCase().includes(normalizedQuery);

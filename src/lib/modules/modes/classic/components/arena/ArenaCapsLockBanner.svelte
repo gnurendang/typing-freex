@@ -23,9 +23,10 @@
 
   interface Props {
     visible: boolean;
+    compactTop?: boolean;
   }
 
-  let { visible }: Props = $props();
+  let { visible, compactTop = false }: Props = $props();
 
   const { t } = useI18n();
 </script>
@@ -33,7 +34,10 @@
 {#if visible}
   <div
     transition:fly={{ y: -8, duration: 200 }}
-    class="absolute top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-tt-surface-elevated border border-tt-separator/60 text-status-orange text-xs font-semibold shadow-sm"
+    class={[
+      'absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-tt-surface-elevated border border-tt-separator/60 text-status-orange text-xs font-semibold shadow-sm',
+      compactTop ? 'top-10' : 'top-14',
+    ].join(' ')}
   >
     <span
       class="inline-flex items-center justify-center w-4 h-4 rounded bg-status-orange/25 text-[10px] font-mono font-bold leading-none"

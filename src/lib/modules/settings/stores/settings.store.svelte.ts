@@ -17,6 +17,7 @@
  */
 
 import { settingsApi } from "@/core/ipc/client";
+import { normalizeSmoothCaretSpeed } from "@/core/caret";
 import type { SpeedUnit } from "@/core/typing-engine";
 import { useI18n } from "#lib/shared/stores/i18n.svelte.js";
 import {
@@ -43,6 +44,7 @@ import {
   type KeymapLegendStyle,
   type KeymapMode,
   type KeymapShowKeys,
+  type SmoothCaretSpeed,
   type KeymapStyle,
   type LocaleCode,
   type TapeMode,
@@ -62,7 +64,16 @@ import {
   parseIntInSet,
   parseOneOf,
   parsePositiveIntCapped,
+  parseSmoothCaretSpeed,
 } from "../logic/settings-codec.js";
+import {
+  buildRememberTogglePersistenceEntries,
+  CLASSIC_LANGUAGE_KEYS,
+  resolveHydratedClassicLanguages,
+  resolveLanguagePersistencePlan,
+  sanitizeClassicLanguageValue,
+  type ClassicLanguageSettingKey,
+} from "../logic/classic-language-policy.js";
 
 export type {
   KeymapMode,
@@ -77,6 +88,7 @@ export type {
   FontSizePreset,
   ArenaWidthPreset,
   TapeMode,
+  SmoothCaretSpeed,
 };
 
 let activeProfileScopeUuid: string | null = null;
@@ -191,11 +203,49 @@ let locale = $state<LocaleCode>(DEFAULT_SETTINGS.locale);
 let speedUnit = $state<SpeedUnit>(
   getStorageSetting("test.speed_unit", DEFAULT_SETTINGS.speedUnit),
 );
-let timeLanguage = $state<string>(DEFAULT_SETTINGS.timeLanguage);
-let wordsLanguage = $state<string>(DEFAULT_SETTINGS.wordsLanguage);
-let targetLanguage = $state<string>(DEFAULT_SETTINGS.targetLanguage);
-let quoteLanguage = $state<string>(DEFAULT_SETTINGS.quoteLanguage);
-let techLanguage = $state<string>(DEFAULT_SETTINGS.techLanguage);
+function getInitialClassicLanguage(
+  remember: boolean,
+  key: ClassicLanguageSettingKey,
+  fallback: string,
+): string {
+  if (!remember) return "random";
+  return sanitizeClassicLanguageValue(getStorageSetting(key, fallback), fallback);
+}
+
+const initialRememberLanguage = getStorageSetting(
+  CLASSIC_LANGUAGE_KEYS.rememberToggle,
+  DEFAULT_SETTINGS.rememberLanguage,
+);
+const initialTimeLanguage = getInitialClassicLanguage(
+  initialRememberLanguage,
+  CLASSIC_LANGUAGE_KEYS.time,
+  getStorageSetting(CLASSIC_LANGUAGE_KEYS.legacyTarget, DEFAULT_SETTINGS.timeLanguage),
+);
+
+let rememberLanguage = $state<boolean>(initialRememberLanguage);
+let timeLanguage = $state<string>(initialTimeLanguage);
+let wordsLanguage = $state<string>(
+  getInitialClassicLanguage(
+    initialRememberLanguage,
+    CLASSIC_LANGUAGE_KEYS.words,
+    DEFAULT_SETTINGS.wordsLanguage,
+  ),
+);
+let targetLanguage = $state<string>(initialTimeLanguage);
+let quoteLanguage = $state<string>(
+  getInitialClassicLanguage(
+    initialRememberLanguage,
+    CLASSIC_LANGUAGE_KEYS.quote,
+    DEFAULT_SETTINGS.quoteLanguage,
+  ),
+);
+let techLanguage = $state<string>(
+  getInitialClassicLanguage(
+    initialRememberLanguage,
+    CLASSIC_LANGUAGE_KEYS.tech,
+    DEFAULT_SETTINGS.techLanguage,
+  ),
+);
 let caretStyle = $state<CaretStyle>(
   getStorageSetting("test.caret_style", DEFAULT_SETTINGS.caretStyle),
 );
@@ -246,14 +296,19 @@ let visibleLines = $state<number>(
 let arenaWidth = $state<ArenaWidthPreset>(
   getStorageSetting("test.arena_width", DEFAULT_SETTINGS.arenaWidth),
 );
-let smoothCaret = $state<boolean>(
-  getStorageSetting("test.smooth_caret", DEFAULT_SETTINGS.smoothCaret),
+let smoothCaret = $state<SmoothCaretSpeed>(
+  normalizeSmoothCaretSpeed(
+    getStorageSetting<string>("test.smooth_caret", DEFAULT_SETTINGS.smoothCaret),
+  ),
 );
 let highlightActiveWord = $state<boolean>(
   getStorageSetting("test.highlight_active_word", DEFAULT_SETTINGS.highlightActiveWord),
 );
 let showLiveStats = $state<boolean>(
   getStorageSetting("test.show_live_stats", DEFAULT_SETTINGS.showLiveStats),
+);
+let arenaCardless = $state<boolean>(
+  getStorageSetting("test.arena_cardless", DEFAULT_SETTINGS.arenaCardless),
 );
 let firstRunDone = $state<boolean>(DEFAULT_SETTINGS.firstRunDone);
 let sidebarCollapsed = $state<boolean>(
@@ -411,9 +466,26 @@ export async function loadSettings(): Promise<void> {
       locale = data["ui.locale"] as LocaleCode;
       applyLocale(locale);
     }
-    if (data["test.target_language"] === "random") targetLanguage = "random";
-    if (data["test.quote_language"] === "random") quoteLanguage = "random";
-    if (data["test.tech_language"] === "random") techLanguage = "random";
+    const hydratedLangs = resolveHydratedClassicLanguages(
+      data,
+      DEFAULT_SETTINGS.rememberLanguage,
+    );
+    rememberLanguage = hydratedLangs.rememberLanguage;
+    timeLanguage = hydratedLangs.timeLanguage;
+    wordsLanguage = hydratedLangs.wordsLanguage;
+    targetLanguage = hydratedLangs.targetLanguage;
+    quoteLanguage = hydratedLangs.quoteLanguage;
+    techLanguage = hydratedLangs.techLanguage;
+
+    setStorageSetting(CLASSIC_LANGUAGE_KEYS.rememberToggle, String(rememberLanguage));
+    setStorageSetting(CLASSIC_LANGUAGE_KEYS.time, timeLanguage);
+    setStorageSetting(CLASSIC_LANGUAGE_KEYS.legacyTarget, targetLanguage);
+    setStorageSetting(CLASSIC_LANGUAGE_KEYS.words, wordsLanguage);
+    setStorageSetting(CLASSIC_LANGUAGE_KEYS.quote, quoteLanguage);
+    setStorageSetting(CLASSIC_LANGUAGE_KEYS.tech, techLanguage);
+    setScopedStorageItem(SETTINGS_STORAGE_KEYS.targetLanguage, targetLanguage);
+    setScopedStorageItem(SETTINGS_STORAGE_KEYS.quoteLanguage, quoteLanguage);
+    setScopedStorageItem(SETTINGS_STORAGE_KEYS.techLanguage, techLanguage);
 
     if (data["test.speed_unit"]) {
       speedUnit = data["test.speed_unit"] as SpeedUnit;
@@ -487,9 +559,17 @@ export async function loadSettings(): Promise<void> {
       setStorageSetting("test.arena_width", width);
     }
 
-    hydrateBoolean(data, "test.smooth_caret", (v) => (smoothCaret = v));
+    const hydratedSmoothCaret = parseSmoothCaretSpeed(data["test.smooth_caret"]);
+    if (hydratedSmoothCaret !== null) {
+      smoothCaret = hydratedSmoothCaret;
+      setStorageSetting("test.smooth_caret", hydratedSmoothCaret);
+    } else {
+      smoothCaret = DEFAULT_SETTINGS.smoothCaret;
+      setStorageSetting("test.smooth_caret", DEFAULT_SETTINGS.smoothCaret);
+    }
     hydrateBoolean(data, "test.highlight_active_word", (v) => (highlightActiveWord = v));
     hydrateBoolean(data, "test.show_live_stats", (v) => (showLiveStats = v));
+    hydrateBoolean(data, "test.arena_cardless", (v) => (arenaCardless = v));
     if (data["app.first_run_done"]) {
       firstRunDone = parseBooleanSetting(data["app.first_run_done"]);
       setStorageSetting("app.first_run_done", String(firstRunDone));
@@ -610,7 +690,92 @@ export async function loadSettings(): Promise<void> {
   }
 }
 
+function isClassicLanguageSettingKey(key: string): key is ClassicLanguageSettingKey {
+  return (
+    key === CLASSIC_LANGUAGE_KEYS.time ||
+    key === CLASSIC_LANGUAGE_KEYS.words ||
+    key === CLASSIC_LANGUAGE_KEYS.quote ||
+    key === CLASSIC_LANGUAGE_KEYS.tech ||
+    key === CLASSIC_LANGUAGE_KEYS.legacyTarget
+  );
+}
+
+function applyClassicLanguageState(key: ClassicLanguageSettingKey, value: string): void {
+  switch (key) {
+    case CLASSIC_LANGUAGE_KEYS.legacyTarget:
+    case CLASSIC_LANGUAGE_KEYS.time:
+      timeLanguage = value;
+      targetLanguage = value;
+      break;
+    case CLASSIC_LANGUAGE_KEYS.words:
+      wordsLanguage = value;
+      break;
+    case CLASSIC_LANGUAGE_KEYS.quote:
+      quoteLanguage = value;
+      break;
+    case CLASSIC_LANGUAGE_KEYS.tech:
+      techLanguage = value;
+      break;
+  }
+}
+
 export async function updateSetting(key: string, value: string): Promise<void> {
+  if (key === CLASSIC_LANGUAGE_KEYS.rememberToggle) {
+    const enabled = parseBooleanSetting(value);
+    rememberLanguage = enabled;
+    const entries = buildRememberTogglePersistenceEntries(enabled, {
+      timeLanguage,
+      wordsLanguage,
+      quoteLanguage,
+      techLanguage,
+    });
+    for (const [entryKey, entryVal] of Object.entries(entries)) {
+      setStorageSetting(entryKey, entryVal);
+    }
+    setScopedStorageItem(
+      SETTINGS_STORAGE_KEYS.targetLanguage,
+      entries[CLASSIC_LANGUAGE_KEYS.legacyTarget] ?? "random",
+    );
+    setScopedStorageItem(
+      SETTINGS_STORAGE_KEYS.quoteLanguage,
+      entries[CLASSIC_LANGUAGE_KEYS.quote] ?? "random",
+    );
+    setScopedStorageItem(
+      SETTINGS_STORAGE_KEYS.techLanguage,
+      entries[CLASSIC_LANGUAGE_KEYS.tech] ?? "random",
+    );
+    try {
+      await settingsApi.set(entries);
+    } catch (err) {
+      console.warn(`Failed to persist setting ${key} via IPC:`, err);
+    }
+    return;
+  }
+
+  if (isClassicLanguageSettingKey(key)) {
+    const plan = resolveLanguagePersistencePlan(key, value, rememberLanguage);
+    applyClassicLanguageState(key, plan.normalizedValue);
+    if (!plan.shouldPersist) {
+      return;
+    }
+    for (const [entryKey, entryVal] of Object.entries(plan.storageEntries)) {
+      setStorageSetting(entryKey, entryVal);
+    }
+    if (key === CLASSIC_LANGUAGE_KEYS.time || key === CLASSIC_LANGUAGE_KEYS.legacyTarget) {
+      setScopedStorageItem(SETTINGS_STORAGE_KEYS.targetLanguage, plan.normalizedValue);
+    } else if (key === CLASSIC_LANGUAGE_KEYS.quote) {
+      setScopedStorageItem(SETTINGS_STORAGE_KEYS.quoteLanguage, plan.normalizedValue);
+    } else if (key === CLASSIC_LANGUAGE_KEYS.tech) {
+      setScopedStorageItem(SETTINGS_STORAGE_KEYS.techLanguage, plan.normalizedValue);
+    }
+    try {
+      await settingsApi.set(plan.dbEntries);
+    } catch (err) {
+      console.warn(`Failed to persist setting ${key} via IPC:`, err);
+    }
+    return;
+  }
+
   let normalizedValue = value;
 
   switch (key) {
@@ -620,26 +785,6 @@ export async function updateSetting(key: string, value: string): Promise<void> {
     case "ui.locale":
       locale = value as LocaleCode;
       applyLocale(locale);
-      break;
-    case "test.target_language":
-      targetLanguage = value;
-      timeLanguage = value;
-      setScopedStorageItem(SETTINGS_STORAGE_KEYS.targetLanguage, targetLanguage);
-      break;
-    case "test.time_language":
-      timeLanguage = value;
-      targetLanguage = value;
-      break;
-    case "test.words_language":
-      wordsLanguage = value;
-      break;
-    case "test.quote_language":
-      quoteLanguage = value;
-      setScopedStorageItem(SETTINGS_STORAGE_KEYS.quoteLanguage, quoteLanguage);
-      break;
-    case "test.tech_language":
-      techLanguage = value;
-      setScopedStorageItem(SETTINGS_STORAGE_KEYS.techLanguage, techLanguage);
       break;
     case "test.speed_unit":
       speedUnit = value as SpeedUnit;
@@ -722,14 +867,22 @@ export async function updateSetting(key: string, value: string): Promise<void> {
       if (parsed) arenaWidth = parsed;
       break;
     }
-    case "test.smooth_caret":
-      smoothCaret = parseBooleanSetting(value);
+    case "test.smooth_caret": {
+      const parsed = parseSmoothCaretSpeed(value);
+      if (parsed !== null) {
+        smoothCaret = parsed;
+        normalizedValue = parsed;
+      }
       break;
+    }
     case "test.highlight_active_word":
       highlightActiveWord = parseBooleanSetting(value);
       break;
     case "test.show_live_stats":
       showLiveStats = parseBooleanSetting(value);
+      break;
+    case "test.arena_cardless":
+      arenaCardless = parseBooleanSetting(value);
       break;
     case "app.first_run_done":
       firstRunDone = parseBooleanSetting(value);
@@ -866,6 +1019,7 @@ export function resetSettingsState(): void {
   theme = getInitialTheme();
   locale = DEFAULT_SETTINGS.locale;
   speedUnit = DEFAULT_SETTINGS.speedUnit;
+  rememberLanguage = DEFAULT_SETTINGS.rememberLanguage;
   timeLanguage = DEFAULT_SETTINGS.timeLanguage;
   wordsLanguage = DEFAULT_SETTINGS.wordsLanguage;
   targetLanguage = DEFAULT_SETTINGS.targetLanguage;
@@ -896,6 +1050,7 @@ export function resetSettingsState(): void {
   smoothCaret = DEFAULT_SETTINGS.smoothCaret;
   highlightActiveWord = DEFAULT_SETTINGS.highlightActiveWord;
   showLiveStats = DEFAULT_SETTINGS.showLiveStats;
+  arenaCardless = DEFAULT_SETTINGS.arenaCardless;
   firstRunDone = DEFAULT_SETTINGS.firstRunDone;
   sidebarCollapsed = DEFAULT_SETTINGS.sidebarCollapsed;
   historyFilterEnabled = DEFAULT_SETTINGS.historyFilterEnabled;
@@ -929,40 +1084,56 @@ export function useSettingsStore() {
     set locale(v: LocaleCode) {
       locale = v;
     },
+    get rememberLanguage() {
+      return rememberLanguage;
+    },
+    set rememberLanguage(v: boolean) {
+      rememberLanguage = v;
+      void updateSetting(CLASSIC_LANGUAGE_KEYS.rememberToggle, String(v));
+    },
     get timeLanguage() {
       return timeLanguage;
     },
     set timeLanguage(v: string) {
-      timeLanguage = v;
-      setScopedStorageItem(SETTINGS_STORAGE_KEYS.targetLanguage, v);
+      timeLanguage = sanitizeClassicLanguageValue(v, "random");
+      targetLanguage = timeLanguage;
+      if (rememberLanguage) {
+        setScopedStorageItem(SETTINGS_STORAGE_KEYS.targetLanguage, timeLanguage);
+      }
     },
     get wordsLanguage() {
       return wordsLanguage;
     },
     set wordsLanguage(v: string) {
-      wordsLanguage = v;
+      wordsLanguage = sanitizeClassicLanguageValue(v, "random");
     },
     get targetLanguage() {
       return targetLanguage;
     },
     set targetLanguage(v: string) {
-      targetLanguage = v;
-      timeLanguage = v;
-      setScopedStorageItem(SETTINGS_STORAGE_KEYS.targetLanguage, v);
+      targetLanguage = sanitizeClassicLanguageValue(v, "random");
+      timeLanguage = targetLanguage;
+      if (rememberLanguage) {
+        setScopedStorageItem(SETTINGS_STORAGE_KEYS.targetLanguage, targetLanguage);
+      }
     },
     get quoteLanguage() {
       return quoteLanguage;
     },
     set quoteLanguage(v: string) {
-      quoteLanguage = v;
-      setScopedStorageItem(SETTINGS_STORAGE_KEYS.quoteLanguage, v);
+      quoteLanguage = sanitizeClassicLanguageValue(v, "random");
+      if (rememberLanguage) {
+        setScopedStorageItem(SETTINGS_STORAGE_KEYS.quoteLanguage, quoteLanguage);
+      }
     },
     get techLanguage() {
       return techLanguage;
     },
     set techLanguage(v: string) {
-      techLanguage = v;
-      setScopedStorageItem(SETTINGS_STORAGE_KEYS.techLanguage, v);
+      techLanguage = sanitizeClassicLanguageValue(v, "random");
+      if (rememberLanguage) {
+        setScopedStorageItem(SETTINGS_STORAGE_KEYS.techLanguage, techLanguage);
+      }
     },
     get speedUnit() {
       return speedUnit;
@@ -1093,9 +1264,10 @@ export function useSettingsStore() {
     get smoothCaret() {
       return smoothCaret;
     },
-    set smoothCaret(v: boolean) {
-      smoothCaret = v;
-      void updateSetting("test.smooth_caret", String(v));
+    set smoothCaret(v: SmoothCaretSpeed) {
+      const normalized = normalizeSmoothCaretSpeed(v);
+      smoothCaret = normalized;
+      void updateSetting("test.smooth_caret", normalized);
     },
     get highlightActiveWord() {
       return highlightActiveWord;
@@ -1110,6 +1282,13 @@ export function useSettingsStore() {
     set showLiveStats(v: boolean) {
       showLiveStats = v;
       void updateSetting("test.show_live_stats", String(v));
+    },
+    get arenaCardless() {
+      return arenaCardless;
+    },
+    set arenaCardless(v: boolean) {
+      arenaCardless = v;
+      void updateSetting("test.arena_cardless", String(v));
     },
     get historyFilterEnabled() {
       return historyFilterEnabled;

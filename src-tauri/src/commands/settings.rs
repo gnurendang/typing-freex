@@ -151,4 +151,55 @@ mod tests {
 
         let _ = fs::remove_dir_all(&base_dir);
     }
+
+    #[test]
+    fn test_classic_language_persistence_and_profile_isolation() {
+        let base_dir = temp_test_dir("classic_lang_isolation");
+        let manager = DatabaseManager::new(base_dir.clone()).unwrap();
+
+        let alice = manager.create_profile("Alice", "alice").unwrap();
+        let bob = manager.create_profile("Bob", "bob").unwrap();
+
+        // Alice enables remember_language and saves distinct languages per Classic sub-mode
+        manager.switch_profile(&alice.uuid).unwrap();
+        let mut alice_entries = HashMap::new();
+        alice_entries.insert("test.remember_language".to_string(), "true".to_string());
+        alice_entries.insert("test.time_language".to_string(), "indonesian_1k".to_string());
+        alice_entries.insert("test.words_language".to_string(), "spanish".to_string());
+        alice_entries.insert("test.quote_language".to_string(), "french".to_string());
+        alice_entries.insert("test.tech_language".to_string(), "r".to_string());
+        settings_set_internal(&manager, &alice_entries).unwrap();
+
+        // Bob turns remember_language off and chooses English
+        manager.switch_profile(&bob.uuid).unwrap();
+        let mut bob_entries = HashMap::new();
+        bob_entries.insert("test.remember_language".to_string(), "false".to_string());
+        bob_entries.insert("test.time_language".to_string(), "random".to_string());
+        settings_set_internal(&manager, &bob_entries).unwrap();
+
+        let keys = vec![
+            "test.remember_language".to_string(),
+            "test.time_language".to_string(),
+            "test.words_language".to_string(),
+            "test.quote_language".to_string(),
+            "test.tech_language".to_string(),
+        ];
+
+        // Verify Bob's profile stays isolated
+        let bob_loaded = settings_get_internal(&manager, &keys).unwrap();
+        assert_eq!(bob_loaded.get("test.remember_language").map(|s| s.as_str()), Some("false"));
+        assert_eq!(bob_loaded.get("test.time_language").map(|s| s.as_str()), Some("random"));
+        assert_eq!(bob_loaded.get("test.words_language"), None);
+
+        // Verify Alice's profile restores every mode including 1-char Tech code 'r'
+        manager.switch_profile(&alice.uuid).unwrap();
+        let alice_loaded = settings_get_internal(&manager, &keys).unwrap();
+        assert_eq!(alice_loaded.get("test.remember_language").map(|s| s.as_str()), Some("true"));
+        assert_eq!(alice_loaded.get("test.time_language").map(|s| s.as_str()), Some("indonesian_1k"));
+        assert_eq!(alice_loaded.get("test.words_language").map(|s| s.as_str()), Some("spanish"));
+        assert_eq!(alice_loaded.get("test.quote_language").map(|s| s.as_str()), Some("french"));
+        assert_eq!(alice_loaded.get("test.tech_language").map(|s| s.as_str()), Some("r"));
+
+        let _ = fs::remove_dir_all(&base_dir);
+    }
 }

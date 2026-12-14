@@ -68,12 +68,15 @@
     cleanupFullscreen = fullscreenStore.init();
     window.addEventListener("keydown", handleGlobalF11Keydown, true);
     try {
-      const settingsPromise = settingsStore.loadSettings().then(() => {
-        initProgress = Math.max(initProgress, 0.55);
-      });
-      const profilesPromise = profileStore.loadProfiles().then(() => {
-        initProgress = Math.max(initProgress, 0.85);
-      });
+      const bootDataPromise = profileStore
+        .loadProfiles()
+        .then(() => {
+          initProgress = Math.max(initProgress, 0.55);
+          return settingsStore.loadSettings();
+        })
+        .then(() => {
+          initProgress = Math.max(initProgress, 0.85);
+        });
       const appShellPromise = import("#lib/shell/AppShell.svelte").then((m) => {
         AppShellComponent = m.default;
       });
@@ -90,8 +93,7 @@
       ).catch(() => null);
 
       await Promise.all([
-        settingsPromise,
-        profilesPromise,
+        bootDataPromise,
         appShellPromise,
         windowChromePromise,
         themeFabPromise,

@@ -47,6 +47,8 @@ export interface StarSoundCue {
 
 export interface LessonStarShowcaseViewModel {
   readonly stars: StarRating;
+  readonly isPerfectStars: boolean;
+  readonly isFinalExamStage: boolean;
   readonly slots: readonly [StarSlotViewModel, StarSlotViewModel, StarSlotViewModel];
   readonly soundSchedule: readonly StarSoundCue[];
   readonly levelEarnedStars: number;
@@ -127,8 +129,14 @@ export function buildLessonStarShowcaseViewModel(input: {
     levelEarnedStars = stars;
   }
 
+  const isFinalExamStage = Boolean(
+    subLevel && (subLevel.screenCategory === 'exam' || subLevel.order >= subLevel.totalSubLevels),
+  );
+
   return {
     stars,
+    isPerfectStars: stars === 3,
+    isFinalExamStage,
     slots,
     soundSchedule: buildStarSoundSchedule(stars),
     levelEarnedStars,

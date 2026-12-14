@@ -18,6 +18,12 @@
 
 import { settingsApi } from '@/core/ipc/client';
 import type { SpeedUnit } from '@/core/typing-engine';
+import {
+  cycleSmoothCaretSpeed,
+  normalizeSmoothCaretSpeed,
+  type CaretVisualStyle,
+  type SmoothCaretSpeed,
+} from '@/core/caret';
 import type {
   KeymapLegendStyle,
   KeymapShowKeys,
@@ -29,7 +35,6 @@ import type {
   HandGuideMode,
   HandGuideStyle,
 } from '@/core/hand-guide';
-import type { CaretStyle } from '#lib/modules/settings/logic/settings-defaults.js';
 import {
   DEFAULT_LEARNING_SETTINGS,
   LEARNING_SETTING_DB_KEYS,
@@ -57,6 +62,7 @@ import {
   parseLearningClampedScale,
   parseLearningOneOf,
   parseLearningPackId,
+  parseLearningSmoothCaretSpeed,
   parseLearningSoundVolume,
   resolveCoachDisplayState,
   resolveMutuallyExclusiveCoachFlags,
@@ -68,8 +74,8 @@ let loadedForProfile = $state<string | null>(null);
 let isLoading = $state<boolean>(false);
 
 let speedUnit = $state<SpeedUnit>(DEFAULT_LEARNING_SETTINGS.speedUnit);
-let caretStyle = $state<CaretStyle>(DEFAULT_LEARNING_SETTINGS.caretStyle);
-let smoothCaret = $state<boolean>(DEFAULT_LEARNING_SETTINGS.smoothCaret);
+let caretStyle = $state<CaretVisualStyle>(DEFAULT_LEARNING_SETTINGS.caretStyle);
+let smoothCaret = $state<SmoothCaretSpeed>(DEFAULT_LEARNING_SETTINGS.smoothCaret);
 let showLiveTargets = $state<boolean>(DEFAULT_LEARNING_SETTINGS.showLiveTargets);
 let keymapEnabled = $state<boolean>(DEFAULT_LEARNING_SETTINGS.keymapEnabled);
 let handGuideEnabled = $state<boolean>(DEFAULT_LEARNING_SETTINGS.handGuideEnabled);
@@ -135,7 +141,7 @@ function applyRawRecord(data: Readonly<Record<string, string | null | undefined>
   const cs = parseLearningOneOf(data['learning.pref.caret_style'], VALID_LEARNING_CARET_STYLES);
   caretStyle = cs ?? DEFAULT_LEARNING_SETTINGS.caretStyle;
 
-  const sc = parseLearningBoolean(data['learning.pref.smooth_caret']);
+  const sc = parseLearningSmoothCaretSpeed(data['learning.pref.smooth_caret']);
   smoothCaret = sc ?? DEFAULT_LEARNING_SETTINGS.smoothCaret;
 
   const lt = parseLearningBoolean(data['learning.pref.show_live_targets']);
@@ -274,6 +280,20 @@ export async function loadLearningSettings(force = false): Promise<void> {
   }
 }
 
+export async function setLearningSmoothCaret(
+  speed: SmoothCaretSpeed | boolean,
+): Promise<void> {
+  const normalized = normalizeSmoothCaretSpeed(speed);
+  smoothCaret = normalized;
+  await persistEntries({
+    'learning.pref.smooth_caret': normalized,
+  });
+}
+
+export async function cycleLearningSmoothCaret(): Promise<void> {
+  await setLearningSmoothCaret(cycleSmoothCaretSpeed(smoothCaret));
+}
+
 export async function toggleHandGuide(): Promise<void> {
   const nextHand = !handGuideEnabled;
   handGuideEnabled = nextHand;
@@ -320,10 +340,10 @@ export async function updateLearningSetting(key: string, value: string): Promise
       break;
     }
     case 'learning.pref.smooth_caret': {
-      const parsed = parseLearningBoolean(value);
+      const parsed = parseLearningSmoothCaretSpeed(value);
       if (parsed === null) return;
       smoothCaret = parsed;
-      normalizedValue = String(parsed);
+      normalizedValue = parsed;
       break;
     }
     case 'learning.pref.show_live_targets': {
@@ -576,6 +596,8 @@ export function useLearningSettingsStore() {
       return resolveCoachDisplayState(keymapEnabled, handGuideEnabled);
     },
     loadLearningSettings,
+    setSmoothCaret: setLearningSmoothCaret,
+    cycleSmoothCaret: cycleLearningSmoothCaret,
     toggleHandGuide,
     toggleKeymap,
     setCoachDisplayState,

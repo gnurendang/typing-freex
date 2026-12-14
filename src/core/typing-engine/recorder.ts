@@ -85,6 +85,19 @@ export class KeystrokeRecorder {
     });
   }
 
+  appendErrorsToLastPoint(deltaErrors: number, updatedWpm?: number, updatedRawWpm?: number): boolean {
+    const last = this.timeline[this.timeline.length - 1];
+    if (!last) return false;
+    last.errors += Math.max(0, deltaErrors);
+    if (updatedWpm !== undefined) {
+      last.wpm = updatedWpm;
+    }
+    if (updatedRawWpm !== undefined) {
+      last.rawWpm = updatedRawWpm;
+    }
+    return true;
+  }
+
   getRawEvents(): RawKeyEventRecord[] {
     return this.rawEvents;
   }

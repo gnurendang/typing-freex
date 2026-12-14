@@ -27,14 +27,13 @@
     SubLevelCriteria,
   } from '@/core/learning';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
-  import { Check } from 'phosphor-svelte';
+  import { Check, CheckCircle } from 'phosphor-svelte';
   import {
     convertLearningSpeed,
     resolveSpeedUnitLabelKey,
   } from '../logic/learning-speed-format.js';
   import { buildLessonStarShowcaseViewModel } from '../logic/lesson-star-presenter.js';
   import { scheduleStarShowcaseAudio } from '../logic/star-sound-player.js';
-  import { useLearningSettingsStore } from '../stores/learning-settings.store.svelte.js';
 
   interface Props {
     stars: StarRating;
@@ -44,6 +43,8 @@
     subLevelProgressById: Readonly<Record<string, LearningProgressDto>>;
     speedUnit?: SpeedUnit;
     animationKey: string;
+    soundEnabled?: boolean;
+    soundVolume?: number;
   }
 
   let {
@@ -54,10 +55,11 @@
     subLevelProgressById,
     speedUnit = 'wpm',
     animationKey,
+    soundEnabled = false,
+    soundVolume = 0.7,
   }: Props = $props();
 
   const { t } = useI18n();
-  const learningSettings = useLearningSettingsStore();
   const uid = $props.id();
 
   const vm = $derived(
@@ -72,13 +74,12 @@
 
   $effect(() => {
     const schedule = vm.soundSchedule;
-    const enabled = learningSettings.soundEnabled;
-    if (!animationKey || !enabled || schedule.length === 0) return;
+    if (!animationKey || !soundEnabled || schedule.length === 0) return;
 
     return scheduleStarShowcaseAudio({
       schedule,
-      enabled,
-      volume: learningSettings.soundVolume,
+      enabled: soundEnabled,
+      volume: soundVolume,
     });
   });
 
@@ -133,48 +134,48 @@
               >
                 <defs>
                   <linearGradient id={`tf-star-gold-${uid}-${slot.index}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#fde047" />
-                    <stop offset="55%" stop-color="#facc15" />
-                    <stop offset="100%" stop-color="#ca8a04" />
+                    <stop offset="0%" stop-color="var(--tt-star-gold-top)" />
+                    <stop offset="55%" stop-color="var(--tt-star-gold-mid)" />
+                    <stop offset="100%" stop-color="var(--tt-star-gold-bottom)" />
                   </linearGradient>
                 </defs>
 
                 <!-- Impact Radial Burst Rays -->
                 <g class="tf-star-burst-anim" style:--star-delay={`${slot.delayMs}ms`}>
-                  <line x1="50" y1="0" x2="50" y2="-9" stroke="#facc15" stroke-width="3" stroke-linecap="round" />
-                  <line x1="88" y1="18" x2="96" y2="11" stroke="#facc15" stroke-width="3" stroke-linecap="round" />
-                  <line x1="12" y1="18" x2="4" y2="11" stroke="#facc15" stroke-width="3" stroke-linecap="round" />
-                  <line x1="92" y1="74" x2="100" y2="81" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" />
-                  <line x1="8" y1="74" x2="0" y2="81" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" />
+                  <line x1="50" y1="0" x2="50" y2="-9" stroke="var(--tt-star-burst)" stroke-width="3" stroke-linecap="round" />
+                  <line x1="88" y1="18" x2="96" y2="11" stroke="var(--tt-star-burst)" stroke-width="3" stroke-linecap="round" />
+                  <line x1="12" y1="18" x2="4" y2="11" stroke="var(--tt-star-burst)" stroke-width="3" stroke-linecap="round" />
+                  <line x1="92" y1="74" x2="100" y2="81" stroke="var(--tt-star-burst)" stroke-width="2.5" stroke-linecap="round" />
+                  <line x1="8" y1="74" x2="0" y2="81" stroke="var(--tt-star-burst)" stroke-width="2.5" stroke-linecap="round" />
                 </g>
 
                 <path
                   d={STAR_PATH}
                   fill={`url(#tf-star-gold-${uid}-${slot.index})`}
-                  stroke="#a16207"
+                  stroke="var(--tt-star-gold-stroke)"
                   stroke-width="3"
                   stroke-linejoin="round"
                 />
                 <path
                   d={STAR_INNER_HIGHLIGHT}
-                  fill="#fef9c3"
+                  fill="var(--tt-star-gold-highlight)"
                   fill-opacity="0.65"
                 />
               </svg>
             {/if}
           </div>
 
-          <!-- Star Criterion Benchmark Pill (WCAG 2.2 AA Contrast) -->
+          <!-- Star Criterion Benchmark Label (WCAG 2.2 AA Contrast, >= 13px) -->
           <div
             class={[
-              'px-2 py-0.5 rounded-md text-2xs font-mono inline-flex items-center gap-1 tabular-nums',
+              'pt-0.5 text-[0.8125rem] font-mono inline-flex items-center gap-1 tabular-nums',
               slot.earned
-                ? 'bg-tt-surface-2 text-tt-text font-semibold'
-                : 'bg-tt-surface-2/60 text-tt-text-secondary',
+                ? 'text-tt-text font-semibold'
+                : 'text-tt-text-secondary',
             ].join(' ')}
           >
             {#if slot.earned}
-              <Check class="w-3 h-3 text-status-green shrink-0" weight="bold" aria-hidden="true" />
+              <Check class="w-3.5 h-3.5 text-status-green shrink-0" weight="bold" aria-hidden="true" />
             {/if}
             <span>
               {t('learning.result.starTierTarget', {
@@ -189,13 +190,22 @@
     </div>
   {/key}
 
-  <div class="text-xs font-mono text-tt-text-secondary">
-    {t('learning.result.levelStarsSummary', {
-      earned: vm.levelEarnedStars,
-      max: vm.levelMaxStars,
-      stage: vm.stageOrder,
-      total: vm.totalStages,
-    })}
+  <div class="pt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.8125rem] font-mono text-tt-text-secondary tabular-nums">
+    <span>
+      {t('learning.result.levelStarsSummary', {
+        earned: vm.levelEarnedStars,
+        max: vm.levelMaxStars,
+        stage: vm.stageOrder,
+        total: vm.totalStages,
+      })}
+    </span>
+    {#if vm.isPerfectStars}
+      <span aria-hidden="true">·</span>
+      <span class="inline-flex items-center gap-1 font-sans font-semibold text-status-green">
+        <CheckCircle class="w-4 h-4 shrink-0" weight="fill" aria-hidden="true" />
+        <span>{t('learning.result.perfectStarsBadge')}</span>
+      </span>
+    {/if}
   </div>
 </div>
 

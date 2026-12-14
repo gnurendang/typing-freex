@@ -35,6 +35,7 @@
     Gauge,
     Gear,
     GraduationCap,
+    Keyboard,
     SignOut,
     Star,
     Target,
@@ -50,6 +51,7 @@
     certificateCount: number;
     ontabchange: (tab: LearningSubTab) => void;
     onback: () => void;
+    onopenshortcuts?: () => void;
   }
 
   let {
@@ -62,6 +64,7 @@
     certificateCount,
     ontabchange,
     onback,
+    onopenshortcuts,
   }: Props = $props();
 
   const { t } = useI18n();
@@ -170,6 +173,18 @@
 
     {#if layoutMode === 'toolbar'}
       <div class="w-px h-3.5 bg-[var(--tt-separator)] mx-0.5" aria-hidden="true"></div>
+
+      {#if onopenshortcuts}
+        <button
+          type="button"
+          title={t('learning.shortcuts.openButtonTooltip')}
+          aria-label={t('learning.shortcuts.openButtonAria')}
+          class="h-7 px-2 rounded-lg flex items-center justify-center text-xs font-medium text-tt-text-secondary hover:text-tt-text hover:bg-black/5 dark:hover:bg-white/5 motion-safe:transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-tt-primary"
+          onclick={onopenshortcuts}
+        >
+          <Keyboard class="w-4 h-4 shrink-0" aria-hidden="true" />
+        </button>
+      {/if}
 
       <button
         type="button"

@@ -17,39 +17,44 @@
  */
 
 /**
- * Pure Headless Donate Modal Presenter (`donate-presenter.ts`).
+ * Pure Headless Donate Modal Presenter (Stage 3 of Donate UNIX Pipeline).
  * Maps transient launch/copy/zoom states and verified 3-step Trakteer donation guidance
  * into declarative UI descriptors with zero Svelte, DOM, store, or Tauri dependencies.
  */
 
 import {
+  DONATE_LICENSE_LABEL,
   resolveDonateQrDimensionClass,
-  type DonateLaunchState,
 } from '$core/donate';
+import type {
+  DonateDialogViewInput,
+  DonateDialogViewModel,
+  DonateFeedbackBanner,
+  DonateGuideStep,
+  DonateHeroModel,
+  DonateTrustFooterModel,
+} from '../types/donate-ui.types.js';
 
-export interface DonateGuideStep {
-  readonly number: '1' | '2' | '3';
-  readonly titleKey: string;
-  readonly descriptionKey: string;
-}
+export type {
+  DonateDialogViewInput,
+  DonateDialogViewModel,
+  DonateFeedbackBanner,
+  DonateFeedbackTone,
+  DonateGuideStep,
+  DonateHeroModel,
+  DonateTrustFooterModel,
+} from '../types/donate-ui.types.js';
 
-export interface DonateDialogViewInput {
-  readonly launchState: DonateLaunchState;
-  readonly copied: boolean;
-  readonly qrZoomed: boolean;
-}
+export const DONATE_HERO_MODEL: DonateHeroModel = {
+  titleKey: 'donate.heroTitle',
+  subtitleKey: 'donate.heroSubtitle',
+} as const;
 
-export type DonateStatusKind = 'opened' | 'error' | null;
-
-export interface DonateDialogViewModel {
-  readonly isLaunching: boolean;
-  readonly primaryCtaKey: 'donate.openingBrowser' | 'donate.openTrakteerCta';
-  readonly copyActionKey: 'donate.copied' | 'donate.copyLink';
-  readonly zoomActionKey: 'donate.compactQr' | 'donate.zoomQr';
-  readonly statusKind: DonateStatusKind;
-  readonly qrSizeClass: string;
-  readonly steps: readonly DonateGuideStep[];
-}
+export const DONATE_TRUST_FOOTER_MODEL: DonateTrustFooterModel = {
+  titleKey: 'donate.offlineTitle',
+  descriptionKey: 'donate.offlineDesc',
+  licenseLabel: DONATE_LICENSE_LABEL,
+} as const;
 
 export const DONATE_GUIDE_STEPS: readonly DonateGuideStep[] = [
   {
@@ -69,23 +74,40 @@ export const DONATE_GUIDE_STEPS: readonly DonateGuideStep[] = [
   },
 ] as const;
 
+function resolveFeedbackBanner(input: DonateDialogViewInput): DonateFeedbackBanner | null {
+  if (input.launchState === 'error') {
+    return { tone: 'error', messageKey: 'donate.launchError' };
+  }
+  if (input.copyState === 'error') {
+    return { tone: 'error', messageKey: 'donate.copyError' };
+  }
+  if (input.launchState === 'opened') {
+    return { tone: 'success', messageKey: 'donate.openedStatus' };
+  }
+  if (input.copyState === 'copied') {
+    return { tone: 'success', messageKey: 'donate.copiedStatus' };
+  }
+  return null;
+}
+
 /**
  * Computes pure presentation descriptors for `DonateDialog` and its `$props()` child sections.
  */
 export function buildDonateDialogViewModel(input: DonateDialogViewInput): DonateDialogViewModel {
   const isLaunching = input.launchState === 'opening';
-  const statusKind: DonateStatusKind =
-    input.launchState === 'opened' || input.launchState === 'error'
-      ? input.launchState
-      : null;
+  const isCopied = input.copyState === 'copied';
 
   return {
     isLaunching,
+    isCopied,
+    isQrZoomed: input.qrZoomed,
     primaryCtaKey: isLaunching ? 'donate.openingBrowser' : 'donate.openTrakteerCta',
-    copyActionKey: input.copied ? 'donate.copied' : 'donate.copyLink',
+    copyActionKey: isCopied ? 'donate.copied' : 'donate.copyLink',
     zoomActionKey: input.qrZoomed ? 'donate.compactQr' : 'donate.zoomQr',
-    statusKind,
+    feedback: resolveFeedbackBanner(input),
     qrSizeClass: resolveDonateQrDimensionClass(input.qrZoomed),
+    hero: DONATE_HERO_MODEL,
     steps: DONATE_GUIDE_STEPS,
+    trustFooter: DONATE_TRUST_FOOTER_MODEL,
   };
 }

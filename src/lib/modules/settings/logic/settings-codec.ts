@@ -33,6 +33,30 @@ export function parseBooleanSetting(raw: string | undefined | null): boolean {
   return raw === "true";
 }
 
+import {
+  normalizeSmoothCaretSpeed,
+  type SmoothCaretSpeed,
+} from "@/core/caret";
+
+export function parseSmoothCaretSpeed(
+  raw: string | undefined | null,
+  fallback?: SmoothCaretSpeed,
+): SmoothCaretSpeed | null {
+  if (raw === undefined || raw === null) return fallback ?? null;
+  const trimmed = raw.trim().toLowerCase();
+  if (
+    trimmed === "off" ||
+    trimmed === "slow" ||
+    trimmed === "medium" ||
+    trimmed === "fast" ||
+    trimmed === "true" ||
+    trimmed === "false"
+  ) {
+    return normalizeSmoothCaretSpeed(trimmed);
+  }
+  return fallback ?? null;
+}
+
 export function clampScaleSize(value: number): number {
   return Math.round(Math.max(0.5, Math.min(2.0, value)) * 10) / 10;
 }

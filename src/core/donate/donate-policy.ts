@@ -22,37 +22,18 @@
  */
 
 import {
-  ALLOWED_EXTERNAL_URLS,
-  type AllowedExternalUrl,
-} from './donate-config';
+  isAllowedExternalUrl,
+  resolveAllowedExternalUrl,
+} from '../external/external-url-policy';
 
 export type DonateLaunchState = 'idle' | 'opening' | 'opened' | 'error';
+export type DonateCopyState = 'idle' | 'copied' | 'error';
 
-/**
- * Trims whitespace and returns the canonical allowlisted external URL if exact-matched,
- * or `null` otherwise. Prevents arbitrary domain/scheme launching.
- */
-export function resolveAllowedExternalUrl(rawUrl: string): AllowedExternalUrl | null {
-  if (typeof rawUrl !== 'string') return null;
-  const trimmed = rawUrl.trim();
-  for (const allowed of ALLOWED_EXTERNAL_URLS) {
-    if (trimmed === allowed) {
-      return allowed;
-    }
-  }
-  return null;
-}
-
-/**
- * Pure predicate verifying whether a URL is strictly inside the compile-time allowlist.
- */
-export function isAllowedExternalUrl(rawUrl: string): rawUrl is AllowedExternalUrl {
-  return resolveAllowedExternalUrl(rawUrl) !== null;
-}
+export { isAllowedExternalUrl, resolveAllowedExternalUrl };
 
 /**
  * Resolves responsive QR image dimension classes for compact vs enlarged scan mode.
  */
 export function resolveDonateQrDimensionClass(zoomed: boolean): string {
-  return zoomed ? 'w-52 h-52 sm:w-60 sm:h-60' : 'w-36 h-36 sm:w-40 sm:h-40';
+  return zoomed ? 'w-52 h-52 sm:w-60 sm:h-60' : 'w-32 h-32 sm:w-36 sm:h-36';
 }

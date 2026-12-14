@@ -26,18 +26,18 @@
 import {
   formatMissionDescription,
   formatTierDisplay,
-  getAdvancementRankMeta,
   getDifficultyScopeKind,
   getMissionEligibleDifficulties,
   getMissionEligibleModes,
-  getTierMeta,
+  type AchievementDefinition,
   type AdvancementRankMeta,
   type DifficultyScope,
   type DifficultyScopeKind,
   type SpeedUnit,
   type TierMeta,
 } from '@/core/achievements';
-import type { AchievementItem } from '../types/profile-ui.types';
+import type { AchievementItem, GalleryDifficultyTag } from '../types/profile-ui.types';
+import { resolveTrophyTierDetails, type Translator } from './trophy-item-resolver';
 
 export interface ConstraintBadge {
   key: string;
@@ -93,7 +93,40 @@ export interface TrophyCardViewModel {
   unlockedAt: string | null;
 }
 
-type Translator = (key: string, params?: Record<string, string | number>) => string;
+export function resolveGalleryDifficultyTag(
+  def: AchievementDefinition,
+): GalleryDifficultyTag | null {
+  const diffScope = getDifficultyScopeKind(getMissionEligibleDifficulties(def));
+  if (diffScope === 'master_only') {
+    return {
+      key: 'master',
+      badgeClasses: getDifficultyBadgeClasses('master'),
+      labelKey: 'arena.diffMaster',
+    };
+  }
+  if (diffScope === 'expert_only') {
+    return {
+      key: 'expert',
+      badgeClasses: getDifficultyBadgeClasses('expert'),
+      labelKey: 'arena.diffExpert',
+    };
+  }
+  if (diffScope === 'normal_only') {
+    return {
+      key: 'normal',
+      badgeClasses: getDifficultyBadgeClasses('normal'),
+      labelKey: 'arena.diffNormal',
+    };
+  }
+  if (diffScope === 'hardcore') {
+    return {
+      key: 'hardcore',
+      badgeClasses: getDifficultyBadgeClasses('expert'),
+      labelKey: 'achievements.difficultyHardcore',
+    };
+  }
+  return null;
+}
 
 export function getDifficultyLabel(diff: DifficultyScope, t: Translator): string {
   if (diff === 'expert') return t('arena.diffExpert');
@@ -154,23 +187,19 @@ export function buildTrophyCardViewModel(
   const totalTiers = def.tiers.length;
   const isUnlocked = item.isUnlocked;
 
-  const tierMeta = getTierMeta(isUnlocked ? currentTier : 0);
-  const rankMeta = isAdvancement ? getAdvancementRankMeta(def.tiers[0]?.tier ?? 1) : null;
-
-  // Determine display tier (current unlocked tier or tier 1 preview if locked)
-  const displayTierDef = isAdvancement
-    ? def.tiers[0]
-    : (def.tiers.find((td) => td.tier === currentTier) ??
-      (currentTier > totalTiers ? def.tiers[totalTiers - 1] : def.tiers[0]));
+  const details = resolveTrophyTierDetails(item, t);
+  const tierMeta = details.tierMeta;
+  const rankMeta = details.rankMeta;
+  const displayTierDef = details.tierDef;
 
   const nextTierDef = !isAdvancement
     ? def.tiers.find((td) => td.tier === currentTier + 1) ?? null
     : null;
 
-  const title = displayTierDef ? t(displayTierDef.labelKey) : def.id;
+  const title = details.title;
   const rawDesc = nextTierDef
     ? t(nextTierDef.descKey)
-    : displayTierDef
+    : displayTierDef.descKey
       ? t(displayTierDef.descKey)
       : '';
   const description = formatMissionDescription(rawDesc, speedUnit);

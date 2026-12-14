@@ -146,6 +146,7 @@
         <TrophyCard
           {item}
           isPinned={Boolean(pinnedLookup[item.definition.id])}
+          pinnedSlot={pinnedLookup[item.definition.id] ?? null}
           onPin={handlePinRequest}
           onViewLadder={(selected) => (selectedLadderItem = selected)}
         />

@@ -42,6 +42,7 @@ import type { MascotMood } from '@/core/learning/mascot-coach';
 import { formatKeycapLabel } from '@/core/learning/stage-instruction';
 import type { LearningSubLevelDef } from '@/core/learning/sublevel-blueprint';
 import type { SubLevelScreenCategory } from '@/core/learning/sublevel-key-sequencer';
+import type { SubLevelSegmentRole } from '../types/learning-ui.types.js';
 
 export interface LanguageSelectOption {
   value: string | number;
@@ -217,6 +218,37 @@ export function buildChapterLanguageSelectOptions(
   });
 }
 
+export interface ChapterTransitionContext {
+  readonly currentChapter: LearningChapterDef | null;
+  readonly nextChapter: LearningChapterDef | null;
+  readonly isLastLevelInChapter: boolean;
+}
+
+/**
+ * Pure UNIX helper resolving the active level's chapter, the next chapter in sequence,
+ * and whether the active level is the final graduation sub-chapter of its chapter.
+ */
+export function resolveChapterTransitionContext(
+  chapters: readonly LearningChapterDef[],
+  activeLevel: LearningLevelDef | null,
+): ChapterTransitionContext {
+  if (!activeLevel) {
+    return { currentChapter: null, nextChapter: null, isLastLevelInChapter: false };
+  }
+  const idx = chapters.findIndex((ch) => ch.id === activeLevel.chapterId);
+  if (idx < 0) {
+    return { currentChapter: null, nextChapter: null, isLastLevelInChapter: false };
+  }
+  const currentChapter = chapters[idx] ?? null;
+  const nextChapter = chapters[idx + 1] ?? null;
+  const isLastLevelInChapter = Boolean(
+    currentChapter &&
+      currentChapter.levels.length > 0 &&
+      currentChapter.levels[currentChapter.levels.length - 1]?.id === activeLevel.id,
+  );
+  return { currentChapter, nextChapter, isLastLevelInChapter };
+}
+
 export interface LevelCardPresenterInput {
   readonly level: LearningLevelDef;
   readonly progress: LearningProgressDto | undefined;
@@ -226,6 +258,9 @@ export interface LevelCardPresenterInput {
   readonly freeExploreEnabled: boolean;
   readonly activeLanguage?: string;
   readonly completedLanguages?: readonly string[];
+  readonly isChapterFinalLevel?: boolean;
+  readonly nextChapterOrder?: number | null;
+  readonly nextChapterTitleKey?: string | null;
 }
 
 export interface LevelCardViewModel {
@@ -252,6 +287,9 @@ export interface LevelCardViewModel {
   readonly languageScopeMode: LevelLanguageScopeMode;
   readonly languageSubLevelCount: number;
   readonly universalSubLevelCount: number;
+  readonly isChapterFinalLevel: boolean;
+  readonly nextChapterOrder: number | null;
+  readonly nextChapterTitleKey: string | null;
 }
 
 export type SubLevelStepStatusKind = 'locked' | 'completed' | 'active' | 'ready';
@@ -275,6 +313,8 @@ export interface SubLevelStepViewModel {
   readonly subLevel: LearningSubLevelDef;
   readonly screenNumberLabel: string;
   readonly screenCategory: SubLevelScreenCategory;
+  readonly segmentRole: SubLevelSegmentRole;
+  readonly isFinalExam: boolean;
   readonly supportsLanguage: boolean;
   readonly introducedKeyLabel: string | null;
   readonly unlocked: boolean;
@@ -365,6 +405,9 @@ export function buildLevelCardViewModel(input: LevelCardPresenterInput): LevelCa
     freeExploreEnabled,
     activeLanguage,
     completedLanguages = [],
+    isChapterFinalLevel,
+    nextChapterOrder = null,
+    nextChapterTitleKey = null,
   } = input;
   const unlocked = freeExploreEnabled || isUnlocked;
   const totalSubLevels = level.subLevels.length;
@@ -436,6 +479,9 @@ export function buildLevelCardViewModel(input: LevelCardPresenterInput): LevelCa
     languageScopeMode: languageScope.mode,
     languageSubLevelCount: languageScope.languageSubLevelCount,
     universalSubLevelCount: languageScope.universalSubLevelCount,
+    isChapterFinalLevel: Boolean(isChapterFinalLevel ?? level.archetype === 'chapter_exam'),
+    nextChapterOrder: nextChapterOrder ?? null,
+    nextChapterTitleKey: nextChapterTitleKey ?? null,
   };
 }
 
@@ -474,10 +520,20 @@ export function buildSubLevelStepViewModels(
       segmentTone = 'locked-muted';
     }
 
+    const isFinalExam =
+      subLevel.screenCategory === 'exam' || subLevel.order === subLevel.totalSubLevels;
+    const segmentRole: SubLevelSegmentRole = isFinalExam
+      ? 'final_exam'
+      : subLevel.screenCategory === 'intro'
+        ? 'intro'
+        : 'practice';
+
     return {
       subLevel,
       screenNumberLabel: String(subLevel.order),
       screenCategory: subLevel.screenCategory,
+      segmentRole,
+      isFinalExam,
       supportsLanguage: subLevel.supportsLanguage,
       introducedKeyLabel: subLevel.introducedKey ? formatKeycapLabel(subLevel.introducedKey) : null,
       unlocked,

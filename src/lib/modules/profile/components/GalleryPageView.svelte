@@ -177,10 +177,12 @@
 
   {#if filterResult.items.length > 0}
     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 [contain:layout_style]">
-      {#each galleryCards as { item, isPinned, tierMeta, tierDisplay, title } (item.definition.id)}
+      {#each galleryCards as { item, isPinned, pinnedSlot, difficultyTag, tierMeta, tierDisplay, title } (item.definition.id)}
         <LazyTrophyCard
           {item}
           {isPinned}
+          {pinnedSlot}
+          {difficultyTag}
           {tierMeta}
           {tierDisplay}
           {title}

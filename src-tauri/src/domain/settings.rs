@@ -20,7 +20,11 @@ pub const ALLOWED_SETTING_KEYS: &[&str] = &[
     "ui.theme",
     "ui.locale",
     "test.target_language",
+    "test.time_language",
+    "test.words_language",
     "test.quote_language",
+    "test.tech_language",
+    "test.remember_language",
     "test.speed_unit",
     "test.caret_style",
     "test.backspace_through_words",
@@ -47,12 +51,18 @@ pub const ALLOWED_SETTING_KEYS: &[&str] = &[
     "ui.keymap.layout",
     "ui.sidebar_collapsed",
     "app.first_run_done",
+    "app.update.auto_check",
+    "app.update.etag",
+    "app.update.last_checked_at",
+    "app.update.skipped_version",
+    "app.update.cached_release_json",
     "test.font_size",
     "test.visible_lines",
     "test.arena_width",
     "test.smooth_caret",
     "test.highlight_active_word",
     "test.show_live_stats",
+    "test.arena_cardless",
     "history.filter.enabled",
     "history.filter.min_speed",
     "history.filter.min_accuracy",
@@ -122,14 +132,18 @@ pub fn validate_setting(key: &str, value: &str) -> Result<(), AppError> {
                 )));
             }
         }
-        "test.target_language" | "test.quote_language" => {
-            let valid_len = (2..=32).contains(&value.len());
+        "test.target_language"
+        | "test.time_language"
+        | "test.words_language"
+        | "test.quote_language"
+        | "test.tech_language" => {
+            let valid_len = (1..=64).contains(&value.len());
             let valid_chars = value
                 .chars()
                 .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-');
             if !valid_len || !valid_chars {
                 return Err(AppError::Validation(format!(
-                    "Invalid {} value '{}'. Must be 2-32 lowercase alphanumeric/underscore/hyphen characters.",
+                    "Invalid {} value '{}'. Must be 1-64 lowercase alphanumeric/underscore/hyphen characters.",
                     key, value
                 )));
             }
@@ -153,13 +167,14 @@ pub fn validate_setting(key: &str, value: &str) -> Result<(), AppError> {
         "test.backspace_through_words"
         | "test.strict_space"
         | "test.forgiving_accuracy"
+        | "test.remember_language"
         | "ui.hand_guide.enabled"
         | "ui.hand_guide.highlight_target"
         | "ui.sidebar_collapsed"
         | "app.first_run_done"
-        | "test.smooth_caret"
         | "test.highlight_active_word"
         | "test.show_live_stats"
+        | "test.arena_cardless"
         | "history.filter.enabled" => {
             if !["true", "false"].contains(&value) {
                 return Err(AppError::Validation(format!(
@@ -167,6 +182,9 @@ pub fn validate_setting(key: &str, value: &str) -> Result<(), AppError> {
                     value, key
                 )));
             }
+        }
+        "test.smooth_caret" => {
+            validate_one_of(key, value, &["off", "slow", "medium", "fast", "true", "false"])?;
         }
         "history.filter.min_speed" => {
             match value.parse::<f64>() {
@@ -258,7 +276,6 @@ pub fn validate_setting(key: &str, value: &str) -> Result<(), AppError> {
         }
         "sound.enabled"
         | "ui.keymap.enabled"
-        | "learning.pref.smooth_caret"
         | "learning.pref.show_live_targets"
         | "learning.pref.keymap_enabled"
         | "learning.pref.hand_guide_enabled"
@@ -317,6 +334,9 @@ pub fn validate_setting(key: &str, value: &str) -> Result<(), AppError> {
         "learning.pref.caret_style" => {
             validate_one_of(key, value, &["line", "block", "underline", "outline"])?;
         }
+        "learning.pref.smooth_caret" => {
+            validate_one_of(key, value, &["off", "slow", "medium", "fast", "true", "false"])?;
+        }
         "learning.pref.coach_display" => {
             validate_one_of(
                 key,
@@ -367,6 +387,48 @@ pub fn validate_setting(key: &str, value: &str) -> Result<(), AppError> {
         }
         "learning.pref.hand_guide_hands" => {
             validate_one_of(key, value, &["both", "left", "right"])?;
+        }
+        "app.update.auto_check" => {
+            validate_bool_setting(key, value)?;
+        }
+        "app.update.etag" => {
+            if value.len() > 128 || value.chars().any(|c| c.is_control()) {
+                return Err(AppError::Validation(
+                    "Invalid app.update.etag value.".to_string(),
+                ));
+            }
+        }
+        "app.update.last_checked_at" => {
+            if value.len() > 20 || (!value.is_empty() && !value.chars().all(|c| c.is_ascii_digit()))
+            {
+                return Err(AppError::Validation(
+                    "Invalid app.update.last_checked_at value.".to_string(),
+                ));
+            }
+        }
+        "app.update.skipped_version" => {
+            if value.len() > 32
+                || !value
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-' || c == '+')
+            {
+                return Err(AppError::Validation(
+                    "Invalid app.update.skipped_version value.".to_string(),
+                ));
+            }
+        }
+        "app.update.cached_release_json" => {
+            if value.len() > 8192 {
+                return Err(AppError::Validation(
+                    "app.update.cached_release_json exceeds 8192 bytes.".to_string(),
+                ));
+            }
+            if !value.trim().is_empty() && serde_json::from_str::<serde_json::Value>(value).is_err()
+            {
+                return Err(AppError::Validation(
+                    "Invalid JSON in app.update.cached_release_json.".to_string(),
+                ));
+            }
         }
         _ => {}
     }
@@ -428,6 +490,15 @@ mod tests {
         assert!(validate_setting("test.target_language", "en").is_ok());
         assert!(validate_setting("test.target_language", "fr").is_ok());
         assert!(validate_setting("test.target_language", "invalid lang!").is_err());
+        assert!(validate_setting("test.time_language", "indonesian_1k").is_ok());
+        assert!(validate_setting("test.words_language", "english_1k").is_ok());
+        assert!(validate_setting("test.tech_language", "c").is_ok());
+        assert!(validate_setting("test.tech_language", "r").is_ok());
+        assert!(validate_setting("test.tech_language", "rust_1k").is_ok());
+        assert!(validate_setting("test.tech_language", "").is_err());
+        assert!(validate_setting("test.remember_language", "true").is_ok());
+        assert!(validate_setting("test.remember_language", "false").is_ok());
+        assert!(validate_setting("test.remember_language", "yes").is_err());
         assert!(validate_setting("ui.locale", "fr").is_err());
         assert!(validate_setting("test.forgiving_accuracy", "true").is_ok());
         assert!(validate_setting("test.forgiving_accuracy", "false").is_ok());
@@ -440,9 +511,18 @@ mod tests {
         assert!(validate_setting("test.visible_lines", "6").is_err());
         assert!(validate_setting("test.arena_width", "lg").is_ok());
         assert!(validate_setting("test.arena_width", "fluid").is_err());
+        assert!(validate_setting("test.smooth_caret", "off").is_ok());
+        assert!(validate_setting("test.smooth_caret", "slow").is_ok());
+        assert!(validate_setting("test.smooth_caret", "medium").is_ok());
+        assert!(validate_setting("test.smooth_caret", "fast").is_ok());
         assert!(validate_setting("test.smooth_caret", "true").is_ok());
+        assert!(validate_setting("test.smooth_caret", "false").is_ok());
+        assert!(validate_setting("test.smooth_caret", "turbo").is_err());
         assert!(validate_setting("test.highlight_active_word", "false").is_ok());
         assert!(validate_setting("test.show_live_stats", "true").is_ok());
+        assert!(validate_setting("test.arena_cardless", "true").is_ok());
+        assert!(validate_setting("test.arena_cardless", "false").is_ok());
+        assert!(validate_setting("test.arena_cardless", "invalid").is_err());
         assert!(validate_setting("test.quote_language", "en").is_ok());
         assert!(validate_setting("history.filter.enabled", "true").is_ok());
         assert!(validate_setting("history.filter.enabled", "false").is_ok());
@@ -480,6 +560,14 @@ mod tests {
         assert!(validate_setting("learning.pref.speed_unit", "wpm").is_ok());
         assert!(validate_setting("learning.pref.speed_unit", "cpm").is_ok());
         assert!(validate_setting("learning.pref.speed_unit", "kph").is_err());
+        assert!(validate_setting("learning.pref.caret_style", "line").is_ok());
+        assert!(validate_setting("learning.pref.smooth_caret", "off").is_ok());
+        assert!(validate_setting("learning.pref.smooth_caret", "slow").is_ok());
+        assert!(validate_setting("learning.pref.smooth_caret", "medium").is_ok());
+        assert!(validate_setting("learning.pref.smooth_caret", "fast").is_ok());
+        assert!(validate_setting("learning.pref.smooth_caret", "true").is_ok());
+        assert!(validate_setting("learning.pref.smooth_caret", "false").is_ok());
+        assert!(validate_setting("learning.pref.smooth_caret", "turbo").is_err());
         assert!(validate_setting("learning.pref.keymap_style", "staggered").is_ok());
         assert!(validate_setting("learning.pref.keymap_size", "1.5").is_ok());
         assert!(validate_setting("learning.pref.hand_guide_tip_glow", "true").is_ok());
@@ -521,6 +609,18 @@ mod tests {
         assert!(validate_setting("ui.hand_guide.size", "0.4").is_err());
         assert!(validate_setting("ui.hand_guide.layout", "qwerty-us").is_ok());
         assert!(validate_setting("ui.hand_guide.layout", "   ").is_err());
+        assert!(validate_setting("app.update.auto_check", "true").is_ok());
+        assert!(validate_setting("app.update.auto_check", "false").is_ok());
+        assert!(validate_setting("app.update.auto_check", "yes").is_err());
+        assert!(validate_setting("app.update.etag", "\"abc123\"").is_ok());
+        assert!(validate_setting("app.update.etag", "bad\netag").is_err());
+        assert!(validate_setting("app.update.last_checked_at", "1734160000000").is_ok());
+        assert!(validate_setting("app.update.last_checked_at", "not-a-num").is_err());
+        assert!(validate_setting("app.update.skipped_version", "0.1.3").is_ok());
+        assert!(validate_setting("app.update.skipped_version", "").is_ok());
+        assert!(validate_setting("app.update.skipped_version", "v0.1.3!").is_err());
+        assert!(validate_setting("app.update.cached_release_json", "{\"tagName\":\"v0.1.3\"}").is_ok());
+        assert!(validate_setting("app.update.cached_release_json", "{invalid").is_err());
         assert!(validate_setting("unknown.key", "true").is_err());
     }
 }

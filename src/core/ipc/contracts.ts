@@ -370,6 +370,39 @@ export interface WindowChromeInfoDto {
   readonly supports_edge_resize: boolean;
 }
 
+export type PackageFormat =
+  | 'flatpak'
+  | 'appimage'
+  | 'deb'
+  | 'exe'
+  | 'msi'
+  | 'dmg'
+  | 'unknown';
+
+export interface RuntimeDistributionDto {
+  readonly os: DesktopPlatform;
+  readonly arch: string;
+  readonly distro_id: string;
+  readonly distro_name: string;
+  readonly package_format: PackageFormat;
+}
+
+export interface ReleaseAssetDto {
+  readonly name: string;
+  readonly size_bytes: number;
+}
+
+export type UpdateCheckResponseStatus = 'ok' | 'not_modified' | 'offline' | 'error';
+
+export interface UpdateCheckResponseDto {
+  readonly status: UpdateCheckResponseStatus;
+  readonly tag_name: string | null;
+  readonly published_at: string | null;
+  readonly etag: string | null;
+  readonly assets: readonly ReleaseAssetDto[];
+  readonly error_message?: string | null;
+}
+
 // Backward compatibility alias during migration
 export type AchievementProgressDto = AchievementDto;
 

@@ -27,6 +27,7 @@
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { CornersOut } from 'phosphor-svelte';
   import WindowSupportButton from './WindowSupportButton.svelte';
+  import WindowMenuButton from './WindowMenuButton.svelte';
 
   interface Props {
     alignment: WindowControlAlignment;
@@ -36,10 +37,14 @@
     isMaximizable?: boolean;
     isClosable?: boolean;
     isSupportOpen?: boolean;
+    isMenuOpen?: boolean;
+    hasAvailableUpdate?: boolean;
+    menuButtonEl?: HTMLButtonElement | null;
     onminimize: () => void;
     ontogglemaximize: () => void;
     ontogglefullscreen: () => void;
     onsupport?: () => void;
+    onmenu?: () => void;
     onclose: () => void;
   }
 
@@ -51,10 +56,14 @@
     isMaximizable = true,
     isClosable = true,
     isSupportOpen = false,
+    isMenuOpen = false,
+    hasAvailableUpdate = false,
+    menuButtonEl = $bindable<HTMLButtonElement | null>(null),
     onminimize,
     ontogglemaximize,
     ontogglefullscreen,
     onsupport,
+    onmenu,
     onclose,
   }: Props = $props();
 
@@ -164,6 +173,15 @@
   >
     {#if onsupport}
       <WindowSupportButton active={isSupportOpen} onclick={onsupport} />
+    {/if}
+
+    {#if onmenu}
+      <WindowMenuButton
+        bind:buttonEl={menuButtonEl}
+        active={isMenuOpen}
+        hasUpdate={hasAvailableUpdate}
+        onclick={onmenu}
+      />
     {/if}
 
     <button

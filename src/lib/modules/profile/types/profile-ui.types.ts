@@ -22,7 +22,16 @@
  * Zero Svelte, zero DOM, zero store runtime dependencies.
  */
 
-import type { AchievementDefinition } from '@/core/achievements';
+import type {
+  AchievementCategory,
+  AchievementDefinition,
+  AdvancementRankMeta,
+  AdvancementShape,
+  DifficultyScope,
+  TierDefinition,
+  TierMeta,
+  TrophyShape,
+} from '@/core/achievements';
 
 export interface AchievementItemProgress {
   achievement_id: string;
@@ -82,9 +91,17 @@ export interface TrophyProgressSummaryViewModel {
   scopeItemCount: number;
 }
 
+export interface GalleryDifficultyTag {
+  key: DifficultyScope | 'hardcore';
+  badgeClasses: string;
+  labelKey: string;
+}
+
 export interface GalleryCardViewModel {
   item: AchievementItem;
   isPinned: boolean;
+  pinnedSlot: number | null;
+  difficultyTag: GalleryDifficultyTag | null;
   tierMeta: {
     accentColor: string;
     fillColor: string;
@@ -95,4 +112,86 @@ export interface GalleryCardViewModel {
     badge: string;
   };
   title: string;
+}
+
+export interface TrophyTierDetails {
+  isAdvancement: boolean;
+  activeTier: number;
+  tierDef: TierDefinition;
+  title: string;
+  descriptionKey: string;
+  categoryLabelKey: 'achievements.categoryAchievement' | 'achievements.categoryAdvancement';
+  tierMeta: TierMeta;
+  rankMeta: AdvancementRankMeta | null;
+  palette: {
+    accentColor: string;
+    fillColor: string;
+    name: string;
+  };
+  tierDisplay: {
+    title: string;
+    badge: string;
+  };
+}
+
+export type ShowcaseSlotActionKind = 'place' | 'move' | 'replace' | 'swap' | 'unpin';
+
+export interface ShowcaseSlotOccupantViewModel {
+  id: string;
+  itemType: 'achievement' | 'advancement';
+  title: string;
+  categoryLabel: string;
+  badgeText: string;
+  accentColor: string;
+  fillColor: string;
+  activeTier: number;
+  icon: string;
+  trophyShape?: TrophyShape;
+  advancementShape?: AdvancementShape;
+  category: AchievementCategory;
+}
+
+export interface ShowcaseSlotRowViewModel {
+  slot: number;
+  isEmpty: boolean;
+  isTargetItem: boolean;
+  actionKind: ShowcaseSlotActionKind;
+  occupant: ShowcaseSlotOccupantViewModel | null;
+}
+
+export interface PinSlotModalViewModel {
+  target: ShowcaseSlotOccupantViewModel;
+  currentPinnedSlot: number | null;
+  occupiedCount: number;
+  totalSlots: number;
+  isFull: boolean;
+  rows: ShowcaseSlotRowViewModel[];
+}
+
+export interface ShowcaseSlotCardViewModel {
+  slot: number;
+  item: AchievementItem | null;
+  occupant: ShowcaseSlotOccupantViewModel | null;
+}
+
+export interface ShowcasePickerItemViewModel {
+  item: AchievementItem;
+  title: string;
+  description: string;
+  categoryLabel: string;
+  badgeText: string;
+  accentColor: string;
+  fillColor: string;
+  activeTier: number;
+  pinnedInSlot: number | null;
+  isPinnedInActiveSlot: boolean;
+}
+
+export interface ShowcasePickerViewModel {
+  activeSlot: number;
+  occupiedCount: number;
+  totalSlots: number;
+  slotsSummary: ShowcaseSlotRowViewModel[];
+  activeOccupant: ShowcaseSlotOccupantViewModel | null;
+  filteredItems: ShowcasePickerItemViewModel[];
 }

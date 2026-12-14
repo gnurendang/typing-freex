@@ -23,33 +23,31 @@
   contain: layout style;
 }
 
-/* Crisp 2x HD rendering for 312x416 fine-pixel sprite slices */
+/* Crisp 2x HD rendering without WebKit SVG group GPU downscaling */
 .lho-sprite-image {
   image-rendering: auto;
 }
 
-/* Calm GPU-composited hand reach motion; instant 0ms strike response on keydown */
-.lho-hand-motion {
+/* Decoupled Reach Glide (smooth) vs Strike Depth (instant 0ms); SVG <g> free of GPU layer promotion */
+.lho-hand-reach {
   transition: transform 95ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+}
+
+.lho-hand-strike {
+  transition: none;
 }
 
 .lho-hand-sprite-layer {
   transition: opacity 110ms ease-out;
 }
 
-.lho-hand-motion.lho-finger-pressed,
-.lho-hand-motion.lho-finger-error {
-  transition: none;
-}
-
 /* Clear, well-defined anti-occlusion translucency so hand details AND keycaps stay sharp */
 .lho-mode-overlay .lho-hand-resting {
-  opacity: 0.60;
+  opacity: 0.64;
 }
 
 .lho-mode-overlay .lho-hand-active {
-  opacity: 0.78;
+  opacity: 0.82;
 }
 
 /* Full rich opacity in standalone Hand Guide Preview */
@@ -62,7 +60,7 @@
 }
 
 /* ============================================================================
-   Knuckle-Base Finger Keycap Labels (Minimal Translucent Card, WCAG 2.2 AA)
+   Knuckle-Base Mini-Keycap Labels (Translucent Frosted Keycap Material, WCAG 2.2 AA)
    ============================================================================ */
 
 .lho-base-label {
@@ -74,31 +72,41 @@
   transition: none;
 }
 
+.lho-base-label-bevel {
+  fill: none;
+  stroke-width: 0.022;
+  stroke-linecap: round;
+}
+
 .lho-base-label-pill {
-  stroke-width: 0.020;
+  stroke-width: 0.015;
 }
 
 .lho-label-emphasized .lho-base-label-pill {
-  stroke-width: 0.026;
+  stroke-width: 0.020;
 }
 
 .lho-base-label-text {
-  font-family: var(--tt-font-typing);
-  font-size: 0.255px;
-  font-weight: 600;
+  font-family: var(--tt-font-ui);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
 
-.lho-base-label-text-compact {
-  font-size: 0.195px;
+.lho-label-calm {
+  opacity: 0.94;
 }
 
-.lho-label-calm {
-  opacity: 0.88;
+.lho-label-calm.lho-label-yield {
+  opacity: 0.42;
 }
 
 .lho-label-emphasized {
   opacity: 1;
+}
+
+.lho-label-idle .lho-base-label-bevel {
+  stroke: var(--tt-lhand-label-idle-bevel);
 }
 
 .lho-label-idle .lho-base-label-pill {
@@ -110,6 +118,14 @@
   fill: var(--tt-lhand-label-idle-fg);
 }
 
+.lho-label-idle .lho-base-label-glyph {
+  stroke: var(--tt-lhand-label-idle-fg);
+}
+
+.lho-label-target .lho-base-label-bevel {
+  stroke: var(--tt-lhand-label-target-bevel);
+}
+
 .lho-label-target .lho-base-label-pill {
   fill: var(--tt-lhand-label-target-bg);
   stroke: var(--tt-lhand-label-target-stroke);
@@ -117,6 +133,14 @@
 
 .lho-label-target .lho-base-label-text {
   fill: var(--tt-lhand-label-target-fg);
+}
+
+.lho-label-target .lho-base-label-glyph {
+  stroke: var(--tt-lhand-label-target-fg);
+}
+
+.lho-label-shift .lho-base-label-bevel {
+  stroke: var(--tt-lhand-label-shift-bevel);
 }
 
 .lho-label-shift .lho-base-label-pill {
@@ -128,6 +152,14 @@
   fill: var(--tt-lhand-label-shift-fg);
 }
 
+.lho-label-shift .lho-base-label-glyph {
+  stroke: var(--tt-lhand-label-shift-fg);
+}
+
+.lho-label-pressed .lho-base-label-bevel {
+  stroke: var(--tt-lhand-label-pressed-bevel);
+}
+
 .lho-label-pressed .lho-base-label-pill {
   fill: var(--tt-lhand-label-pressed-bg);
   stroke: var(--tt-lhand-label-pressed-stroke);
@@ -135,6 +167,14 @@
 
 .lho-label-pressed .lho-base-label-text {
   fill: var(--tt-lhand-label-pressed-fg);
+}
+
+.lho-label-pressed .lho-base-label-glyph {
+  stroke: var(--tt-lhand-label-pressed-fg);
+}
+
+.lho-label-error .lho-base-label-bevel {
+  stroke: var(--tt-lhand-label-error-bevel);
 }
 
 .lho-label-error .lho-base-label-pill {
@@ -146,8 +186,12 @@
   fill: var(--tt-lhand-label-error-fg);
 }
 
+.lho-label-error .lho-base-label-glyph {
+  stroke: var(--tt-lhand-label-error-fg);
+}
+
 /* ============================================================================
-   Interactive Proportional Per-Fingertip Glow Indicators
+   Active-Only Precision Per-Fingertip Target Glow (Unified Semantic Tokens)
    ============================================================================ */
 
 .lho-tip-node {
@@ -159,61 +203,66 @@
   transition: none;
 }
 
-.lho-tip-resting .lho-tip-halo {
-  opacity: 0.45;
-}
-
-.lho-tip-resting .lho-tip-core {
-  fill: var(--tt-text);
-  opacity: 0.20;
-}
-
-.lho-tip-active .lho-tip-halo {
-  opacity: 0.96;
-}
-
-.lho-tip-active .lho-tip-core {
+.lho-tip-halo {
   opacity: 0.92;
 }
 
+.lho-tip-contrast-ring {
+  stroke: var(--tt-lhand-tip-contrast);
+  stroke-width: 0.044;
+}
+
+.lho-tip-ring {
+  stroke-width: 0.024;
+}
+
+.lho-tip-inner-ring {
+  stroke-width: 0.018;
+  opacity: 0.82;
+}
+
+.lho-tip-error-cross {
+  stroke: var(--tt-lhand-tip-rim);
+  stroke-width: 0.026;
+}
+
+.lho-tip-core {
+  stroke: var(--tt-lhand-tip-rim);
+  stroke-width: 0.018;
+}
+
 .lho-tip-active.lho-finger-target .lho-tip-core {
-  fill: var(--tt-primary);
+  fill: var(--tt-lhand-tip-target);
 }
 
 .lho-tip-active.lho-finger-target .lho-tip-ring {
-  stroke: var(--tt-primary);
-  opacity: 0.54;
+  stroke: var(--tt-lhand-tip-rim);
 }
 
 .lho-tip-active.lho-finger-shift .lho-tip-core {
-  fill: var(--color-status-orange);
+  fill: var(--tt-lhand-tip-shift);
 }
 
 .lho-tip-active.lho-finger-shift .lho-tip-ring {
-  stroke: var(--color-status-orange);
-  opacity: 0.52;
+  stroke: var(--tt-lhand-tip-shift);
 }
 
 .lho-tip-active.lho-finger-pressed .lho-tip-core {
-  fill: var(--color-status-green);
+  fill: var(--tt-lhand-tip-pressed);
 }
 
-.lho-tip-active.lho-finger-pressed .lho-tip-ring {
-  stroke: var(--color-status-green);
-  opacity: 0.58;
-}
-
-.lho-tip-active.lho-finger-error .lho-tip-core {
-  fill: var(--color-status-red);
+.lho-tip-active.lho-finger-pressed .lho-tip-ring,
+.lho-tip-active.lho-finger-pressed .lho-tip-inner-ring {
+  stroke: var(--tt-lhand-tip-pressed);
 }
 
 .lho-tip-active.lho-finger-error .lho-tip-ring {
-  stroke: var(--color-status-red);
-  opacity: 0.62;
+  stroke: var(--tt-lhand-tip-error);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lho-hand-motion,
+  .lho-hand-reach,
+  .lho-hand-strike,
   .lho-hand-sprite-layer,
   .lho-base-label,
   .lho-tip-node {

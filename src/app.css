@@ -80,6 +80,10 @@
   --color-tt-meter-warn-fg: var(--tt-meter-warn-fg);
   --color-tt-meter-bad-bg: var(--tt-meter-bad-bg);
   --color-tt-meter-bad-fg: var(--tt-meter-bad-fg);
+  --color-tt-intro-success-fg: var(--tt-intro-success-fg);
+  --color-tt-intro-enter-bg: var(--tt-intro-enter-bg);
+  --color-tt-intro-enter-fg: var(--tt-intro-enter-fg);
+  --color-tt-intro-enter-border: var(--tt-intro-enter-border);
   --color-tt-gitdiff-add-bg: var(--tt-gitdiff-add-bg);
   --color-tt-gitdiff-add-gutter-bg: var(--tt-gitdiff-add-gutter-bg);
   --color-tt-gitdiff-add-fg: var(--tt-gitdiff-add-fg);

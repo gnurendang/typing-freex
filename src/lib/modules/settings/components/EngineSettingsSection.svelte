@@ -18,6 +18,10 @@
 
 <script lang="ts">
   import { Gauge } from 'phosphor-svelte';
+  import {
+    VALID_SMOOTH_CARET_SPEEDS,
+    type SmoothCaretSpeed,
+  } from '@/core/caret';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { useSettingsStore } from '../stores/settings.store.svelte';
   import {
@@ -46,12 +50,27 @@
     settingsStore.updateSetting('test.caret_style', style);
   }
 
+  function setSmoothCaretSpeed(speed: SmoothCaretSpeed) {
+    settingsStore.smoothCaret = speed;
+  }
+
+  const SMOOTH_CARET_OPTION_KEYS: Record<SmoothCaretSpeed, string> = {
+    off: 'settings.smoothCaretOff',
+    slow: 'settings.smoothCaretSlow',
+    medium: 'settings.smoothCaretMedium',
+    fast: 'settings.smoothCaretFast',
+  };
+
   function toggleBackspaceThroughWords(val: boolean) {
     settingsStore.updateSetting('test.backspace_through_words', val ? 'true' : 'false');
   }
 
   function toggleForgivingAccuracy(val: boolean) {
     settingsStore.updateSetting('test.forgiving_accuracy', val ? 'true' : 'false');
+  }
+
+  function toggleRememberLanguage(val: boolean) {
+    void settingsStore.updateSetting('test.remember_language', val ? 'true' : 'false');
   }
 </script>
 
@@ -95,6 +114,26 @@
         </div>
       {/if}
 
+      {#if isItemVisible('smooth_caret')}
+        <!-- Smooth Caret Speed -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-5 first:pt-0 last:pb-0">
+          <div>
+            <div class="font-semibold text-sm text-tt-text">{t('settings.smoothCaret')}</div>
+            <div class="text-[0.8125rem] text-tt-text-secondary">{t('settings.smoothCaretDesc')}</div>
+          </div>
+          <AppSegmented rounded strong class="w-full sm:w-80 sm:shrink-0">
+            {#each VALID_SMOOTH_CARET_SPEEDS as speed (speed)}
+              <AppSegmentedButton
+                active={settingsStore.smoothCaret === speed}
+                onclick={() => setSmoothCaretSpeed(speed)}
+              >
+                {t(SMOOTH_CARET_OPTION_KEYS[speed])}
+              </AppSegmentedButton>
+            {/each}
+          </AppSegmented>
+        </div>
+      {/if}
+
       {#if isItemVisible('backspace_through_words')}
         <!-- Backspace Across Words -->
         <div class="flex items-center justify-between py-5 first:pt-0 last:pb-0">
@@ -124,6 +163,27 @@
             onchange={(e) => {
               const target = e.target as HTMLInputElement;
               toggleForgivingAccuracy(target.checked);
+            }}
+          />
+        </div>
+      {/if}
+
+      {#if isItemVisible('remember_language')}
+        <!-- Remember Last Classic Language (Per Account) -->
+        <div class="flex items-center justify-between gap-4 min-h-[44px] py-5 first:pt-0 last:pb-0">
+          <div class="min-w-0 flex-1">
+            <div class="font-semibold text-sm text-tt-text">{t('settings.rememberLanguage')}</div>
+            <div class="text-[0.8125rem] leading-relaxed text-tt-text-secondary max-w-[65ch]">
+              {t('settings.rememberLanguageDesc')}
+            </div>
+          </div>
+          <AppToggle
+            class="shrink-0"
+            aria-label={t('settings.rememberLanguage')}
+            checked={settingsStore.rememberLanguage}
+            onchange={(e) => {
+              const target = e.target as HTMLInputElement;
+              toggleRememberLanguage(target.checked);
             }}
           />
         </div>

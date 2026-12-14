@@ -235,12 +235,12 @@
 
       <!-- 6. Live Hand Guide Preview Sandbox -->
       <div class="pt-5 first:pt-0">
-        <div class="rounded-2xl bg-tt-surface-2/60 p-4 sm:p-5 flex flex-col gap-3 overflow-hidden">
+        <div class="rounded-2xl bg-tt-surface-2 border border-tt-separator/40 p-4 sm:p-5 flex flex-col gap-3 overflow-hidden">
         <div class="w-full flex items-center justify-between border-b border-tt-separator/40 pb-2.5">
-          <span class="text-xs font-semibold text-tt-text-secondary uppercase tracking-wider font-mono">
+          <span class="text-[0.8125rem] font-semibold text-tt-text-secondary">
             {t('learning.settings.handGuidePreview')}
           </span>
-          <span class="text-xs text-tt-text-secondary font-mono">
+          <span class="text-[0.8125rem] text-tt-text-secondary">
             {t(`learning.settings.handGuidePreviewStates.${learningSettings.handGuideMode}`)}
           </span>
         </div>

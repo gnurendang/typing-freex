@@ -62,6 +62,7 @@ export function useTypingArenaController() {
   let words = $state.raw<WordState[]>([]);
   let currentWordIndex = $state(0);
   let currentCharIndex = $state(0);
+  let testSessionRevision = $state(0);
   let isFocused = $state(true);
   let inputElement: HTMLInputElement | null = null;
 
@@ -216,6 +217,7 @@ export function useTypingArenaController() {
   }
 
   function initTest() {
+    testSessionRevision += 1;
     stopRaf();
     clearSuspendTimer();
     if (engine) {
@@ -317,17 +319,37 @@ export function useTypingArenaController() {
       minAccuracy: settings.historyFilterMinAccuracy,
     });
 
+    const initialSaveStatus = isFailed
+      ? "failed"
+      : result.config.mode === "zen"
+        ? "zen"
+        : shouldSave
+          ? "pending"
+          : "filtered";
+
+    store.setLastResultContext({
+      quoteSource: store.activeQuoteSource,
+      customTextTitle: store.customTextTitle,
+      customTimeLimit: store.customTimeLimit,
+      saveStatus: initialSaveStatus,
+      isPersonalBest: false,
+    });
+
     const savePromise: Promise<{ id: number; uuid: string; is_personal_best: boolean }> = shouldSave
       ? resultApi
           .save(resultDto)
           .then((saved) => {
             if (saved.id > 0) {
+              store.patchLastResultSaveState("saved", Boolean(saved.is_personal_best));
               emitAnalyticsInvalidated("result-saved");
+            } else {
+              store.patchLastResultSaveState("error", false);
             }
             return saved;
           })
           .catch((err) => {
             console.warn("Failed to save test result via IPC:", err);
+            store.patchLastResultSaveState("error", false);
             return { id: 0, uuid: resultDto.uuid, is_personal_best: false };
           })
       : Promise.resolve({ id: 0, uuid: resultDto.uuid, is_personal_best: false });
@@ -495,6 +517,9 @@ export function useTypingArenaController() {
     },
     get currentCharIndex() {
       return currentCharIndex;
+    },
+    get testSessionRevision() {
+      return testSessionRevision;
     },
     get engineState() {
       return engineState;

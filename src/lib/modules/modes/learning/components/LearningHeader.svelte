@@ -57,6 +57,7 @@
     onrestart?: () => void;
     ontogglesound?: () => void;
     onopensettings?: () => void;
+    onopenshortcuts?: () => void;
   }
 
   let {
@@ -84,6 +85,7 @@
     onrestart,
     ontogglesound,
     onopensettings,
+    onopenshortcuts,
   }: Props = $props();
 
   let isArenaLangMenuOpen = $state(false);
@@ -128,6 +130,7 @@
       {onrestart}
       {ontogglesound}
       {onopensettings}
+      {onopenshortcuts}
     />
   {:else}
     <LearningBrowseToolbar
@@ -140,6 +143,7 @@
       {certificateCount}
       {ontabchange}
       {onback}
+      {onopenshortcuts}
     />
   {/if}
 </header>

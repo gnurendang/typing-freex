@@ -17,11 +17,22 @@
 -->
 
 <script lang="ts">
+  import { onDestroy, onMount } from "svelte";
+  import {
+    SMOOTH_CARET_EASING_CSS,
+    normalizeSmoothCaretSpeed,
+    resolveCaretBlinkMode,
+    resolveCaretBoxGeometry,
+    resolveSmoothCaretDurationMs,
+    type CaretVisualStyle,
+    type SmoothCaretSpeed,
+  } from "@/core/caret";
+
   interface Props {
-    styleType?: "line" | "block" | "underline" | "outline";
+    styleType?: CaretVisualStyle;
     visible?: boolean;
     isTyping?: boolean;
-    smooth?: boolean;
+    smooth?: SmoothCaretSpeed | boolean;
     x?: number;
     y?: number;
     width?: number;
@@ -32,7 +43,7 @@
     styleType = "line",
     visible = true,
     isTyping = false,
-    smooth = false,
+    smooth = "off",
     x,
     y,
     width,
@@ -40,44 +51,162 @@
   }: Props = $props();
 
   let el: HTMLDivElement | undefined;
+  let prefersReducedMotion = $state(false);
+  let hasPlacedOnce = false;
+  let isSnapPending = false;
+  let snapGeneration = 0;
+  let snapRaf1 = 0;
+  let snapRaf2 = 0;
 
-  const SHAPES = {
+  const SHAPES: Record<CaretVisualStyle, string> = {
     line: "bg-tt-primary rounded-full",
     block: "bg-tt-primary/35 rounded-sm",
     underline: "border-b-2 border-tt-primary",
     outline: "border-2 border-tt-primary rounded-sm",
   } as const;
 
-  /**
-   * Zero-latency placement: writes straight to the element's compositor-only
-   * transform. No $state, no re-render, no second reactive flush per keystroke.
-   */
-  export function place(newX: number, newY: number, newW: number, newH: number) {
-    if (!el) return;
-    const s = el.style;
-    s.transform = `translate3d(${newX}px, ${newY}px, 0)`;
-    s.width = styleType === "line" ? "2.5px" : `${Math.max(12, newW)}px`;
-    s.height = `${newH}px`;
+  const smoothSpeed = $derived(normalizeSmoothCaretSpeed(smooth, "off"));
+  const effectiveDurationMs = $derived(
+    resolveSmoothCaretDurationMs(smoothSpeed, { reducedMotion: prefersReducedMotion }),
+  );
+  const blinkMode = $derived(
+    resolveCaretBlinkMode({
+      styleType,
+      isTyping,
+      smoothCaret: smoothSpeed,
+      reducedMotion: prefersReducedMotion,
+    }),
+  );
+
+  function cancelPendingSnapRaf() {
+    if (typeof cancelAnimationFrame === "undefined") return;
+    if (snapRaf1) {
+      cancelAnimationFrame(snapRaf1);
+      snapRaf1 = 0;
+    }
+    if (snapRaf2) {
+      cancelAnimationFrame(snapRaf2);
+      snapRaf2 = 0;
+    }
   }
 
-  const computedWidth = $derived(
-    styleType === "line" ? "2.5px" : `${Math.max(12, width ?? 2.5)}px`
-  );
-  const initialStyle = $derived(
+  onMount(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    prefersReducedMotion = mq.matches;
+    const onChange = (event: MediaQueryListEvent) => {
+      prefersReducedMotion = event.matches;
+    };
+    mq.addEventListener("change", onChange);
+    return () => {
+      mq.removeEventListener("change", onChange);
+    };
+  });
+
+  onDestroy(() => {
+    cancelPendingSnapRaf();
+  });
+
+  /**
+   * Zero-latency GPU compositor placement: writes directly to `transform: translate3d(...)`.
+   * Animates only `transform` at Monkeytype speeds (150ms / 100ms / 85ms) with `inOut(1.25)` easing,
+   * and snaps cleanly in `0ms` on initial paint, reset, resize, or style change.
+   */
+  export function place(
+    newX: number,
+    newY: number,
+    newW: number,
+    newH: number,
+    immediate = false,
+  ) {
+    if (!el) return;
+    const geom = resolveCaretBoxGeometry({
+      styleType,
+      x: newX,
+      y: newY,
+      width: newW,
+      height: newH,
+    });
+
+    const s = el.style;
+    const durationMs = effectiveDurationMs;
+    const shouldSnap = !hasPlacedOnce || immediate || durationMs === 0;
+
+    if (shouldSnap) {
+      cancelPendingSnapRaf();
+      snapGeneration += 1;
+      const gen = snapGeneration;
+
+      s.transitionDuration = "0ms";
+      s.transform = `translate3d(${geom.x}px, ${geom.y}px, 0)`;
+      s.width = `${geom.widthPx}px`;
+      s.height = `${geom.heightPx}px`;
+      hasPlacedOnce = true;
+
+      if (durationMs > 0 && typeof requestAnimationFrame === "function") {
+        isSnapPending = true;
+        snapRaf1 = requestAnimationFrame(() => {
+          snapRaf1 = 0;
+          snapRaf2 = requestAnimationFrame(() => {
+            snapRaf2 = 0;
+            if (snapGeneration !== gen || !el) return;
+            isSnapPending = false;
+            el.style.transitionDuration = `${effectiveDurationMs}ms`;
+          });
+        });
+      } else {
+        isSnapPending = false;
+      }
+      return;
+    }
+
+    if (!isSnapPending) {
+      s.transitionDuration = `${durationMs}ms`;
+    }
+    s.transform = `translate3d(${geom.x}px, ${geom.y}px, 0)`;
+    s.width = `${geom.widthPx}px`;
+    s.height = `${geom.heightPx}px`;
+    hasPlacedOnce = true;
+  }
+
+  const initialGeometry = $derived(
     x !== undefined && y !== undefined
-      ? ` transform: translate3d(${x}px, ${y}px, 0); width: ${computedWidth}; height: ${height ?? 28}px;`
-      : ""
+      ? resolveCaretBoxGeometry({
+          styleType,
+          x,
+          y,
+          width: width ?? 12,
+          height: height ?? 28,
+        })
+      : null,
+  );
+
+  const inlineStyle = $derived(
+    [
+      "will-change: transform;",
+      "transition-property: transform;",
+      `transition-timing-function: ${SMOOTH_CARET_EASING_CSS};`,
+      `transition-duration: ${effectiveDurationMs}ms;`,
+      initialGeometry
+        ? `transform: translate3d(${initialGeometry.x}px, ${initialGeometry.y}px, 0); width: ${initialGeometry.widthPx}px; height: ${initialGeometry.heightPx}px;`
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
   );
 </script>
 
 <div
   bind:this={el}
+  data-caret-style={styleType}
+  data-caret-smooth={smoothSpeed}
+  data-caret-blink={blinkMode}
   class={[
     "absolute top-0 left-0 pointer-events-none z-10",
     SHAPES[styleType] ?? SHAPES.line,
-    smooth ? "transition-transform duration-75 ease-out" : "transition-none",
   ].join(" ")}
-  class:caret-pulse={styleType === "line" && !isTyping}
+  class:caret-blink-smooth={blinkMode === "caretFlashSmooth"}
+  class:caret-blink-hard={blinkMode === "caretFlashHard"}
   class:hidden={!visible}
-  style="will-change: transform;{initialStyle}"
+  style={inlineStyle}
 ></div>

@@ -43,6 +43,77 @@ export interface AboutMetadata {
   readonly rows: readonly AboutSpecRowDescriptor[];
 }
 
+export interface AboutReleaseHighlight {
+  readonly version: string;
+  readonly date: string;
+  readonly titleKey: string;
+  readonly summaryKey: string;
+}
+
+export interface AboutCreditItem {
+  readonly id: string;
+  readonly name: string;
+  readonly roleKey: string;
+  readonly detail: string;
+}
+
+export const ABOUT_CONTRIBUTORS_LABEL = 'Typing FreeX Contributors' as const;
+export const ABOUT_LICENSE_COPYRIGHT = 'Copyright (C) 2026 Typing FreeX Contributors' as const;
+
+export const ABOUT_RELEASE_HIGHLIGHTS: readonly AboutReleaseHighlight[] = [
+  {
+    version: '0.1.2',
+    date: '2026-12-08',
+    titleKey: 'aboutDialog.release012Title',
+    summaryKey: 'aboutDialog.release012Summary',
+  },
+  {
+    version: '0.1.1',
+    date: '2026-12-05',
+    titleKey: 'aboutDialog.release011Title',
+    summaryKey: 'aboutDialog.release011Summary',
+  },
+  {
+    version: '0.1.0',
+    date: '2026-09-30',
+    titleKey: 'aboutDialog.release010Title',
+    summaryKey: 'aboutDialog.release010Summary',
+  },
+] as const;
+
+export const ABOUT_CREDITS_STACK: readonly AboutCreditItem[] = [
+  {
+    id: 'tauri',
+    name: 'Tauri v2 & Rust (Edition 2024)',
+    roleKey: 'aboutDialog.creditDesktopRole',
+    detail: 'Native desktop shell, IPC, and OS runtime integration',
+  },
+  {
+    id: 'svelte',
+    name: 'Svelte 5 & SvelteKit 3',
+    roleKey: 'aboutDialog.creditFrontendRole',
+    detail: 'Runes reactive UI compiled to a static SPA',
+  },
+  {
+    id: 'ui',
+    name: 'Skeleton UI v5.0.1 & Tailwind CSS v4',
+    roleKey: 'aboutDialog.creditUiRole',
+    detail: 'Design tokens, accessible dialogs, and Phosphor Icons',
+  },
+  {
+    id: 'storage',
+    name: 'SQLite (rusqlite) & CPAL + ZzFX',
+    roleKey: 'aboutDialog.creditEngineRole',
+    detail: 'Per-profile WAL databases and real-time mechanical audio mixer',
+  },
+  {
+    id: 'update',
+    name: 'ureq (rustls)',
+    roleKey: 'aboutDialog.creditNetworkRole',
+    detail: 'Lightweight conditional ETag release metadata checks',
+  },
+] as const;
+
 /**
  * Builds an immutable metadata descriptor for the About Typing FreeX surface.
  * Uses the build-time `APP_VERSION` from `package.json` by default.

@@ -20,7 +20,16 @@
   import type { LearningProgressDto } from '@/core/ipc/contracts';
   import type { LearningSubLevelDef } from '@/core/learning/sublevel-blueprint';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
-  import { Exam, Keyboard, LockSimple, Sparkle, Star } from 'phosphor-svelte';
+  import {
+    FlagCheckered,
+    GraduationCap,
+    Keyboard,
+    LockSimple,
+    Medal,
+    Sparkle,
+    Star,
+    Trophy,
+  } from 'phosphor-svelte';
   import { buildSubLevelStepViewModels } from '../logic/learning-ui-presenter.js';
 
   interface Props {
@@ -30,6 +39,7 @@
     subLevelProgressById: Readonly<Record<string, LearningProgressDto>>;
     subLevelUnlockMap: Readonly<Record<string, boolean>>;
     freeExploreEnabled: boolean;
+    isChapterFinaleLevel?: boolean;
     variant?: 'card' | 'result' | 'compact' | 'arena';
     onselectsublevel?: (subLevel: LearningSubLevelDef) => void;
   }
@@ -41,6 +51,7 @@
     subLevelProgressById,
     subLevelUnlockMap,
     freeExploreEnabled,
+    isChapterFinaleLevel = false,
     variant = 'card',
     onselectsublevel,
   }: Props = $props();
@@ -92,7 +103,11 @@
 >
   {#each stepViewModels as step, idx (step.subLevel.id)}
     {@const sub = step.subLevel}
-    {@const screenTypeLabel = screenTypeLabels[step.screenCategory]}
+    {@const screenTypeLabel = step.isFinalExam
+      ? isChapterFinaleLevel
+        ? t('learning.sublevels.stepper.chapterFinaleLabel')
+        : t('learning.sublevels.stepper.finalExamLabel')
+      : screenTypeLabels[step.screenCategory]}
     {@const statusLabel = !step.unlocked
       ? lockedStatusLabel
       : step.isCompleted
@@ -109,10 +124,26 @@
               ? 'bg-tt-surface-2 text-tt-text hover:bg-tt-surface-elevated'
               : 'bg-tt-surface-2 text-tt-text-secondary'}
 
-    <div role="listitem" class="relative flex-1 min-w-0">
+    {#if idx > 0 && step.isFinalExam}
+      <span class="w-px h-4 bg-tt-separator/55 mx-0.5 shrink-0" aria-hidden="true"></span>
+    {/if}
+
+    <div
+      role="listitem"
+      class={[
+        'relative min-w-0',
+        step.isFinalExam
+          ? isResultMode
+            ? 'flex-[1.4] min-w-[3.25rem]'
+            : 'flex-[1.4]'
+          : 'flex-1',
+      ].join(' ')}
+    >
       <button
         type="button"
         disabled={!step.unlocked || !onselectsublevel}
+        data-final-exam-step={step.isFinalExam ? 'true' : undefined}
+        data-chapter-finale-step={step.isFinalExam && isChapterFinaleLevel ? 'true' : undefined}
         aria-current={step.isActive ? 'step' : undefined}
         aria-label={t('learning.sublevels.stepper.stepAria', {
           order: sub.order,
@@ -144,13 +175,54 @@
         }}
       >
         {#if isResultMode}
+          {#if step.isFinalExam}
+            <span
+              data-final-exam-segment="true"
+              data-exam-kind={isChapterFinaleLevel ? 'chapter-finale' : 'lesson-exam'}
+              data-exam-tone={step.segmentTone}
+              class={[
+                'tf-stepper-exam-seg w-full h-8 sm:h-9 rounded-lg px-2 flex items-center justify-center gap-1 font-mono text-[0.8125rem] font-bold tabular-nums border-2 motion-safe:transition-[background-color,border-color,color] duration-150',
+                step.segmentTone === 'locked-muted' ? 'border-dashed' : 'border-solid',
+              ].join(' ')}
+            >
+              {#if step.stars >= 3}
+                <Trophy class="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
+              {:else if step.isCompleted}
+                <Medal class="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
+              {:else if isChapterFinaleLevel}
+                <GraduationCap class="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
+              {:else}
+                <FlagCheckered class="w-3.5 h-3.5 shrink-0" weight="bold" aria-hidden="true" />
+              {/if}
+              <span>{step.screenNumberLabel}</span>
+            </span>
+          {:else}
+            <span
+              class={[
+                'w-full h-8 sm:h-9 rounded-md px-1 flex items-center justify-center font-mono text-[0.8125rem] font-bold tabular-nums motion-safe:transition-[background-color,color] duration-150',
+                segmentToneClass,
+              ].join(' ')}
+            >
+              {step.screenNumberLabel}
+            </span>
+          {/if}
+        {:else if step.isFinalExam}
           <span
+            data-final-exam-segment="true"
+            data-exam-kind={isChapterFinaleLevel ? 'chapter-finale' : 'lesson-exam'}
+            data-exam-tone={step.segmentTone}
             class={[
-              'w-full h-7 sm:h-8 rounded-md px-1 flex items-center justify-center font-mono text-[0.8125rem] font-bold tabular-nums',
-              segmentToneClass,
+              'tf-stepper-exam-seg w-full h-4 sm:h-[18px] rounded-md border-[1.5px] flex items-center justify-center motion-safe:transition-[background-color,border-color,color] duration-150',
+              step.segmentTone === 'locked-muted' ? 'border-dashed' : 'border-solid',
             ].join(' ')}
           >
-            {step.screenNumberLabel}
+            {#if step.stars >= 3}
+              <Trophy class="w-3 h-3 shrink-0" weight="fill" aria-hidden="true" />
+            {:else if isChapterFinaleLevel}
+              <GraduationCap class="w-3 h-3 shrink-0" weight="fill" aria-hidden="true" />
+            {:else}
+              <FlagCheckered class="w-3 h-3 shrink-0" weight="bold" aria-hidden="true" />
+            {/if}
           </span>
         {:else}
           <span
@@ -170,19 +242,33 @@
         <div
           role="tooltip"
           class={[
-            'pointer-events-none absolute bottom-full mb-1 z-40 w-max min-w-[164px] max-w-[240px] rounded-xl bg-tt-surface-elevated border border-tt-separator px-3.5 py-2.5 text-center shadow-sm',
+            'pointer-events-none absolute bottom-full mb-1 z-40 w-max min-w-[176px] max-w-[250px] rounded-xl bg-tt-surface-elevated border border-tt-separator px-3.5 py-2.5 text-center shadow-sm',
             resolveTooltipAlignClass(idx, stepViewModels.length),
           ].join(' ')}
         >
           <div class="flex items-center justify-center gap-1.5 text-[0.8125rem] font-medium text-tt-text-secondary">
             {#if step.screenCategory === 'intro'}
               <Sparkle class="w-3.5 h-3.5 text-tt-primary shrink-0" weight="fill" aria-hidden="true" />
-            {:else if step.screenCategory === 'exam'}
-              <Exam class="w-3.5 h-3.5 text-status-yellow shrink-0" weight="fill" aria-hidden="true" />
+            {:else if step.isFinalExam && isChapterFinaleLevel}
+              <GraduationCap
+                class="w-3.5 h-3.5 text-[var(--tt-chapter-finale-accent)] shrink-0"
+                weight="fill"
+                aria-hidden="true"
+              />
+            {:else if step.isFinalExam}
+              <FlagCheckered class="w-3.5 h-3.5 text-tt-primary shrink-0" weight="fill" aria-hidden="true" />
             {:else}
               <Keyboard class="w-3.5 h-3.5 text-tt-primary shrink-0" weight="bold" aria-hidden="true" />
             {/if}
-            <span>{screenTypeLabel}</span>
+            <span
+              class={step.isFinalExam
+                ? isChapterFinaleLevel
+                  ? 'font-semibold text-[var(--tt-chapter-finale-accent)]'
+                  : 'font-semibold text-tt-primary'
+                : ''}
+            >
+              {screenTypeLabel}
+            </span>
             {#if step.introducedKeyLabel}
               <span class="px-1.5 py-0.5 rounded bg-tt-surface-2 font-mono font-bold text-tt-text">
                 {step.introducedKeyLabel}
@@ -193,6 +279,14 @@
           <div class="mt-0.5 text-sm font-bold text-tt-text leading-snug">
             {tooltipTitle}
           </div>
+
+          {#if step.isFinalExam}
+            <div class="mt-0.5 text-[0.8125rem] text-tt-text-secondary leading-snug">
+              {isChapterFinaleLevel
+                ? t('learning.sublevels.stepper.chapterFinaleHint')
+                : t('learning.sublevels.stepper.finalExamHint')}
+            </div>
+          {/if}
 
           {#if hasMixedLanguageScope}
             <div class="mt-0.5 text-[0.8125rem] font-medium text-tt-text-secondary leading-snug">
@@ -224,3 +318,52 @@
     </div>
   {/each}
 </div>
+
+<style>
+  .tf-stepper-exam-seg[data-exam-tone='active-gold'] {
+    background-color: var(--tt-stepper-exam-active-bg);
+    border-color: var(--tt-stepper-exam-active-border);
+    color: var(--tt-stepper-exam-active-fg);
+  }
+
+  .tf-stepper-exam-seg[data-exam-tone='completed-blue'] {
+    background-color: var(--tt-stepper-exam-done-bg);
+    border-color: var(--tt-stepper-exam-done-border);
+    color: var(--tt-stepper-exam-done-fg);
+  }
+
+  .tf-stepper-exam-seg[data-exam-tone='completed-partial'] {
+    background-color: var(--tt-stepper-exam-partial-bg);
+    border-color: var(--tt-stepper-exam-partial-border);
+    color: var(--tt-stepper-exam-partial-fg);
+  }
+
+  .tf-stepper-exam-seg[data-exam-tone='ready-neutral'] {
+    background-color: var(--tt-stepper-exam-ready-bg);
+    border-color: var(--tt-stepper-exam-ready-border);
+    color: var(--tt-stepper-exam-ready-fg);
+  }
+
+  .tf-stepper-exam-seg[data-exam-tone='locked-muted'] {
+    background-color: var(--tt-stepper-exam-locked-bg);
+    border-color: var(--tt-stepper-exam-locked-border);
+    color: var(--tt-stepper-exam-locked-fg);
+  }
+
+  .tf-stepper-exam-seg[data-exam-kind='chapter-finale'][data-exam-tone='ready-neutral'],
+  .tf-stepper-exam-seg[data-exam-kind='chapter-finale'][data-exam-tone='completed-partial'] {
+    background-color: var(--tt-stepper-finale-ready-bg);
+    border-color: var(--tt-stepper-finale-ready-border);
+    color: var(--tt-stepper-finale-ready-fg);
+  }
+
+  .tf-stepper-exam-seg[data-exam-kind='chapter-finale'][data-exam-tone='completed-blue'] {
+    background-color: var(--tt-stepper-finale-done-bg);
+    border-color: var(--tt-stepper-finale-done-border);
+    color: var(--tt-stepper-finale-done-fg);
+  }
+
+  .tf-stepper-exam-seg[data-exam-kind='chapter-finale'][data-exam-tone='locked-muted'] {
+    border-color: var(--tt-chapter-finale-border);
+  }
+</style>

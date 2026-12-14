@@ -78,18 +78,18 @@
   vertical-align: baseline;
 }
 
-.caret-pulse {
-  position: absolute;
-  width: 2.5px;
-  background-color: var(--tt-caret);
-  border-radius: 2px;
-  pointer-events: none;
+.caret-blink-smooth {
   /* Animasi opacity berjalan di compositor, tidak memicu layout/paint */
   will-change: opacity;
-  animation: caret-blink 1s ease-in-out infinite;
+  animation: caret-blink-smooth 1s ease-in-out infinite;
 }
 
-@keyframes caret-blink {
+.caret-blink-hard {
+  will-change: opacity;
+  animation: caret-blink-hard 1s steps(1, end) infinite;
+}
+
+@keyframes caret-blink-smooth {
 
   0%,
   100% {
@@ -98,5 +98,25 @@
 
   50% {
     opacity: 0;
+  }
+}
+
+@keyframes caret-blink-hard {
+
+  0%,
+  50% {
+    opacity: 1;
+  }
+
+  51%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret-blink-smooth,
+  .caret-blink-hard {
+    animation: none;
   }
 }

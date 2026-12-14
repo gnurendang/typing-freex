@@ -26,11 +26,16 @@
   } from "#lib/modules/settings/stores/settings.store.svelte.js";
   import {
     ChartLineUp,
+    CornersOut,
     CursorText,
     Eye,
-    Sparkle,
     FilmStrip,
+    Path,
   } from "phosphor-svelte";
+  import {
+    normalizeSmoothCaretSpeed,
+    type SmoothCaretSpeed,
+  } from "@/core/caret";
   import {
     AppSegmented,
     AppSegmentedButton,
@@ -44,6 +49,7 @@
     onselectvisiblelines: (count: number) => void;
     onselectdifficulty: (diff: Difficulty) => void;
     ontoggletape: () => void;
+    ontogglearenacardless: () => void;
     ontogglelivestats: () => void;
     ontogglesmoothcaret: () => void;
     ontogglehighlightword: () => void;
@@ -57,6 +63,7 @@
     onselectvisiblelines,
     onselectdifficulty,
     ontoggletape,
+    ontogglearenacardless,
     ontogglelivestats,
     ontogglesmoothcaret,
     ontogglehighlightword,
@@ -65,6 +72,21 @@
 
   const { t } = useI18n();
   const store = useTypingStore();
+
+  const SMOOTH_CARET_LABEL_KEYS: Record<SmoothCaretSpeed, string> = {
+    off: "arena.smoothCaretSpeedOff",
+    slow: "arena.smoothCaretSpeedSlow",
+    medium: "arena.smoothCaretSpeedMedium",
+    fast: "arena.smoothCaretSpeedFast",
+  };
+
+  let smoothCaretSpeed = $derived(normalizeSmoothCaretSpeed(store.smoothCaret));
+  let smoothCaretSpeedLabel = $derived(
+    t(SMOOTH_CARET_LABEL_KEYS[smoothCaretSpeed]),
+  );
+  let smoothCaretTitle = $derived(
+    t("arena.smoothCaretChip", { speed: smoothCaretSpeedLabel }),
+  );
 
   const fontSizes: { id: FontSizePreset; label: string }[] = [
     { id: "xs", label: "xs" },
@@ -227,6 +249,19 @@
           >
         </AppChip>
 
+        <!-- Cardless Surface Toggle (Monkeytype Style) -->
+        <AppChip
+          active={store.arenaCardless}
+          onclick={ontogglearenacardless}
+          title={`${t("arena.cardlessToggle")} — ${t("arena.cardlessToggleDesc")}`}
+          aria-label={t("arena.cardlessToggle")}
+        >
+          <CornersOut class="w-3.5 h-3.5" aria-hidden="true" />
+          <span class="text-[13px] font-medium leading-none"
+            >{t("arena.cardlessToggle")}</span
+          >
+        </AppChip>
+
         <!-- Live Telemetry Toggle -->
         <AppChip
           active={store.showLiveStats}
@@ -237,14 +272,17 @@
           <ChartLineUp class="w-3.5 h-3.5" />
         </AppChip>
 
-        <!-- Smooth Caret Toggle -->
+        <!-- Smooth Caret Speed Cycler -->
         <AppChip
-          active={store.smoothCaret}
+          active={smoothCaretSpeed !== "off"}
           onclick={ontogglesmoothcaret}
-          title={t("arena.smoothCaret")}
-          aria-label={t("arena.smoothCaret")}
+          title={smoothCaretTitle}
+          aria-label={smoothCaretTitle}
         >
-          <Sparkle class="w-3.5 h-3.5" />
+          <Path class="w-3.5 h-3.5" aria-hidden="true" />
+          <span class="text-[13px] font-medium leading-none"
+            >{smoothCaretSpeedLabel}</span
+          >
         </AppChip>
 
         <!-- Highlight Active Word Toggle -->

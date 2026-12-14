@@ -18,9 +18,10 @@
 
 <script lang="ts">
   /**
-   * Pure `$props()` Trakteer QR & Primary Actions Section (`DonateSupportSection.svelte`).
-   * Preserves an optical `--tt-donate-qr-bg` scan plate while avoiding nested card cages,
-   * sub-13px typography, or decorative non-interactive pills.
+   * Pure `$props()` Trakteer Support Card (`DonateSupportSection.svelte`).
+   * Bottles-inspired single surface panel featuring an optical `--tt-donate-qr-bg`
+   * page-link QR plate, full-width rounded-full primary CTA, 2-column tonal pill actions,
+   * and explicit non-direct-QRIS scanner compatibility clarity.
    */
   import {
     ArrowSquareOut,
@@ -29,86 +30,97 @@
     Heart,
     MagnifyingGlassMinus,
     MagnifyingGlassPlus,
+    QrCode,
     WarningCircle,
   } from 'phosphor-svelte';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { AppButton } from '#lib/shared/ui/index.js';
-  import type { DonateDialogViewModel } from '../logic/donate-presenter.js';
+  import type { DonateDialogViewModel } from '../types/donate-ui.types.js';
 
   interface Props {
     viewModel: DonateDialogViewModel;
     qrAssetPath: string;
     trakteerHandle: string;
-    copied: boolean;
-    qrZoomed: boolean;
+    qrLoadFailed: boolean;
     onOpenTrakteer: () => void;
     onCopyLink: () => void;
     onToggleZoom: () => void;
+    onQrError: () => void;
   }
 
   let {
     viewModel,
     qrAssetPath,
     trakteerHandle,
-    copied,
-    qrZoomed,
+    qrLoadFailed,
     onOpenTrakteer,
     onCopyLink,
     onToggleZoom,
+    onQrError,
   }: Props = $props();
 
   const { t } = useI18n();
 </script>
 
-<section aria-label={t('donate.cardTitle')} class="pt-4">
+<section
+  aria-label={t('donate.cardTitle')}
+  class="rounded-2xl bg-[var(--tt-donate-panel-bg)] border border-[var(--tt-donate-panel-border)] p-4 sm:p-5"
+>
+  <div class="flex items-baseline justify-between gap-3 flex-wrap">
+    <h5 class="text-sm sm:text-base font-semibold text-tt-text leading-snug">
+      {t('donate.cardTitle')}
+    </h5>
+    <span class="font-mono tabular-nums text-[0.8125rem] text-[var(--tt-donate-text-muted)] select-all">
+      {trakteerHandle}
+    </span>
+  </div>
+
   <div
-    class={qrZoomed
-      ? 'flex flex-col items-center gap-4'
-      : 'grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-5 items-start'}
+    class={viewModel.isQrZoomed
+      ? 'flex flex-col items-center gap-4 mt-3.5'
+      : 'grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 sm:gap-5 items-center mt-3.5'}
   >
     <!-- Optical High-Contrast QR Plate -->
-    <div class="flex flex-col items-center gap-2 shrink-0 mx-auto sm:mx-0">
+    <div class="flex flex-col items-center gap-1.5 shrink-0 mx-auto sm:mx-0">
       <div
-        class="bg-[var(--tt-donate-qr-bg)] p-3 rounded-xl border border-tt-separator/50 shadow-subtle"
+        class="bg-[var(--tt-donate-qr-bg)] p-2.5 rounded-xl border border-[var(--tt-donate-panel-border)] shadow-xs"
       >
-        <img
-          src={qrAssetPath}
-          alt={t('donate.qrAlt')}
-          class={`${viewModel.qrSizeClass} block object-contain rounded-lg select-none`}
-          decoding="async"
-        />
+        {#if qrLoadFailed}
+          <div
+            class={`${viewModel.qrSizeClass} flex flex-col items-center justify-center gap-2 rounded-lg text-center px-2 text-black`}
+          >
+            <QrCode class="w-8 h-8 opacity-80" weight="bold" aria-hidden="true" />
+            <span class="font-mono text-[0.8125rem] font-semibold break-all">
+              {trakteerHandle}
+            </span>
+          </div>
+        {:else}
+          <img
+            src={qrAssetPath}
+            alt={t('donate.qrAlt')}
+            class={`${viewModel.qrSizeClass} block object-contain rounded-lg select-none`}
+            decoding="async"
+            onerror={onQrError}
+          />
+        {/if}
       </div>
-      <p class="text-[0.8125rem] text-tt-text-secondary font-medium text-center max-w-[13rem] leading-snug">
+      <p class="text-[0.8125rem] text-[var(--tt-donate-text-muted)] font-medium text-center max-w-[12.5rem] leading-snug">
         {t('donate.qrCaption')}
       </p>
     </div>
 
-    <!-- Direct Actions & Verified Scanner Compatibility Notice -->
+    <!-- Bottles-Style Action Stack & Verified Scanner Note -->
     <div class="w-full min-w-0 flex flex-col gap-3">
-      <div class="flex items-baseline justify-between gap-2 flex-wrap">
-        <h4 class="text-sm sm:text-base font-semibold text-tt-text leading-snug">
-          {t('donate.cardTitle')}
-        </h4>
-        <span class="font-mono text-[0.8125rem] text-tt-text-secondary select-all">
-          {trakteerHandle}
-        </span>
-      </div>
-
-      <p class="text-[0.8125rem] sm:text-sm text-tt-text-secondary leading-relaxed">
-        {t('donate.cardDesc')}
+      <p class="text-[0.8125rem] text-[var(--tt-donate-text-muted)] leading-relaxed">
+        <span class="font-semibold text-tt-text">{t('donate.qrCompatTitle')}</span>
+        {t('donate.qrCompatNote')}
       </p>
-
-      <div
-        role="note"
-        class="border-l-2 border-tt-primary pl-3 py-0.5 text-[0.8125rem] text-tt-text leading-relaxed"
-      >
-        <span class="font-semibold">{t('donate.qrCompatTitle')}</span> <span class="text-tt-text-secondary">{t('donate.qrCompatNote')}</span>
-      </div>
 
       <AppButton
         variant="primary"
         size="large"
         block
+        rounded
         disabled={viewModel.isLaunching}
         class="min-h-[44px] text-sm font-semibold"
         data-donate-action="open-trakteer"
@@ -120,53 +132,52 @@
       </AppButton>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <AppButton
-          variant="tonal"
-          class="min-h-[44px] text-[0.8125rem] sm:text-sm"
+        <button
+          type="button"
+          class="min-h-[44px] px-4 py-2 rounded-full bg-[var(--tt-donate-control-bg)] hover:bg-[var(--tt-donate-control-hover)] text-tt-text text-[0.8125rem] sm:text-sm font-medium inline-flex items-center justify-center gap-2 motion-safe:transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-tt-focus-ring"
           data-donate-action="copy-link"
           onclick={onCopyLink}
         >
-          {#if copied}
+          {#if viewModel.isCopied}
             <Check class="w-4 h-4 text-tt-success shrink-0" weight="bold" aria-hidden="true" />
             <span>{t(viewModel.copyActionKey)}</span>
           {:else}
             <Copy class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
             <span>{t(viewModel.copyActionKey)}</span>
           {/if}
-        </AppButton>
+        </button>
 
-        <AppButton
-          variant="tonal"
-          class="min-h-[44px] text-[0.8125rem] sm:text-sm"
+        <button
+          type="button"
+          class="min-h-[44px] px-4 py-2 rounded-full bg-[var(--tt-donate-control-bg)] hover:bg-[var(--tt-donate-control-hover)] text-tt-text text-[0.8125rem] sm:text-sm font-medium inline-flex items-center justify-center gap-2 motion-safe:transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-tt-focus-ring"
           data-donate-action="zoom-qr"
-          aria-pressed={qrZoomed}
+          aria-pressed={viewModel.isQrZoomed}
           onclick={onToggleZoom}
         >
-          {#if qrZoomed}
+          {#if viewModel.isQrZoomed}
             <MagnifyingGlassMinus class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
             <span>{t(viewModel.zoomActionKey)}</span>
           {:else}
             <MagnifyingGlassPlus class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
             <span>{t(viewModel.zoomActionKey)}</span>
           {/if}
-        </AppButton>
+        </button>
       </div>
 
-      {#if viewModel.statusKind === 'opened'}
+      {#if viewModel.feedback}
         <p
           role="status"
-          class="text-[0.8125rem] text-tt-success font-medium flex items-center gap-1.5"
+          class={[
+            'text-[0.8125rem] font-medium flex items-center gap-1.5 leading-snug',
+            viewModel.feedback.tone === 'success' ? 'text-tt-success' : 'text-tt-incorrect',
+          ].join(' ')}
         >
-          <Check class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
-          <span>{t('donate.openedStatus')}</span>
-        </p>
-      {:else if viewModel.statusKind === 'error'}
-        <p
-          role="status"
-          class="text-[0.8125rem] text-tt-incorrect font-medium flex items-center gap-1.5"
-        >
-          <WarningCircle class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
-          <span>{t('donate.launchError')}</span>
+          {#if viewModel.feedback.tone === 'success'}
+            <Check class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
+          {:else}
+            <WarningCircle class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
+          {/if}
+          <span>{t(viewModel.feedback.messageKey)}</span>
         </p>
       {/if}
     </div>

@@ -21,6 +21,7 @@
  * Zero Svelte, DOM, or reactive state dependencies (UNIX Rule of Separation).
  */
 import type { HandGuideStyle } from '@/core/hand-guide';
+import { normalizeSmoothCaretSpeed, type SmoothCaretSpeed } from '@/core/caret';
 import {
   DEFAULT_LEARNING_SETTINGS,
   LEARNING_SCALE_MAX,
@@ -75,6 +76,24 @@ export function parseLearningOneOf<T extends string>(
 export function parseLearningBoolean(raw: string | undefined | null): boolean | null {
   if (raw === 'true') return true;
   if (raw === 'false') return false;
+  return null;
+}
+
+export function parseLearningSmoothCaretSpeed(
+  raw: string | undefined | null,
+): SmoothCaretSpeed | null {
+  if (raw === undefined || raw === null) return null;
+  const trimmed = raw.trim().toLowerCase();
+  if (
+    trimmed === 'off' ||
+    trimmed === 'slow' ||
+    trimmed === 'medium' ||
+    trimmed === 'fast' ||
+    trimmed === 'true' ||
+    trimmed === 'false'
+  ) {
+    return normalizeSmoothCaretSpeed(trimmed);
+  }
   return null;
 }
 

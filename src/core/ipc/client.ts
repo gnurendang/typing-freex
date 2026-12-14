@@ -54,8 +54,10 @@ import type {
   LearningCertificateDto,
   LearningCertificateSaveDto,
   WindowChromeInfoDto,
+  RuntimeDistributionDto,
+  UpdateCheckResponseDto,
 } from './contracts';
-import { resolveAllowedExternalUrl } from '../donate/donate-policy';
+import { resolveAllowedExternalUrl } from '../external/external-url-policy';
 import { handleMockIpc } from './mock';
 
 export { resetMockStore } from './mock';
@@ -322,5 +324,16 @@ export const externalApi = {
     }
     return ipcInvoke<void>('external_open_url', { url: safeUrl });
   },
+};
+
+export const updateApi = {
+  getDistributionInfo: (): Promise<RuntimeDistributionDto | null> => {
+    if (!isTauriEnvironment()) {
+      return ipcInvoke<RuntimeDistributionDto>('update_get_distribution');
+    }
+    return ipcInvoke<RuntimeDistributionDto>('update_get_distribution');
+  },
+  checkLatest: (etag?: string | null): Promise<UpdateCheckResponseDto> =>
+    ipcInvoke<UpdateCheckResponseDto>('update_check_latest', { etag: etag ?? null }),
 };
 

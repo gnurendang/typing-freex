@@ -1,0 +1,116 @@
+<!--
+  Typing FreeX — Offline Typing Test Engine
+  Copyright (C) 2026 Typing FreeX Contributors
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU Affero General Public License for more details.
+
+  You should have received a copy of the GNU Affero General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+
+<script lang="ts">
+  /**
+   * Pure $props() Bottles-Inspired About Root Overview.
+   * Centered AppBrandMark, interactive version diagnostic pill, and grouped 1px-divided list blocks.
+   */
+  import { ArrowSquareOut, CaretRight, Check, WarningCircle } from 'phosphor-svelte';
+  import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
+  import { AppBrandMark } from '#lib/shared/ui/index.js';
+  import type {
+    AboutDialogViewModel,
+    AboutOverviewRowAction,
+  } from '../types/about-ui.types.js';
+
+  interface Props {
+    viewModel: AboutDialogViewModel;
+    onCopyDiagnostic: () => void;
+    onRowAction: (action: AboutOverviewRowAction) => void;
+  }
+
+  let { viewModel, onCopyDiagnostic, onRowAction }: Props = $props();
+
+  const { t } = useI18n();
+</script>
+
+<div class="flex flex-col items-center gap-4 pb-1">
+  <!-- Centered Identity Hero -->
+  <div class="flex flex-col items-center text-center gap-1.5 pt-1">
+    <AppBrandMark class="w-16 h-16 mb-1" variant="emblem" />
+
+    <h3 class="text-xl font-bold tracking-tight text-tt-text leading-tight">
+      {viewModel.brandName}
+    </h3>
+
+    <p class="text-[0.8125rem] sm:text-sm text-[var(--tt-about-text-muted)]">
+      {viewModel.contributorsLabel}
+    </p>
+
+    <button
+      type="button"
+      data-about-action="copy-version"
+      title={t('aboutDialog.copyVersionTooltip')}
+      class="mt-1.5 min-h-[36px] px-4 py-1.5 rounded-full bg-[var(--tt-about-pill-bg)] hover:bg-[var(--tt-about-pill-hover)] text-[var(--tt-about-pill-fg)] text-[0.8125rem] font-semibold tabular-nums inline-flex items-center justify-center gap-1.5 motion-safe:transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-tt-focus-ring"
+      onclick={onCopyDiagnostic}
+    >
+      <span>{viewModel.versionPillText}</span>
+    </button>
+  </div>
+
+  <!-- Grouped Navigation & Links Lists (Bottles / Adwaita Pattern) -->
+  <div class="w-full flex flex-col gap-3 mt-1">
+    {#each viewModel.groups as group (group.id)}
+      <div
+        class="rounded-2xl bg-[var(--tt-about-panel-bg)] border border-[var(--tt-about-panel-border)] divide-y divide-[var(--tt-about-panel-divider)] overflow-hidden"
+      >
+        {#each group.rows as row (row.id)}
+          <button
+            type="button"
+            data-about-row={row.id}
+            class="w-full min-h-[44px] px-4 py-2.5 flex items-center justify-between gap-3 text-left text-[0.8125rem] sm:text-sm font-medium text-tt-text hover:bg-[var(--tt-about-row-hover)] focus-visible:bg-[var(--tt-about-row-hover)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tt-focus-ring motion-safe:transition-colors duration-100 cursor-pointer select-none"
+            onclick={() => onRowAction(row.action)}
+          >
+            <span class="leading-snug">{t(row.labelKey)}</span>
+            {#if row.action.kind === 'external'}
+              <ArrowSquareOut
+                class="w-4 h-4 shrink-0 text-[var(--tt-about-text-muted)]"
+                weight="bold"
+                aria-hidden="true"
+              />
+            {:else}
+              <CaretRight
+                class="w-4 h-4 shrink-0 text-[var(--tt-about-text-muted)]"
+                weight="bold"
+                aria-hidden="true"
+              />
+            {/if}
+          </button>
+        {/each}
+      </div>
+    {/each}
+  </div>
+
+  {#if viewModel.feedback}
+    <p
+      role="status"
+      class={[
+        'w-full text-[0.8125rem] font-medium flex items-center justify-center gap-1.5 leading-snug pt-0.5',
+        viewModel.feedback.tone === 'success' ? 'text-tt-success' : 'text-tt-incorrect',
+      ].join(' ')}
+    >
+      {#if viewModel.feedback.tone === 'success'}
+        <Check class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
+      {:else}
+        <WarningCircle class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
+      {/if}
+      <span>{t(viewModel.feedback.messageKey)}</span>
+    </p>
+  {/if}
+</div>

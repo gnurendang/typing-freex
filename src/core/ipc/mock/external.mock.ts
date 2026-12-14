@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { resolveAllowedExternalUrl } from '../../donate/donate-policy';
+import { resolveAllowedExternalUrl } from '../../external/external-url-policy';
 import { getMockStore, readArg, type MockHandler } from './store';
 
 export const externalHandlers: Record<string, MockHandler> = {

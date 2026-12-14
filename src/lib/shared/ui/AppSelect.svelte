@@ -277,6 +277,7 @@
   <!-- Dropdown Menu Popover -->
   {#if isOpen}
     <div
+      data-app-select-menu="true"
       class={[
         'card absolute z-50 mt-1.5 min-w-full sm:min-w-[264px] max-w-[90vw] max-h-72 overflow-y-auto',
         align === 'right' ? 'right-0' : 'left-0',

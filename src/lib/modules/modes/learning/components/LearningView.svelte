@@ -19,6 +19,7 @@
 <script lang="ts">
   import { onDestroy, onMount, type Component } from 'svelte';
   import { goto } from '$app/navigation';
+  import { page } from '$app/state';
   import type { SpeedUnit } from '@/core/typing-engine';
   import type { LearningCertificateDto, LearningProgressDto } from '@/core/ipc/contracts';
   import { contentApi } from '@/core/ipc/client';
@@ -28,7 +29,7 @@
     type ContentLanguageMeta,
   } from '@/core/learning/learning-language';
   import { getLevelLanguageScopeSummary } from '@/core/learning/language-scope-policy';
-  import type { LearningLevelDef } from '@/core/learning/curriculum-schema';
+  import type { LearningChapterDef, LearningLevelDef } from '@/core/learning/curriculum-schema';
   import type { LearningSubLevelDef } from '@/core/learning/sublevel-blueprint';
   import type { LessonEvaluationResult } from '@/core/learning/learning-evaluator';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
@@ -49,8 +50,19 @@
   import {
     buildChapterLanguageSelectOptions,
     buildLevelLanguageSelectOptions,
+    resolveChapterTransitionContext,
+    resolveNextChapterActionLevel,
     shouldDimLearningHeader,
   } from '../logic/learning-ui-presenter.js';
+  import {
+    resolveCoachDisplayState,
+    type CoachDisplayState,
+  } from '../logic/learning-settings-codec.js';
+  import type {
+    LearningShortcutActions,
+    LearningShortcutStateSnapshot,
+  } from '../keyboard-shortcuts/logic/learning-shortcut-types.js';
+  import LearningShortcutsProvider from '../keyboard-shortcuts/LearningShortcutsProvider.svelte';
   import LearningHeader from './LearningHeader.svelte';
   import LearningMobileTabbar from './navigation/LearningMobileTabbar.svelte';
   import ChapterSidebar from './ChapterSidebar.svelte';
@@ -80,6 +92,10 @@
   let learningScrollEl = $state<HTMLElement | null>(null);
   let windowWidth = $state<number>(typeof window !== 'undefined' ? window.innerWidth : 1024);
   let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+  let shortcutsProviderRef = $state<{
+    toggleHelp: () => void;
+    closeHelp: () => void;
+  } | null>(null);
 
   function handleWindowResize() {
     if (resizeTimer) clearTimeout(resizeTimer);
@@ -109,9 +125,13 @@
     onrestart: () => void;
     onexit: () => void;
     onopensettings: () => void;
+    onopenshortcuts?: () => void;
   }> | null>(null);
   let ResultComponent = $state<Component<{
     evaluation: LessonEvaluationResult;
+    chapter?: LearningChapterDef | null;
+    nextChapter?: LearningChapterDef | null;
+    isLastLevelInChapter?: boolean;
     level: LearningLevelDef | null;
     subLevel: LearningSubLevelDef | null;
     hasNextSubLevelInSameLevel: boolean;
@@ -121,6 +141,8 @@
     subLevelProgressById: Readonly<Record<string, LearningProgressDto>>;
     subLevelUnlockMap: Readonly<Record<string, boolean>>;
     speedUnit?: SpeedUnit;
+    soundEnabled?: boolean;
+    soundVolume?: number;
     onretry: () => void;
     onnextlevel: () => void;
     onselectsublevel: (subLevel: LearningSubLevelDef) => void;
@@ -190,6 +212,17 @@
   const selectedChapterSummary = $derived.by(
     () =>
       learningStore.chapterSummaries.find((s) => s.chapterId === selectedChapter?.id) ?? null,
+  );
+
+  const selectedChapterNextChapter = $derived.by(() => {
+    if (!selectedChapter) return null;
+    const idx = learningStore.chapters.findIndex((c) => c.id === selectedChapter.id);
+    if (idx < 0 || idx + 1 >= learningStore.chapters.length) return null;
+    return learningStore.chapters[idx + 1] ?? null;
+  });
+
+  const activeChapterTransition = $derived(
+    resolveChapterTransitionContext(learningStore.chapters, sessionController.activeLevel),
   );
 
   const selectedChapterLanguageOptions = $derived.by<SelectOption[]>(() => {
@@ -387,6 +420,130 @@
     }
   }
 
+  async function exitLearningToModes() {
+    if (isInArena) {
+      sessionController.closeSession();
+      isInArena = false;
+    }
+    try {
+      await goto('/mode-select');
+    } catch {
+      window.location.href = '/mode-select';
+    }
+  }
+
+  function stepSelectedChapter(delta: -1 | 1) {
+    const chs = learningStore.chapters;
+    if (chs.length === 0) return;
+    const idx = chs.findIndex((c) => c.id === selectedChapterId);
+    const nextIdx = idx < 0 ? 0 : (idx + delta + chs.length) % chs.length;
+    const nextChapter = chs[nextIdx];
+    if (nextChapter) {
+      selectedChapterId = nextChapter.id;
+    }
+  }
+
+  function startRecommendedInChapter() {
+    if (!selectedChapter) return;
+    const target = resolveNextChapterActionLevel(
+      selectedChapter,
+      learningStore.levelUnlockMap,
+      learningStore.recommendedNextLevelId,
+      learningStore.freeExploreEnabled,
+    );
+    if (target && (learningStore.freeExploreEnabled || learningStore.levelUnlockMap[target.id])) {
+      startLevelSession(target);
+    }
+  }
+
+  function stepActiveUnlockedSubLevel(delta: -1 | 1) {
+    const lv = sessionController.activeLevel;
+    const sub = sessionController.activeSubLevel;
+    if (!lv || !sub || lv.subLevels.length <= 1) return;
+    const currentIdx = lv.subLevels.findIndex((s) => s.id === sub.id);
+    if (currentIdx < 0) return;
+    let cursor = currentIdx + delta;
+    while (cursor >= 0 && cursor < lv.subLevels.length) {
+      const candidate = lv.subLevels[cursor];
+      if (
+        candidate &&
+        (learningStore.freeExploreEnabled || learningStore.subLevelUnlockMap[candidate.id])
+      ) {
+        startLevelSession(lv, candidate);
+        return;
+      }
+      cursor += delta;
+    }
+  }
+
+  const COACH_DISPLAY_CYCLE: readonly CoachDisplayState[] = ['both', 'keymap', 'hands', 'off'];
+
+  function cycleLearningCoachMode() {
+    const current = resolveCoachDisplayState(
+      learningSettings.keymapEnabled,
+      learningSettings.handGuideEnabled,
+    );
+    const idx = COACH_DISPLAY_CYCLE.indexOf(current);
+    const next = COACH_DISPLAY_CYCLE[(idx + 1) % COACH_DISPLAY_CYCLE.length] ?? 'both';
+    void learningSettings.setCoachDisplayState(next);
+  }
+
+  const shortcutSnapshot = $derived<LearningShortcutStateSnapshot>({
+    pathname:
+      page?.url?.pathname ??
+      (typeof window !== 'undefined' ? window.location.pathname : '/learning'),
+    isInArena,
+    activeTab,
+    engineState: sessionController.engineState,
+    introPhase: sessionController.introGate.phase,
+    isTyping: isInArena && sessionController.engineState === 'Running',
+  });
+
+  const shortcutActions: LearningShortcutActions = {
+    switchTab: handleTabChange,
+    exitToModes: () => {
+      void exitLearningToModes();
+    },
+    stepChapter: stepSelectedChapter,
+    toggleFreeExplore: () => {
+      learningStore.setFreeExploreEnabled(!learningStore.freeExploreEnabled);
+    },
+    startRecommendedInSelectedChapter: startRecommendedInChapter,
+    stepUnlockedSubLevel: stepActiveUnlockedSubLevel,
+    restartStage: () => sessionController.restartLesson(),
+    toggleHandGuide: () => {
+      void learningSettings.toggleHandGuide();
+    },
+    toggleKeymap: () => {
+      void learningSettings.toggleKeymap();
+    },
+    toggleSound: () => {
+      void learningSettings.updateLearningSetting(
+        'learning.pref.sound_enabled',
+        String(!learningSettings.soundEnabled),
+      );
+    },
+    toggleLiveTargets: () => {
+      void learningSettings.updateLearningSetting(
+        'learning.pref.show_live_targets',
+        String(!learningSettings.showLiveTargets),
+      );
+    },
+    toggleFingerLabels: () => {
+      void learningSettings.updateLearningSetting(
+        'learning.pref.hand_guide_finger_labels',
+        String(!learningSettings.handGuideFingerLabels),
+      );
+    },
+    toggleTipGlow: () => {
+      void learningSettings.updateLearningSetting(
+        'learning.pref.hand_guide_tip_glow',
+        String(!learningSettings.handGuideTipGlow),
+      );
+    },
+    cycleCoachMode: cycleLearningCoachMode,
+  };
+
   // Deterministic scroll reset whenever switching tabs or entering/leaving Arena/Result
   $effect(() => {
     void activeTab;
@@ -486,6 +643,7 @@
       );
     }}
     onopensettings={openSettingsFromArena}
+    onopenshortcuts={() => shortcutsProviderRef?.toggleHelp()}
   />
 
   <div
@@ -503,6 +661,9 @@
         {#if ResultComponent}
           <ResultComponent
             evaluation={sessionController.lastEvaluation}
+            chapter={activeChapterTransition.currentChapter}
+            nextChapter={activeChapterTransition.nextChapter}
+            isLastLevelInChapter={activeChapterTransition.isLastLevelInChapter}
             level={sessionController.activeLevel}
             subLevel={sessionController.activeSubLevel}
             hasNextSubLevelInSameLevel={Boolean(nextSubLevelInSameLevel)}
@@ -512,6 +673,8 @@
             subLevelProgressById={learningStore.subLevelProgressById}
             subLevelUnlockMap={learningStore.subLevelUnlockMap}
             speedUnit={learningSettings.speedUnit}
+            soundEnabled={learningSettings.soundEnabled}
+            soundVolume={learningSettings.soundVolume}
             onretry={() => sessionController.restartLesson()}
             onnextlevel={handleNextLevel}
             onselectsublevel={(sub) => {
@@ -543,6 +706,7 @@
           onrestart={() => sessionController.restartLesson()}
           onexit={exitArenaToMap}
           onopensettings={openSettingsFromArena}
+          onopenshortcuts={() => shortcutsProviderRef?.toggleHelp()}
         />
       {/if}
     {:else if activeTab === 'curriculum'}
@@ -575,6 +739,7 @@
             levelSubLevelSummaries={learningStore.levelSubLevelSummaries}
             recommendedLevelId={learningStore.recommendedNextLevelId}
             chapterCertificate={learningStore.certificateByChapterId[selectedChapter.id] ?? null}
+            nextChapter={selectedChapterNextChapter}
             speedUnit={learningSettings.speedUnit}
             getLevelLanguage={learningStore.getEffectiveLevelLanguage}
             getLevelLanguageOptions={getLevelLanguageOptionsForCard}
@@ -647,6 +812,12 @@
     onclose={() => {
       inspectedCertificate = null;
     }}
+  />
+
+  <LearningShortcutsProvider
+    bind:this={shortcutsProviderRef}
+    snapshot={shortcutSnapshot}
+    actions={shortcutActions}
   />
 </div>
 {/if}

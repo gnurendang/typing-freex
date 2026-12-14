@@ -29,6 +29,7 @@
     ArrowLeft,
     ArrowsClockwise,
     Gear,
+    Keyboard,
     SpeakerHigh,
     SpeakerSlash,
   } from 'phosphor-svelte';
@@ -48,6 +49,7 @@
     onrestart?: () => void;
     ontogglesound?: () => void;
     onopensettings?: () => void;
+    onopenshortcuts?: () => void;
   }
 
   let {
@@ -65,6 +67,7 @@
     onrestart,
     ontogglesound,
     onopensettings,
+    onopenshortcuts,
   }: Props = $props();
 
   const { t } = useI18n();
@@ -165,18 +168,32 @@
       </button>
     {/if}
 
-    {#if onopensettings}
+    {#if onopensettings || onopenshortcuts}
       <div class="w-px h-3.5 bg-[var(--tt-separator)] mx-0.5" aria-hidden="true"></div>
 
-      <button
-        type="button"
-        title={t('learning.arena.openSettings')}
-        aria-label={t('learning.arena.openSettings')}
-        class="h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-medium text-tt-text-secondary hover:text-tt-text hover:bg-black/5 dark:hover:bg-white/5 motion-safe:transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-tt-primary"
-        onclick={onopensettings}
-      >
-        <Gear class="w-4 h-4 shrink-0" aria-hidden="true" />
-      </button>
+      {#if onopenshortcuts}
+        <button
+          type="button"
+          title={t('learning.shortcuts.openButtonTooltip')}
+          aria-label={t('learning.shortcuts.openButtonAria')}
+          class="h-7 px-2 rounded-lg flex items-center justify-center text-xs font-medium text-tt-text-secondary hover:text-tt-text hover:bg-black/5 dark:hover:bg-white/5 motion-safe:transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-tt-primary"
+          onclick={onopenshortcuts}
+        >
+          <Keyboard class="w-4 h-4 shrink-0" aria-hidden="true" />
+        </button>
+      {/if}
+
+      {#if onopensettings}
+        <button
+          type="button"
+          title={t('learning.arena.openSettings')}
+          aria-label={t('learning.arena.openSettings')}
+          class="h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-medium text-tt-text-secondary hover:text-tt-text hover:bg-black/5 dark:hover:bg-white/5 motion-safe:transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-tt-primary"
+          onclick={onopensettings}
+        >
+          <Gear class="w-4 h-4 shrink-0" aria-hidden="true" />
+        </button>
+      {/if}
     {/if}
   </div>
 </div>

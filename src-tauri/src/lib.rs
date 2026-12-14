@@ -38,6 +38,7 @@ use commands::settings::*;
 use commands::stats::*;
 use commands::tracking_state::*;
 use commands::trophy_showcase::*;
+use commands::update::*;
 use commands::window::*;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -199,6 +200,9 @@ pub fn run() {
             window_get_chrome_info,
             // External allowlisted URL commands
             external_open_url,
+            // Update checker & runtime distribution commands
+            update_get_distribution,
+            update_check_latest,
             // Achievement, Advancement, State & Trophy commands
             achievement_list,
             achievement_batch_upsert,

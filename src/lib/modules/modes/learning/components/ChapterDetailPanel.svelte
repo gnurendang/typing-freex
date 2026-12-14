@@ -46,6 +46,7 @@
     levelSubLevelSummaries: Readonly<Record<string, LevelSubLevelSummary>>;
     recommendedLevelId: string | null;
     chapterCertificate: LearningCertificateDto | null;
+    nextChapter?: LearningChapterDef | null;
     speedUnit?: SpeedUnit;
     getLevelLanguage: (level: LearningLevelDef) => string;
     getLevelLanguageOptions?: (level: LearningLevelDef) => SelectOption[];
@@ -71,6 +72,7 @@
     levelSubLevelSummaries,
     recommendedLevelId,
     chapterCertificate,
+    nextChapter = null,
     speedUnit = 'wpm',
     getLevelLanguage,
     getLevelLanguageOptions,
@@ -119,7 +121,8 @@
       role="list"
       aria-label={t('learning.chapterDetail.levelsListAria')}
     >
-      {#each chapter.levels as level (level.id)}
+      {#each chapter.levels as level, idx (level.id)}
+        {@const isChapterFinalLevel = idx === chapter.levels.length - 1}
         <LevelLessonCard
           {level}
           progress={progressByLevelId[level.id]}
@@ -133,6 +136,10 @@
           {subLevelProgressById}
           {subLevelUnlockMap}
           {speedUnit}
+          chapterOrder={chapter.order}
+          {isChapterFinalLevel}
+          nextChapterOrder={isChapterFinalLevel && nextChapter ? nextChapter.order : null}
+          nextChapterTitleKey={isChapterFinalLevel && nextChapter ? nextChapter.titleKey : null}
           {onlevellanguagechange}
           {onstartlevel}
           {onstartsublevel}

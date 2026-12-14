@@ -29,10 +29,17 @@
     resolveTitlebarContext,
     resolveWindowChromeLayout,
   } from '@/core/window';
+  import { updateController } from '#lib/modules/update/controllers/update.controller.svelte.js';
+  import { playMenuClick } from '#lib/shared/audio/menu-sfx.js';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { typingActivity } from '#lib/shared/stores/typing-activity.svelte.js';
   import { fullscreenStore } from '#lib/shared/utils/fullscreen.svelte.js';
+  import {
+    buildWindowHeaderMenuItems,
+    type WindowHeaderMenuActionId,
+  } from './logic/window-menu-presenter.js';
   import { windowChromeController } from './window-chrome.controller.svelte.js';
+  import WindowHeaderMenu from './WindowHeaderMenu.svelte';
   import WindowTitlebar from './WindowTitlebar.svelte';
   import WindowResizeHandles from './WindowResizeHandles.svelte';
 
@@ -45,13 +52,29 @@
 
   const { t } = useI18n();
   let cleanupChrome: (() => void) | null = null;
+  let cleanupUpdate: (() => void) | null = null;
   let isDonateOpen = $state(false);
+  let isLoadingDonate = false;
   let DonateDialogComponent = $state<Component<{ opened: boolean; onclose: () => void }> | null>(null);
+  let isMenuOpen = $state(false);
+  let menuButtonEl = $state<HTMLButtonElement | null>(null);
+  let isUpdateOpen = $state(false);
+  let isLoadingUpdate = false;
+  let UpdateDialogComponent = $state<Component<{ opened: boolean; onclose: () => void }> | null>(null);
+  let isAboutOpen = $state(false);
+  let isLoadingAbout = false;
+  let AboutDialogComponent = $state<Component<{ opened: boolean; onclose: () => void }> | null>(null);
 
   async function openDonateDialog() {
     if (!DonateDialogComponent) {
-      const mod = await import('#lib/modules/donate/components/DonateDialog.svelte');
-      DonateDialogComponent = mod.default;
+      if (isLoadingDonate) return;
+      isLoadingDonate = true;
+      try {
+        const mod = await import('#lib/modules/donate/components/DonateDialog.svelte');
+        DonateDialogComponent = mod.default;
+      } finally {
+        isLoadingDonate = false;
+      }
     }
     isDonateOpen = true;
   }
@@ -60,13 +83,73 @@
     isDonateOpen = false;
   }
 
+  async function openUpdateDialog() {
+    if (!UpdateDialogComponent) {
+      if (isLoadingUpdate) return;
+      isLoadingUpdate = true;
+      try {
+        const mod = await import('#lib/modules/update/components/UpdateCheckDialog.svelte');
+        UpdateDialogComponent = mod.default;
+      } finally {
+        isLoadingUpdate = false;
+      }
+    }
+    isUpdateOpen = true;
+  }
+
+  function closeUpdateDialog() {
+    isUpdateOpen = false;
+  }
+
+  async function openAboutDialog() {
+    if (!AboutDialogComponent) {
+      if (isLoadingAbout) return;
+      isLoadingAbout = true;
+      try {
+        const mod = await import('#lib/modules/about/components/AboutDialog.svelte');
+        AboutDialogComponent = mod.default;
+      } finally {
+        isLoadingAbout = false;
+      }
+    }
+    isAboutOpen = true;
+  }
+
+  function closeAboutDialog() {
+    isAboutOpen = false;
+  }
+
+  function toggleHeaderMenu() {
+    playMenuClick();
+    isMenuOpen = !isMenuOpen;
+  }
+
+  function closeHeaderMenu() {
+    isMenuOpen = false;
+  }
+
+  function handleMenuAction(id: WindowHeaderMenuActionId) {
+    isMenuOpen = false;
+    switch (id) {
+      case 'check-updates':
+        void openUpdateDialog();
+        break;
+      case 'about':
+        void openAboutDialog();
+        break;
+    }
+  }
+
   onMount(() => {
     cleanupChrome = windowChromeController.init();
+    cleanupUpdate = updateController.init();
   });
 
   onDestroy(() => {
     cleanupChrome?.();
     cleanupChrome = null;
+    cleanupUpdate?.();
+    cleanupUpdate = null;
     if (typeof document !== 'undefined') {
       document.documentElement.style.removeProperty('--tt-titlebar-offset');
     }
@@ -92,6 +175,25 @@
   const contextLabel = $derived(
     contextSpec.contextKey === 'app.name' ? '' : t(contextSpec.contextKey),
   );
+
+  const menuItems = $derived(
+    buildWindowHeaderMenuItems({
+      hasAvailableUpdate: updateController.hasAvailableUpdate,
+      latestVersionTag: updateController.latestTag,
+    }),
+  );
+
+  $effect(() => {
+    if (!typingActivity.isTyping) {
+      updateController.flushDeferredCheckIfIdle();
+    }
+  });
+
+  $effect(() => {
+    if (typingActivity.isTyping && isMenuOpen) {
+      isMenuOpen = false;
+    }
+  });
 
   $effect(() => {
     const offset = layoutSpec.titlebarOffsetPx;
@@ -124,10 +226,14 @@
       isMaximizable={windowChromeController.isMaximizable}
       isClosable={windowChromeController.isClosable}
       isSupportOpen={isDonateOpen}
+      isMenuOpen={isMenuOpen}
+      hasAvailableUpdate={updateController.hasAvailableUpdate}
+      bind:menuButtonEl
       onminimize={() => void windowChromeController.minimize()}
       ontogglemaximize={() => void windowChromeController.toggleMaximize()}
       ontogglefullscreen={() => void windowChromeController.toggleFullscreen()}
       onsupport={() => void openDonateDialog()}
+      onmenu={toggleHeaderMenu}
       onclose={() => void windowChromeController.close()}
     />
   {/if}
@@ -136,8 +242,24 @@
     {@render children?.()}
   </div>
 
+  <WindowHeaderMenu
+    opened={isMenuOpen && layoutSpec.showCustomTitlebar}
+    items={menuItems}
+    anchorEl={menuButtonEl}
+    onselect={handleMenuAction}
+    onclose={closeHeaderMenu}
+  />
+
   {#if DonateDialogComponent}
     <DonateDialogComponent opened={isDonateOpen} onclose={closeDonateDialog} />
+  {/if}
+
+  {#if UpdateDialogComponent}
+    <UpdateDialogComponent opened={isUpdateOpen} onclose={closeUpdateDialog} />
+  {/if}
+
+  {#if AboutDialogComponent}
+    <AboutDialogComponent opened={isAboutOpen} onclose={closeAboutDialog} />
   {/if}
 
   <WindowResizeHandles

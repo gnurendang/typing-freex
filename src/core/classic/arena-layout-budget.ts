@@ -47,6 +47,7 @@ export interface ClassicArenaLayoutInput {
   readonly tapeEnabled: boolean;
   readonly showLiveStats: boolean;
   readonly isCustomDrawerOpen: boolean;
+  readonly arenaCardless?: boolean;
   readonly visualAssist: ArenaVisualAssist;
   readonly keymapSize: number;
   readonly keymapStyle: KeymapStyle;
@@ -110,6 +111,12 @@ const CHROME_METRICS: Readonly<Record<ArenaLayoutDensity, { baseNoStats: number;
   compact: { baseNoStats: 54, liveStats: 38, rowGap: 5, assistGapKeymap: 8, assistGapHand: 6 },
 };
 
+const CARDLESS_CHROME_METRICS: Readonly<Record<ArenaLayoutDensity, { topHeader: number; restartAction: number; rowGap: number; assistGapKeymap: number; assistGapHand: number }>> = {
+  spacious: { topHeader: 40, restartAction: 52, rowGap: 12, assistGapKeymap: 28, assistGapHand: 12 },
+  balanced: { topHeader: 36, restartAction: 48, rowGap: 9, assistGapKeymap: 16, assistGapHand: 8 },
+  compact: { topHeader: 32, restartAction: 44, rowGap: 5, assistGapKeymap: 8, assistGapHand: 6 },
+};
+
 function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
@@ -123,11 +130,21 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-function getCardChromeMetrics(
+function getArenaChromeMetrics(
   density: ArenaLayoutDensity,
   showLiveStats: boolean,
   visualAssist: ArenaVisualAssist,
+  arenaCardless: boolean,
 ): CardChromeMetrics {
+  if (arenaCardless) {
+    const c = CARDLESS_CHROME_METRICS[density];
+    return {
+      heightPx: c.topHeader + c.restartAction,
+      defaultRowGapPx: c.rowGap,
+      defaultAssistMarginTopPx:
+        visualAssist === 'keymap' ? c.assistGapKeymap : visualAssist === 'hand_guide' ? c.assistGapHand : 0,
+    };
+  }
   const m = CHROME_METRICS[density];
   return {
     heightPx: m.baseNoStats + (showLiveStats ? m.liveStats : 0),
@@ -308,10 +325,12 @@ export function resolveClassicArenaLayout(input: ClassicArenaLayoutInput): Class
   const nominalFontPx = profile.nominalFontPx;
   const nominalLineHeightPx = computeLineHeightPx(nominalFontPx, profile.lineHeightRatio);
 
+  const isCardless = Boolean(input.arenaCardless);
+
   // Stage 1: Try spacious / balanced / compact chrome without shrinking text or assist.
   const densityOrder: readonly ArenaLayoutDensity[] = ['spacious', 'balanced', 'compact'];
   for (const density of densityOrder) {
-    const chrome = getCardChromeMetrics(density, input.showLiveStats, input.visualAssist);
+    const chrome = getArenaChromeMetrics(density, input.showLiveStats, input.visualAssist, isCardless);
     const assistHeightPx = assist.active ? Math.round(assist.baseHeightPx * assist.nominalScale) : 0;
     const total = estimateTotalHeight(
       chrome.heightPx,
@@ -373,7 +392,7 @@ export function resolveClassicArenaLayout(input: ClassicArenaLayoutInput): Class
   }
 
   // Stage 2: Compact density + priority-weighted co-scaling of assist and font size.
-  const compactChrome = getCardChromeMetrics('compact', input.showLiveStats, input.visualAssist);
+  const compactChrome = getArenaChromeMetrics('compact', input.showLiveStats, input.visualAssist, isCardless);
   let effectiveLines = requestedLines;
 
   // Reduce assist down to its readability floor before touching text heavily, then share reduction.

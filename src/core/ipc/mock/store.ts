@@ -49,7 +49,9 @@ export interface MockStore {
     results: TestResultDto[];
     customTexts: CustomTextDetail[];
     customTextRevisions: Map<string, MockRevisionSnapshot[]>;
-    settings: Record<string, string>;
+    globalSettings: Record<string, string>;
+    settingsByProfile: Map<string, Record<string, string>>;
+    readonly settings: Record<string, string>;
     achievements: Map<string, AchievementDto>;
     advancements: Map<string, AdvancementDto>;
     trackingState: Map<string, TrackingStateEntry>;
@@ -110,12 +112,34 @@ export function createProfile(
     };
 }
 
+function createDefaultProfileSettings(): Record<string, string> {
+    return {
+        'ui.theme': 'dark',
+        'ui.locale': 'en',
+        'test.speed_unit': 'wpm',
+        'ui.hand_guide.enabled': 'true',
+        'history.filter.enabled': 'false',
+        'history.filter.min_speed': '0',
+        'history.filter.min_accuracy': '0',
+    };
+}
+
 function createInitialStore(): MockStore {
     const ts = nowIso();
+    const defaultProfileUuid = 'mock-profile-default';
+    const settingsByProfile = new Map<string, Record<string, string>>([
+        [defaultProfileUuid, createDefaultProfileSettings()],
+    ]);
+    const globalSettings: Record<string, string> = {
+        'app.first_run_done': 'true',
+        'ui.theme': 'dark',
+        'ui.locale': 'en',
+    };
+
     return {
         profiles: [
             {
-                uuid: 'mock-profile-default',
+                uuid: defaultProfileUuid,
                 name: 'Default',
                 slug: 'default',
                 created_at: ts,
@@ -150,15 +174,10 @@ function createInitialStore(): MockStore {
                 ],
             ],
         ]),
-        settings: {
-            'app.first_run_done': 'true',
-            'ui.theme': 'dark',
-            'ui.locale': 'en',
-            'test.speed_unit': 'wpm',
-            'ui.hand_guide.enabled': 'true',
-            'history.filter.enabled': 'false',
-            'history.filter.min_speed': '0',
-            'history.filter.min_accuracy': '0',
+        globalSettings,
+        settingsByProfile,
+        get settings() {
+            return getActiveProfileSettings();
         },
         achievements: new Map(),
         advancements: new Map(),
@@ -188,6 +207,17 @@ export function requireText(id: unknown): CustomTextDetail {
     const found = store.customTexts.find((t) => t.id === id);
     if (!found) throw new Error('Text not found');
     return found;
+}
+
+export function getActiveProfileSettings(): Record<string, string> {
+    const active = store.profiles.find((p) => p.is_active) ?? store.profiles[0];
+    const key = active?.uuid ?? 'mock-profile-default';
+    let profileSettings = store.settingsByProfile.get(key);
+    if (!profileSettings) {
+        profileSettings = {};
+        store.settingsByProfile.set(key, profileSettings);
+    }
+    return profileSettings;
 }
 
 export function getActiveLearningBucket(): ProfileLearningBucket {

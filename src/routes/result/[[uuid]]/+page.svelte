@@ -17,7 +17,10 @@
 -->
 
 <script lang="ts">
+  import { page } from '$app/state';
   import ResultView from '#lib/modules/result/components/ResultView.svelte';
+
+  const uuid = $derived(page?.params?.uuid ?? null);
 </script>
 
-<ResultView />
+<ResultView {uuid} />

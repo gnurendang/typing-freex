@@ -22,7 +22,7 @@
   import type { StageInstructionState, TileBoxWindow } from '@/core/learning/stage-instruction';
   import type { StageTypographySpec } from '@/core/learning/stage-typography';
   import type { EngineState, WordState } from '@/core/typing-engine';
-  import type { CaretStyle } from '#lib/modules/settings/logic/settings-defaults.js';
+  import type { CaretVisualStyle, SmoothCaretSpeed } from '@/core/caret';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { AppBadge } from '#lib/shared/ui/index.js';
   import StageIntroGateCard from './StageIntroGateCard.svelte';
@@ -43,8 +43,9 @@
     showFocusOverlay: boolean;
     lastMistypedChar: string | null;
     errorFlashSeq: number;
-    caretStyle: CaretStyle;
-    smoothCaret: boolean;
+    caretStyle: CaretVisualStyle;
+    smoothCaret: SmoothCaretSpeed | boolean;
+    resetKey?: number;
     typography: StageTypographySpec;
     onfocusinput: () => void;
     onconfirmintro: () => void;
@@ -65,6 +66,7 @@
     errorFlashSeq,
     caretStyle,
     smoothCaret,
+    resetKey = 0,
     typography,
     onfocusinput,
     onconfirmintro,
@@ -162,6 +164,7 @@
           {errorFlashSeq}
           {caretStyle}
           {smoothCaret}
+          {resetKey}
           {typography}
         />
       {/if}

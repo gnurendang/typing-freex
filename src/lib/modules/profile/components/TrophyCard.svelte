@@ -31,16 +31,18 @@
   import type { AchievementItem } from '../types/profile-ui.types';
   import { buildTrophyCardViewModel } from '../logic/trophy-card-presenter';
   import TrophyIcon from './TrophyIcon.svelte';
-  import { Crown, Flame, ListNumbers, PushPin, ShieldCheck } from 'phosphor-svelte';
+  import TrophyPinButton from './TrophyPinButton.svelte';
+  import { Crown, Flame, ListNumbers, ShieldCheck } from 'phosphor-svelte';
 
   interface Props {
     item: AchievementItem;
     isPinned?: boolean;
+    pinnedSlot?: number | null;
     onPin?: (item: AchievementItem) => void;
     onViewLadder?: (item: AchievementItem) => void;
   }
 
-  let { item, isPinned = false, onPin, onViewLadder }: Props = $props();
+  let { item, isPinned = false, pinnedSlot = null, onPin, onViewLadder }: Props = $props();
 
   const { t } = useI18n();
   const settingsStore = useSettingsStore();
@@ -73,69 +75,68 @@
     ? 'bg-tt-surface border-tt-separator/55 hover:border-tt-primary/60 motion-safe:hover:-translate-y-0.5'
     : 'bg-tt-surface/65 border-tt-separator/35 hover:border-tt-separator/65'}"
 >
-  <!-- Header: Viewport-Lazy Vector Emblem + Status Badge + 44px Actions -->
-  <div class="flex items-start justify-between gap-3">
-    {#if isIconVisible}
-      <TrophyIcon
-        uniqueId={item.definition.id}
-        icon={item.definition.icon}
-        tier={vm.isAdvancement ? (item.definition.tiers[0]?.tier ?? 1) : vm.currentTier}
-        shape={item.definition.trophyShape}
-        advancementShape={item.definition.advancementShape}
-        category={item.definition.category}
-        unlocked={vm.isUnlocked}
-        size="lg"
-      />
-    {:else}
-      <div
-        class="w-16 h-16 rounded-2xl bg-tt-surface-2/60 shrink-0"
-        aria-hidden="true"
-      ></div>
-    {/if}
-
-    <div class="flex items-center gap-1.5 flex-wrap justify-end">
-      {#if vm.isUnlocked}
-        <AppBadge
-          variant="custom"
-          size="md"
-          accentColor={badgeAccentColor}
-          fillColor={badgeFillColor}
-        >
-          {vm.badgeText}
-        </AppBadge>
+  <!-- Header: Viewport-Lazy Vector Emblem + Status Badge + Fixed Ghost Actions -->
+  <div class="flex items-start justify-between gap-2 min-h-[64px]">
+    <div class="flex items-center gap-3 min-w-0 flex-1">
+      {#if isIconVisible}
+        <TrophyIcon
+          uniqueId={item.definition.id}
+          icon={item.definition.icon}
+          tier={vm.isAdvancement ? (item.definition.tiers[0]?.tier ?? 1) : vm.currentTier}
+          shape={item.definition.trophyShape}
+          advancementShape={item.definition.advancementShape}
+          category={item.definition.category}
+          unlocked={vm.isUnlocked}
+          size="lg"
+        />
       {:else}
-        <AppBadge variant="muted" size="md">
-          {vm.isAdvancement ? vm.badgeText : t('achievements.tier.locked')}
-        </AppBadge>
+        <div
+          class="w-16 h-16 rounded-2xl bg-tt-surface-2/60 shrink-0"
+          aria-hidden="true"
+        ></div>
       {/if}
 
-      {#if !vm.isAdvancement && onViewLadder}
-        <button
-          type="button"
-          title={t('achievements.viewLadder')}
-          aria-label={t('achievements.viewLadder')}
-          onclick={() => onViewLadder(item)}
-          class="min-h-[44px] min-w-[44px] rounded-xl bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text-secondary hover:text-tt-text flex items-center justify-center motion-safe:transition-colors duration-150 cursor-pointer"
-        >
-          <ListNumbers class="w-4 h-4" aria-hidden="true" />
-        </button>
-      {/if}
-
-      {#if vm.isUnlocked && onPin}
-        <button
-          type="button"
-          title={isPinned ? t('achievements.unpinFromShowcase') : t('achievements.pinToShowcase')}
-          aria-label={isPinned ? t('achievements.unpinFromShowcase') : t('achievements.pinToShowcase')}
-          aria-pressed={isPinned}
-          onclick={() => onPin(item)}
-          class="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center motion-safe:transition-colors duration-150 cursor-pointer {isPinned
-            ? 'bg-tt-primary text-white'
-            : 'bg-tt-surface-2 text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-3'}"
-        >
-          <PushPin class="w-4 h-4 {isPinned ? 'fill-current' : ''}" aria-hidden="true" />
-        </button>
-      {/if}
+      <div class="min-w-0 flex items-center">
+        {#if vm.isUnlocked}
+          <AppBadge
+            variant="custom"
+            size="md"
+            accentColor={badgeAccentColor}
+            fillColor={badgeFillColor}
+          >
+            {vm.badgeText}
+          </AppBadge>
+        {:else}
+          <AppBadge variant="muted" size="md">
+            {vm.isAdvancement ? vm.badgeText : t('achievements.tier.locked')}
+          </AppBadge>
+        {/if}
+      </div>
     </div>
+
+    {#if (!vm.isAdvancement && onViewLadder) || (vm.isUnlocked && onPin)}
+      <div class="flex items-center gap-0.5 shrink-0 -mr-2 -mt-2 self-start">
+        {#if !vm.isAdvancement && onViewLadder}
+          <button
+            type="button"
+            title={t('achievements.viewLadder')}
+            aria-label={t('achievements.viewLadder')}
+            onclick={() => onViewLadder(item)}
+            class="min-h-[44px] min-w-[44px] w-11 h-11 rounded-full bg-transparent hover:bg-tt-surface-2/75 text-tt-text-secondary hover:text-tt-text flex items-center justify-center motion-safe:transition-[color,background-color] duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tt-primary"
+          >
+            <ListNumbers class="w-[18px] h-[18px]" aria-hidden="true" />
+          </button>
+        {/if}
+
+        {#if vm.isUnlocked && onPin}
+          <TrophyPinButton
+            {isPinned}
+            {pinnedSlot}
+            onclick={() => onPin(item)}
+          />
+        {/if}
+      </div>
+    {/if}
   </div>
 
   <!-- Body: Title, Description & Flat Hairline Specification Rows -->
