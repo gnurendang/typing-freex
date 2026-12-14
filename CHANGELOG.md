@@ -96,3 +96,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Redesign and optimize the UI/UX design.
   - Optimized the UI/UX design for better performance.
   - Clean and minimalist design style.
+
+## [0.1.3] - 2026-12-15
+
+### Added
+- **Update Checker & Window Header Menu**:
+  - Added 2-item Window Header Hamburger Menu (`WindowHeaderMenu.svelte`, `WindowMenuButton.svelte`, `window-menu-presenter.ts`) across window controls and titlebar for quick access to **Check for Updates...** and **About Typing FreeX**.
+  - Added Official Download Update Checker (`update_checker.rs`, `commands/update.rs`, `src/core/update/`, `src/lib/modules/update/`, `UpdateCheckDialog.svelte`) with OS/distro/package-format detection, `ETag` (`If-None-Match`) caching, persistent `app.update.*` settings, and Flatpak `--share=network` permission.
+- **Global About Dialog & External URL Allowlist**:
+  - Added lazy-loaded global `AboutDialog` (`src/core/app/about-info.ts`, `src/lib/modules/about/`) with overview and sub-view navigation.
+  - Added strict allowlisted external URL policy (`src/core/external/external-url-policy.ts`, `platform/external_url.rs`) and enforced ESLint module boundaries for `update` and `about`.
+- **Classic Arena Cardless Mode, Smooth Caret & Per-Account Language Persistence**:
+  - Added **Cardless** surface mode (`ArenaSurfaceFrame.svelte`, `ArenaCardlessHeader.svelte`, `arena-surface-presenter.ts`) with a toggle in `ModeBarCustomizeDrawer.svelte` and adaptive `arena-layout-budget.ts`.
+  - Added smooth caret interpolation & placement policy (`src/core/caret/smooth-caret-policy.ts`, `caret-placement-policy.ts`) for `Caret.svelte` and `WordStream.svelte`.
+  - Added per-profile Classic language persistence (`classic-language-policy.ts`, `test.remember_language`, `EngineSettingsSection.svelte`) with expanded backend language validation (`1..=64` chars).
+- **Learning Mode Shortcuts & Hand Guide Layering**:
+  - Added Learning keyboard shortcuts subsystem (`LearningShortcutsProvider.svelte`, `LearningShortcutsHelpPopup.svelte`, `learning-shortcuts.controller.svelte.ts`, `learning-shortcut-{matcher,presenter,registry}.ts`).
+  - Added dedicated fingertip glow and finger base label layers (`fingertip-glow.ts`, `finger-base-labels.ts`, `HandFingertipGlowLayer.svelte`, `HandFingerBaseLabelsLayer.svelte`, `HandSpriteLayer.svelte`, `hand-sprite-guide.ts`) alongside updated `hand-guide-spritesheet.png`.
+- **Unit Test Coverage**:
+  - Added unit test suites for update policy, window header menu UI, about dialog, classic arena surface, smooth caret (classic & learning), classic language persistence, classic result pipeline, learning intro gate, lesson result stepper, learning shortcuts, hand sprite guide, and profile showcase pipeline.
+
+### Changed
+- **Classic Result Screen Pipeline**:
+  - Refactored the Classic result view into a 6-stage modular pipeline (`ResultHeader.svelte`, `ResultHeroSummary.svelte`, `ResultChart.svelte`, `ResultTelemetryStrip.svelte`, `ResultActions.svelte`, `result-presenter.ts`, `result-chart-math.ts`) with `/result/[[uuid]]` route support and trailing timeline sample flushing in `TypingEngine`.
+- **Learning Mode Intro Gate, Practice & Lesson Result**:
+  - Modularized `StageIntroGateCard.svelte` into phase sub-components (`IntroGateBriefingPhase`, `IntroGateDiscoverPhase`, `IntroGateFoundConfirmPhase`, `IntroGateConfirmAction`) and `LessonResultPanel.svelte` into structured sub-components (`LessonResultHeader`, `LessonResultKpiStrip`, `LessonProgressCard`, `LessonResultFocusKeys`, `LessonChapterNextBanner`) with `word-strip-caret-layout.ts` improvements.
+- **Profile Trophy Showcase & Donate Dialog**:
+  - Upgraded `TrophyShowcase`, `ShowcasePinSlotModal.svelte`, `ShowcasePickerDialog.svelte`, and `achievement.store.svelte.ts` with `TrophyPinButton.svelte`, `trophy-item-resolver.ts`, and atomic slot swapping/pinning.
+  - Modularized `DonateDialog.svelte` into `DonateHeroHeader.svelte`, `DonateSupportSection.svelte`, `DonateGuideSteps.svelte`, and `DonateTrustFooter.svelte` with updated `donate-policy.ts` and `donate-presenter.ts`.
+- **i18n, Tokens & Version Bump**:
+  - Updated English (`en`) and Indonesian (`id`) localization files and UI tokens (`tokens.css`, `typing-arena.css`) to support all new controls and dialogs.
+  - Bumped application version to `0.1.3` across `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `flatpak/com.typing_freex.app.metainfo.xml`.
