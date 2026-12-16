@@ -27,6 +27,8 @@
     type CaretVisualStyle,
     type SmoothCaretSpeed,
   } from "@/core/caret";
+  import { DEFAULT_CARET_IDLE_SLEEP_MS } from "@/core/window";
+  import { useViewportActivity } from "#lib/shared/actions/index.js";
 
   interface Props {
     styleType?: CaretVisualStyle;
@@ -66,6 +68,9 @@
   } as const;
 
   const smoothSpeed = $derived(normalizeSmoothCaretSpeed(smooth, "off"));
+  const viewportActivity = useViewportActivity({
+    idleSleepMs: DEFAULT_CARET_IDLE_SLEEP_MS,
+  });
   const effectiveDurationMs = $derived(
     resolveSmoothCaretDurationMs(smoothSpeed, { reducedMotion: prefersReducedMotion }),
   );
@@ -75,6 +80,9 @@
       isTyping,
       smoothCaret: smoothSpeed,
       reducedMotion: prefersReducedMotion,
+      isWindowFocused: viewportActivity.isWindowFocused,
+      isPageVisible: viewportActivity.isPageVisible,
+      isIdleSleeping: viewportActivity.isIdleSleeping,
     }),
   );
 
@@ -120,6 +128,9 @@
     immediate = false,
   ) {
     if (!el) return;
+    if (!immediate) {
+      viewportActivity.touchActivity();
+    }
     const geom = resolveCaretBoxGeometry({
       styleType,
       x: newX,
@@ -181,9 +192,13 @@
       : null,
   );
 
+  const shouldPromoteTransform = $derived(
+    isTyping || (viewportActivity.canAnimate && effectiveDurationMs > 0),
+  );
+
   const inlineStyle = $derived(
     [
-      "will-change: transform;",
+      shouldPromoteTransform ? "will-change: transform;" : "",
       "transition-property: transform;",
       `transition-timing-function: ${SMOOTH_CARET_EASING_CSS};`,
       `transition-duration: ${effectiveDurationMs}ms;`,

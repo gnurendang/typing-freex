@@ -43,6 +43,7 @@
   let windowWidth = $state(typeof window !== 'undefined' ? window.innerWidth : 1024);
   let resizeTimer: ReturnType<typeof setTimeout> | null = null;
   let cancelNavScrollGuard: (() => void) | null = null;
+  let routerHooksAttached = false;
 
   try {
     beforeNavigate(() => {
@@ -52,6 +53,7 @@
       cancelNavScrollGuard?.();
       cancelNavScrollGuard = schedulePostNavigationScrollGuard(mainEl);
     });
+    routerHooksAttached = true;
   } catch {
     // Ignore when mounted in isolated unit tests outside SvelteKit runtime
   }
@@ -99,9 +101,13 @@
   let isShellHidden = $derived(isShellHiddenRoute(currentPath));
   let isFixedArena = $derived(isSelfContainedViewportRoute(currentPath));
 
+  let lastResetPath = '';
   $effect(() => {
-    void currentPath;
+    const path = currentPath;
     if (!mainEl) return;
+    if (routerHooksAttached && lastResetPath !== '') return;
+    if (path === lastResetPath) return;
+    lastResetPath = path;
     return schedulePostNavigationScrollGuard(mainEl);
   });
 

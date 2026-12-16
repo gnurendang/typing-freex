@@ -195,8 +195,11 @@
     }
   });
 
+  let lastAppliedOffsetPx = -1;
   $effect(() => {
     const offset = layoutSpec.titlebarOffsetPx;
+    if (offset === lastAppliedOffsetPx) return;
+    lastAppliedOffsetPx = offset;
     if (typeof document !== 'undefined') {
       document.documentElement.style.setProperty('--tt-titlebar-offset', `${offset}px`);
     }

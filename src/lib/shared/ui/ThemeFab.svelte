@@ -219,6 +219,19 @@
     isReady = true;
   }
 
+  function schedulePositionSync(): void {
+    if (typeof window === "undefined") return;
+    if (typeof requestAnimationFrame !== "function") {
+      syncPositionToViewport();
+      return;
+    }
+    if (rafSyncId !== null) return;
+    rafSyncId = requestAnimationFrame(() => {
+      rafSyncId = null;
+      syncPositionToViewport();
+    });
+  }
+
   $effect(() => {
     void topInsetPx;
     if (hasHydratedStorage) {
@@ -230,22 +243,19 @@
     syncPositionToViewport();
 
     if (typeof window !== "undefined") {
-      window.addEventListener("resize", syncPositionToViewport);
-      window.addEventListener("focus", syncPositionToViewport);
-      window.addEventListener("pageshow", syncPositionToViewport);
+      window.addEventListener("resize", schedulePositionSync, { passive: true });
+      window.addEventListener("focus", schedulePositionSync);
+      window.addEventListener("pageshow", schedulePositionSync);
 
       if (typeof ResizeObserver !== "undefined" && document.documentElement) {
         resizeObserver = new ResizeObserver(() => {
-          syncPositionToViewport();
+          schedulePositionSync();
         });
         resizeObserver.observe(document.documentElement);
       }
 
-      if (!isReady && typeof requestAnimationFrame === "function") {
-        rafSyncId = requestAnimationFrame(() => {
-          rafSyncId = null;
-          syncPositionToViewport();
-        });
+      if (!isReady) {
+        schedulePositionSync();
       }
     }
   });
@@ -259,9 +269,9 @@
     resizeObserver?.disconnect();
     resizeObserver = null;
     if (typeof window !== "undefined") {
-      window.removeEventListener("resize", syncPositionToViewport);
-      window.removeEventListener("focus", syncPositionToViewport);
-      window.removeEventListener("pageshow", syncPositionToViewport);
+      window.removeEventListener("resize", schedulePositionSync);
+      window.removeEventListener("focus", schedulePositionSync);
+      window.removeEventListener("pageshow", schedulePositionSync);
     }
   });
 

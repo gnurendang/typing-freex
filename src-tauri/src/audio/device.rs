@@ -14,20 +14,41 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::mpsc::{sync_channel, RecvTimeoutError, SyncSender};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::Instant;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{SampleFormat, StreamConfig};
 
 use crate::audio::buffer_policy::{classify_host_id, resolve_optimal_buffer_size, HostBackendKind};
 use crate::audio::engine::{COMMAND_QUEUE_CAPACITY, SampleTableSnapshot, SharedSampleStore};
 use crate::audio::mixer::AudioMixer;
+use crate::audio::power_policy::{
+    next_supervisor_wait_duration, should_pause_idle_stream, IdlePauseDecisionInput,
+};
 use crate::audio::spsc::SpscConsumer;
 use crate::audio::types::{AudioCommand, AudioError};
 use crate::{log_info, log_warn};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SupervisorSignal {
+    PlayWake,
+    RebuildDevice,
+}
+
+/// Shared synchronization handles and queues passed into the hardware audio supervisor thread.
+pub struct AudioStreamSetup {
+    pub sample_store: Arc<SharedSampleStore>,
+    pub cmd_rx: Arc<SpscConsumer<AudioCommand, COMMAND_QUEUE_CAPACITY>>,
+    pub master_volume_bits: Arc<AtomicU32>,
+    pub stream_healthy: Arc<AtomicBool>,
+    pub stream_paused: Arc<AtomicBool>,
+    pub activity_epoch: Arc<AtomicU64>,
+    pub target_sample_rate: Arc<AtomicU32>,
+    pub init_gate: Arc<(Mutex<bool>, Condvar)>,
+}
 
 struct StreamBuildContext<'a> {
     device: &'a cpal::Device,
@@ -36,7 +57,7 @@ struct StreamBuildContext<'a> {
     cmd_rx: &'a Arc<SpscConsumer<AudioCommand, COMMAND_QUEUE_CAPACITY>>,
     master_volume_bits: &'a Arc<AtomicU32>,
     stream_healthy: &'a Arc<AtomicBool>,
-    rebuild_tx: &'a SyncSender<()>,
+    rebuild_tx: &'a SyncSender<SupervisorSignal>,
 }
 
 #[inline(always)]
@@ -73,7 +94,7 @@ fn build_stream_for_config(
                 | cpal::ErrorKind::HostUnavailable
         ) {
             err_flag.store(false, Ordering::SeqCst);
-            let _ = err_rebuild_tx.try_send(());
+            let _ = err_rebuild_tx.try_send(SupervisorSignal::RebuildDevice);
         }
     };
 
@@ -332,7 +353,7 @@ struct CpalStreamSetup<'a> {
     master_volume_bits: Arc<AtomicU32>,
     target_sample_rate_atomic: &'a AtomicU32,
     stream_healthy: Arc<AtomicBool>,
-    rebuild_tx: &'a SyncSender<()>,
+    rebuild_tx: &'a SyncSender<SupervisorSignal>,
 }
 
 fn create_cpal_stream(setup: CpalStreamSetup<'_>) -> Result<(cpal::Stream, u32, String), AudioError> {
@@ -568,17 +589,23 @@ fn mark_audio_init_settled(gate: &(Mutex<bool>, Condvar)) {
     }
 }
 
-/// Initializes the hardware audio stream on a dedicated OS thread with a non-disruptive supervisor loop.
+/// Initializes the hardware audio stream on a dedicated OS thread with an idle-suspending,
+/// event-driven supervisor loop (zero periodic polling while parked).
 pub fn start_audio_stream(
-    sample_store: Arc<SharedSampleStore>,
-    cmd_rx: Arc<SpscConsumer<AudioCommand, COMMAND_QUEUE_CAPACITY>>,
-    master_volume_bits: Arc<AtomicU32>,
-    stream_healthy: Arc<AtomicBool>,
-    target_sample_rate: Arc<AtomicU32>,
-    init_gate: Arc<(Mutex<bool>, Condvar)>,
-) -> Result<(SyncSender<()>, SyncSender<()>), AudioError> {
+    setup: AudioStreamSetup,
+) -> Result<(SyncSender<()>, SyncSender<SupervisorSignal>), AudioError> {
+    let AudioStreamSetup {
+        sample_store,
+        cmd_rx,
+        master_volume_bits,
+        stream_healthy,
+        stream_paused,
+        activity_epoch,
+        target_sample_rate,
+        init_gate,
+    } = setup;
     let (shutdown_tx, shutdown_rx) = sync_channel::<()>(1);
-    let (rebuild_tx, rebuild_rx) = sync_channel::<()>(4);
+    let (rebuild_tx, rebuild_rx) = sync_channel::<SupervisorSignal>(8);
     let rebuild_tx_return = rebuild_tx.clone();
 
     thread::Builder::new()
@@ -631,72 +658,149 @@ pub fn start_audio_stream(
                 }
             };
 
-            // Non-Disruptive Audio Stream Supervisor Loop:
-            // - Instant wake-up (<0.1ms) via rebuild_rx, gentle 2000ms background poll reusing cached host.
-            // - Never tears down a healthy stream on the same OS default output device.
+            let mut last_seen_epoch = activity_epoch.load(Ordering::Acquire);
+            let mut has_played_voice = last_seen_epoch > 0;
+            let mut last_activity_at = Instant::now();
+            let mut consecutive_ticks: u32 = 0;
+
             loop {
-                match rebuild_rx.recv_timeout(Duration::from_millis(2000)) {
-                    Ok(_) => {}
-                    Err(RecvTimeoutError::Timeout) => {}
-                    Err(RecvTimeoutError::Disconnected) => break,
+                let is_paused = stream_paused.load(Ordering::Acquire);
+                let is_healthy = stream_healthy.load(Ordering::Acquire) && current_stream.is_some();
+
+                let mut saw_rebuild_signal = false;
+                let mut timed_out = false;
+
+                match next_supervisor_wait_duration(is_paused, is_healthy, consecutive_ticks) {
+                    Some(wait_dur) => match rebuild_rx.recv_timeout(wait_dur) {
+                        Ok(SupervisorSignal::RebuildDevice) => saw_rebuild_signal = true,
+                        Ok(SupervisorSignal::PlayWake) => {}
+                        Err(RecvTimeoutError::Timeout) => timed_out = true,
+                        Err(RecvTimeoutError::Disconnected) => break,
+                    },
+                    None => match rebuild_rx.recv() {
+                        Ok(SupervisorSignal::RebuildDevice) => saw_rebuild_signal = true,
+                        Ok(SupervisorSignal::PlayWake) => {}
+                        Err(_) => break,
+                    },
                 }
 
-                while rebuild_rx.try_recv().is_ok() {}
+                while let Ok(sig) = rebuild_rx.try_recv() {
+                    if sig == SupervisorSignal::RebuildDevice {
+                        saw_rebuild_signal = true;
+                    }
+                }
 
                 if shutdown_rx.try_recv().is_ok() {
                     break;
                 }
 
+                let current_epoch = activity_epoch.load(Ordering::SeqCst);
+                if current_epoch != last_seen_epoch {
+                    last_seen_epoch = current_epoch;
+                    last_activity_at = Instant::now();
+                    has_played_voice = true;
+                    consecutive_ticks = 0;
+
+                    if stream_paused.swap(false, Ordering::SeqCst)
+                        && let Some(ref stream) = current_stream
+                    {
+                        let _ = stream.play();
+                    }
+                }
+
                 let is_unhealthy = !stream_healthy.load(Ordering::Acquire);
                 let stream_missing = current_stream.is_none();
+                let should_check_device =
+                    saw_rebuild_signal || timed_out || is_unhealthy || stream_missing;
 
-                let maybe_best = resolve_device_with_host_cache(&mut cached_host);
-                let next_name = maybe_best.as_ref().map(|(_, name, _)| name.as_str());
+                if should_check_device {
+                    let maybe_best = resolve_device_with_host_cache(&mut cached_host);
+                    let next_name = maybe_best.as_ref().map(|(_, name, _)| name.as_str());
 
-                if should_rebuild_stream(
-                    is_unhealthy,
-                    stream_missing,
-                    &current_device_name,
-                    next_name,
-                ) {
-                    // Drop the existing stream completely before creating the replacement stream
-                    // so the old audio callback thread exits and mixer lock is 100% uncontended.
-                    current_stream = None;
-                    stream_healthy.store(false, Ordering::Release);
+                    if should_rebuild_stream(
+                        is_unhealthy,
+                        stream_missing,
+                        &current_device_name,
+                        next_name,
+                    ) {
+                        // Drop the existing stream completely before creating the replacement stream
+                        // so the old audio callback thread exits and mixer lock is 100% uncontended.
+                        current_stream = None;
+                        stream_healthy.store(false, Ordering::Release);
+                        stream_paused.store(false, Ordering::Release);
+                        consecutive_ticks = 0;
 
-                    if let Some((device, new_name, backend)) = maybe_best {
-                        match create_cpal_stream(CpalStreamSetup {
-                            device: &device,
-                            backend,
-                            mixer: Arc::clone(&mixer),
-                            sample_store: Arc::clone(&sample_store),
-                            cmd_rx: Arc::clone(&cmd_rx),
-                            master_volume_bits: Arc::clone(&master_volume_bits),
-                            target_sample_rate_atomic: &target_sample_rate,
-                            stream_healthy: Arc::clone(&stream_healthy),
-                            rebuild_tx: &rebuild_tx,
-                        }) {
-                            Ok((new_stream, new_rate, new_device_name)) => {
-                                log_info!(
-                                    "audio",
-                                    "Audio supervisor migrated stream to '{}' ({:?}, rate: {} Hz)",
-                                    new_device_name,
-                                    backend,
-                                    new_rate
-                                );
-                                current_stream = Some(new_stream);
-                                current_device_name = new_device_name;
-                                stream_healthy.store(true, Ordering::Release);
-                            }
-                            Err(e) => {
-                                log_warn!(
-                                    "audio",
-                                    "Audio supervisor stream rebuild attempt failed for '{}': {}",
-                                    new_name,
-                                    e
-                                );
+                        if let Some((device, new_name, backend)) = maybe_best {
+                            match create_cpal_stream(CpalStreamSetup {
+                                device: &device,
+                                backend,
+                                mixer: Arc::clone(&mixer),
+                                sample_store: Arc::clone(&sample_store),
+                                cmd_rx: Arc::clone(&cmd_rx),
+                                master_volume_bits: Arc::clone(&master_volume_bits),
+                                target_sample_rate_atomic: &target_sample_rate,
+                                stream_healthy: Arc::clone(&stream_healthy),
+                                rebuild_tx: &rebuild_tx,
+                            }) {
+                                Ok((new_stream, new_rate, new_device_name)) => {
+                                    log_info!(
+                                        "audio",
+                                        "Audio supervisor migrated stream to '{}' ({:?}, rate: {} Hz)",
+                                        new_device_name,
+                                        backend,
+                                        new_rate
+                                    );
+                                    current_stream = Some(new_stream);
+                                    current_device_name = new_device_name;
+                                    stream_healthy.store(true, Ordering::Release);
+                                }
+                                Err(e) => {
+                                    log_warn!(
+                                        "audio",
+                                        "Audio supervisor stream rebuild attempt failed for '{}': {}",
+                                        new_name,
+                                        e
+                                    );
+                                }
                             }
                         }
+                    } else if timed_out {
+                        consecutive_ticks = consecutive_ticks.saturating_add(1);
+                    }
+                }
+
+                // Transition active healthy stream into OS pause after idle grace window so the
+                // audio thread stops 94-100 Hz idle callbacks and lets PipeWire/WASAPI sleep.
+                let mixer_active = mixer
+                    .try_lock()
+                    .map(|m| m.has_active_work())
+                    .unwrap_or(true);
+                let now_epoch = activity_epoch.load(Ordering::SeqCst);
+                let has_pending_commands = !cmd_rx.is_empty();
+
+                if now_epoch == last_seen_epoch
+                    && should_pause_idle_stream(IdlePauseDecisionInput {
+                        stream_present: current_stream.is_some(),
+                        stream_healthy: stream_healthy.load(Ordering::Acquire),
+                        stream_paused: stream_paused.load(Ordering::Acquire),
+                        has_played_voice,
+                        mixer_has_active_work: mixer_active || has_pending_commands,
+                        elapsed_since_activity_secs: last_activity_at.elapsed().as_secs(),
+                    })
+                    && let Some(ref stream) = current_stream
+                {
+                    let epoch_before = activity_epoch.load(Ordering::SeqCst);
+                    stream_paused.store(true, Ordering::SeqCst);
+                    let post_epoch = activity_epoch.load(Ordering::SeqCst);
+
+                    if post_epoch == epoch_before && cmd_rx.is_empty() {
+                        let _ = stream.pause();
+                        consecutive_ticks = 0;
+                    } else {
+                        stream_paused.store(false, Ordering::SeqCst);
+                        last_seen_epoch = post_epoch;
+                        last_activity_at = Instant::now();
+                        has_played_voice = true;
                     }
                 }
             }

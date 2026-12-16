@@ -79,13 +79,11 @@
 }
 
 .caret-blink-smooth {
-  /* Animasi opacity berjalan di compositor, tidak memicu layout/paint */
-  will-change: opacity;
+  /* Animasi opacity berjalan di compositor saat aktif; dijeda otomatis saat idle/blur oleh Caret.svelte */
   animation: caret-blink-smooth 1s ease-in-out infinite;
 }
 
 .caret-blink-hard {
-  will-change: opacity;
   animation: caret-blink-hard 1s steps(1, end) infinite;
 }
 

@@ -100,7 +100,8 @@ export function resolveSmoothCaretDurationMs(
 
 /**
  * Resolves idle blink animation parity with Monkeytype (`Words.tsx` & `caret.scss`):
- * - Solid (`none`) while actively typing, when style is `outline`, or under `prefers-reduced-motion`
+ * - Solid (`none`) while actively typing, when style is `outline`, under `prefers-reduced-motion`,
+ *   or when unfocused / hidden / idle-sleeping (0 FPS GPU compositor rest).
  * - Hard 50/50 blink (`caretFlashHard`) when `smoothCaret === "off"`
  * - Smooth fade blink (`caretFlashSmooth`) when smooth caret is active
  */
@@ -109,8 +110,18 @@ export function resolveCaretBlinkMode(params: {
   isTyping: boolean;
   smoothCaret: SmoothCaretSpeed | boolean;
   reducedMotion?: boolean;
+  isWindowFocused?: boolean;
+  isPageVisible?: boolean;
+  isIdleSleeping?: boolean;
 }): CaretBlinkMode {
-  if (params.isTyping || params.styleType === 'outline' || params.reducedMotion) {
+  if (
+    params.isTyping ||
+    params.styleType === 'outline' ||
+    params.reducedMotion ||
+    params.isWindowFocused === false ||
+    params.isPageVisible === false ||
+    params.isIdleSleeping
+  ) {
     return 'none';
   }
   return isSmoothCaretEnabled(params.smoothCaret) ? 'caretFlashSmooth' : 'caretFlashHard';

@@ -15,6 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 use std::sync::Arc;
+use crate::audio::power_policy::{STARTUP_WARMUP_KEEP_ALIVE_SECS, VOICE_KEEP_ALIVE_SECS};
 use crate::audio::types::{AudioCommand, SampleData};
 
 pub const MAX_VOICES: usize = 64;
@@ -32,6 +33,8 @@ pub struct AudioMixer {
     pub master_volume: f32,
     pub keep_alive_frames_remaining: usize,
     pub keep_alive_duration_frames: usize,
+    pub startup_keep_alive_frames: usize,
+    pub has_played_voice: bool,
     rng_state: u32,
 }
 
@@ -43,22 +46,37 @@ impl Default for AudioMixer {
 
 impl AudioMixer {
     pub fn new() -> Self {
-        let default_keep_alive = 48_000 * 30;
+        let startup_keep_alive = 48_000 * STARTUP_WARMUP_KEEP_ALIVE_SECS;
+        let voice_keep_alive = 48_000 * VOICE_KEEP_ALIVE_SECS;
         Self {
             voices: [Voice::default(); MAX_VOICES],
             master_volume: 1.0,
-            keep_alive_frames_remaining: default_keep_alive, // 30 seconds pre-warm keep-alive for Bluetooth A2DP / DACs
-            keep_alive_duration_frames: default_keep_alive,
+            keep_alive_frames_remaining: startup_keep_alive,
+            keep_alive_duration_frames: voice_keep_alive,
+            startup_keep_alive_frames: startup_keep_alive,
+            has_played_voice: false,
             rng_state: 0x12345678,
         }
     }
 
     pub fn set_sample_rate(&mut self, sample_rate: u32) {
-        let frames = (sample_rate.max(8_000) as usize).saturating_mul(30);
-        self.keep_alive_duration_frames = frames;
+        let rate = sample_rate.max(8_000) as usize;
+        let active_frames = rate.saturating_mul(VOICE_KEEP_ALIVE_SECS);
+        let warmup_frames = rate.saturating_mul(STARTUP_WARMUP_KEEP_ALIVE_SECS);
+        self.keep_alive_duration_frames = active_frames;
+        self.startup_keep_alive_frames = warmup_frames;
         if self.keep_alive_frames_remaining > 0 {
-            self.keep_alive_frames_remaining = frames;
+            self.keep_alive_frames_remaining = if self.has_played_voice {
+                active_frames
+            } else {
+                warmup_frames
+            };
         }
+    }
+
+    /// Returns `true` when at least one voice is rendering or TPDF keep-alive frames remain.
+    pub fn has_active_work(&self) -> bool {
+        self.keep_alive_frames_remaining > 0 || self.voices.iter().any(|v| v.active)
     }
 
     /// Applies a command popped from the lock-free SPSC queue.
@@ -83,6 +101,7 @@ impl AudioMixer {
 
         // Arm keep-alive dither for ~30 seconds at current hardware sample rate to prevent
         // Bluetooth A2DP sinks and external DACs from sleeping on idle pauses between typing.
+        self.has_played_voice = true;
         self.keep_alive_frames_remaining = self.keep_alive_duration_frames;
 
         // 1. Look for an inactive voice
@@ -264,6 +283,7 @@ impl AudioMixer {
         for voice in self.voices.iter_mut() {
             voice.active = false;
         }
+        self.has_played_voice = false;
         self.keep_alive_frames_remaining = 0;
     }
 }

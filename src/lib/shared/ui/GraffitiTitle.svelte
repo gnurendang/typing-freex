@@ -17,12 +17,19 @@
 -->
 
 <script lang="ts">
+  import { DEFAULT_CARET_IDLE_SLEEP_MS } from '$core/window/activity-policy';
+  import { useViewportActivity } from '#lib/shared/actions/index.js';
+
   interface Props {
     size?: 'sm' | 'md' | 'lg';
     class?: string;
   }
 
   let { size = 'lg', class: className = '' }: Props = $props();
+
+  const viewportActivity = useViewportActivity({
+    idleSleepMs: DEFAULT_CARET_IDLE_SLEEP_MS,
+  });
 
   const sizeClasses = $derived(
     size === 'sm'
@@ -34,7 +41,12 @@
 </script>
 
 <div
-  class={['graffiti-title-root relative select-none inline-block', sizeClasses, className]
+  class={[
+    'graffiti-title-root relative select-none inline-block',
+    viewportActivity.canAnimate ? '' : 'graffiti-chromatic-paused',
+    sizeClasses,
+    className,
+  ]
     .filter(Boolean)
     .join(' ')}
   role="heading"
@@ -295,6 +307,11 @@
 
     .graffiti-chromatic-pink {
       animation: spider-subtle-pink 5.8s steps(2, end) infinite;
+    }
+
+    .graffiti-chromatic-paused .graffiti-chromatic-cyan,
+    .graffiti-chromatic-paused .graffiti-chromatic-pink {
+      animation-play-state: paused;
     }
   }
 

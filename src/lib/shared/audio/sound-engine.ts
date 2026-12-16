@@ -41,6 +41,7 @@ import {
 import {
   getSharedAudioContext,
   createDedicatedAudioContext,
+  markWebAudioActivity,
   recreateSharedAudioContext,
   onAudioContextRecreated,
 } from './audio-context-provider.js';
@@ -661,6 +662,9 @@ export class HybridSoundEngine implements SoundEngine {
   ): void {
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) return;
+    if (this.preferSharedContext) {
+      markWebAudioActivity();
+    }
 
     if (ctx.state !== 'running') {
       void ensureContextRunning(ctx).then((isRunning) => {

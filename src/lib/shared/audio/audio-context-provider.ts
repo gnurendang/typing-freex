@@ -33,17 +33,62 @@
  */
 
 import { ZZFX } from 'zzfx';
+import { shouldAutoUnlockSharedWebAudio } from '$core/audio/audio-power-policy';
 import {
+  createIdleSuspendController,
   ensureContextRunning,
   startKeepAliveCarrier,
+  type IdleSuspendControllerHandle,
   type KeepAliveCarrierHandle,
 } from './output-route-guard.js';
 
 let sharedAudioCtx: AudioContext | null = null;
 let masterGainNode: GainNode | null = null;
 let sharedKeepAlive: KeepAliveCarrierHandle | null = null;
+let idleSuspendController: IdleSuspendControllerHandle | null = null;
 let synthesisContext: BaseAudioContext | null = null;
 const contextRecreateListeners = new Set<(newCtx: AudioContext) => void>();
+
+function ensureIdleController(): IdleSuspendControllerHandle {
+  if (!idleSuspendController) {
+    idleSuspendController = createIdleSuspendController(() => {
+      if (sharedKeepAlive) {
+        sharedKeepAlive.stop();
+        sharedKeepAlive = null;
+      }
+      if (sharedAudioCtx && sharedAudioCtx.state === 'running' && typeof sharedAudioCtx.suspend === 'function') {
+        void sharedAudioCtx.suspend().catch(() => {});
+      }
+    });
+  }
+  return idleSuspendController;
+}
+
+/**
+ * Marks WebAudio playback activity, ensuring the keep-alive carrier runs only
+ * while audio is actively in use and auto-suspends cleanly once idle.
+ */
+export function markWebAudioActivity(): AudioContext | null {
+  const ctx = sharedAudioCtx;
+  if (!ctx || ctx.state === 'closed') {
+    return null;
+  }
+  if (!sharedKeepAlive) {
+    sharedKeepAlive = startKeepAliveCarrier(ctx);
+  }
+  if (ctx.state === 'suspended') {
+    void ensureContextRunning(ctx);
+  }
+  ensureIdleController().touch();
+  return ctx;
+}
+
+/**
+ * Explicitly suspends any active shared WebAudio keep-alive carrier and context.
+ */
+export function suspendSharedAudioContext(): void {
+  idleSuspendController?.suspendNow();
+}
 
 export function createDedicatedAudioContext(): AudioContext | null {
   return createAudioContextInstance();
@@ -105,8 +150,8 @@ export function getSharedAudioContext(): AudioContext | null {
     }
   }
 
-  if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
-    void ensureContextRunning(sharedAudioCtx);
+  if (sharedAudioCtx) {
+    markWebAudioActivity();
   }
 
   return sharedAudioCtx;
@@ -230,6 +275,14 @@ export function warmSharedAudioContext(): void {
 // Keeps listening until the AudioContext successfully transitions into 'running' state.
 if (typeof window !== 'undefined') {
   const persistentUnlock = () => {
+    if (
+      !shouldAutoUnlockSharedWebAudio({
+        isTauriDesktop: '__TAURI_INTERNALS__' in window,
+        hasExistingContext: sharedAudioCtx !== null,
+      })
+    ) {
+      return;
+    }
     void unlockSharedAudioContext().then((ctx) => {
       if (ctx && ctx.state === 'running') {
         window.removeEventListener('pointerdown', persistentUnlock, true);

@@ -487,16 +487,35 @@
     relayout();
   });
 
-  // Resize / font-load invalidate cached line metrics.
+  // Resize / font-load invalidate cached line metrics (rAF-coalesced, zero layout thrashing).
   $effect(() => {
     if (!track) return;
+    let destroyed = false;
+    let relayoutRafId: number | null = null;
     let lastWidth = track.clientWidth;
     let lastViewportH = typeof window !== "undefined" ? window.innerHeight : 0;
+
+    const scheduleRelayout = () => {
+      if (destroyed) return;
+      if (typeof requestAnimationFrame !== "function") {
+        relayout();
+        return;
+      }
+      if (relayoutRafId !== null) return;
+      relayoutRafId = requestAnimationFrame(() => {
+        relayoutRafId = null;
+        if (!destroyed) {
+          relayout();
+        }
+      });
+    };
+
     const ro = new ResizeObserver(() => {
-      const width = track!.clientWidth;
+      if (!track) return;
+      const width = track.clientWidth;
       if (width === lastWidth) return;
       lastWidth = width;
-      relayout();
+      scheduleRelayout();
     });
     ro.observe(track);
 
@@ -505,15 +524,24 @@
       const vh = window.innerHeight;
       if (vh === lastViewportH) return;
       lastViewportH = vh;
-      relayout();
+      scheduleRelayout();
     };
     if (arenaFontSizeCss && typeof window !== "undefined") {
       window.addEventListener("resize", onWindowResize, { passive: true });
     }
 
-    document.fonts?.ready.then(relayout);
+    document.fonts?.ready.then(() => {
+      if (!destroyed) {
+        relayout();
+      }
+    });
     return () => {
+      destroyed = true;
       ro.disconnect();
+      if (relayoutRafId !== null && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(relayoutRafId);
+        relayoutRafId = null;
+      }
       if (typeof window !== "undefined") {
         window.removeEventListener("resize", onWindowResize);
       }

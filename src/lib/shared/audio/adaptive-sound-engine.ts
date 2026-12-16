@@ -55,6 +55,8 @@ export class AdaptiveSoundEngine implements SoundEngine {
   private pendingStartupPlay: PendingStartupAction | null = null;
   private masterVolume = 1.0;
   private unlistenDeviceChange: (() => void) | null = null;
+  private hasAudioDemand = false;
+  private isDisposed = false;
 
   constructor(
     probeFn: () => Promise<boolean> = probeNativeAudio,
@@ -91,6 +93,9 @@ export class AdaptiveSoundEngine implements SoundEngine {
   }
 
   private handleDeviceChange(probeFn: () => Promise<boolean>): void {
+    if (this.isDisposed || !this.hasAudioDemand) {
+      return;
+    }
     if (typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window) {
       void invoke<{ healthy?: boolean }>('audio_rebuild_stream')
         .then(async (status) => {
@@ -182,6 +187,7 @@ export class AdaptiveSoundEngine implements SoundEngine {
   }
 
   async preload(id: string, url: string): Promise<boolean> {
+    this.hasAudioDemand = true;
     this.cachedUrls.set(id, url);
     const engine = await this.ensureResolved();
     return engine.preload(id, url);
@@ -190,6 +196,9 @@ export class AdaptiveSoundEngine implements SoundEngine {
   async preloadBatch(
     entries: ReadonlyArray<{ readonly id: string; readonly url: string }>
   ): Promise<void> {
+    if (entries.length > 0) {
+      this.hasAudioDemand = true;
+    }
     for (const entry of entries) {
       this.cachedUrls.set(entry.id, entry.url);
     }
@@ -198,6 +207,7 @@ export class AdaptiveSoundEngine implements SoundEngine {
   }
 
   registerBuffer(id: string, buffer: AudioBuffer): void {
+    this.hasAudioDemand = true;
     this.cachedBuffers.set(id, buffer);
     if (this.activeEngine) {
       this.activeEngine.registerBuffer(id, buffer);
@@ -207,6 +217,7 @@ export class AdaptiveSoundEngine implements SoundEngine {
   }
 
   play(id: string, volumeOverride?: number, playbackRate = 1.0): void {
+    this.hasAudioDemand = true;
     if (this.activeEngine) {
       this.activeEngine.play(id, volumeOverride, playbackRate);
       return;
@@ -216,6 +227,7 @@ export class AdaptiveSoundEngine implements SoundEngine {
   }
 
   playRandom(poolPrefix: string, count: number, volumeOverride?: number): void {
+    this.hasAudioDemand = true;
     if (this.activeEngine) {
       this.activeEngine.playRandom(poolPrefix, count, volumeOverride);
       return;
@@ -225,6 +237,7 @@ export class AdaptiveSoundEngine implements SoundEngine {
   }
 
   playSequence(poolPrefix: string, count: number, volumeOverride?: number): void {
+    this.hasAudioDemand = true;
     if (this.activeEngine) {
       this.activeEngine.playSequence(poolPrefix, count, volumeOverride);
       return;
@@ -279,6 +292,7 @@ export class AdaptiveSoundEngine implements SoundEngine {
   }
 
   dispose(): void {
+    this.isDisposed = true;
     if (this.unlistenDeviceChange) {
       this.unlistenDeviceChange();
       this.unlistenDeviceChange = null;

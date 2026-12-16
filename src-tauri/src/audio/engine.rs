@@ -15,13 +15,13 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::SyncSender;
 use std::sync::{Arc, Condvar, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
 use crate::audio::conditioner::condition_stereo_samples;
-use crate::audio::device::start_audio_stream;
+use crate::audio::device::{start_audio_stream, AudioStreamSetup, SupervisorSignal};
 use crate::audio::resample::resample_stereo;
 use crate::audio::spsc::{self, SpscProducer};
 use crate::audio::types::{AudioCommand, AudioError, SampleData};
@@ -269,9 +269,11 @@ pub struct AudioEngine {
     cmd_tx: Mutex<SpscProducer<AudioCommand, COMMAND_QUEUE_CAPACITY>>,
     master_volume_bits: Arc<AtomicU32>,
     stream_healthy: Arc<AtomicBool>,
+    stream_paused: Arc<AtomicBool>,
+    activity_epoch: Arc<AtomicU64>,
     target_sample_rate: Arc<AtomicU32>,
     init_gate: Arc<(Mutex<bool>, Condvar)>,
-    rebuild_tx: Option<SyncSender<()>>,
+    rebuild_tx: Option<SyncSender<SupervisorSignal>>,
     _shutdown_tx: Option<SyncSender<()>>,
 }
 
@@ -288,17 +290,21 @@ impl AudioEngine {
         let cmd_rx = Arc::new(cmd_rx);
         let master_volume_bits = Arc::new(AtomicU32::new(1.0f32.to_bits()));
         let stream_healthy = Arc::new(AtomicBool::new(false));
+        let stream_paused = Arc::new(AtomicBool::new(false));
+        let activity_epoch = Arc::new(AtomicU64::new(0));
         let target_sample_rate = Arc::new(AtomicU32::new(48000));
         let init_gate = Arc::new((Mutex::new(false), Condvar::new()));
 
-        let (shutdown_tx, rebuild_tx) = match start_audio_stream(
-            Arc::clone(&sample_store),
+        let (shutdown_tx, rebuild_tx) = match start_audio_stream(AudioStreamSetup {
+            sample_store: Arc::clone(&sample_store),
             cmd_rx,
-            Arc::clone(&master_volume_bits),
-            Arc::clone(&stream_healthy),
-            Arc::clone(&target_sample_rate),
-            Arc::clone(&init_gate),
-        ) {
+            master_volume_bits: Arc::clone(&master_volume_bits),
+            stream_healthy: Arc::clone(&stream_healthy),
+            stream_paused: Arc::clone(&stream_paused),
+            activity_epoch: Arc::clone(&activity_epoch),
+            target_sample_rate: Arc::clone(&target_sample_rate),
+            init_gate: Arc::clone(&init_gate),
+        }) {
             Ok((s_tx, r_tx)) => (Some(s_tx), Some(r_tx)),
             Err(e) => {
                 if let Ok(mut settled) = init_gate.0.lock() {
@@ -319,6 +325,8 @@ impl AudioEngine {
             cmd_tx: Mutex::new(cmd_tx),
             master_volume_bits,
             stream_healthy,
+            stream_paused,
+            activity_epoch,
             target_sample_rate,
             init_gate,
             rebuild_tx,
@@ -347,7 +355,7 @@ impl AudioEngine {
     /// Trigger stream rebuild check to sync with newly connected OS audio devices (Bluetooth A2DP / USB DAC).
     pub fn rebuild_stream(&self) -> Result<AudioStatusDto, AudioError> {
         if let Some(ref tx) = self.rebuild_tx {
-            let _ = tx.try_send(());
+            let _ = tx.try_send(SupervisorSignal::RebuildDevice);
         }
         Ok(self.status())
     }
@@ -362,6 +370,12 @@ impl AudioEngine {
             };
             if let Ok(mut tx) = self.cmd_tx.lock() {
                 let _ = tx.try_push(cmd);
+            }
+            self.activity_epoch.fetch_add(1, Ordering::SeqCst);
+            if self.stream_paused.load(Ordering::SeqCst)
+                && let Some(ref tx) = self.rebuild_tx
+            {
+                let _ = tx.try_send(SupervisorSignal::PlayWake);
             }
         }
     }

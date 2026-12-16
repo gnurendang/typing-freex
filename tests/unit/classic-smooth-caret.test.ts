@@ -131,6 +131,15 @@ describe("Classic Smooth Caret 1:1 Monkeytype Policy (src/core/caret)", () => {
     expect(
       resolveCaretBlinkMode({ styleType: "line", isTyping: false, smoothCaret: "medium", reducedMotion: true }),
     ).toBe("none");
+    expect(
+      resolveCaretBlinkMode({ styleType: "line", isTyping: false, smoothCaret: "medium", isWindowFocused: false }),
+    ).toBe("none");
+    expect(
+      resolveCaretBlinkMode({ styleType: "line", isTyping: false, smoothCaret: "medium", isPageVisible: false }),
+    ).toBe("none");
+    expect(
+      resolveCaretBlinkMode({ styleType: "line", isTyping: false, smoothCaret: "medium", isIdleSleeping: true }),
+    ).toBe("none");
 
     expect(
       resolveCaretBoxGeometry({ styleType: "line", x: 100, y: 40, width: 12, height: 28 }),

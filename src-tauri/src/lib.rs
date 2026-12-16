@@ -90,7 +90,7 @@ pub fn run() {
 
             db::legacy_migrate::migrate_legacy_app_data_dir(&app_data_dir);
 
-            let _ = logger::FileLogger::init(&app_data_dir, true);
+            let _ = logger::FileLogger::init_runtime(&app_data_dir, true);
             log_info!("init", "Starting Typing FreeX v{}", env!("CARGO_PKG_VERSION"));
 
             let db_manager = db::manager::DatabaseManager::new(app_data_dir).map_err(|e| {

@@ -93,6 +93,13 @@ impl<T, const CAP: usize> SpscProducer<T, CAP> {
 }
 
 impl<T, const CAP: usize> SpscConsumer<T, CAP> {
+    /// Non-blocking emptiness check safe to call outside the callback before pausing an idle stream.
+    pub fn is_empty(&self) -> bool {
+        let head = self.inner.head.load(Ordering::Acquire);
+        let tail = self.inner.tail.load(Ordering::Acquire);
+        head == tail
+    }
+
     /// Lock-free, allocation-free dequeue safe to invoke directly inside real-time audio callbacks.
     pub fn try_pop(&self) -> Option<T> {
         if self

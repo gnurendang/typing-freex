@@ -33,6 +33,7 @@
  */
 
 import { DEFAULT_FALLBACK_SAMPLE_RATE } from './zzfx.js';
+import { resolveWebAudioSuspendDelayMs } from '$core/audio/audio-power-policy';
 
 /**
  * Amplitude ~0.000045 (-87 dBFS).
@@ -217,6 +218,75 @@ export function setupDeviceChangeWatcher(
     if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
       document.removeEventListener('visibilitychange', visibilityHandler);
     }
+  };
+}
+
+export interface IdleSuspendControllerHandle {
+  touch(): void;
+  suspendNow(): void;
+  dispose(): void;
+}
+
+/**
+ * Automatically fires `onIdleSuspend` after playback quiesces so WebAudio
+ * carrier sources and GStreamer pipelines do not keep CPU/audio sinks awake while idle.
+ */
+export function createIdleSuspendController(
+  onIdleSuspend: () => void,
+): IdleSuspendControllerHandle {
+  let idleTimer: ReturnType<typeof setTimeout> | null = null;
+  let isSuspended = false;
+  let isDisposed = false;
+
+  const clearTimer = () => {
+    if (idleTimer !== null) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+  };
+
+  const triggerSuspend = () => {
+    clearTimer();
+    if (isDisposed || isSuspended) return;
+    isSuspended = true;
+    onIdleSuspend();
+  };
+
+  const scheduleIdleTimer = () => {
+    clearTimer();
+    if (isDisposed || isSuspended) return;
+    const isHidden = typeof document !== 'undefined' && Boolean(document.hidden);
+    const delayMs = resolveWebAudioSuspendDelayMs(isHidden);
+    idleTimer = setTimeout(triggerSuspend, delayMs);
+  };
+
+  const onVisibilityChange = () => {
+    if (isDisposed || isSuspended) return;
+    if (typeof document !== 'undefined' && document.hidden) {
+      scheduleIdleTimer();
+    }
+  };
+
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', onVisibilityChange);
+  }
+
+  return {
+    touch() {
+      if (isDisposed) return;
+      isSuspended = false;
+      scheduleIdleTimer();
+    },
+    suspendNow() {
+      triggerSuspend();
+    },
+    dispose() {
+      isDisposed = true;
+      clearTimer();
+      if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
+    },
   };
 }
 

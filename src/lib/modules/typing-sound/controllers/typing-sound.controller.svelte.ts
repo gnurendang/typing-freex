@@ -38,6 +38,7 @@ import {
   preloadPack,
   preloadWarningSound,
 } from '../logic/sound-preloader.js';
+import { shouldWarmClassicAudioOnSync } from '../logic/sound-preload-policy.js';
 
 const COLD_WARMUP_PLAY_WINDOW_MS = 90;
 
@@ -104,11 +105,16 @@ export function useTypingSoundController(): TypingSoundController {
   // Keep engine master gain at unity (1.0) so per-call volume overrides remain isolated across modes
   engine.setVolume(1.0);
 
-  // Eagerly warm up Classic Mode's active sound packs and track post-hydration / profile-switch updates
+  // Lazy-warm active sound packs only when audio is enabled (zero muted WAV/IPC startup churn)
   if (typeof window !== 'undefined') {
-    void preloadWarningSound(engine);
     stopReactiveSync = $effect.root(() => {
       $effect(() => {
+        if (!shouldWarmClassicAudioOnSync(settings.soundEnabled)) return;
+        void preloadWarningSound(engine);
+      });
+
+      $effect(() => {
+        if (!shouldWarmClassicAudioOnSync(settings.soundEnabled)) return;
         const clickPack = getClickPackById(settings.soundClickPack);
         if (clickPack) {
           void preloadPack(clickPack, engine);
@@ -116,6 +122,7 @@ export function useTypingSoundController(): TypingSoundController {
       });
 
       $effect(() => {
+        if (!shouldWarmClassicAudioOnSync(settings.soundEnabled)) return;
         const errorPack = getErrorPackById(settings.soundErrorPack);
         if (errorPack) {
           void preloadPack(errorPack, engine);

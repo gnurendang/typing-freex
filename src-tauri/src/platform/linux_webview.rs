@@ -105,6 +105,31 @@ where
     }
 }
 
+/// Pure classification helper for PCI display controller vendor IDs (`0x03*` class devices).
+pub fn classify_pci_display_vendors<'a, I>(entries: I) -> LinuxGpuVendor
+where
+    I: IntoIterator<Item = (&'a str, &'a str)>,
+{
+    let mut saw_display = false;
+    for (pci_class, vendor) in entries {
+        let class_trimmed = pci_class.trim();
+        let vendor_trimmed = vendor.trim();
+        if !class_trimmed.to_ascii_lowercase().starts_with("0x03") || vendor_trimmed.is_empty() {
+            continue;
+        }
+        saw_display = true;
+        if vendor_trimmed.eq_ignore_ascii_case("0x10de") {
+            return LinuxGpuVendor::Nvidia;
+        }
+    }
+
+    if saw_display {
+        LinuxGpuVendor::NonNvidia
+    } else {
+        LinuxGpuVendor::Unknown
+    }
+}
+
 #[cfg(target_os = "linux")]
 fn detect_linux_gpu_vendor() -> LinuxGpuVendor {
     let has_proc_nvidia = Path::new("/proc/driver/nvidia/version").exists();
@@ -128,7 +153,28 @@ fn detect_linux_gpu_vendor() -> LinuxGpuVendor {
     }
 
     let refs: Vec<&str> = vendors.iter().map(|s| s.as_str()).collect();
-    classify_drm_vendors(refs, false)
+    let drm_vendor = classify_drm_vendors(refs, false);
+    if drm_vendor != LinuxGpuVendor::Unknown {
+        return drm_vendor;
+    }
+
+    let mut pci_pairs: Vec<(String, String)> = Vec::new();
+    if let Ok(pci_entries) = fs::read_dir("/sys/bus/pci/devices") {
+        for entry in pci_entries.flatten() {
+            let base = entry.path();
+            if let (Ok(class_id), Ok(vendor_id)) = (
+                fs::read_to_string(base.join("class")),
+                fs::read_to_string(base.join("vendor")),
+            ) {
+                pci_pairs.push((class_id, vendor_id));
+            }
+        }
+    }
+    let pci_refs: Vec<(&str, &str)> = pci_pairs
+        .iter()
+        .map(|(c, v)| (c.as_str(), v.as_str()))
+        .collect();
+    classify_pci_display_vendors(pci_refs)
 }
 
 #[cfg(target_os = "linux")]
@@ -252,5 +298,24 @@ mod tests {
 
         assert!(decision.force_shm);
         assert!(!decision.nv_disable_explicit_sync);
+    }
+
+    #[test]
+    fn test_classify_pci_display_vendors_filters_non_display_and_detects_nvidia() {
+        // Non-display Intel USB/chipset (0x0c03) must not mask NVIDIA or classify as GPU
+        assert_eq!(
+            classify_pci_display_vendors([("0x0c0300", "0x8086")]),
+            LinuxGpuVendor::Unknown
+        );
+        // Intel/AMD display controllers classify as NonNvidia
+        assert_eq!(
+            classify_pci_display_vendors([("0x030000", "0x8086"), ("0x040300", "0x1022")]),
+            LinuxGpuVendor::NonNvidia
+        );
+        // NVIDIA 3D/VGA controller wins even when paired with integrated Intel GPU
+        assert_eq!(
+            classify_pci_display_vendors([("0x030000", "0x8086"), ("0x030200", "0x10de")]),
+            LinuxGpuVendor::Nvidia
+        );
     }
 }

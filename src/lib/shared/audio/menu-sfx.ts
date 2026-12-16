@@ -30,7 +30,10 @@
  */
 
 import { zzfx, ZZFX, type ZzFXSoundParams } from 'zzfx';
-import { getSharedAudioContext } from './audio-context-provider.js';
+import {
+  getSharedAudioContext,
+  markWebAudioActivity,
+} from './audio-context-provider.js';
 import { ensureContextRunning } from './output-route-guard.js';
 
 let masterBus: GainNode | null = null;
@@ -111,6 +114,7 @@ function playPhysicalSwitchProfile(options: {
   if (!ctx) return;
 
   try {
+    markWebAudioActivity();
     if (ctx.state === 'suspended') {
       void ensureContextRunning(ctx);
     }

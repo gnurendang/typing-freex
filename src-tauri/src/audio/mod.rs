@@ -19,6 +19,7 @@ pub mod conditioner;
 pub mod device;
 pub mod engine;
 pub mod mixer;
+pub mod power_policy;
 pub mod resample;
 pub mod spsc;
 pub mod types;

@@ -18,9 +18,23 @@ use once_cell::sync::Lazy;
 use std::fs::{self, File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
 static LOGGER: Lazy<Mutex<Option<FileLogger>>> = Lazy::new(|| Mutex::new(None));
+static LOGGER_ENABLED: AtomicBool = AtomicBool::new(false);
+static INFO_LOGGING_ENABLED: AtomicBool = AtomicBool::new(true);
+
+/// Resolves whether verbose `INFO` disk logs should be emitted by default.
+pub fn resolve_default_info_logging(is_debug_build: bool, log_env: Option<&str>) -> bool {
+    if is_debug_build {
+        return true;
+    }
+    matches!(
+        log_env.map(str::trim).map(str::to_ascii_lowercase).as_deref(),
+        Some("1" | "true" | "info" | "debug" | "verbose")
+    )
+}
 
 /// Local rotating file logger that strictly redacts typed text content (SEC-14).
 /// Rotates files at 5 MiB up to 3 generations.
@@ -34,6 +48,20 @@ pub struct FileLogger {
 
 impl FileLogger {
     pub fn init(app_data_dir: &Path, enabled: bool) -> std::io::Result<()> {
+        Self::init_with_info(app_data_dir, enabled, true)
+    }
+
+    pub fn init_runtime(app_data_dir: &Path, enabled: bool) -> std::io::Result<()> {
+        let log_env = std::env::var("TYPING_FREEX_LOG").ok();
+        let info_enabled = resolve_default_info_logging(cfg!(debug_assertions), log_env.as_deref());
+        Self::init_with_info(app_data_dir, enabled, info_enabled)
+    }
+
+    fn init_with_info(
+        app_data_dir: &Path,
+        enabled: bool,
+        info_enabled: bool,
+    ) -> std::io::Result<()> {
         let log_dir = app_data_dir.join("logs");
         fs::create_dir_all(&log_dir)?;
         let log_path = log_dir.join("typing_freex.log");
@@ -53,19 +81,27 @@ impl FileLogger {
 
         let mut global = LOGGER.lock().unwrap_or_else(|e| e.into_inner());
         *global = Some(logger);
+        LOGGER_ENABLED.store(enabled, Ordering::Release);
+        INFO_LOGGING_ENABLED.store(info_enabled, Ordering::Release);
         Ok(())
     }
 
     pub fn set_enabled(enabled: bool) {
+        LOGGER_ENABLED.store(enabled, Ordering::Release);
         let mut lock = LOGGER.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(logger) = lock.as_mut() {
             logger.enabled = enabled;
         }
     }
 
+    #[inline(always)]
     pub fn is_enabled() -> bool {
-        let lock = LOGGER.lock().unwrap_or_else(|e| e.into_inner());
-        lock.as_ref().map(|l| l.enabled).unwrap_or(false)
+        LOGGER_ENABLED.load(Ordering::Acquire)
+    }
+
+    #[inline(always)]
+    pub fn is_info_enabled() -> bool {
+        LOGGER_ENABLED.load(Ordering::Acquire) && INFO_LOGGING_ENABLED.load(Ordering::Acquire)
     }
 
     pub fn log(level: &str, target: &str, message: &str) {
@@ -132,7 +168,7 @@ impl FileLogger {
 #[macro_export]
 macro_rules! log_info {
     ($target:expr, $($arg:tt)+) => {
-        if $crate::logger::FileLogger::is_enabled() {
+        if $crate::logger::FileLogger::is_info_enabled() {
             $crate::logger::FileLogger::log("INFO", $target, &format!($($arg)+));
         }
     };
@@ -177,5 +213,14 @@ mod tests {
 
         // Cleanup
         let _ = fs::remove_dir_all(&temp_dir);
+    }
+
+    #[test]
+    fn test_resolve_default_info_logging_policy() {
+        assert!(resolve_default_info_logging(true, None));
+        assert!(!resolve_default_info_logging(false, None));
+        assert!(!resolve_default_info_logging(false, Some("0")));
+        assert!(resolve_default_info_logging(false, Some("info")));
+        assert!(resolve_default_info_logging(false, Some("debug")));
     }
 }

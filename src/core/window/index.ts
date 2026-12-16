@@ -17,3 +17,4 @@
  */
 
 export * from './window-chrome-policy';
+export * from './activity-policy';

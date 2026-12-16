@@ -20,6 +20,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { playMenuClick } from '#lib/shared/audio/menu-sfx.js';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
+  import { shouldRunIdleVisualEffects } from '$core/window/activity-policy';
 
   const { t } = useI18n();
 
@@ -82,9 +83,18 @@
     }, 260);
   }
 
+  function canRunGlitchTimer(): boolean {
+    if (typeof document === 'undefined') return false;
+    const isFocused = typeof document.hasFocus === 'function' ? document.hasFocus() : true;
+    return shouldRunIdleVisualEffects({
+      isWindowFocused: isFocused,
+      isPageVisible: !document.hidden,
+    });
+  }
+
   function startGlitchTimer() {
-    if (glitchInterval || (typeof document !== 'undefined' && document.hidden)) return;
-    // Relaxed, infrequent Spider-Verse glitch interval (~7.2s) - paused automatically when hidden
+    if (glitchInterval || !canRunGlitchTimer()) return;
+    // Relaxed, infrequent Spider-Verse glitch interval (~7.2s) - paused automatically when hidden or blurred
     glitchInterval = setInterval(() => {
       spawnSpiderGlitch();
     }, 7200);
@@ -99,17 +109,29 @@
 
   onMount(() => {
     startGlitchTimer();
-    if (typeof document === 'undefined') return;
-    const onVisibilityChange = () => {
-      if (document.hidden) {
-        stopGlitchTimer();
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+    const syncActivity = () => {
+      if (canRunGlitchTimer()) {
+        startGlitchTimer();
       } else {
+        stopGlitchTimer();
+      }
+    };
+    const onBlur = () => {
+      stopGlitchTimer();
+    };
+    const onFocus = () => {
+      if (!document.hidden) {
         startGlitchTimer();
       }
     };
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener('visibilitychange', syncActivity);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
     return () => {
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener('visibilitychange', syncActivity);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
       stopGlitchTimer();
     };
   });
