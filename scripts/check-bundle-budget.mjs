@@ -153,14 +153,18 @@ if (fs.existsSync(scanDir)) {
         initialJsGzip += gzipSize;
       } else {
         const chunkName = chunkNames.get(file);
-        const isContentPack = chunkName === 'text-tools' || file.includes('text-tools');
+        const isContentPack =
+          chunkName === 'text-tools' ||
+          file.includes('text-tools') ||
+          Boolean(chunkName && chunkName.startsWith('content-packs-')) ||
+          file.includes('content-packs-');
         if (isContentPack) {
           const uncompressedBytes = fs.statSync(filePath).size;
           const uncompressedMb = (uncompressedBytes / (1024 * 1024)).toFixed(2);
           if (uncompressedBytes > 3 * 1024 * 1024) {
-            errors.push(`Word lists + quotes chunk "${file}" exceeds 3 MB limit: ${uncompressedMb} MB`);
+            errors.push(`Content-pack chunk "${file}" exceeds 3 MB limit: ${uncompressedMb} MB`);
           } else {
-            passed.push(`Word lists + quotes chunk "${file}": ${uncompressedMb} MB (<= 3 MB uncompressed, ${sizeKb} KB gzip)`);
+            passed.push(`Content-pack chunk "${file}": ${uncompressedMb} MB (<= 3 MB uncompressed, ${sizeKb} KB gzip)`);
           }
         } else {
           // Lazy route or component chunk (e.g. in nodes/ or dynamic component chunks)
@@ -218,6 +222,45 @@ if (fs.existsSync(fontsDir)) {
   } else {
     passed.push(`Bundled fonts: ${fontKb} KB (<= 120 KB)`);
   }
+}
+
+function sumTreeBytes(dir) {
+  let total = 0;
+  if (!fs.existsSync(dir)) return total;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) total += sumTreeBytes(full);
+    else if (entry.isFile()) total += fs.statSync(full).size;
+  }
+  return total;
+}
+
+// Enforce static media & total dist/ ceilings to block unoptimized asset bloat in CI
+const soundsBytes = sumTreeBytes(path.join(distDir, 'sounds'));
+const soundsMb = (soundsBytes / (1024 * 1024)).toFixed(2);
+if (soundsBytes > 4.8 * 1024 * 1024) {
+  errors.push(`Bundled dist/sounds/ exceeds 4.80 MiB limit: ${soundsMb} MiB`);
+} else {
+  passed.push(`Static sounds (dist/sounds/): ${soundsMb} MiB (<= 4.80 MiB)`);
+}
+
+const spriteSheetDist = path.join(distDir, 'assets/learning/hand-guide-spritesheet.png');
+if (fs.existsSync(spriteSheetDist)) {
+  const spriteBytes = fs.statSync(spriteSheetDist).size;
+  const spriteMb = (spriteBytes / (1024 * 1024)).toFixed(2);
+  if (spriteBytes > 3.5 * 1024 * 1024) {
+    errors.push(`Hand spritesheet exceeds 3.50 MiB limit: ${spriteMb} MiB`);
+  } else {
+    passed.push(`Hand spritesheet: ${spriteMb} MiB (<= 3.50 MiB)`);
+  }
+}
+
+const totalDistBytes = sumTreeBytes(distDir);
+const totalDistMb = (totalDistBytes / (1024 * 1024)).toFixed(2);
+if (totalDistBytes > 13 * 1024 * 1024) {
+  errors.push(`Total dist/ exceeds 13.00 MiB ceiling: ${totalDistMb} MiB`);
+} else {
+  passed.push(`Total dist/ footprint: ${totalDistMb} MiB (<= 13.00 MiB)`);
 }
 
 console.log('--- Bundle Budget Results ---');

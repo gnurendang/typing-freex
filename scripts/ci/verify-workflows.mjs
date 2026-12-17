@@ -483,9 +483,24 @@ check(
   `src-tauri/tauri.conf.json invalid NsisCompression '${nsisCompression}' (NSIS only supports lzma|bzip2|zlib|none, NOT zstd)`,
 );
 check(
-  tauriConf?.bundle?.windows?.webviewInstallMode?.type === 'offlineInstaller',
-  'src-tauri/tauri.conf.json preserves Windows full offlineInstaller WebView2 mode',
-  'src-tauri/tauri.conf.json must preserve webviewInstallMode.type = "offlineInstaller" for full offline Windows distribution',
+  tauriConf?.bundle?.windows?.webviewInstallMode?.type === 'embedBootstrapper',
+  'src-tauri/tauri.conf.json uses lean Windows embedBootstrapper WebView2 mode by default',
+  'src-tauri/tauri.conf.json must use webviewInstallMode.type = "embedBootstrapper" for default lightweight Windows installers',
+);
+const buildWindowsSh = readText('scripts/ci/build-windows.sh');
+const renameArtifactsSh = readText('scripts/ci/rename-artifacts.sh');
+check(
+  buildWindowsSh.includes('offlineInstaller') &&
+    buildWindowsSh.includes('TypingFreeX-offline-setup.exe') &&
+    renameArtifactsSh.includes('*-offline-setup.exe'),
+  'scripts/ci/{build-windows,rename-artifacts}.sh preserve optional standalone Windows offline NSIS build',
+  'scripts/ci/build-windows.sh and rename-artifacts.sh must support standalone offlineInstaller NSIS variant (*-offline-setup.exe)',
+);
+const cargoToml = readText('src-tauri/Cargo.toml');
+check(
+  /\[profile\.release\][\s\S]*opt-level\s*=\s*"s"/.test(cargoToml),
+  'src-tauri/Cargo.toml release profile uses opt-level = "s" for compact cross-OS binaries',
+  'src-tauri/Cargo.toml [profile.release] must set opt-level = "s" to prevent cross-OS binary bloat',
 );
 check(
   !('compression' in (tauriConf?.bundle?.linux?.deb ?? {})),

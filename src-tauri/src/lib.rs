@@ -141,6 +141,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             // Audio commands
+            audio_register_bundled_sample,
+            audio_register_sample_raw,
             audio_register_sample,
             audio_play,
             audio_set_volume,

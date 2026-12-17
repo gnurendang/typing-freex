@@ -55,3 +55,15 @@ cargo tree --manifest-path src-tauri/Cargo.toml --locked --prefix none > "${OUTP
   echo "NODE_VERSION=$(node --version)"
   echo "PNPM_VERSION=$(pnpm --version)"
 } > "${OUTPUT_DIR}/BUILD_META-${TARGET_LABEL}.env"
+
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+  {
+    echo "### Build Artifact Sizes (${TARGET_LABEL})"
+    echo "| Artifact | Bytes |"
+    echo "| :--- | ---: |"
+    while IFS= read -r -d '' f; do
+      sz="$(wc -c < "$f" | tr -d '[:space:]')"
+      echo "| \`$(basename "$f")\` | ${sz} |"
+    done < <(find "$OUTPUT_DIR" -maxdepth 1 -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.flatpak' -o -name '*.dmg' \) -print0 | sort -z)
+  } >> "$GITHUB_STEP_SUMMARY"
+fi

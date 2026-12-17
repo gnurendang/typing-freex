@@ -101,6 +101,7 @@ pub fn collect_json_files(dir: &Path, files: &mut Vec<PathBuf>) {
 /// Canonical pack store shared between `build.rs` and `commands/content.rs`
 /// so alias keys resolve without duplicating pack payloads in `.rdata`.
 #[derive(Debug, Serialize, Deserialize)]
+#[cfg_attr(not(test), allow(dead_code))]
 pub struct CanonicalPackBundle<T> {
     pub packs: HashMap<String, Vec<T>>,
     pub aliases: HashMap<String, String>,
@@ -123,7 +124,9 @@ impl<T> CanonicalPackBundle<T> {
     }
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub type CanonicalQuotesBundle = CanonicalPackBundle<QuoteItem>;
+#[cfg_attr(not(test), allow(dead_code))]
 pub type CanonicalWordlistsBundle = CanonicalPackBundle<String>;
 
 /// Decodes words from either newline-delimited `packed` text or an `items` array.

@@ -14,8 +14,80 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-use tauri::State;
+use std::fs;
+use std::path::Path;
+use tauri::ipc::{InvokeBody, Request};
+use tauri::{AppHandle, State};
 use crate::audio::{AudioEngine, AudioStatusDto};
+
+fn sanitize_sound_asset_path(raw: &str) -> Option<&str> {
+    let trimmed = raw.trim().trim_start_matches('/');
+    if trimmed.is_empty()
+        || trimmed.contains('\\')
+        || trimmed.contains("..")
+        || !trimmed.starts_with("sounds/")
+    {
+        return None;
+    }
+    Some(trimmed)
+}
+
+#[tauri::command]
+pub fn audio_register_bundled_sample(
+    id: String,
+    asset_path: String,
+    app: AppHandle,
+    engine: State<AudioEngine>,
+) -> Result<bool, String> {
+    let Some(rel_path) = sanitize_sound_asset_path(&asset_path) else {
+        return Ok(false);
+    };
+
+    if let Some(asset) = app.asset_resolver().get(rel_path.to_string()) {
+        engine.register_wav(&id, &asset.bytes).map_err(|e| e.to_string())?;
+        return Ok(true);
+    }
+
+    // Fallback for `tauri dev` before Vite writes `dist/` assets
+    let dev_candidates = [
+        format!("static/{rel_path}"),
+        format!("../static/{rel_path}"),
+    ];
+    for candidate in &dev_candidates {
+        let p = Path::new(candidate);
+        if p.is_file()
+            && let Ok(bytes) = fs::read(p)
+        {
+            engine.register_wav(&id, &bytes).map_err(|e| e.to_string())?;
+            return Ok(true);
+        }
+    }
+
+    Ok(false)
+}
+
+#[tauri::command]
+pub fn audio_register_sample_raw(
+    request: Request<'_>,
+    engine: State<AudioEngine>,
+) -> Result<(), String> {
+    let id = request
+        .headers()
+        .get("x-sample-id")
+        .and_then(|v| v.to_str().ok())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| "Missing x-sample-id header".to_string())?;
+
+    let bytes = match request.body() {
+        InvokeBody::Raw(raw) => raw.as_slice(),
+        InvokeBody::Json(_) => {
+            return Err("Expected raw binary audio payload".to_string());
+        }
+    };
+
+    engine.register_wav(id, bytes).map_err(|e| e.to_string())
+}
 
 #[tauri::command]
 pub fn audio_register_sample(

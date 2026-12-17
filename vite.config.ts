@@ -164,6 +164,21 @@ export default defineConfig({
               priority: 15,
             },
             {
+              name: "content-packs-learning",
+              test: /content-packs[\\/]learning[\\/]/,
+              priority: 15,
+            },
+            {
+              name: "content-packs-quotes",
+              test: /content-packs[\\/](?:quotes|tech)[\\/]/,
+              priority: 14,
+            },
+            {
+              name: "content-packs-wordlists",
+              test: /content-packs[\\/]wordlists[\\/]/,
+              priority: 14,
+            },
+            {
               name: "trophy-svg-ach",
               test: /src[\\/]lib[\\/]modules[\\/]profile[\\/]components[\\/]trophies[\\/][^\\/]+\.svelte$/,
               priority: 15,

@@ -247,7 +247,7 @@ describe('Learning Mode 8-Stage Hand Sprite Guide Pipeline', () => {
     expect(isNeutralSpriteBackdropPixel(250, 197, 160)).toBe(false);
   });
 
-  it('keeps the 4608x3200 2x HD sprite sheet asset valid and non-empty', () => {
+  it('keeps the 3744x2080 compact 2x HD sprite sheet asset valid and non-empty', () => {
     const assetPath = path.join(ROOT_DIR, 'static/assets/learning/hand-guide-spritesheet.png');
     const buf = fs.readFileSync(assetPath);
     expect(buf.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));

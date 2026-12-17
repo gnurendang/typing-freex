@@ -425,22 +425,22 @@
   /* Scoped state classes with guaranteed precedence (GPU-accelerated, zero-lag, no will-change) */
   .keymap-root :global(.keymap-key.is-react-correct),
   .keymap-root :global(.keymap-key[data-react="ok"]) {
-    background-color: var(--color-ios-green, #34c759) !important;
-    border-color: rgba(52, 199, 89, 0.9) !important;
+    background-color: var(--color-status-green, #34c759) !important;
+    border-color: var(--color-status-green, #34c759) !important;
     color: #ffffff !important;
     font-weight: 700 !important;
     transform: scale(0.96);
-    outline: 2px solid rgba(52, 199, 89, 0.45);
+    outline: 2px solid color-mix(in srgb, var(--color-status-green, #34c759) 45%, transparent);
   }
 
   .keymap-root :global(.keymap-key.is-react-error),
   .keymap-root :global(.keymap-key[data-react="err"]) {
-    background-color: var(--color-ios-red, #ff3b30) !important;
-    border-color: rgba(255, 59, 48, 0.9) !important;
+    background-color: var(--color-status-red, #ff3b30) !important;
+    border-color: var(--color-status-red, #ff3b30) !important;
     color: #ffffff !important;
     font-weight: 700 !important;
     transform: scale(0.96);
-    outline: 2px solid rgba(255, 59, 48, 0.45);
+    outline: 2px solid color-mix(in srgb, var(--color-status-red, #ff3b30) 45%, transparent);
   }
 
   .keymap-root :global(.keymap-key.is-next) {

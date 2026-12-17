@@ -15,13 +15,14 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 use crate::content_pack_codec::{
-    decode_wordlist_pack, is_blank_json, parse_quotes_from_dir, CanonicalQuotesBundle,
-    CanonicalWordlistsBundle, QuoteItem, QuoteManifestEntry, WordlistPack,
+    decode_wordlist_pack, is_blank_json, parse_quotes_from_dir, QuoteItem, QuoteManifestEntry,
+    WordlistPack,
 };
 use crate::error::{AppError, AppResult};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
+use std::sync::LazyLock;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LanguageInfo {
@@ -53,26 +54,14 @@ pub struct LanguageManifestEntry {
     pub default: String,
 }
 
-const LANGUAGES_MANIFEST_BUNDLE: &str = include_str!(concat!(env!("OUT_DIR"), "/languages_manifest.json"));
-const WORDLISTS_BUNDLE: &str = include_str!(concat!(env!("OUT_DIR"), "/wordlists_bundle.json"));
-const QUOTES_MANIFEST_BUNDLE: &str = include_str!(concat!(env!("OUT_DIR"), "/quotes_manifest.json"));
-const QUOTES_BUNDLE: &str = include_str!(concat!(env!("OUT_DIR"), "/quotes_bundle.json"));
+// Single-source-of-truth optimization: Rust only keeps the tiny capability summary
+// (~1-2 KiB) while packaged wordlists & quotes live once inside frontend `dist/`.
+const LANGUAGES_SUMMARY_BUNDLE: &str =
+    include_str!(concat!(env!("OUT_DIR"), "/languages_summary.json"));
 
-static CACHED_LANGUAGES_MANIFEST: once_cell::sync::Lazy<Vec<LanguageManifestEntry>> =
-    once_cell::sync::Lazy::new(|| {
-        serde_json::from_str(LANGUAGES_MANIFEST_BUNDLE).unwrap_or_default()
-    });
-
-static CACHED_QUOTES_MANIFEST: once_cell::sync::Lazy<Vec<QuoteManifestEntry>> =
-    once_cell::sync::Lazy::new(|| {
-        serde_json::from_str(QUOTES_MANIFEST_BUNDLE).unwrap_or_default()
-    });
-
-static CACHED_WORDLISTS_BUNDLE: once_cell::sync::Lazy<CanonicalWordlistsBundle> =
-    once_cell::sync::Lazy::new(|| serde_json::from_str(WORDLISTS_BUNDLE).unwrap_or_default());
-
-static CACHED_QUOTES_BUNDLE: once_cell::sync::Lazy<CanonicalQuotesBundle> =
-    once_cell::sync::Lazy::new(|| serde_json::from_str(QUOTES_BUNDLE).unwrap_or_default());
+static CACHED_LANGUAGE_SUMMARIES: LazyLock<Vec<LanguageInfo>> = LazyLock::new(|| {
+    serde_json::from_str(LANGUAGES_SUMMARY_BUNDLE).unwrap_or_default()
+});
 
 fn load_quotes_from_dir(dir: &Path, lang: &str, specific_file: Option<&str>) -> Option<Vec<QuoteItem>> {
     if !dir.exists() || !dir.is_dir() {
@@ -86,7 +75,7 @@ fn load_quotes_from_dir(dir: &Path, lang: &str, specific_file: Option<&str>) -> 
     }
 }
 
-fn load_quotes_manifest() -> Vec<QuoteManifestEntry> {
+fn load_quotes_manifest_from_disk() -> Vec<QuoteManifestEntry> {
     let candidate_paths = [
         "content-packs/quotes/_list.json",
         "../content-packs/quotes/_list.json",
@@ -104,14 +93,13 @@ fn load_quotes_manifest() -> Vec<QuoteManifestEntry> {
         }
     }
 
-    CACHED_QUOTES_MANIFEST.clone()
+    Vec::new()
 }
 
 fn get_quotes_for_lang(language: &str) -> Vec<QuoteItem> {
     let normalized = language.trim().to_lowercase();
-    let manifest = load_quotes_manifest();
+    let manifest = load_quotes_manifest_from_disk();
 
-    // 1. Find entry matching code, folder, or aliases
     let mut resolved_folder: Option<String> = None;
     let mut resolved_code: Option<String> = None;
     let mut resolved_file: Option<String> = None;
@@ -128,7 +116,6 @@ fn get_quotes_for_lang(language: &str) -> Vec<QuoteItem> {
         }
     }
 
-    // 2. Try loading directly from disk if resolved
     if let Some(folder) = resolved_folder {
         let candidate_paths = [
             format!("content-packs/quotes/{}", folder),
@@ -138,32 +125,20 @@ fn get_quotes_for_lang(language: &str) -> Vec<QuoteItem> {
 
         for candidate in &candidate_paths {
             let p = Path::new(candidate);
-            if let Some(quotes) = load_quotes_from_dir(p, resolved_code.as_deref().unwrap_or("quote"), resolved_file.as_deref()) {
+            if let Some(quotes) = load_quotes_from_dir(
+                p,
+                resolved_code.as_deref().unwrap_or("quote"),
+                resolved_file.as_deref(),
+            ) {
                 return quotes;
             }
         }
     }
 
-    // 3. Fallback to cached embedded quotes bundle map
-    let bundle_map = &*CACHED_QUOTES_BUNDLE;
-
-    if let Some(quotes) = bundle_map.get(&normalized) {
-        return quotes.clone();
-    }
-    if let Some(ref code) = resolved_code
-        && let Some(quotes) = bundle_map.get(&code.to_lowercase())
-    {
-        return quotes.clone();
-    }
-
-    if let Some(quotes) = bundle_map.get("english") {
-        return quotes.clone();
-    }
-
     Vec::new()
 }
 
-fn load_languages_manifest() -> Vec<LanguageManifestEntry> {
+fn load_languages_manifest_from_disk() -> Vec<LanguageManifestEntry> {
     let candidate_paths = [
         "content-packs/wordlists/languages/_list.json",
         "../content-packs/wordlists/languages/_list.json",
@@ -181,33 +156,33 @@ fn load_languages_manifest() -> Vec<LanguageManifestEntry> {
         }
     }
 
-    CACHED_LANGUAGES_MANIFEST.clone()
+    Vec::new()
 }
 
 fn content_list_languages_internal() -> AppResult<Vec<LanguageInfo>> {
-    let manifest = load_languages_manifest();
-    let quotes_manifest = load_quotes_manifest();
-    let wordlists_bundle = &*CACHED_WORDLISTS_BUNDLE;
-    let quotes_bundle = &*CACHED_QUOTES_BUNDLE;
+    let disk_manifest = load_languages_manifest_from_disk();
+    if disk_manifest.is_empty() {
+        return Ok(CACHED_LANGUAGE_SUMMARIES.clone());
+    }
 
-    let languages = manifest
+    let summary_by_code: std::collections::HashMap<&str, &LanguageInfo> = CACHED_LANGUAGE_SUMMARIES
+        .iter()
+        .map(|item| (item.code.as_str(), item))
+        .collect();
+    let quotes_manifest = load_quotes_manifest_from_disk();
+
+    let languages = disk_manifest
         .into_iter()
         .map(|entry| {
+            let cached = summary_by_code.get(entry.code.as_str());
             let has_wordlist = !entry.variants.is_empty()
-                && entry.variants.iter().any(|v| {
-                    wordlists_bundle
-                        .get(&v.id)
-                        .is_some_and(|words| !words.is_empty())
-                });
+                || cached.is_some_and(|item| item.wordlist_available);
             let has_quotes = quotes_manifest.iter().any(|q| {
-                (q.code.eq_ignore_ascii_case(&entry.code)
+                q.code.eq_ignore_ascii_case(&entry.code)
                     || q.aliases
                         .iter()
-                        .any(|a| a.eq_ignore_ascii_case(&entry.code)))
-                    && quotes_bundle
-                        .get(&q.code.to_lowercase())
-                        .is_some_and(|items| !items.is_empty())
-            });
+                        .any(|a| a.eq_ignore_ascii_case(&entry.code))
+            }) || cached.is_some_and(|item| item.quotes_available);
             LanguageInfo {
                 code: entry.code,
                 name: entry.name,
@@ -243,9 +218,8 @@ fn content_get_wordlist_internal(language: String, tier: Option<String>) -> AppR
         .as_deref()
         .map(|t| t.trim().to_lowercase())
         .filter(|t| !t.is_empty());
-    let manifest = load_languages_manifest();
+    let manifest = load_languages_manifest_from_disk();
 
-    // 1. Resolve target file from manifest (respecting optional tier variant)
     let mut resolved_folder: Option<String> = None;
     let mut resolved_filename: Option<String> = None;
 
@@ -283,7 +257,6 @@ fn content_get_wordlist_internal(language: String, tier: Option<String>) -> AppR
         }
     }
 
-    // 2. Try loading directly from disk if resolved
     if let (Some(folder), Some(file)) = (resolved_folder, resolved_filename) {
         let candidate_paths = [
             format!("content-packs/wordlists/languages/{}/{}", folder, file),
@@ -304,38 +277,7 @@ fn content_get_wordlist_internal(language: String, tier: Option<String>) -> AppR
         }
     }
 
-    // 3. Fallback to cached embedded bundle map
-    let bundle_map = &*CACHED_WORDLISTS_BUNDLE;
-
-    if let Some(ref t) = tier_norm
-        && let Some(words) = bundle_map
-            .get(t)
-            .or_else(|| bundle_map.get(&format!("{}_{}", normalized, t)))
-    {
-        return Ok(words.clone());
-    }
-
-    if let Some(words) = bundle_map.get(&normalized) {
-        return Ok(words.clone());
-    }
-
-    // Legacy short-code aliases
-    if normalized == "en"
-        && let Some(words) = bundle_map.get("english_1k").or_else(|| bundle_map.get("english"))
-    {
-        return Ok(words.clone());
-    }
-    if normalized == "id"
-        && let Some(words) = bundle_map.get("indonesian_1k").or_else(|| bundle_map.get("indonesian"))
-    {
-        return Ok(words.clone());
-    }
-
-    // Final fallback
-    if let Some(words) = bundle_map.get("english_1k").or_else(|| bundle_map.get("english")) {
-        return Ok(words.clone());
-    }
-
+    // In packaged release builds, wordlists are served directly from the single copy in `dist/`.
     Ok(vec![])
 }
 

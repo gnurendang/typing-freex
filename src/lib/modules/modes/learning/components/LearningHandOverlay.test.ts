@@ -43,7 +43,7 @@ function buildFixture(char: string | null) {
 }
 
 describe('LearningHandOverlay (2x HD Poised Sprite + Knuckle-Base Labels)', () => {
-  it('renders original 2x HD poised spritesheet hands with 4608x3200 atlas coordinates and zero mirrorX distortion', () => {
+  it('renders original 2x HD poised spritesheet hands with 3744x2080 atlas coordinates and zero mirrorX distortion', () => {
     const { visualState, pose } = buildFixture('R');
     const { container } = render(LearningHandOverlay, {
       props: {
@@ -56,8 +56,8 @@ describe('LearningHandOverlay (2x HD Poised Sprite + Knuckle-Base Labels)', () =
 
     const images = container.querySelectorAll('image.lho-sprite-image');
     expect(images).toHaveLength(2);
-    expect(images[0]?.getAttribute('width')).toBe('4608');
-    expect(images[0]?.getAttribute('height')).toBe('3200');
+    expect(images[0]?.getAttribute('width')).toBe('3744');
+    expect(images[0]?.getAttribute('height')).toBe('2080');
     expect(container.querySelector('[data-hand-overlay="left"]')?.getAttribute('data-hand-pose')).toBe('index_up');
     expect(container.querySelector('[data-hand-overlay="right"]')?.getAttribute('data-hand-pose')).toBe('pinky_outer_down');
     expect(container.querySelector('[data-hand-overlay="left"]')?.getAttribute('data-hand-mirrored')).toBe('false');

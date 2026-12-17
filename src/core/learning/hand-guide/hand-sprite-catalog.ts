@@ -17,12 +17,12 @@
  */
 
 /**
- * Stage 3 — Declarative 6x5 Poised Touch-Typing Hand Sprite Sheet Atlas Catalog (2x HD: 4608x3200).
+ * Stage 3 — Declarative 6x5 Compact Poised Touch-Typing Hand Sprite Sheet Atlas Catalog (`3744x2080`).
  * Pure data module — zero DOM, Canvas, or Svelte dependencies (UNIX Rule of Separation).
  *
  * Preserves 100% of the original 30-pose hand illustrations at sharpened 2x HD resolution
- * (`4608x3200`, `768x640` per cell, `312x416` per independent Left/Right hand crop) with
- * pixel-calibrated fingertip and MCP knuckle-base anchors for all 5 digits.
+ * (`3744x2080`, `624x416` per Left+Right cell pair, `312x416` per borderless transparent hand crop)
+ * with pixel-calibrated fingertip and MCP knuckle-base anchors for all 5 digits.
  */
 
 export const SPRITE_SHEET_ASSET_URL = '/assets/learning/hand-guide-spritesheet.png';
@@ -30,16 +30,16 @@ export const SPRITE_SHEET_COLS = 6;
 export const SPRITE_SHEET_ROWS = 5;
 export const SPRITE_SHEET_TOTAL_CELLS = 30;
 
-export const SPRITE_SHEET_PIXEL_WIDTH = 4608;
-export const SPRITE_SHEET_PIXEL_HEIGHT = 3200;
-export const SPRITE_CELL_PIXEL_WIDTH = 768;
-export const SPRITE_CELL_PIXEL_HEIGHT = 640;
+export const SPRITE_SHEET_PIXEL_WIDTH = 3744;
+export const SPRITE_SHEET_PIXEL_HEIGHT = 2080;
+export const SPRITE_CELL_PIXEL_WIDTH = 624;
+export const SPRITE_CELL_PIXEL_HEIGHT = 416;
 
 export const SPRITE_HALF_CROP_PIXEL_WIDTH = 312;
 export const SPRITE_HALF_CROP_PIXEL_HEIGHT = 416;
-export const SPRITE_HALF_CROP_OFFSET_Y = 136;
-export const SPRITE_LEFT_CROP_OFFSET_X = 64;
-export const SPRITE_RIGHT_CROP_OFFSET_X = 392;
+export const SPRITE_HALF_CROP_OFFSET_Y = 0;
+export const SPRITE_LEFT_CROP_OFFSET_X = 0;
+export const SPRITE_RIGHT_CROP_OFFSET_X = 312;
 
 /** Base 1x logical reference dimensions for normalized coordinate conversion. */
 const BASE_1X_CROP_W = 156;

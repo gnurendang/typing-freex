@@ -64,6 +64,9 @@ while IFS= read -r -d '' file; do
     *.flatpak)
       dest="TypingFreeX-${VERSION}-gnu-linux-x86_64.flatpak"
       ;;
+    *-offline-setup.exe)
+      dest="TypingFreeX-${VERSION}-windows-x86_64-offline-setup.exe"
+      ;;
     *-setup.exe)
       dest="TypingFreeX-${VERSION}-windows-x86_64-setup.exe"
       ;;

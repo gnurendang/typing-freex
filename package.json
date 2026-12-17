@@ -36,6 +36,7 @@
     "sync:version": "bash scripts/sync-version.sh",
     "license:check": "bash scripts/ci/check-license.sh --check",
     "license:add": "bash scripts/ci/check-license.sh --add",
+    "audit:footprint": "node scripts/audit/measure-footprint.mjs",
     "tool:replay": "tsx scripts/tool-replay.ts"
   },
   "dependencies": {

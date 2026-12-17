@@ -194,7 +194,7 @@
   </div>
 
   <!-- BOTTOM-LEFT: MINIMALIST VERSION STAMP -->
-  <div class="absolute bottom-4 left-5 sm:bottom-6 sm:left-8 z-20 text-[11px] font-mono font-bold text-tt-text-secondary tracking-wider uppercase pointer-events-none">
+  <div class="absolute bottom-4 left-5 sm:bottom-6 sm:left-8 z-20 text-[0.8125rem] font-mono font-bold text-tt-text-secondary tracking-wider uppercase pointer-events-none">
     {APP_VERSION_TAG}
   </div>
 
@@ -220,7 +220,7 @@
               <UsersThree class="w-4 h-4" weight="bold" />
             </div>
             <div class="min-w-0">
-              <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-tt-text-secondary truncate">
+              <div class="text-[0.8125rem] font-mono font-bold uppercase tracking-wider text-tt-text-secondary truncate">
                 {t('mainMenu.selectProfileTitle')}
               </div>
               <div class="text-sm font-black text-tt-text truncate">
@@ -245,7 +245,7 @@
           <Play class="w-4 h-4 shrink-0" weight="fill" />
           <span class="shrink-0">{t('mainMenu.quickPlay')}</span>
           {#if selectedProfile}
-            <span class="text-[11px] font-mono font-bold opacity-90 truncate max-w-[135px]">
+            <span class="text-[0.8125rem] font-mono font-bold opacity-90 truncate max-w-[140px]">
               ({t('mainMenu.playAs', { name: selectedProfile.name })})
             </span>
           {/if}

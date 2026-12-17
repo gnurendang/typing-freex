@@ -77,6 +77,108 @@ fn prepare_callback_state(
     sample_store.refresh_snapshot_if_stale(local_snapshot, local_gen);
 }
 
+fn build_typed_output_stream<T, F>(
+    ctx: &StreamBuildContext<'_>,
+    config: &StreamConfig,
+    sample_format: SampleFormat,
+    silence_sample: T,
+    mut fill_buffer: F,
+    err_fn: impl FnMut(cpal::Error) + Send + 'static,
+) -> Result<cpal::Stream, AudioError>
+where
+    T: cpal::SizedSample + Send + 'static,
+    F: FnMut(&mut AudioMixer, &SampleTableSnapshot, &mut [T]) + Send + 'static,
+{
+    let mixer_clone = Arc::clone(ctx.mixer);
+    let store_clone = Arc::clone(ctx.sample_store);
+    let cmd_rx_clone = Arc::clone(ctx.cmd_rx);
+    let vol_clone = Arc::clone(ctx.master_volume_bits);
+    let (mut local_snap, mut local_gen) = ctx.sample_store.current_snapshot();
+
+    ctx.device
+        .build_output_stream(
+            *config,
+            move |data: &mut [T], _: &cpal::OutputCallbackInfo| {
+                if let Ok(mut m) = mixer_clone.try_lock() {
+                    prepare_callback_state(
+                        &mut m,
+                        &cmd_rx_clone,
+                        &store_clone,
+                        &mut local_snap,
+                        &mut local_gen,
+                        &vol_clone,
+                    );
+                    fill_buffer(&mut m, &local_snap, data);
+                    return;
+                }
+                data.fill(silence_sample);
+            },
+            err_fn,
+            None,
+        )
+        .map_err(|e| {
+            AudioError::Stream(format!(
+                "Failed to build CPAL stream (format={:?}): {}",
+                sample_format, e
+            ))
+        })
+}
+
+#[inline(always)]
+fn render_stereo_f32_mapped<T, MapFn>(
+    mixer: &mut AudioMixer,
+    snap: &SampleTableSnapshot,
+    channels: usize,
+    silence: T,
+    data: &mut [T],
+    map: MapFn,
+) where
+    T: Copy,
+    MapFn: Fn(f32) -> T,
+{
+    let num_frames = data.len().checked_div(channels).unwrap_or(0);
+    for f in 0..num_frames {
+        let mut temp = [0.0f32; 2];
+        mixer.render_stereo_f32(&mut temp, snap);
+        let base = f * channels;
+        if channels == 1 {
+            data[base] = map((temp[0] + temp[1]) * 0.5);
+        } else if channels >= 2 {
+            data[base] = map(temp[0]);
+            data[base + 1] = map(temp[1]);
+            data[base + 2..base + channels].fill(silence);
+        }
+    }
+}
+
+#[inline(always)]
+fn render_stereo_i16_mapped<T, MapFn>(
+    mixer: &mut AudioMixer,
+    snap: &SampleTableSnapshot,
+    channels: usize,
+    silence: T,
+    data: &mut [T],
+    map: MapFn,
+) where
+    T: Copy,
+    MapFn: Fn(i16) -> T,
+{
+    let num_frames = data.len().checked_div(channels).unwrap_or(0);
+    let mut temp = [0i16; 2];
+    for f in 0..num_frames {
+        mixer.render_stereo_i16(&mut temp, snap);
+        let base = f * channels;
+        if channels == 1 {
+            let mono = ((temp[0] as i32 + temp[1] as i32) / 2) as i16;
+            data[base] = map(mono);
+        } else if channels >= 2 {
+            data[base] = map(temp[0]);
+            data[base + 1] = map(temp[1]);
+            data[base + 2..base + channels].fill(silence);
+        }
+    }
+}
+
 fn build_stream_for_config(
     ctx: &StreamBuildContext<'_>,
     config: &StreamConfig,
@@ -98,250 +200,76 @@ fn build_stream_for_config(
         }
     };
 
-    let (init_snap, init_gen) = ctx.sample_store.current_snapshot();
-
-    let stream_res = match sample_format {
-        SampleFormat::F32 => {
-            let mixer_clone = Arc::clone(ctx.mixer);
-            let store_clone = Arc::clone(ctx.sample_store);
-            let cmd_rx_clone = Arc::clone(ctx.cmd_rx);
-            let vol_clone = Arc::clone(ctx.master_volume_bits);
-            let mut local_snap = init_snap;
-            let mut local_gen = init_gen;
-            ctx.device.build_output_stream(
-                *config,
-                move |data: &mut [f32], _: &cpal::OutputCallbackInfo| {
-                    if let Ok(mut m) = mixer_clone.try_lock() {
-                        prepare_callback_state(
-                            &mut m,
-                            &cmd_rx_clone,
-                            &store_clone,
-                            &mut local_snap,
-                            &mut local_gen,
-                            &vol_clone,
-                        );
-                        if channels == 2 {
-                            m.render_stereo_f32(data, &local_snap);
-                            return;
-                        } else if channels == 1 {
-                            for sample_out in data.iter_mut() {
-                                let mut temp = [0.0f32; 2];
-                                m.render_stereo_f32(&mut temp, &local_snap);
-                                *sample_out = (temp[0] + temp[1]) * 0.5;
-                            }
-                            return;
-                        } else if channels > 2 {
-                            let num_frames = data.len() / channels;
-                            for f in 0..num_frames {
-                                let mut temp = [0.0f32; 2];
-                                m.render_stereo_f32(&mut temp, &local_snap);
-                                let base = f * channels;
-                                data[base] = temp[0];
-                                data[base + 1] = temp[1];
-                                data[base + 2..base + channels].fill(0.0);
-                            }
-                            return;
-                        }
-                    }
-                    data.fill(0.0);
-                },
-                err_fn,
-                None,
-            )
-        }
-        SampleFormat::F64 => {
-            let mixer_clone = Arc::clone(ctx.mixer);
-            let store_clone = Arc::clone(ctx.sample_store);
-            let cmd_rx_clone = Arc::clone(ctx.cmd_rx);
-            let vol_clone = Arc::clone(ctx.master_volume_bits);
-            let mut local_snap = init_snap;
-            let mut local_gen = init_gen;
-            ctx.device.build_output_stream(
-                *config,
-                move |data: &mut [f64], _: &cpal::OutputCallbackInfo| {
-                    if let Ok(mut m) = mixer_clone.try_lock() {
-                        prepare_callback_state(
-                            &mut m,
-                            &cmd_rx_clone,
-                            &store_clone,
-                            &mut local_snap,
-                            &mut local_gen,
-                            &vol_clone,
-                        );
-                        let num_frames = data.len().checked_div(channels).unwrap_or(0);
-                        for f in 0..num_frames {
-                            let mut temp = [0.0f32; 2];
-                            m.render_stereo_f32(&mut temp, &local_snap);
-                            let base = f * channels;
-                            if channels == 1 {
-                                data[base] = ((temp[0] + temp[1]) * 0.5) as f64;
-                            } else if channels >= 2 {
-                                data[base] = temp[0] as f64;
-                                data[base + 1] = temp[1] as f64;
-                                data[base + 2..base + channels].fill(0.0);
-                            }
-                        }
-                        return;
-                    }
-                    data.fill(0.0);
-                },
-                err_fn,
-                None,
-            )
-        }
-        SampleFormat::I32 => {
-            let mixer_clone = Arc::clone(ctx.mixer);
-            let store_clone = Arc::clone(ctx.sample_store);
-            let cmd_rx_clone = Arc::clone(ctx.cmd_rx);
-            let vol_clone = Arc::clone(ctx.master_volume_bits);
-            let mut local_snap = init_snap;
-            let mut local_gen = init_gen;
-            ctx.device.build_output_stream(
-                *config,
-                move |data: &mut [i32], _: &cpal::OutputCallbackInfo| {
-                    if let Ok(mut m) = mixer_clone.try_lock() {
-                        prepare_callback_state(
-                            &mut m,
-                            &cmd_rx_clone,
-                            &store_clone,
-                            &mut local_snap,
-                            &mut local_gen,
-                            &vol_clone,
-                        );
-                        let num_frames = data.len().checked_div(channels).unwrap_or(0);
-                        for f in 0..num_frames {
-                            let mut temp = [0.0f32; 2];
-                            m.render_stereo_f32(&mut temp, &local_snap);
-                            let base = f * channels;
-                            if channels == 1 {
-                                let mono = (temp[0] + temp[1]) * 0.5;
-                                data[base] = (mono as f64 * 2_147_483_647.0)
-                                    .round()
-                                    .clamp(-2_147_483_648.0, 2_147_483_647.0)
-                                    as i32;
-                            } else if channels >= 2 {
-                                data[base] = (temp[0] as f64 * 2_147_483_647.0)
-                                    .round()
-                                    .clamp(-2_147_483_648.0, 2_147_483_647.0)
-                                    as i32;
-                                data[base + 1] = (temp[1] as f64 * 2_147_483_647.0)
-                                    .round()
-                                    .clamp(-2_147_483_648.0, 2_147_483_647.0)
-                                    as i32;
-                                data[base + 2..base + channels].fill(0);
-                            }
-                        }
-                        return;
-                    }
-                    data.fill(0);
-                },
-                err_fn,
-                None,
-            )
-        }
-        SampleFormat::I16 => {
-            let mixer_clone = Arc::clone(ctx.mixer);
-            let store_clone = Arc::clone(ctx.sample_store);
-            let cmd_rx_clone = Arc::clone(ctx.cmd_rx);
-            let vol_clone = Arc::clone(ctx.master_volume_bits);
-            let mut local_snap = init_snap;
-            let mut local_gen = init_gen;
-            ctx.device.build_output_stream(
-                *config,
-                move |data: &mut [i16], _: &cpal::OutputCallbackInfo| {
-                    if let Ok(mut m) = mixer_clone.try_lock() {
-                        prepare_callback_state(
-                            &mut m,
-                            &cmd_rx_clone,
-                            &store_clone,
-                            &mut local_snap,
-                            &mut local_gen,
-                            &vol_clone,
-                        );
-                        if channels == 2 {
-                            m.render_stereo_i16(data, &local_snap);
-                            return;
-                        } else if channels == 1 {
-                            for sample_out in data.iter_mut() {
-                                let mut temp = [0i16; 2];
-                                m.render_stereo_i16(&mut temp, &local_snap);
-                                *sample_out = ((temp[0] as i32 + temp[1] as i32) / 2) as i16;
-                            }
-                            return;
-                        } else if channels > 2 {
-                            let num_frames = data.len() / channels;
-                            for f in 0..num_frames {
-                                let mut temp = [0i16; 2];
-                                m.render_stereo_i16(&mut temp, &local_snap);
-                                let base = f * channels;
-                                data[base] = temp[0];
-                                data[base + 1] = temp[1];
-                                data[base + 2..base + channels].fill(0);
-                            }
-                            return;
-                        }
-                    }
-                    data.fill(0);
-                },
-                err_fn,
-                None,
-            )
-        }
-        SampleFormat::U16 => {
-            let mixer_clone = Arc::clone(ctx.mixer);
-            let store_clone = Arc::clone(ctx.sample_store);
-            let cmd_rx_clone = Arc::clone(ctx.cmd_rx);
-            let vol_clone = Arc::clone(ctx.master_volume_bits);
-            let mut local_snap = init_snap;
-            let mut local_gen = init_gen;
-            ctx.device.build_output_stream(
-                *config,
-                move |data: &mut [u16], _: &cpal::OutputCallbackInfo| {
-                    if let Ok(mut m) = mixer_clone.try_lock() {
-                        prepare_callback_state(
-                            &mut m,
-                            &cmd_rx_clone,
-                            &store_clone,
-                            &mut local_snap,
-                            &mut local_gen,
-                            &vol_clone,
-                        );
-                        let mut temp_i16 = [0i16; 2];
-                        let num_frames = data.len().checked_div(channels).unwrap_or(0);
-                        for f in 0..num_frames {
-                            m.render_stereo_i16(&mut temp_i16, &local_snap);
-                            let base = f * channels;
-                            if channels == 1 {
-                                let mono = (temp_i16[0] as i32 + temp_i16[1] as i32) / 2;
-                                data[base] = (mono + 32768) as u16;
-                            } else if channels >= 2 {
-                                data[base] = (temp_i16[0] as i32 + 32768) as u16;
-                                data[base + 1] = (temp_i16[1] as i32 + 32768) as u16;
-                                data[base + 2..base + channels].fill(32768);
-                            }
-                        }
-                        return;
-                    }
-                    data.fill(32768);
-                },
-                err_fn,
-                None,
-            )
-        }
-        _ => {
-            return Err(AudioError::Stream(format!(
-                "Unsupported hardware sample format: {:?}",
-                sample_format
-            )));
-        }
-    };
-
-    stream_res.map_err(|e| {
-        AudioError::Stream(format!(
-            "Failed to build CPAL stream (format={:?}): {}",
-            sample_format, e
-        ))
-    })
+    match sample_format {
+        SampleFormat::F32 => build_typed_output_stream(
+            ctx,
+            config,
+            sample_format,
+            0.0f32,
+            move |m, snap, data| {
+                if channels == 2 {
+                    m.render_stereo_f32(data, snap);
+                } else {
+                    render_stereo_f32_mapped(m, snap, channels, 0.0f32, data, |s| s);
+                }
+            },
+            err_fn,
+        ),
+        SampleFormat::F64 => build_typed_output_stream(
+            ctx,
+            config,
+            sample_format,
+            0.0f64,
+            move |m, snap, data| {
+                render_stereo_f32_mapped(m, snap, channels, 0.0f64, data, |s| s as f64);
+            },
+            err_fn,
+        ),
+        SampleFormat::I32 => build_typed_output_stream(
+            ctx,
+            config,
+            sample_format,
+            0i32,
+            move |m, snap, data| {
+                render_stereo_f32_mapped(m, snap, channels, 0i32, data, |s| {
+                    (s as f64 * 2_147_483_647.0)
+                        .round()
+                        .clamp(-2_147_483_648.0, 2_147_483_647.0) as i32
+                });
+            },
+            err_fn,
+        ),
+        SampleFormat::I16 => build_typed_output_stream(
+            ctx,
+            config,
+            sample_format,
+            0i16,
+            move |m, snap, data| {
+                if channels == 2 {
+                    m.render_stereo_i16(data, snap);
+                } else {
+                    render_stereo_i16_mapped(m, snap, channels, 0i16, data, |s| s);
+                }
+            },
+            err_fn,
+        ),
+        SampleFormat::U16 => build_typed_output_stream(
+            ctx,
+            config,
+            sample_format,
+            32768u16,
+            move |m, snap, data| {
+                render_stereo_i16_mapped(m, snap, channels, 32768u16, data, |s| {
+                    (s as i32 + 32768) as u16
+                });
+            },
+            err_fn,
+        ),
+        _ => Err(AudioError::Stream(format!(
+            "Unsupported hardware sample format: {:?}",
+            sample_format
+        ))),
+    }
 }
 
 struct CpalStreamSetup<'a> {

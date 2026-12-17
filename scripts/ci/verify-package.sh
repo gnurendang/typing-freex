@@ -138,8 +138,9 @@ verify_flatpak() {
 
 verify_windows() {
   local dir="$1"
-  local exe_file msi_file
-  exe_file="$(find "$dir" -maxdepth 1 -type f -name '*-setup.exe' | head -n 1 || true)"
+  local exe_file offline_exe_file msi_file
+  exe_file="$(find "$dir" -maxdepth 1 -type f -name '*-setup.exe' ! -name '*-offline-setup.exe' | head -n 1 || true)"
+  offline_exe_file="$(find "$dir" -maxdepth 1 -type f -name '*-offline-setup.exe' | head -n 1 || true)"
   msi_file="$(find "$dir" -maxdepth 1 -type f -name '*.msi' | head -n 1 || true)"
 
   if [[ -z "$exe_file" || -z "$msi_file" ]]; then
@@ -163,7 +164,18 @@ verify_windows() {
     exit 1
   fi
 
-  echo "OK: Verified Windows NSIS & MSI installers -> ${exe_file}, ${msi_file}"
+  if [[ -n "$offline_exe_file" ]]; then
+    require_min_bytes "$offline_exe_file" 1048576
+    local offline_magic
+    offline_magic="$(od -An -tx1 -N2 "$offline_exe_file" | tr -d '[:space:]')"
+    if [[ "$offline_magic" != "4d5a" ]]; then
+      echo "ERROR: Invalid PE/MZ header (${offline_magic}) in ${offline_exe_file}" >&2
+      exit 1
+    fi
+    echo "OK: Verified Windows NSIS, Offline NSIS & MSI installers -> ${exe_file}, ${offline_exe_file}, ${msi_file}"
+  else
+    echo "OK: Verified Windows NSIS & MSI installers -> ${exe_file}, ${msi_file}"
+  fi
 }
 
 verify_macos() {

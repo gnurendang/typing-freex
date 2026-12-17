@@ -48,9 +48,9 @@ const ALL_GEOMETRIES: readonly KeymapStyle[] = [
 ];
 
 describe('hand-sprite-selector & sprite-cleaner pipeline', () => {
-  it('resolves valid non-overlapping pixel crops inside 4608x3200 2x HD poised sprite sheet for all 30 cells', () => {
-    expect(SPRITE_SHEET_PIXEL_WIDTH).toBe(4608);
-    expect(SPRITE_SHEET_PIXEL_HEIGHT).toBe(3200);
+  it('resolves valid non-overlapping pixel crops inside 3744x2080 2x HD compact sprite sheet for all 30 cells', () => {
+    expect(SPRITE_SHEET_PIXEL_WIDTH).toBe(3744);
+    expect(SPRITE_SHEET_PIXEL_HEIGHT).toBe(2080);
 
     for (let cell = 1; cell <= 30; cell++) {
       const left = resolveSpriteHalfPixelRect(cell, 'left');
@@ -58,7 +58,7 @@ describe('hand-sprite-selector & sprite-cleaner pipeline', () => {
 
       expect(left.x).toBeGreaterThanOrEqual(0);
       expect(left.y).toBeGreaterThanOrEqual(0);
-      expect(left.x + left.width).toBeLessThan(right.x);
+      expect(left.x + left.width).toBeLessThanOrEqual(right.x);
       expect(right.x + right.width).toBeLessThanOrEqual(SPRITE_SHEET_PIXEL_WIDTH);
       expect(left.y + left.height).toBeLessThanOrEqual(SPRITE_SHEET_PIXEL_HEIGHT);
       expect(left.width).toBe(312);
@@ -66,8 +66,8 @@ describe('hand-sprite-selector & sprite-cleaner pipeline', () => {
 
       const cellColZeroX = left.col * SPRITE_CELL_PIXEL_WIDTH;
       const cellRowZeroY = left.row * SPRITE_CELL_PIXEL_HEIGHT;
-      expect(left.x).toBeGreaterThan(cellColZeroX);
-      expect(left.y).toBeGreaterThan(cellRowZeroY);
+      expect(left.x).toBe(cellColZeroX);
+      expect(left.y).toBe(cellRowZeroY);
 
       const normLeft = resolveSpriteHalfBoundsNorm(cell, 'left');
       expect(normLeft.normX).toBeGreaterThanOrEqual(0);

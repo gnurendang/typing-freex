@@ -15,7 +15,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-# Shared Windows x86_64 Tauri v2 offline installer builder (NSIS LZMA + MSI).
+# Shared Windows x86_64 Tauri v2 installer builder:
+# 1) Lightweight NSIS LZMA + MSI (embedBootstrapper, reuses Windows 10/11 WebView2 offline)
+# 2) Optional full standalone NSIS offline installer (WINDOWS_INCLUDE_OFFLINE=1, default 1)
 # Collects installers, generates SBOM-rust.txt, and writes BUILD_META-windows.env.
 #
 # Usage:
@@ -34,6 +36,7 @@ if [[ $# -ne 1 ]]; then
 fi
 
 OUTPUT_DIR="$1"
+WINDOWS_INCLUDE_OFFLINE="${WINDOWS_INCLUDE_OFFLINE:-1}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
@@ -43,10 +46,11 @@ if [[ "${CI_PREBUILT_DIST:-}" != "1" || ! -f "${ROOT_DIR}/dist/index.html" ]]; t
   pnpm build
 fi
 
+mkdir -p "$OUTPUT_DIR"
+
+# Pass 1: Standard lightweight Windows installers (embedBootstrapper)
 bash "${SCRIPT_DIR}/retry.sh" --attempts 3 --delay 5 -- \
   pnpm tauri build --bundles nsis,msi --config '{"build":{"beforeBuildCommand":""}}' -- --locked
-
-mkdir -p "$OUTPUT_DIR"
 
 if [[ -d src-tauri/target/release/bundle/nsis ]]; then
   find src-tauri/target/release/bundle/nsis -type f -name "*-setup.exe" -exec cp -p {} "${OUTPUT_DIR}/" \;
@@ -54,6 +58,19 @@ fi
 
 if [[ -d src-tauri/target/release/bundle/msi ]]; then
   find src-tauri/target/release/bundle/msi -type f -name "*.msi" -exec cp -p {} "${OUTPUT_DIR}/" \;
+fi
+
+# Pass 2: Standalone zero-internet offline NSIS installer (bundles full WebView2 offlineInstaller)
+if [[ "$WINDOWS_INCLUDE_OFFLINE" == "1" ]]; then
+  rm -f src-tauri/target/release/bundle/nsis/*-setup.exe 2>/dev/null || true
+  bash "${SCRIPT_DIR}/retry.sh" --attempts 3 --delay 5 -- \
+    pnpm tauri build --bundles nsis --config '{"build":{"beforeBuildCommand":""},"bundle":{"windows":{"webviewInstallMode":{"type":"offlineInstaller"}}}}' -- --locked
+  OFFLINE_EXE="$(find src-tauri/target/release/bundle/nsis -type f -name '*-setup.exe' | head -n 1 || true)"
+  if [[ -z "$OFFLINE_EXE" ]]; then
+    echo "ERROR: Expected standalone offline NSIS installer was not produced." >&2
+    exit 1
+  fi
+  cp -p "$OFFLINE_EXE" "${OUTPUT_DIR}/TypingFreeX-offline-setup.exe"
 fi
 
 bash "${SCRIPT_DIR}/verify-package.sh" windows "$OUTPUT_DIR"

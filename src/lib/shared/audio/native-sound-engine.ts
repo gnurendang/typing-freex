@@ -102,22 +102,49 @@ export class NativeSoundEngine implements SoundEngine {
     });
   }
 
+  private registerRawWavPayload(id: string, bytes: ArrayBuffer | Uint8Array): Promise<void> {
+    return Promise.resolve(
+      invoke('audio_register_sample_raw', bytes, {
+        headers: { 'x-sample-id': id },
+      })
+    ).then(
+      () => undefined,
+      () => {
+        const wavBytes = Array.from(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
+        return invoke<void>('audio_register_sample', { id, wavBytes });
+      }
+    );
+  }
+
   async preload(id: string, url: string): Promise<boolean> {
     if (this.registeredIds.has(id)) return true;
     const inFlight = this.inFlightPreloads.get(id);
     if (inFlight) return inFlight;
 
-    if (typeof fetch === 'undefined') return false;
-
     const loadPromise = (async () => {
       try {
+        if (url.startsWith('/sounds/')) {
+          try {
+            const loadedFromBundle = await invoke<boolean>('audio_register_bundled_sample', {
+              id,
+              assetPath: url,
+            });
+            if (loadedFromBundle === true) {
+              this.markRegistered(id);
+              return true;
+            }
+          } catch {
+            // Fall through to HTTP fetch + raw IPC binary upload
+          }
+        }
+
+        if (typeof fetch === 'undefined') return false;
         const response = await fetch(url);
         if (!response.ok) return false;
         const arrayBuffer = await response.arrayBuffer();
         if (arrayBuffer.byteLength === 0) return false;
 
-        const wavBytes = Array.from(new Uint8Array(arrayBuffer));
-        await invoke('audio_register_sample', { id, wavBytes });
+        await this.registerRawWavPayload(id, arrayBuffer);
         this.markRegistered(id);
         return true;
       } catch (err) {
@@ -157,10 +184,7 @@ export class NativeSoundEngine implements SoundEngine {
     if (this.registeredIds.has(id) || this.pendingRegistrations.has(id)) return;
     try {
       const bytes = audioBufferToWavBytes(buffer);
-      const wavBytes = Array.from(bytes);
-      const regPromise = Promise.resolve(
-        invoke('audio_register_sample', { id, wavBytes })
-      )
+      const regPromise = this.registerRawWavPayload(id, bytes)
         .then(() => {
           if (this.pendingRegistrations.get(id) === regPromise) {
             this.markRegistered(id);

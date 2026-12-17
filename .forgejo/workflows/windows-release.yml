@@ -3,7 +3,7 @@
 #
 # Modular Microsoft Windows Release Pipeline for Codeberg / Forgejo Actions.
 # Requires a self-hosted Windows runner (e.g. labeled `windows-x86_64`).
-# Builds strictly offline NSIS (LZMA + WebView2 offlineInstaller) and MSI installers.
+# Builds lightweight NSIS/MSI (embedBootstrapper) plus optional standalone offline NSIS installer.
 
 name: Windows Release (Codeberg)
 
@@ -45,7 +45,7 @@ concurrency:
 
 jobs:
   build-windows:
-    name: Windows x86_64 (Offline NSIS & MSI)
+    name: Windows x86_64 (NSIS, Offline NSIS & MSI)
     runs-on: ${{ inputs.runner }}
     env:
       CARGO_INCREMENTAL: "0"

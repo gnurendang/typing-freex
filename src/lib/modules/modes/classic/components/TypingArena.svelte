@@ -609,7 +609,7 @@
     >
       <div
         class={[
-          "w-full transition-[max-width] duration-200 ease-out",
+          "w-full [contain:layout_style]",
           arenaWidthClasses[store.arenaWidth] ?? "max-w-5xl",
         ].join(" ")}
       >
@@ -654,9 +654,9 @@
           {:else}
             <div
               class={[
-                "my-auto transition-[filter,opacity] duration-200",
+                "my-auto transition-opacity duration-150",
                 layoutSpec.density === "compact" ? "py-0.5" : "py-1.5 sm:py-2",
-                showFocusOverlay ? "blur-[3px] opacity-25 select-none pointer-events-none" : "",
+                showFocusOverlay ? "opacity-25 select-none pointer-events-none" : "",
               ].filter(Boolean).join(" ")}
             >
               <WordStream

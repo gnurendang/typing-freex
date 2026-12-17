@@ -306,7 +306,7 @@ export function useLearningSessionController() {
         return list;
       }
     } catch {
-      // Fallback to bundled offline registry
+      // Fallback to single-source bundled offline registry
     }
     const { getWordlist } = await import('@/core/text-tools');
     const bundled = getWordlist(packCode);

@@ -51,7 +51,7 @@ struct SnapshotState {
 /// and zero `RwLock` contention against `register_wav` IPC bursts.
 pub struct SharedSampleStore {
     master_table: RwLock<Vec<Option<Arc<SampleData>>>>,
-    raw_samples: RwLock<HashMap<String, SampleData>>,
+    raw_samples: RwLock<HashMap<String, Arc<SampleData>>>,
     sample_map: RwLock<HashMap<String, usize>>,
     snapshot_state: Mutex<SnapshotState>,
     generation: AtomicUsize,
@@ -116,11 +116,19 @@ impl SharedSampleStore {
         conditioned: SampleData,
         target_rate: u32,
     ) -> Result<(), AudioError> {
-        let resampled = resample_stereo(conditioned.clone(), target_rate);
-        let sample_arc = Arc::new(resampled);
+        let conditioned_arc = Arc::new(conditioned);
+        // Share the single decoded buffer when hardware rate already matches source rate (saves 50% heap RAM).
+        let sample_arc = if target_rate == 0
+            || conditioned_arc.sample_rate == 0
+            || conditioned_arc.sample_rate == target_rate
+        {
+            Arc::clone(&conditioned_arc)
+        } else {
+            Arc::new(resample_stereo((*conditioned_arc).clone(), target_rate))
+        };
 
         if let Ok(mut raw) = self.raw_samples.write() {
-            raw.insert(id.to_string(), conditioned);
+            raw.insert(id.to_string(), conditioned_arc);
         }
 
         let mut map = self
@@ -155,8 +163,12 @@ impl SharedSampleStore {
             resampled_updates.reserve(raw_map.len());
             for (id, raw) in raw_map.iter() {
                 if let Some(&idx) = map.get(id) {
-                    let resampled = resample_stereo(raw.clone(), new_rate);
-                    resampled_updates.push((idx, Arc::new(resampled)));
+                    let next_arc = if new_rate == 0 || raw.sample_rate == 0 || raw.sample_rate == new_rate {
+                        Arc::clone(raw)
+                    } else {
+                        Arc::new(resample_stereo((**raw).clone(), new_rate))
+                    };
+                    resampled_updates.push((idx, next_arc));
                 }
             }
         }

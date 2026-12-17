@@ -3,7 +3,7 @@
 #
 # Modular Microsoft Windows Release Pipeline (UNIX single-responsibility module).
 # Supports both reusable `workflow_call` (from release.yml) and standalone `workflow_dispatch`.
-# Builds strictly offline NSIS (LZMA + WebView2 offlineInstaller) and MSI installers.
+# Builds lightweight NSIS/MSI (embedBootstrapper) plus optional standalone offline NSIS installer.
 
 name: Windows Release
 
@@ -38,7 +38,7 @@ concurrency:
 
 jobs:
   build-windows:
-    name: Windows x86_64 (Offline NSIS & MSI)
+    name: Windows x86_64 (NSIS, Offline NSIS & MSI)
     runs-on: windows-2025
     env:
       CARGO_INCREMENTAL: "0"

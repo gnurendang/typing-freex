@@ -45,11 +45,10 @@ trap cleanup EXIT
 
 mkdir -p "$ICONS_DIR" "$STATIC_DIR" "${TMP_DIR}/tauri" "${TMP_DIR}/master" "${TMP_DIR}/small"
 
-# Stage 1: Generate base Tauri icon set (icon.icns + StoreLogo/Appx) from 1024px master SVG
+# Stage 1: Generate base Tauri macOS icon.icns from 1024px master SVG (omit unused Appx Square/StoreLogo assets)
 pnpm tauri icon "$MASTER_SVG" -o "${TMP_DIR}/tauri" >/dev/null
 cp "${TMP_DIR}/tauri/icon.icns" "${ICONS_DIR}/icon.icns"
-cp "${TMP_DIR}/tauri/StoreLogo.png" "${ICONS_DIR}/StoreLogo.png"
-cp "${TMP_DIR}/tauri"/Square*.png "${ICONS_DIR}/"
+rm -f "${ICONS_DIR}/StoreLogo.png" "${ICONS_DIR}"/Square*.png
 rm -rf "${ICONS_DIR}/android" "${ICONS_DIR}/ios"
 
 # Stage 2: Render crisp optical-size small PNGs (16, 24, 32) from icon-small.svg

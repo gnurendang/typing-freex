@@ -31,10 +31,16 @@ describe('NativeSoundEngine', () => {
     invokeMock.mockClear();
   });
 
-  it('sends single-payload IPC arguments without duplicate wav_bytes or vol keys', async () => {
+  it('sends asset-resolver bundled IPC or zero-copy raw bytes without duplicate wav_bytes/vol keys', async () => {
+    invokeMock.mockImplementation(async (cmd: string) => {
+      if (cmd === 'audio_register_bundled_sample') return false;
+      return undefined;
+    });
+
+    const payload = new Uint8Array([82, 73, 70, 70]).buffer;
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
-      arrayBuffer: async () => new Uint8Array([82, 73, 70, 70]).buffer,
+      arrayBuffer: async () => payload,
     });
     vi.stubGlobal('fetch', fetchMock);
 
@@ -42,15 +48,22 @@ describe('NativeSoundEngine', () => {
     const ok = await engine.preload('click1/1', '/sounds/click1/1.wav');
     expect(ok).toBe(true);
 
-    const registerCall = invokeMock.mock.calls.find(
-      ([cmd]) => cmd === 'audio_register_sample'
+    const bundledCall = invokeMock.mock.calls.find(
+      ([cmd]) => cmd === 'audio_register_bundled_sample'
     );
-    expect(registerCall).toBeDefined();
-    expect(registerCall?.[1]).toEqual({
+    expect(bundledCall?.[1]).toEqual({
       id: 'click1/1',
-      wavBytes: [82, 73, 70, 70],
+      assetPath: '/sounds/click1/1.wav',
     });
-    expect(Object.keys(registerCall?.[1] as Record<string, unknown>)).not.toContain('wav_bytes');
+
+    const rawCall = invokeMock.mock.calls.find(
+      ([cmd]) => cmd === 'audio_register_sample_raw'
+    );
+    expect(rawCall).toBeDefined();
+    expect(rawCall?.[1]).toBe(payload);
+    expect(rawCall?.[2]).toEqual({
+      headers: { 'x-sample-id': 'click1/1' },
+    });
 
     engine.play('click1/1', 1.25);
     const playCall = invokeMock.mock.calls.find(([cmd]) => cmd === 'audio_play');
@@ -64,7 +77,24 @@ describe('NativeSoundEngine', () => {
     vi.unstubAllGlobals();
   });
 
+  it('skips HTTP fetch completely when audio_register_bundled_sample resolves directly in Tauri', async () => {
+    invokeMock.mockImplementation(async (cmd: string) => {
+      if (cmd === 'audio_register_bundled_sample') return true;
+      return undefined;
+    });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    const engine = new NativeSoundEngine();
+    const ok = await engine.preload('click2/1', '/sounds/click2/1.wav');
+    expect(ok).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    vi.unstubAllGlobals();
+  });
+
   it('playRandom selects only from already-registered variants so no keystrokes are dropped', async () => {
+    invokeMock.mockResolvedValue(undefined);
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       arrayBuffer: async () => new Uint8Array([1, 2, 3, 4]).buffer,
@@ -91,7 +121,7 @@ describe('NativeSoundEngine', () => {
   it('queues pending play during in-flight buffer registration and flushes once registered', async () => {
     let resolveInvoke!: () => void;
     invokeMock.mockImplementation((cmd: string) => {
-      if (cmd === 'audio_register_sample') {
+      if (cmd === 'audio_register_sample_raw') {
         return new Promise<void>((resolve) => {
           resolveInvoke = resolve;
         });

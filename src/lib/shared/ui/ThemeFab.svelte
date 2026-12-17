@@ -19,21 +19,13 @@
 <script lang="ts">
   import { onMount, onDestroy } from "svelte";
   import { goto } from "$app/navigation";
-  import {
-    Sun,
-    Moon,
-    SquaresFour,
-    CaretDown,
-    Translate,
-    CornersOut,
-    CornersIn,
-    House,
-  } from "phosphor-svelte";
+  import { SquaresFour, CaretDown } from "phosphor-svelte";
   import { settingsStore } from "#lib/modules/settings/stores/settings.store.svelte.js";
   import { portal } from "#lib/shared/actions/portal.svelte.js";
   import { useI18n } from "#lib/shared/stores/i18n.svelte.js";
   import { fullscreenStore } from "#lib/shared/utils/fullscreen.svelte.js";
   import { playMenuClick, playMenuCancel } from "#lib/shared/audio/menu-sfx.js";
+  import ThemeFabPopover from "./ThemeFabPopover.svelte";
   import {
     FAB_STORAGE_KEY,
     clampFabCoord,
@@ -477,100 +469,23 @@
   style="transform: translate3d({posX}px, {posY}px, 0); contain: layout style;"
 >
   <div class="relative flex flex-col items-center">
-    <!-- Expandable Vertical Rounded Capsule Menu (Direction-Aware) -->
-    {#if isOpen}
-      <div
-        id="fab-capsule-menu"
-        class={[
-          "fab-capsule absolute left-0 w-12 rounded-full py-2 px-1",
-          capsuleDirection === "down"
-            ? "top-14 fab-capsule-origin-top"
-            : "bottom-14 fab-capsule-origin-bottom",
-          "bg-tt-surface-elevated border-2 border-tt-text shadow-2xl",
-          "flex flex-col items-center gap-2 z-10",
-          isClosing
-            ? capsuleDirection === "down"
-              ? "fab-capsule-closing-down"
-              : "fab-capsule-closing"
-            : capsuleDirection === "down"
-              ? "fab-capsule-opening-down"
-              : "fab-capsule-opening",
-        ].join(" ")}
-        role="menu"
-        aria-label={t("settings.fabHubTooltip")}
-      >
-        <!-- 1. Quick Main Menu Button -->
-        <button
-          type="button"
-          id="fab-action-home"
-          role="menuitem"
-          class="fab-sub-btn w-9 h-9 rounded-full flex items-center justify-center bg-tt-surface-2 hover:bg-tt-primary hover:text-white text-tt-text transition-colors cursor-pointer"
-          title={t("settings.fabQuickMainMenu")}
-          aria-label={t("settings.fabQuickMainMenu")}
-          onclick={goHomeMainMenu}
-        >
-          <House class="w-4 h-4 pointer-events-none" weight="bold" />
-        </button>
-
-        <!-- 2. Fullscreen Toggle Button -->
-        <button
-          type="button"
-          id="fab-action-fullscreen"
-          role="menuitem"
-          class="fab-sub-btn w-9 h-9 rounded-full flex items-center justify-center bg-tt-surface-2 hover:bg-tt-primary hover:text-white text-tt-text transition-colors cursor-pointer"
-          title={t("settings.fabToggleFullscreen")}
-          aria-label={t("settings.fabToggleFullscreen")}
-          onclick={toggleFullscreen}
-        >
-          {#if fullscreenStore.isFullscreen}
-            <CornersIn class="w-4 h-4 pointer-events-none" weight="bold" />
-          {:else}
-            <CornersOut class="w-4 h-4 pointer-events-none" weight="bold" />
-          {/if}
-        </button>
-
-        <!-- 3. Language / Locale Toggle Button -->
-        <button
-          type="button"
-          id="fab-action-locale"
-          role="menuitem"
-          class="fab-sub-btn w-9 h-9 rounded-full flex flex-col items-center justify-center bg-tt-surface-2 hover:bg-tt-primary hover:text-white text-tt-text transition-colors cursor-pointer"
-          title={t("settings.fabToggleLanguage")}
-          aria-label={t("settings.fabToggleLanguage")}
-          onclick={toggleLanguage}
-        >
-          <Translate class="w-3.5 h-3.5 pointer-events-none" weight="bold" />
-          <span
-            class="text-[8px] font-mono font-black uppercase leading-none mt-0.5 pointer-events-none"
-          >
-            {settingsStore.locale}
-          </span>
-        </button>
-
-        <!-- 4. Dark / Light Theme Toggle Button -->
-        <button
-          type="button"
-          id="fab-action-theme"
-          role="menuitem"
-          class="fab-sub-btn w-9 h-9 rounded-full flex items-center justify-center bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text transition-colors cursor-pointer"
-          title={themeTooltipText}
-          aria-label={themeTooltipText}
-          onclick={toggleTheme}
-        >
-          {#if settingsStore.theme === "dark"}
-            <Moon
-              class="w-4 h-4 text-tt-primary pointer-events-none"
-              weight="fill"
-            />
-          {:else}
-            <Sun
-              class="w-4 h-4 text-status-orange pointer-events-none"
-              weight="fill"
-            />
-          {/if}
-        </button>
-      </div>
-    {/if}
+    <ThemeFabPopover
+      {isOpen}
+      {isClosing}
+      {capsuleDirection}
+      isFullscreen={fullscreenStore.isFullscreen}
+      locale={settingsStore.locale}
+      theme={settingsStore.theme}
+      hubTooltip={t("settings.fabHubTooltip")}
+      quickMainMenuLabel={t("settings.fabQuickMainMenu")}
+      toggleFullscreenLabel={t("settings.fabToggleFullscreen")}
+      toggleLanguageLabel={t("settings.fabToggleLanguage")}
+      {themeTooltipText}
+      onGoHome={goHomeMainMenu}
+      onToggleFullscreen={toggleFullscreen}
+      onToggleLanguage={toggleLanguage}
+      onToggleTheme={toggleTheme}
+    />
 
     <!-- Primary All-Rounder Circular Trigger FAB -->
     <button
@@ -614,91 +529,3 @@
     </button>
   </div>
 </div>
-
-<style>
-  .fab-capsule-origin-bottom {
-    transform-origin: bottom center;
-  }
-
-  .fab-capsule-origin-top {
-    transform-origin: top center;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .fab-capsule-opening {
-      animation: fab-capsule-up 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .fab-capsule-closing {
-      animation: fab-capsule-down 150ms ease-in forwards;
-    }
-
-    .fab-capsule-opening-down {
-      animation: fab-capsule-open-down 200ms cubic-bezier(0.16, 1, 0.3, 1)
-        forwards;
-    }
-
-    .fab-capsule-closing-down {
-      animation: fab-capsule-close-down 150ms ease-in forwards;
-    }
-
-    .fab-sub-btn {
-      animation: fab-item-pop 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-  }
-
-  @keyframes fab-capsule-up {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 18px, 0) scaleY(0.35);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scaleY(1);
-    }
-  }
-
-  @keyframes fab-capsule-down {
-    from {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scaleY(1);
-    }
-    to {
-      opacity: 0;
-      transform: translate3d(0, 20px, 0) scaleY(0.3);
-    }
-  }
-
-  @keyframes fab-capsule-open-down {
-    from {
-      opacity: 0;
-      transform: translate3d(0, -18px, 0) scaleY(0.35);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scaleY(1);
-    }
-  }
-
-  @keyframes fab-capsule-close-down {
-    from {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scaleY(1);
-    }
-    to {
-      opacity: 0;
-      transform: translate3d(0, -20px, 0) scaleY(0.3);
-    }
-  }
-
-  @keyframes fab-item-pop {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 8px, 0) scale(0.8);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-  }
-</style>

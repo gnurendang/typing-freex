@@ -105,10 +105,10 @@
   data-header-dimmed={effectiveDimmed ? "true" : "false"}
   data-header-mode={resolvedMode}
   class={[
-    "relative z-30 w-full h-11 border-b border-[var(--tt-glass-border)] bg-[var(--tt-glass-bg)] shadow-glass flex items-center px-3.5 select-none shrink-0 pointer-events-auto touch-auto [contain:layout_style] motion-safe:transition-[opacity,filter] duration-200",
+    "relative z-30 w-full h-11 border-b border-[var(--tt-glass-border)] bg-[var(--tt-glass-bg)] shadow-glass flex items-center px-3.5 select-none shrink-0 pointer-events-auto touch-auto [contain:layout_style] motion-safe:transition-opacity duration-150",
     effectiveDimmed
-      ? "opacity-20 blur-[1.5px] hover:opacity-100 hover:blur-none focus-within:opacity-100 focus-within:blur-none"
-      : "opacity-100 blur-none",
+      ? "opacity-25 hover:opacity-100 focus-within:opacity-100"
+      : "opacity-100",
   ].join(" ")}
   style="isolation: isolate; transform: translateZ(0);"
 >

@@ -17,19 +17,16 @@
  */
 
 /**
- * Memory-Resident Non-Blocking Hand Sprite Sheet Slice Preloader.
- * Decodes `/assets/learning/hand-guide-spritesheet.png` (2x HD: 4608x3200) once and
- * slices each unique Left/Right hand frame (`312x416`) asynchronously via `canvas.toBlob`
- * + `URL.createObjectURL` for zero main-thread base64 stall and 0ms runtime pose switching.
+ * Zero-Blob Single-Decode Hand Sprite Sheet Preloader.
+ * Pre-decodes `/assets/learning/hand-guide-spritesheet.png` (compact 3744x2080 borderless atlas)
+ * once into the browser/GPU texture cache without allocating 60 PNG `blob:` URLs or running
+ * canvas re-encoding loops on the main thread.
  */
 
-import {
-  SPRITE_SHEET_ASSET_URL,
-  listRequiredSpriteSlices,
-  resolveSpriteHalfPixelRect,
-} from '@/core/learning/hand-sprite-guide';
+import { SPRITE_SHEET_ASSET_URL } from '@/core/learning/hand-sprite-guide';
 
 const sliceUrlCache = new Map<string, string>();
+let sheetReady = false;
 let activeLoadPromise: Promise<ReadonlyMap<string, string>> | null = null;
 const readyListeners = new Set<() => void>();
 
@@ -38,7 +35,7 @@ export function getCachedSpriteSliceUrl(sliceKey: string): string | null {
 }
 
 export function areSpriteSlicesReady(): boolean {
-  return sliceUrlCache.size > 0;
+  return sheetReady || sliceUrlCache.size > 0;
 }
 
 export function subscribeSpriteSlicesReady(listener: () => void): () => void {
@@ -73,46 +70,14 @@ function loadImageElement(src: string): Promise<HTMLImageElement> {
   });
 }
 
-function encodeCanvasSliceUrl(canvas: HTMLCanvasElement): Promise<string> {
-  if (typeof canvas.toBlob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
-    return new Promise((resolve) => {
-      canvas.toBlob((blob) => {
-        if (blob) {
-          resolve(URL.createObjectURL(blob));
-        } else {
-          resolve(canvas.toDataURL('image/png'));
-        }
-      }, 'image/png');
-    });
-  }
-  return Promise.resolve(canvas.toDataURL('image/png'));
-}
-
-function yieldIdleFrame(): Promise<void> {
-  return new Promise((resolve) => {
-    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-      (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(
-        () => resolve(),
-        { timeout: 64 },
-      );
-      return;
-    }
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(() => resolve());
-    } else {
-      setTimeout(resolve, 0);
-    }
-  });
-}
-
 let idlePreloadScheduled = false;
 
 /**
- * Schedules non-blocking warm-up of hand sprite slices while the user browses `/learning`,
- * so all 2x HD pose slices are already memory-resident before entering any sub-level Arena.
+ * Schedules non-blocking texture decode warm-up while the user browses `/learning`,
+ * so entering any sub-level Arena renders immediately from the decoded atlas.
  */
 export function scheduleIdleHandSpritePreload(): void {
-  if (typeof window === 'undefined' || sliceUrlCache.size > 0 || activeLoadPromise || idlePreloadScheduled) {
+  if (typeof window === 'undefined' || sheetReady || activeLoadPromise || idlePreloadScheduled) {
     return;
   }
   idlePreloadScheduled = true;
@@ -131,16 +96,14 @@ export function scheduleIdleHandSpritePreload(): void {
 }
 
 /**
- * Loads and slices all required Left/Right hand poses once per session without blocking UI.
- * Priority-encodes resting home-row poses first (`< 3ms`), then encodes remaining poses
- * in tiny 3-slice idle chunks so frame budgets remain strictly under 16.6ms / 8.3ms.
+ * Pre-decodes the compact single-atlas PNG once per session with zero canvas/Blob overhead.
  * Safe to invoke repeatedly; concurrent callers share the same promise.
  */
 export function preloadAllHandSpriteSlices(): Promise<ReadonlyMap<string, string>> {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return Promise.resolve(sliceUrlCache);
   }
-  if (sliceUrlCache.size > 0) {
+  if (sheetReady) {
     return Promise.resolve(sliceUrlCache);
   }
   if (activeLoadPromise) {
@@ -148,61 +111,15 @@ export function preloadAllHandSpriteSlices(): Promise<ReadonlyMap<string, string
   }
 
   activeLoadPromise = loadImageElement(SPRITE_SHEET_ASSET_URL)
-    .then(async (sheetImg) => {
-      const slices = listRequiredSpriteSlices();
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return sliceUrlCache;
-
-      const encodeOne = async (ref: (typeof slices)[number]) => {
-        if (sliceUrlCache.has(ref.sliceKey)) return;
-        const rect = resolveSpriteHalfPixelRect(ref.cellNumber, ref.sourceHalf);
-        if (canvas.width !== rect.width || canvas.height !== rect.height) {
-          canvas.width = rect.width;
-          canvas.height = rect.height;
-        }
-        ctx.clearRect(0, 0, rect.width, rect.height);
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(
-          sheetImg,
-          rect.x,
-          rect.y,
-          rect.width,
-          rect.height,
-          0,
-          0,
-          rect.width,
-          rect.height,
-        );
-        const url = await encodeCanvasSliceUrl(canvas);
-        sliceUrlCache.set(ref.sliceKey, url);
-      };
-
-      // Priority fast-track: encode cell 1 (rest_home left/right) first so Arena frame-0 uses cached blobs immediately
-      const prioritySlices = slices.filter((ref) => ref.cellNumber === 1);
-      const remainingSlices = slices.filter((ref) => ref.cellNumber !== 1);
-
-      for (const ref of prioritySlices) {
-        await encodeOne(ref);
-      }
-      if (prioritySlices.length > 0) {
-        notifyListeners();
-        await yieldIdleFrame();
-      }
-
-      const CHUNK_SIZE = 3;
-      for (let i = 0; i < remainingSlices.length; i++) {
-        await encodeOne(remainingSlices[i]!);
-
-        if ((i + 1) % CHUNK_SIZE === 0 && i + 1 < remainingSlices.length) {
-          await yieldIdleFrame();
-        }
-      }
-
+    .then(() => {
+      sheetReady = true;
       notifyListeners();
       return sliceUrlCache;
     })
-    .catch(() => sliceUrlCache);
+    .catch(() => {
+      activeLoadPromise = null;
+      return sliceUrlCache;
+    });
 
   return activeLoadPromise;
 }
