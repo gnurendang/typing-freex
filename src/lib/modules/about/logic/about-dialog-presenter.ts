@@ -17,17 +17,17 @@
  */
 
 /**
- * Pure Headless Global About Dialog Presenter (Stage 2 of About Dialog UNIX Pipeline).
+ * Pure Headless Global About Dialog Presenter (Stage 3 of About Dialog UNIX Pipeline).
  * Zero Svelte, DOM, store, or Tauri dependencies.
  */
 
-import { formatAppVersionTag, normalizeAppVersion } from '$core/app/app-version';
 import {
   ABOUT_CONTRIBUTORS_LABEL,
   ABOUT_CREDITS_STACK,
+  ABOUT_DIALOG_ARCHITECTURE_STACK,
   ABOUT_LICENSE_COPYRIGHT,
-  ABOUT_RELEASE_HIGHLIGHTS,
 } from '$core/app/about-info';
+import { formatAppVersionTag, normalizeAppVersion } from '$core/app/app-version';
 import { GITHUB_RELEASES_URL, OFFICIAL_DOWNLOAD_URL } from '$core/external';
 import type { RuntimeDistributionDto } from '@/core/ipc/contracts';
 import type {
@@ -37,6 +37,7 @@ import type {
   AboutOverviewGroup,
   AboutSubViewId,
 } from '../types/about-ui.types.js';
+import { buildAboutWhatsNewViewModel } from './about-whats-new-presenter.js';
 
 export type {
   AboutCopyState,
@@ -47,8 +48,8 @@ export type {
   AboutLaunchState,
   AboutOverviewGroup,
   AboutOverviewRow,
-  AboutReleaseNoteView,
   AboutSubViewId,
+  AboutWhatsNewViewModel,
 } from '../types/about-ui.types.js';
 
 const SUB_VIEW_TITLE_KEYS: Record<Exclude<AboutSubViewId, 'overview'>, string> = {
@@ -107,7 +108,7 @@ export const ABOUT_OVERVIEW_GROUPS: readonly AboutOverviewGroup[] = [
 ] as const;
 
 /**
- * Resolves a concise package format label from runtime distribution metadata.
+ * Resolves a concise English package format label for plain-text diagnostics.
  */
 export function resolveAboutPackageLabel(dist: RuntimeDistributionDto | null): string {
   if (!dist) return 'Desktop Native';
@@ -126,6 +127,29 @@ export function resolveAboutPackageLabel(dist: RuntimeDistributionDto | null): s
       return 'macOS App';
     default:
       return 'Desktop Native';
+  }
+}
+
+/**
+ * Resolves a localized i18n key for the UI package format display label.
+ */
+export function resolveAboutPackageLabelKey(dist: RuntimeDistributionDto | null): string {
+  if (!dist) return 'aboutDialog.detailPackageDesktopNative';
+  switch (dist.package_format) {
+    case 'flatpak':
+      return 'aboutDialog.detailPackageFlatpak';
+    case 'appimage':
+      return 'aboutDialog.detailPackageAppImage';
+    case 'deb':
+      return 'aboutDialog.detailPackageDeb';
+    case 'exe':
+      return 'aboutDialog.detailPackageWindowsInstaller';
+    case 'msi':
+      return 'aboutDialog.detailPackageWindowsMsi';
+    case 'dmg':
+      return 'aboutDialog.detailPackageMacos';
+    default:
+      return 'aboutDialog.detailPackageDesktopNative';
   }
 }
 
@@ -149,6 +173,7 @@ export function formatAboutSystemSummary(dist: RuntimeDistributionDto | null): s
 
 /**
  * Builds the plain-text diagnostic summary copied when clicking the version pill.
+ * Kept in canonical ASCII/English so users can paste it directly into issue reports.
  */
 export function buildAboutDiagnosticText(
   rawVersion: string,
@@ -167,7 +192,20 @@ export function buildAboutDialogViewModel(input: AboutDialogViewInput): AboutDia
   const cleanVersion = normalizeAppVersion(input.currentVersion);
   const versionTag = formatAppVersionTag(cleanVersion);
   const packageFormatLabel = resolveAboutPackageLabel(input.distribution);
-  const systemSummary = formatAboutSystemSummary(input.distribution);
+  const packageFormatKey = resolveAboutPackageLabelKey(input.distribution);
+  const diagnosticSummary = buildAboutDiagnosticText(cleanVersion, input.distribution);
+
+  const systemRow: AboutDetailRow = input.distribution
+    ? {
+        id: 'system',
+        labelKey: 'aboutDialog.detailSystemLabel',
+        value: formatAboutSystemSummary(input.distribution),
+      }
+    : {
+        id: 'system',
+        labelKey: 'aboutDialog.detailSystemLabel',
+        valueKey: 'aboutDialog.detailPackageDesktopNative',
+      };
 
   const detailRows: AboutDetailRow[] = [
     {
@@ -179,22 +217,18 @@ export function buildAboutDialogViewModel(input: AboutDialogViewInput): AboutDia
     {
       id: 'package',
       labelKey: 'aboutDialog.detailPackageLabel',
-      value: packageFormatLabel,
+      valueKey: packageFormatKey,
     },
-    {
-      id: 'system',
-      labelKey: 'aboutDialog.detailSystemLabel',
-      value: systemSummary,
-    },
+    systemRow,
     {
       id: 'architecture',
       labelKey: 'settings.aboutArchitectureTitle',
-      value: 'Tauri v2 · Rust 2024 · Svelte 5 · SQLite WAL · CPAL',
+      value: ABOUT_DIALOG_ARCHITECTURE_STACK,
     },
     {
       id: 'privacy',
       labelKey: 'settings.aboutRuntimeLabel',
-      value: 'Offline-first · Zero telemetry',
+      valueKey: 'aboutDialog.detailPrivacyValue',
     },
     {
       id: 'license',
@@ -221,11 +255,16 @@ export function buildAboutDialogViewModel(input: AboutDialogViewInput): AboutDia
       input.activeView === 'overview' ? null : SUB_VIEW_TITLE_KEYS[input.activeView],
     brandName: 'Typing FreeX',
     contributorsLabel: ABOUT_CONTRIBUTORS_LABEL,
+    versionTag,
     versionPillText: `${versionTag} (${packageFormatLabel})`,
     packageFormatLabel,
+    packageFormatKey,
+    isVersionCopied: input.copyState === 'copied',
+    copyVersionTooltipKey: 'aboutDialog.copyVersionTooltip',
+    copyVersionAriaParams: { summary: diagnosticSummary },
     groups: ABOUT_OVERVIEW_GROUPS,
     detailRows,
-    releaseNotes: ABOUT_RELEASE_HIGHLIGHTS,
+    whatsNew: buildAboutWhatsNewViewModel(cleanVersion, input.currentChangelog),
     credits: ABOUT_CREDITS_STACK,
     licenseCopyright: ABOUT_LICENSE_COPYRIGHT,
     feedback,

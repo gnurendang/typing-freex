@@ -24,6 +24,7 @@ import path from "node:path";
 import fs from "node:fs";
 import process from "node:process";
 import { contentPacksJsonGuard } from "./scripts/vite-content-packs-json-guard.ts";
+import { currentChangelogPlugin } from "./scripts/vite-current-changelog.ts";
 
 const pkgMeta = JSON.parse(
   fs.readFileSync(path.resolve(import.meta.dirname, "package.json"), "utf8"),
@@ -103,6 +104,7 @@ export default defineConfig({
   plugins: [
     svelteStyleGuard(),
     contentPacksJsonGuard(),
+    currentChangelogPlugin(),
     sveltekit({
       adapter: adapter({
         pages: "dist",

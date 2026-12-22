@@ -20,6 +20,7 @@ import { defineConfig } from "vitest/config";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import path from "node:path";
 import fs from "node:fs";
+import { currentChangelogPlugin } from "./scripts/vite-current-changelog.ts";
 
 const pkgMeta = JSON.parse(
   fs.readFileSync(path.resolve(import.meta.dirname, "package.json"), "utf8"),
@@ -30,7 +31,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
   },
-  plugins: [svelte({ configFile: false })],
+  plugins: [currentChangelogPlugin(), svelte({ configFile: false })],
   resolve: {
     conditions: ['browser'],
     alias: {

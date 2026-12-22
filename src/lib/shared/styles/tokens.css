@@ -419,9 +419,9 @@
   --tt-about-panel-border: rgba(255, 255, 255, 0.08);
   --tt-about-panel-divider: rgba(255, 255, 255, 0.08);
   --tt-about-row-hover: rgba(255, 255, 255, 0.06);
-  --tt-about-pill-bg: rgba(10, 132, 255, 0.22);
-  --tt-about-pill-hover: rgba(10, 132, 255, 0.32);
-  --tt-about-pill-fg: #60A5FA;
+  --tt-about-pill-bg: #183252;
+  --tt-about-pill-hover: #1F3F66;
+  --tt-about-pill-fg: #93C5FD;
   --tt-about-text-muted: #B8B8C0;
 
   /* Mode Select & Interactive Cards Tokens (Dark — WCAG 2.2 AA calibrated) */

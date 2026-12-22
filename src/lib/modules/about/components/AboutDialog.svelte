@@ -18,12 +18,13 @@
 
 <script lang="ts">
   /**
-   * Global Bottles-Inspired About Dialog Orchestrator.
+   * Global Bottles-Inspired About Dialog Orchestrator (Stage 4 of About UNIX Pipeline).
    * - Lazily imported on demand from `WindowChromeFrame.svelte` (0 KB Initial JS impact)
-   * - Works globally across every route/mode (/welcome, /main-menu, /mode-select, /, /learning, /settings)
-   * - Zero decorative badges, zero nested card cages, zero blur filters, >= 0.8125rem text
+   * - Imports pre-parsed single-version `virtual:current-changelog` strictly inside this lazy chunk
+   * - Zero decorative badges, zero nested card cages, zero blur filters, zero blue-box outlines
    */
   import { onDestroy } from 'svelte';
+  import currentChangelog from 'virtual:current-changelog';
   import { ArrowLeft, X as PhX } from 'phosphor-svelte';
   import { APP_VERSION } from '$core/app/app-version';
   import { playMenuCancel } from '#lib/shared/audio/menu-sfx.js';
@@ -32,8 +33,11 @@
   import { createAboutController } from '../controllers/about.controller.svelte.js';
   import { buildAboutDialogViewModel } from '../logic/about-dialog-presenter.js';
   import type { AboutOverviewRowAction } from '../types/about-ui.types.js';
+  import AboutCreditsView from './AboutCreditsView.svelte';
+  import AboutDetailsView from './AboutDetailsView.svelte';
+  import AboutLegalView from './AboutLegalView.svelte';
   import AboutOverview from './AboutOverview.svelte';
-  import AboutSubView from './AboutSubView.svelte';
+  import AboutWhatsNewView from './AboutWhatsNewView.svelte';
 
   interface Props {
     opened: boolean;
@@ -49,6 +53,7 @@
     buildAboutDialogViewModel({
       activeView: controller.activeView,
       currentVersion: APP_VERSION,
+      currentChangelog,
       distribution: controller.distribution,
       copyState: controller.copyState,
       launchState: controller.launchState,
@@ -100,7 +105,7 @@
   {opened}
   onclose={handleClose}
   size="md"
-  maxWidth="max-w-[460px]"
+  maxWidth="max-w-[480px]"
   showCloseButton={false}
   panelClass="[contain:layout_style]"
 >
@@ -112,7 +117,7 @@
           type="button"
           data-about-action="back"
           aria-label={t('common.back')}
-          class="min-h-[44px] min-w-[44px] -ml-2 rounded-xl flex items-center justify-center text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-2 motion-safe:transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-tt-focus-ring"
+          class="min-h-[44px] min-w-[44px] -ml-2 rounded-xl flex items-center justify-center text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-2 motion-safe:transition-colors duration-150 cursor-pointer shrink-0"
           onclick={() => controller.goBack()}
         >
           <ArrowLeft class="w-4 h-4" weight="bold" aria-hidden="true" />
@@ -133,7 +138,7 @@
         type="button"
         data-about-action="close"
         aria-label={t('common.close')}
-        class="min-h-[44px] min-w-[44px] -mr-2 rounded-xl flex items-center justify-center text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-2 motion-safe:transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-tt-focus-ring"
+        class="min-h-[44px] min-w-[44px] -mr-2 rounded-xl flex items-center justify-center text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-2 motion-safe:transition-colors duration-150 cursor-pointer shrink-0"
         onclick={handleClose}
       >
         <PhX class="w-4 h-4" weight="bold" aria-hidden="true" />
@@ -146,8 +151,14 @@
         onCopyDiagnostic={() => void controller.copyDiagnosticSummary()}
         onRowAction={handleRowAction}
       />
-    {:else}
-      <AboutSubView {viewModel} />
+    {:else if viewModel.activeView === 'whats-new'}
+      <AboutWhatsNewView whatsNew={viewModel.whatsNew} />
+    {:else if viewModel.activeView === 'details'}
+      <AboutDetailsView rows={viewModel.detailRows} />
+    {:else if viewModel.activeView === 'legal'}
+      <AboutLegalView licenseCopyright={viewModel.licenseCopyright} />
+    {:else if viewModel.activeView === 'credits'}
+      <AboutCreditsView credits={viewModel.credits} />
     {/if}
   </div>
 </AppDialog>

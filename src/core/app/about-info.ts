@@ -43,74 +43,48 @@ export interface AboutMetadata {
   readonly rows: readonly AboutSpecRowDescriptor[];
 }
 
-export interface AboutReleaseHighlight {
-  readonly version: string;
-  readonly date: string;
-  readonly titleKey: string;
-  readonly summaryKey: string;
-}
-
 export interface AboutCreditItem {
   readonly id: string;
   readonly name: string;
   readonly roleKey: string;
-  readonly detail: string;
+  readonly detailKey: string;
 }
 
 export const ABOUT_CONTRIBUTORS_LABEL = 'Typing FreeX Contributors' as const;
 export const ABOUT_LICENSE_COPYRIGHT = 'Copyright (C) 2026 Typing FreeX Contributors' as const;
-
-export const ABOUT_RELEASE_HIGHLIGHTS: readonly AboutReleaseHighlight[] = [
-  {
-    version: '0.1.2',
-    date: '2026-12-08',
-    titleKey: 'aboutDialog.release012Title',
-    summaryKey: 'aboutDialog.release012Summary',
-  },
-  {
-    version: '0.1.1',
-    date: '2026-12-05',
-    titleKey: 'aboutDialog.release011Title',
-    summaryKey: 'aboutDialog.release011Summary',
-  },
-  {
-    version: '0.1.0',
-    date: '2026-09-30',
-    titleKey: 'aboutDialog.release010Title',
-    summaryKey: 'aboutDialog.release010Summary',
-  },
-] as const;
+export const ABOUT_DIALOG_ARCHITECTURE_STACK =
+  'Tauri v2 · Rust 2024 · SvelteKit 3 · Svelte 5 · Skeleton UI v5 · Tailwind CSS v4 · SQLite WAL · CPAL' as const;
 
 export const ABOUT_CREDITS_STACK: readonly AboutCreditItem[] = [
   {
     id: 'tauri',
     name: 'Tauri v2 & Rust (Edition 2024)',
     roleKey: 'aboutDialog.creditDesktopRole',
-    detail: 'Native desktop shell, IPC, and OS runtime integration',
+    detailKey: 'aboutDialog.creditDesktopDetail',
   },
   {
     id: 'svelte',
     name: 'Svelte 5 & SvelteKit 3',
     roleKey: 'aboutDialog.creditFrontendRole',
-    detail: 'Runes reactive UI compiled to a static SPA',
+    detailKey: 'aboutDialog.creditFrontendDetail',
   },
   {
     id: 'ui',
     name: 'Skeleton UI v5.0.1 & Tailwind CSS v4',
     roleKey: 'aboutDialog.creditUiRole',
-    detail: 'Design tokens, accessible dialogs, and Phosphor Icons',
+    detailKey: 'aboutDialog.creditUiDetail',
   },
   {
     id: 'storage',
     name: 'SQLite (rusqlite) & CPAL + ZzFX',
     roleKey: 'aboutDialog.creditEngineRole',
-    detail: 'Per-profile WAL databases and real-time mechanical audio mixer',
+    detailKey: 'aboutDialog.creditEngineDetail',
   },
   {
     id: 'update',
     name: 'ureq (rustls)',
     roleKey: 'aboutDialog.creditNetworkRole',
-    detail: 'Lightweight conditional ETag release metadata checks',
+    detailKey: 'aboutDialog.creditNetworkDetail',
   },
 ] as const;
 

@@ -21,8 +21,13 @@
  * Zero Svelte, DOM, store, or Tauri dependencies.
  */
 
-import type { RuntimeDistributionDto } from '@/core/ipc/contracts';
+import type {
+  ChangelogSectionGroup,
+  ChangelogSectionSource,
+  CurrentChangelogPayload,
+} from '$core/app/changelog-parser';
 import type { AllowedExternalUrl } from '$core/external';
+import type { RuntimeDistributionDto } from '@/core/ipc/contracts';
 
 export type AboutSubViewId = 'overview' | 'whats-new' | 'details' | 'legal' | 'credits';
 
@@ -47,27 +52,35 @@ export interface AboutOverviewGroup {
 export interface AboutDetailRow {
   readonly id: string;
   readonly labelKey: string;
-  readonly value: string;
+  readonly value?: string;
+  readonly valueKey?: string;
+  readonly valueParams?: Readonly<Record<string, string>>;
   readonly tabular?: boolean;
 }
 
-export interface AboutReleaseNoteView {
-  readonly version: string;
-  readonly date: string;
-  readonly titleKey: string;
-  readonly summaryKey: string;
+export interface AboutWhatsNewViewModel {
+  readonly versionTag: string;
+  readonly date: string | null;
+  readonly source: ChangelogSectionSource;
+  readonly statusLabelKey: string | null;
+  readonly sourceNoteKey: string;
+  readonly sourceNoteParams: Readonly<Record<string, string>>;
+  readonly groups: readonly ChangelogSectionGroup[];
+  readonly emptyMessageKey: string | null;
+  readonly footerKey: 'aboutDialog.whatsNewFooter';
 }
 
 export interface AboutCreditView {
   readonly id: string;
   readonly name: string;
   readonly roleKey: string;
-  readonly detail: string;
+  readonly detailKey: string;
 }
 
 export interface AboutDialogViewInput {
   readonly activeView: AboutSubViewId;
   readonly currentVersion: string;
+  readonly currentChangelog: CurrentChangelogPayload;
   readonly distribution: RuntimeDistributionDto | null;
   readonly copyState: AboutCopyState;
   readonly launchState: AboutLaunchState;
@@ -79,11 +92,16 @@ export interface AboutDialogViewModel {
   readonly subViewTitleKey: string | null;
   readonly brandName: 'Typing FreeX';
   readonly contributorsLabel: string;
+  readonly versionTag: string;
   readonly versionPillText: string;
   readonly packageFormatLabel: string;
+  readonly packageFormatKey: string;
+  readonly isVersionCopied: boolean;
+  readonly copyVersionTooltipKey: string;
+  readonly copyVersionAriaParams: Readonly<Record<string, string>>;
   readonly groups: readonly AboutOverviewGroup[];
   readonly detailRows: readonly AboutDetailRow[];
-  readonly releaseNotes: readonly AboutReleaseNoteView[];
+  readonly whatsNew: AboutWhatsNewViewModel;
   readonly credits: readonly AboutCreditView[];
   readonly licenseCopyright: string;
   readonly feedback: {

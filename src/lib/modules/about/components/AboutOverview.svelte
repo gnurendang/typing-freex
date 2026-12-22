@@ -19,9 +19,10 @@
 <script lang="ts">
   /**
    * Pure $props() Bottles-Inspired About Root Overview.
-   * Centered AppBrandMark, interactive version diagnostic pill, and grouped 1px-divided list blocks.
+   * Centered AppBrandMark, min-h-[44px] interactive version copy button with solid tokens,
+   * grouped 1px-divided list blocks, and reserved CLS-free status feedback row.
    */
-  import { ArrowSquareOut, CaretRight, Check, WarningCircle } from 'phosphor-svelte';
+  import { ArrowSquareOut, CaretRight, Check, Copy, WarningCircle } from 'phosphor-svelte';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { AppBrandMark } from '#lib/shared/ui/index.js';
   import type {
@@ -56,11 +57,17 @@
     <button
       type="button"
       data-about-action="copy-version"
-      title={t('aboutDialog.copyVersionTooltip')}
-      class="mt-1.5 min-h-[36px] px-4 py-1.5 rounded-full bg-[var(--tt-about-pill-bg)] hover:bg-[var(--tt-about-pill-hover)] text-[var(--tt-about-pill-fg)] text-[0.8125rem] font-semibold tabular-nums inline-flex items-center justify-center gap-1.5 motion-safe:transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-tt-focus-ring"
+      title={t(viewModel.copyVersionTooltipKey)}
+      aria-label={t('aboutDialog.copyVersionAria', viewModel.copyVersionAriaParams)}
+      class="mt-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[var(--tt-about-pill-bg)] hover:bg-[var(--tt-about-pill-hover)] text-[var(--tt-about-pill-fg)] text-[0.8125rem] font-semibold tabular-nums inline-flex items-center justify-center gap-2 motion-safe:transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer select-none"
       onclick={onCopyDiagnostic}
     >
-      <span>{viewModel.versionPillText}</span>
+      <span>{viewModel.versionTag} ({t(viewModel.packageFormatKey)})</span>
+      {#if viewModel.isVersionCopied}
+        <Check class="w-3.5 h-3.5 shrink-0" weight="bold" aria-hidden="true" />
+      {:else}
+        <Copy class="w-3.5 h-3.5 shrink-0" weight="bold" aria-hidden="true" />
+      {/if}
     </button>
   </div>
 
@@ -74,7 +81,7 @@
           <button
             type="button"
             data-about-row={row.id}
-            class="w-full min-h-[44px] px-4 py-2.5 flex items-center justify-between gap-3 text-left text-[0.8125rem] sm:text-sm font-medium text-tt-text hover:bg-[var(--tt-about-row-hover)] focus-visible:bg-[var(--tt-about-row-hover)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tt-focus-ring motion-safe:transition-colors duration-100 cursor-pointer select-none"
+            class="w-full min-h-[44px] px-4 py-2.5 flex items-center justify-between gap-3 text-left text-[0.8125rem] sm:text-sm font-medium text-tt-text hover:bg-[var(--tt-about-row-hover)] focus-visible:bg-[var(--tt-about-row-hover)] motion-safe:transition-colors duration-100 cursor-pointer select-none"
             onclick={() => onRowAction(row.action)}
           >
             <span class="leading-snug">{t(row.labelKey)}</span>
@@ -97,20 +104,23 @@
     {/each}
   </div>
 
-  {#if viewModel.feedback}
-    <p
-      role="status"
-      class={[
-        'w-full text-[0.8125rem] font-medium flex items-center justify-center gap-1.5 leading-snug pt-0.5',
-        viewModel.feedback.tone === 'success' ? 'text-tt-success' : 'text-tt-incorrect',
-      ].join(' ')}
-    >
-      {#if viewModel.feedback.tone === 'success'}
-        <Check class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
-      {:else}
-        <WarningCircle class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
-      {/if}
-      <span>{t(viewModel.feedback.messageKey)}</span>
-    </p>
-  {/if}
+  <!-- Reserved status slot to prevent vertical layout shift (CLS = 0) -->
+  <div class="w-full min-h-[22px] flex items-center justify-center" aria-live="polite">
+    {#if viewModel.feedback}
+      <p
+        role="status"
+        class={[
+          'w-full text-[0.8125rem] font-medium flex items-center justify-center gap-1.5 leading-snug',
+          viewModel.feedback.tone === 'success' ? 'text-tt-success' : 'text-tt-incorrect',
+        ].join(' ')}
+      >
+        {#if viewModel.feedback.tone === 'success'}
+          <Check class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
+        {:else}
+          <WarningCircle class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
+        {/if}
+        <span>{t(viewModel.feedback.messageKey)}</span>
+      </p>
+    {/if}
+  </div>
 </div>

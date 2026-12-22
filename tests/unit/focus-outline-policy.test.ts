@@ -72,6 +72,12 @@ describe('Global Zero Blue-Box Focus Policy', () => {
       'src/lib/modules/result/components/ResultTelemetryStrip.svelte',
       'src/lib/modules/result/components/ResultActions.svelte',
       'src/lib/modules/result/components/ResultEmptyState.svelte',
+      'src/lib/modules/about/components/AboutDialog.svelte',
+      'src/lib/modules/about/components/AboutOverview.svelte',
+      'src/lib/modules/about/components/AboutWhatsNewView.svelte',
+      'src/lib/modules/about/components/AboutDetailsView.svelte',
+      'src/lib/modules/about/components/AboutLegalView.svelte',
+      'src/lib/modules/about/components/AboutCreditsView.svelte',
     ];
 
     for (const relPath of guardedFiles) {
