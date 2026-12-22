@@ -500,7 +500,7 @@
           ? "bg-tt-primary text-white border-2 border-tt-text"
           : "bg-tt-surface-elevated text-tt-text border-2 border-tt-text/80 hover:text-tt-primary",
         "shadow-md",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tt-focus-ring",
+        "focus-visible:outline-none",
         isDragging
           ? "cursor-grabbing shadow-2xl transition-none"
           : "cursor-grab transition-[background-color,color,transform] duration-150",

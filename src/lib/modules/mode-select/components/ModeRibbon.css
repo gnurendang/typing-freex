@@ -356,7 +356,7 @@
   opacity: 0.94;
 }
 
-/* Override global base.css rectangular :focus-visible outline so focus follows the chevron contour */
+/* Keep focus strictly inside the chevron contour (no rectangular box outline) */
 .mode-ribbon[role='button']:focus,
 .mode-ribbon[role='button']:focus-visible:not(input):not(textarea):not(select) {
   outline: none;

@@ -229,7 +229,7 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-1 text-xs font-bold text-tt-primary shrink-0">
+          <div class="flex items-center gap-1 text-[0.8125rem] font-bold text-tt-primary shrink-0">
             <span>{t('mainMenu.profilesButton')}</span>
             <CaretRight class="w-4 h-4" weight="bold" />
           </div>

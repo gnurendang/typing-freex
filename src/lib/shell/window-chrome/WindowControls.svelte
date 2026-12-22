@@ -92,7 +92,7 @@
       title={t('window.close')}
       aria-label={t('window.close')}
       data-window-control="close"
-      class="w-3 h-3 rounded-full flex items-center justify-center transition-colors duration-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-tt-focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
+      class="w-3 h-3 rounded-full flex items-center justify-center transition-colors duration-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
       style="background-color: {isFocused ? 'var(--tt-traffic-close)' : 'var(--tt-traffic-inactive)'};"
       onclick={onclose}
     >
@@ -117,7 +117,7 @@
       title={t('window.minimize')}
       aria-label={t('window.minimize')}
       data-window-control="minimize"
-      class="w-3 h-3 rounded-full flex items-center justify-center transition-colors duration-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-tt-focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
+      class="w-3 h-3 rounded-full flex items-center justify-center transition-colors duration-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
       style="background-color: {isFocused ? 'var(--tt-traffic-minimize)' : 'var(--tt-traffic-inactive)'};"
       onmousedown={(e) => handlePointerDown(e, 'minimize')}
       onclick={onminimize}
@@ -143,7 +143,7 @@
       title={isMaximized ? t('window.restore') : t('window.maximize')}
       aria-label={isMaximized ? t('window.restore') : t('window.maximize')}
       data-window-control="maximize"
-      class="w-3 h-3 rounded-full flex items-center justify-center transition-colors duration-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-tt-focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
+      class="w-3 h-3 rounded-full flex items-center justify-center transition-colors duration-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
       style="background-color: {isFocused ? 'var(--tt-traffic-maximize)' : 'var(--tt-traffic-inactive)'};"
       onmousedown={(e) => handlePointerDown(e, 'maximize')}
       onclick={ontogglemaximize}
@@ -189,7 +189,7 @@
       title={t('window.fullscreen')}
       aria-label={t('window.fullscreen')}
       data-window-control="fullscreen"
-      class="hidden sm:inline-flex items-center justify-center w-9 h-full text-tt-titlebar-text-muted hover:text-tt-titlebar-text hover:bg-[var(--tt-titlebar-btn-hover)] active:bg-[var(--tt-titlebar-btn-active)] motion-safe:transition-colors duration-100 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tt-focus-ring"
+      class="hidden sm:inline-flex items-center justify-center w-9 h-full text-tt-titlebar-text-muted hover:text-tt-titlebar-text hover:bg-[var(--tt-titlebar-btn-hover)] active:bg-[var(--tt-titlebar-btn-active)] motion-safe:transition-colors duration-100 cursor-pointer"
       onmousedown={(e) => handlePointerDown(e, 'fullscreen')}
       onclick={ontogglefullscreen}
     >
@@ -207,7 +207,7 @@
       title={t('window.minimize')}
       aria-label={t('window.minimize')}
       data-window-control="minimize"
-      class="inline-flex items-center justify-center w-[40px] h-full text-tt-titlebar-text hover:bg-[var(--tt-titlebar-btn-hover)] active:bg-[var(--tt-titlebar-btn-active)] motion-safe:transition-colors duration-100 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tt-focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
+      class="inline-flex items-center justify-center w-[40px] h-full text-tt-titlebar-text hover:bg-[var(--tt-titlebar-btn-hover)] active:bg-[var(--tt-titlebar-btn-active)] motion-safe:transition-colors duration-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
       onmousedown={(e) => handlePointerDown(e, 'minimize')}
       onclick={onminimize}
     >
@@ -232,7 +232,7 @@
       title={isMaximized ? t('window.restore') : t('window.maximize')}
       aria-label={isMaximized ? t('window.restore') : t('window.maximize')}
       data-window-control="maximize"
-      class="inline-flex items-center justify-center w-[40px] h-full text-tt-titlebar-text hover:bg-[var(--tt-titlebar-btn-hover)] active:bg-[var(--tt-titlebar-btn-active)] motion-safe:transition-colors duration-100 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tt-focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
+      class="inline-flex items-center justify-center w-[40px] h-full text-tt-titlebar-text hover:bg-[var(--tt-titlebar-btn-hover)] active:bg-[var(--tt-titlebar-btn-active)] motion-safe:transition-colors duration-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
       onmousedown={(e) => handlePointerDown(e, 'maximize')}
       onclick={ontogglemaximize}
     >
@@ -287,7 +287,7 @@
       title={t('window.close')}
       aria-label={t('window.close')}
       data-window-control="close"
-      class="window-close-btn inline-flex items-center justify-center w-[44px] h-full text-tt-titlebar-text motion-safe:transition-colors duration-100 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tt-focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
+      class="window-close-btn inline-flex items-center justify-center w-[44px] h-full text-tt-titlebar-text motion-safe:transition-colors duration-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
       onclick={onclose}
     >
       <svg

@@ -205,7 +205,7 @@
         type="button"
         title={t("nav.modes")}
         aria-label={t("nav.modes")}
-        class="h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-medium text-status-red hover:bg-status-red/10 motion-safe:transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-tt-primary"
+        class="h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-medium text-status-red hover:bg-status-red/10 motion-safe:transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 active:scale-95"
         onclick={goToModes}
       >
         <PhSignOut class="w-4 h-4 shrink-0" aria-hidden="true" />

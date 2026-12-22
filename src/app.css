@@ -32,6 +32,7 @@
 /* 3. Typing FreeX design tokens & custom styles */
 @import "./lib/shared/styles/tokens.css";
 @import "./lib/shared/styles/base.css";
+@import "./lib/shared/styles/focus-policy.css" layer(base);
 
 /* 4a. Tema yang MEREFERENSI CSS variable runtime (light/dark via tokens.css).
  *     Memakai `inline` agar utility langsung menulis var(--tt-*) di elemen itu sendiri.

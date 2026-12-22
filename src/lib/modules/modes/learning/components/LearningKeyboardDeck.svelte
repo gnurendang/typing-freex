@@ -329,7 +329,7 @@
               aria-label={t('learning.arena.toggleHands')}
               title={t('learning.arena.toggleHands')}
               class={[
-                'min-h-[34px] min-w-[34px] w-9 h-8.5 rounded-lg inline-flex items-center justify-center cursor-pointer motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-tt-primary',
+                'min-h-[34px] min-w-[34px] w-9 h-8.5 rounded-lg inline-flex items-center justify-center cursor-pointer motion-safe:transition-colors',
                 handGuideEnabled
                   ? 'bg-tt-primary text-white shadow-2xs'
                   : 'text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-2',
@@ -345,7 +345,7 @@
               aria-label={t('learning.arena.toggleKeyboard')}
               title={t('learning.arena.toggleKeyboard')}
               class={[
-                'min-h-[34px] min-w-[34px] w-9 h-8.5 rounded-lg inline-flex items-center justify-center cursor-pointer motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-tt-primary',
+                'min-h-[34px] min-w-[34px] w-9 h-8.5 rounded-lg inline-flex items-center justify-center cursor-pointer motion-safe:transition-colors',
                 keymapEnabled
                   ? 'bg-tt-primary text-white shadow-2xs'
                   : 'text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-2',
@@ -362,7 +362,7 @@
                 aria-label={t('learning.arena.coachToggle.off')}
                 title={isCoachHidden ? t('learning.arena.coachToggle.both') : t('learning.arena.coachToggle.off')}
                 class={[
-                  'min-h-[34px] min-w-[34px] w-9 h-8.5 rounded-lg inline-flex items-center justify-center cursor-pointer motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-tt-primary',
+                  'min-h-[34px] min-w-[34px] w-9 h-8.5 rounded-lg inline-flex items-center justify-center cursor-pointer motion-safe:transition-colors',
                   isCoachHidden
                     ? 'bg-tt-surface-elevated text-tt-text shadow-2xs border border-tt-separator/50'
                     : 'text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-2',

@@ -162,6 +162,7 @@
   <!-- Interactive Tilted Spider-Verse Keyboard Showcase -->
   <button
     type="button"
+    data-no-focus-ring="true"
     class={[
       'keyboard-hero-tilt relative cursor-pointer bg-transparent border-0 p-0 focus:outline-none overflow-visible transition-transform duration-120',
       isPressed || activeKey ? 'keyboard-hero-recoil' : ''
@@ -230,6 +231,13 @@
     width: 100%;
     transform: rotate(-12deg) translateZ(0);
     transform-origin: center center;
+  }
+
+  .keyboard-hero-tilt:focus,
+  .keyboard-hero-tilt:focus-visible {
+    outline: none;
+    outline-offset: 0;
+    box-shadow: none;
   }
 
   .keyboard-hero-recoil {

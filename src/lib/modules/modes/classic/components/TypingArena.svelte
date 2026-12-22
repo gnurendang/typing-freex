@@ -41,7 +41,11 @@
   } from "#lib/modules/modes/classic/logic/arena-surface-presenter.js";
   import { classifyArenaKeyInput } from "#lib/modules/modes/classic/logic/arena-key-filter.js";
   import { usePreviewShift } from "#lib/modules/typing-shared/logic/use-preview-shift.svelte.js";
-  import { resolveClassicArenaLayout } from "@/core/classic";
+  import {
+    resolveClassicArenaLayout,
+    resolveClassicStagePlacement,
+    type ArenaVisualAssist,
+  } from "@/core/classic";
   import { useArenaViewportBudget } from "#lib/modules/modes/classic/logic/use-arena-viewport-budget.svelte.js";
   import {
     DEFAULT_KEYBOARD_LAYOUT as keymapLayout,
@@ -337,35 +341,65 @@
     return resolveNextKeyCode(nextExpectedChar);
   });
 
-  const visualAssist = $derived(
+  const visualAssist = $derived<ArenaVisualAssist>(
     store.handGuideEnabled ? "hand_guide" : store.keymapVisible ? "keymap" : "none",
-  );
-
-  const layoutSpec = $derived(
-    resolveClassicArenaLayout({
-      stageWidthPx: viewportBudget.stageWidth,
-      stageHeightPx: viewportBudget.stageHeight,
-      fontSizePreset: store.fontSizePreset,
-      visibleLines: store.visibleLines,
-      tapeEnabled: store.tapeEnabled,
-      showLiveStats:
-        store.showLiveStats &&
-        (store.mode !== "custom" || Boolean(store.customText)) &&
-        !isSelectingCustomText,
-      isCustomDrawerOpen: isCustomBarOpen,
-      arenaCardless: store.arenaCardless,
-      visualAssist,
-      keymapSize: store.keymapSize,
-      keymapStyle: store.keymapStyle,
-      keymapShowKeys: store.keymapShowKeys,
-      handGuideSize: store.handGuideSize,
-      handGuideHands: store.handGuideHands,
-    }),
   );
 
   const isCustomSelecting = $derived(
     store.mode === "custom" && (!store.customText || isSelectingCustomText),
   );
+
+  const effectiveShowLiveStats = $derived(
+    store.showLiveStats &&
+      (store.mode !== "custom" || Boolean(store.customText)) &&
+      !isSelectingCustomText,
+  );
+
+  const baseLayoutInput = $derived({
+    stageWidthPx: viewportBudget.stageWidth,
+    stageHeightPx: viewportBudget.stageHeight,
+    fontSizePreset: store.fontSizePreset,
+    visibleLines: store.visibleLines,
+    tapeEnabled: store.tapeEnabled,
+    showLiveStats: effectiveShowLiveStats,
+    isCustomDrawerOpen: isCustomBarOpen,
+    visualAssist,
+    keymapSize: store.keymapSize,
+    keymapStyle: store.keymapStyle,
+    keymapShowKeys: store.keymapShowKeys,
+    handGuideSize: store.handGuideSize,
+    handGuideHands: store.handGuideHands,
+  });
+
+  const cardRefLayoutSpec = $derived(
+    resolveClassicArenaLayout({
+      ...baseLayoutInput,
+      arenaCardless: false,
+    }),
+  );
+
+  const activeLayoutSpec = $derived(
+    store.arenaCardless
+      ? resolveClassicArenaLayout({
+          ...baseLayoutInput,
+          arenaCardless: true,
+        })
+      : cardRefLayoutSpec,
+  );
+
+  const stagePlacement = $derived(
+    resolveClassicStagePlacement(
+      {
+        arenaCardless: store.arenaCardless,
+        showLiveStats: effectiveShowLiveStats,
+        visualAssist,
+      },
+      cardRefLayoutSpec,
+      activeLayoutSpec,
+    ),
+  );
+
+  const layoutSpec = $derived(stagePlacement.effectiveLayout);
 
   const surfaceVariant = $derived(
     resolveArenaSurfaceVariant(store.arenaCardless, isCustomSelecting),
@@ -376,7 +410,8 @@
       mode: store.mode,
       difficulty: store.difficulty,
       isRunning,
-      showLiveStats: store.showLiveStats,
+      showLiveStats: effectiveShowLiveStats,
+      visualAssist,
       speedDisplay: controller.speedDisplay,
       accuracyDisplay: controller.accuracyDisplay,
       speedUnit: store.speedUnit,
@@ -616,6 +651,7 @@
         <ArenaSurfaceFrame
           variant={surfaceVariant}
           density={layoutSpec.density}
+          surfaceSlotMinHeightPx={stagePlacement.surfaceSlotMinHeightPx}
           mode={store.mode}
           difficulty={store.difficulty}
           customText={store.customText}

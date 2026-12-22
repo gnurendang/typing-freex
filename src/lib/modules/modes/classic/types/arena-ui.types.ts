@@ -21,6 +21,8 @@
  * Zero Svelte, DOM, or store dependencies (UNIX Rule of Separation).
  */
 
+import type { ArenaVisualAssist, CardlessRestartPlacement } from '@/core/classic';
+
 export type ArenaSurfaceVariant = 'card' | 'cardless';
 
 export interface ArenaCardlessHeaderInput {
@@ -28,6 +30,7 @@ export interface ArenaCardlessHeaderInput {
   readonly difficulty: string;
   readonly isRunning: boolean;
   readonly showLiveStats: boolean;
+  readonly visualAssist?: ArenaVisualAssist;
   readonly speedDisplay: string;
   readonly accuracyDisplay: string;
   readonly speedUnit: string;
@@ -59,4 +62,5 @@ export interface ArenaCardlessHeaderViewModel {
   readonly speedUnitLabel: string;
   readonly accuracyText: string;
   readonly showRestartButton: boolean;
+  readonly restartPlacement: CardlessRestartPlacement;
 }

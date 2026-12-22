@@ -364,13 +364,14 @@
             </span>
 
             <div class="flex items-center gap-2">
-              <span class="text-[11px] font-mono text-tt-text-secondary hidden sm:inline">
+              <span class="text-xs font-mono text-tt-text-secondary hidden sm:inline">
                 {t('mainMenu.navigateTip')}
               </span>
               <button
                 type="button"
                 class="p-1 rounded-md text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-3 cursor-pointer transition-colors"
                 title={t('mainMenu.searchPlaceholder')}
+                aria-label={t('mainMenu.searchPlaceholder')}
                 onclick={() => {
                   playMenuClick();
                   showSearch = !showSearch;
@@ -425,7 +426,7 @@
                   {#if profile.is_active}
                     <span
                       class={[
-                        'text-[10px] font-mono uppercase px-2 py-0.5 rounded font-bold shrink-0',
+                        'text-xs font-mono uppercase px-2 py-0.5 rounded font-bold shrink-0',
                         isSelected
                           ? 'bg-white/25 text-white'
                           : 'bg-status-green text-white'
@@ -438,7 +439,7 @@
 
                 <span
                   class={[
-                    'text-[11px] font-mono shrink-0',
+                    'text-xs font-mono shrink-0',
                     isSelected ? 'text-white/90' : 'text-tt-text-secondary'
                   ].join(' ')}
                 >
@@ -541,7 +542,7 @@
         <button
           type="button"
           disabled={!newProfileName.trim() || isCreating}
-          class="btn px-4 py-1.5 text-xs font-bold rounded-full bg-tt-primary text-white hover:brightness-105 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          class="btn px-4 py-1.5 text-xs font-bold rounded-full bg-tt-primary text-white hover:brightness-105 active:scale-[0.98] transition-[transform,filter] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           onclick={handleCreate}
         >
           {isCreating ? t('common.loading') : t('common.save')}
@@ -587,7 +588,7 @@
           <div class="text-xs font-semibold text-tt-text">
             {t('dataTools.selectBackupFile')}
           </div>
-          <div class="text-[11px] text-tt-text-secondary">
+          <div class="text-xs text-tt-text-secondary">
             {t('mainMenu.importSupportsExt')}
           </div>
         </div>
@@ -595,29 +596,29 @@
         <div class="p-4 rounded-xl bg-tt-surface-2 border border-tt-separator space-y-3">
           <div class="flex items-center justify-between border-b border-tt-separator pb-2 text-xs font-semibold">
             <span>{t('dataTools.readyToImport')}</span>
-            <span class="px-2 py-0.5 rounded text-[10px] bg-status-green text-white uppercase font-bold">
+            <span class="px-2 py-0.5 rounded text-xs bg-status-green text-white uppercase font-bold">
               {t('mainMenu.importValidated')}
             </span>
           </div>
 
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="p-2 rounded-lg bg-tt-surface border border-tt-separator/60">
-              <div class="text-[10px] text-tt-text-secondary uppercase font-bold">{t('mainMenu.importOriginalProfile')}</div>
+              <div class="text-xs text-tt-text-secondary uppercase font-bold">{t('mainMenu.importOriginalProfile')}</div>
               <div class="font-bold truncate text-tt-text">{dbTools.stagedSummary.profile_name}</div>
             </div>
             <div class="p-2 rounded-lg bg-tt-surface border border-tt-separator/60">
-              <div class="text-[10px] text-tt-text-secondary uppercase font-bold">{t('dataTools.totalTests')}</div>
+              <div class="text-xs text-tt-text-secondary uppercase font-bold">{t('dataTools.totalTests')}</div>
               <div class="font-bold font-mono text-tt-text">{dbTools.stagedSummary.test_count}</div>
             </div>
           </div>
 
           {#if dbTools.stagedSummary.warnings.length > 0}
             <div class="p-2 rounded-lg bg-tt-primary/10 border border-tt-primary/20 text-tt-primary text-xs space-y-0.5">
-              <div class="font-bold flex items-center gap-1 text-[11px]">
+              <div class="font-bold flex items-center gap-1 text-xs">
                 <Warning class="w-3 h-3" /> {t('mainMenu.importWarningsLabel')}
               </div>
               {#each dbTools.stagedSummary.warnings as w, idx (idx)}
-                <div class="pl-3 text-[10px]">
+                <div class="pl-3 text-xs">
                   • {w}
                 </div>
               {/each}
@@ -665,7 +666,7 @@
           <button
             type="button"
             disabled={dbTools.isImporting || !dbTools.importDisplayName.trim()}
-            class="btn px-4 py-1.5 text-xs font-bold rounded-full bg-tt-primary text-white hover:brightness-105 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            class="btn px-4 py-1.5 text-xs font-bold rounded-full bg-tt-primary text-white hover:brightness-105 active:scale-[0.98] transition-[transform,filter] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             onclick={handleCommitImport}
           >
             {dbTools.isImporting ? t('common.loading') : t('dataTools.commitImport')}

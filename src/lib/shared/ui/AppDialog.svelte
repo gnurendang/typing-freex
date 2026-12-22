@@ -103,7 +103,7 @@
         role="dialog"
         aria-modal="true"
         class={[
-          'card bg-tt-surface-elevated text-tt-text rounded-2xl shadow-2xl border border-tt-separator/50 flex flex-col overflow-hidden max-h-[90vh] transition-transform duration-200 animate-fade-in',
+          'card bg-tt-surface-elevated text-tt-text rounded-2xl shadow-2xl border border-tt-separator/50 flex flex-col overflow-hidden max-h-[calc(100dvh-var(--tt-titlebar-offset,0px)-2rem)] transition-transform duration-200 animate-fade-in',
           sizeClass,
           panelClass,
         ].filter(Boolean).join(' ')}

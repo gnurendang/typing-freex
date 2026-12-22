@@ -37,29 +37,29 @@
   {#if mode === 'zen'}
     <span class="mr-1">
       {t('arena.hintPress')} <kbd
-        class="px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator text-[11px]"
+        class="px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator text-xs"
         >Shift</kbd
       >
       +
       <kbd
-        class="px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator text-[11px]"
+        class="px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator text-xs"
         >Enter</kbd
       > {t('arena.hintToFinishZen')} ·
     </span>
   {/if}
   {t('arena.hintPress')}
   <kbd
-    class="px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator text-[11px]"
+    class="px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator text-xs"
     >Tab</kbd
   >
   +
   <kbd
-    class="px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator text-[11px]"
+    class="px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator text-xs"
     >Enter</kbd
   >
   {t('arena.hintToRestart')} ·
   <kbd
-    class="px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator text-[11px]"
+    class="px-1.5 py-0.5 bg-tt-surface-2 rounded-md text-tt-text font-mono border border-tt-separator text-xs"
     >Esc</kbd
   > {t('arena.hintToAbort')}
 </div>

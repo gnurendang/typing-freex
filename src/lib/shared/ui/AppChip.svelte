@@ -49,7 +49,7 @@
   type="button"
   aria-pressed={active}
   class={[
-    'chip inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium cursor-pointer select-none transition-[transform,background-color,color] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-tt-primary/70 focus-visible:ring-offset-1 active:scale-95',
+    'chip inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium cursor-pointer select-none transition-[transform,background-color,color] duration-150 focus:outline-none active:scale-95',
     active
       ? 'bg-tt-primary text-white shadow-xs font-semibold'
       : outline

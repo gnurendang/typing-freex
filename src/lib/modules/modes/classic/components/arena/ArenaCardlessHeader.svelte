@@ -24,24 +24,34 @@
   interface Props {
     vm: ArenaCardlessHeaderViewModel;
     density: ArenaLayoutDensity;
+    isRunning?: boolean;
     changeTextLabel: string;
+    restartLabel?: string;
     difficultyLabel: string | null;
     onOpenCustomTextSelector: () => void;
+    onRestart?: () => void;
   }
 
   let {
     vm,
     density,
+    isRunning = false,
     changeTextLabel,
+    restartLabel = '',
     difficultyLabel,
     onOpenCustomTextSelector,
+    onRestart,
   }: Props = $props();
 </script>
 
 <div
   class={[
     'grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:px-6 select-none',
-    density === 'compact' ? 'min-h-[32px]' : 'min-h-[36px]',
+    vm.restartPlacement === 'header_right'
+      ? 'min-h-[44px]'
+      : density === 'compact'
+        ? 'min-h-[32px]'
+        : 'min-h-[36px]',
   ].join(' ')}
 >
   <!-- Left: Crisp live countdown/progress & optional inline telemetry (zero pill boxes) -->
@@ -111,6 +121,28 @@
     {/if}
   </div>
 
-  <!-- Right: Symmetry spacer to keep center context aligned above the stream -->
-  <div class="justify-self-end" aria-hidden="true"></div>
+  <!-- Right: Restart button when compact assist parity is active, else symmetry spacer -->
+  <div
+    class="justify-self-end flex items-center"
+    aria-hidden={vm.restartPlacement !== 'header_right' ? 'true' : undefined}
+  >
+    {#if vm.showRestartButton && vm.restartPlacement === 'header_right' && onRestart}
+      <button
+        type="button"
+        tabindex={-1}
+        class={[
+          'min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-2/45 motion-safe:transition-[color,background-color,opacity] duration-150 cursor-pointer select-none',
+          isRunning ? 'opacity-20 hover:opacity-100 focus-visible:opacity-100' : 'opacity-100',
+        ].join(' ')}
+        title={restartLabel}
+        aria-label={restartLabel}
+        onclick={(e) => {
+          e.stopPropagation();
+          onRestart();
+        }}
+      >
+        <ArrowsClockwise class="w-4 h-4" aria-hidden="true" />
+      </button>
+    {/if}
+  </div>
 </div>

@@ -16,4 +16,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+export * from './arena-surface-metrics';
 export * from './arena-layout-budget';
+export * from './arena-assist-placement';

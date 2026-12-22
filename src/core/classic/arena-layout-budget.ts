@@ -35,9 +35,14 @@ import {
   type HandGuideHands,
 } from '@/core/hand-guide';
 
-export type ArenaFontSizePreset = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-export type ArenaVisualAssist = 'none' | 'keymap' | 'hand_guide';
-export type ArenaLayoutDensity = 'spacious' | 'balanced' | 'compact';
+import {
+  getArenaChromeMetrics,
+  type ArenaFontSizePreset,
+  type ArenaLayoutDensity,
+  type ArenaVisualAssist,
+} from './arena-surface-metrics';
+
+export type { ArenaFontSizePreset, ArenaLayoutDensity, ArenaVisualAssist };
 
 export interface ClassicArenaLayoutInput {
   readonly stageWidthPx: number;
@@ -99,24 +104,6 @@ const HAND_GUIDE_BASE_HEIGHT_PX = CLASSIC_HAND_GUIDE_METRICS.baseHeightPx;
 const HAND_GUIDE_PAIR_WIDTH_PX = CLASSIC_HAND_GUIDE_METRICS.pairWidthPx;
 const HAND_GUIDE_SINGLE_WIDTH_PX = CLASSIC_HAND_GUIDE_METRICS.singleWidthPx;
 
-interface CardChromeMetrics {
-  readonly heightPx: number;
-  readonly defaultRowGapPx: number;
-  readonly defaultAssistMarginTopPx: number;
-}
-
-const CHROME_METRICS: Readonly<Record<ArenaLayoutDensity, { baseNoStats: number; liveStats: number; rowGap: number; assistGapKeymap: number; assistGapHand: number }>> = {
-  spacious: { baseNoStats: 74, liveStats: 50, rowGap: 10, assistGapKeymap: 28, assistGapHand: 10 },
-  balanced: { baseNoStats: 64, liveStats: 44, rowGap: 8, assistGapKeymap: 16, assistGapHand: 8 },
-  compact: { baseNoStats: 54, liveStats: 38, rowGap: 5, assistGapKeymap: 8, assistGapHand: 6 },
-};
-
-const CARDLESS_CHROME_METRICS: Readonly<Record<ArenaLayoutDensity, { topHeader: number; restartAction: number; rowGap: number; assistGapKeymap: number; assistGapHand: number }>> = {
-  spacious: { topHeader: 40, restartAction: 52, rowGap: 12, assistGapKeymap: 28, assistGapHand: 12 },
-  balanced: { topHeader: 36, restartAction: 48, rowGap: 9, assistGapKeymap: 16, assistGapHand: 8 },
-  compact: { topHeader: 32, restartAction: 44, rowGap: 5, assistGapKeymap: 8, assistGapHand: 6 },
-};
-
 function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
@@ -128,30 +115,6 @@ function floor2(value: number): number {
 function clamp(value: number, min: number, max: number): number {
   if (min > max) return min;
   return Math.min(max, Math.max(min, value));
-}
-
-function getArenaChromeMetrics(
-  density: ArenaLayoutDensity,
-  showLiveStats: boolean,
-  visualAssist: ArenaVisualAssist,
-  arenaCardless: boolean,
-): CardChromeMetrics {
-  if (arenaCardless) {
-    const c = CARDLESS_CHROME_METRICS[density];
-    return {
-      heightPx: c.topHeader + c.restartAction,
-      defaultRowGapPx: c.rowGap,
-      defaultAssistMarginTopPx:
-        visualAssist === 'keymap' ? c.assistGapKeymap : visualAssist === 'hand_guide' ? c.assistGapHand : 0,
-    };
-  }
-  const m = CHROME_METRICS[density];
-  return {
-    heightPx: m.baseNoStats + (showLiveStats ? m.liveStats : 0),
-    defaultRowGapPx: m.rowGap,
-    defaultAssistMarginTopPx:
-      visualAssist === 'keymap' ? m.assistGapKeymap : visualAssist === 'hand_guide' ? m.assistGapHand : 0,
-  };
 }
 
 function getKeymapDimensionsAtUnitScale(
@@ -313,6 +276,12 @@ function maxFontThatFitsStream(
  * for the Classic Typing Arena stage.
  */
 export function resolveClassicArenaLayout(input: ClassicArenaLayoutInput): ClassicArenaLayoutSpec {
+  // Parity contract: when Keymap or Hand Guide is active, Cardless delegates to the
+  // non-Cardless reference budget so density, typography, scale, and assist margins stay 1:1.
+  if (input.arenaCardless && input.visualAssist !== 'none') {
+    return resolveClassicArenaLayout({ ...input, arenaCardless: false });
+  }
+
   const safeStageWidth = Math.max(280, Math.round(input.stageWidthPx));
   const safeStageHeight = Math.max(200, Math.round(input.stageHeightPx));
   const targetBudgetPx = Math.max(180, safeStageHeight - VIEWPORT_SAFETY_MARGIN_PX);
@@ -433,7 +402,7 @@ export function resolveClassicArenaLayout(input: ClassicArenaLayoutInput): Class
       assist.baseHeightPx > 0 ? budgetLeftForAssistNominalFont / assist.baseHeightPx : assist.nominalScale;
 
     if (scaleNeededAtNominalFont >= assist.minScale) {
-      const assistScale = round2(clamp(scaleNeededAtNominalFont, assist.minScale, assist.nominalScale));
+      const assistScale = floor2(clamp(scaleNeededAtNominalFont, assist.minScale, assist.nominalScale));
       return {
         fontSizePx: nominalFontPx,
         lineHeightPx: nominalLineHeightPx,
@@ -470,7 +439,7 @@ export function resolveClassicArenaLayout(input: ClassicArenaLayoutInput): Class
       targetBudgetPx - compactChrome.heightPx - compactChrome.defaultAssistMarginTopPx - minStreamH;
     const recoveredAssistScale =
       assist.baseHeightPx > 0
-        ? round2(clamp(leftoverPx / assist.baseHeightPx, assist.minScale, assist.nominalScale))
+        ? floor2(clamp(leftoverPx / assist.baseHeightPx, assist.minScale, assist.nominalScale))
         : assist.minScale;
 
     return {

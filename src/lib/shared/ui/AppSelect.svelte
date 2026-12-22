@@ -240,7 +240,7 @@
       {#if selectedOption?.badgeText}
         <span
           class={[
-            'px-1.5 py-0.5 rounded-md font-mono text-[10px] font-semibold leading-none tabular-nums',
+            'px-1.5 py-0.5 rounded-md font-mono text-xs font-semibold leading-none tabular-nums',
             resolveBadgeToneClass(selectedOption.badgeTone),
           ].join(' ')}
         >
@@ -286,7 +286,7 @@
       role="listbox"
     >
       {#if menuHeader}
-        <div class="px-3 py-1.5 mb-1 border-b border-tt-separator/40 text-2xs font-medium text-tt-text-secondary leading-snug">
+        <div class="px-3 py-1.5 mb-1 border-b border-tt-separator/40 text-xs font-medium text-tt-text-secondary leading-snug">
           {menuHeader}
         </div>
       {/if}
@@ -315,7 +315,7 @@
             <div class="flex flex-col truncate pr-1 min-w-0 flex-1">
               <span class="truncate">{opt.label}</span>
               {#if opt.description}
-                <span class="text-[11px] text-tt-text-secondary font-normal truncate">
+                <span class="text-xs text-tt-text-secondary font-normal truncate">
                   {opt.description}
                 </span>
               {/if}
@@ -325,7 +325,7 @@
               {#if opt.badgeText}
                 <span
                   class={[
-                    'px-1.5 py-0.5 rounded-md font-mono text-[10px] font-semibold leading-none tabular-nums whitespace-nowrap',
+                    'px-1.5 py-0.5 rounded-md font-mono text-xs font-semibold leading-none tabular-nums whitespace-nowrap',
                     resolveBadgeToneClass(opt.badgeTone),
                   ].join(' ')}
                 >

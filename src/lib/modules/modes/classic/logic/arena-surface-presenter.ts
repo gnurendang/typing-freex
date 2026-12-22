@@ -21,6 +21,7 @@
  * Zero Svelte, DOM, or reactive store dependencies (UNIX Rule of Separation).
  */
 
+import { resolveCardlessRestartPlacement } from '@/core/classic';
 import {
   getLanguageByCode,
   getQuoteLanguageDisplayName,
@@ -127,5 +128,9 @@ export function buildCardlessHeaderViewModel(
     speedUnitLabel: input.speedUnit === 'cpm' ? 'CPM' : 'WPM',
     accuracyText: `${input.accuracyDisplay}%`,
     showRestartButton: !isCustomEmptyOrSelecting,
+    restartPlacement: resolveCardlessRestartPlacement(
+      input.visualAssist ?? 'none',
+      input.showLiveStats,
+    ),
   };
 }

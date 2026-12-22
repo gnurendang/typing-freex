@@ -136,11 +136,8 @@ textarea,
   font-display: swap;
 }
 
-/* Focus ring keyboard untuk elemen non-input */
-:focus-visible:not(input):not(textarea):not(select) {
-  outline: 1.5px solid var(--tt-focus-ring);
-  outline-offset: 1px;
-}
+/* Non-input focus policy moved to src/lib/shared/styles/focus-policy.css (@layer base)
+ * so Tailwind v4 utilities work without unlayered blue rectangular outline overrides. */
 
 /* Input iOS: satu highlight 1px + glow lembut, tanpa outline ganda.
  * Warna glow berasal dari token (--tt-focus-glow) sehingga light/dark

@@ -41,7 +41,7 @@
   aria-expanded={active}
   aria-haspopup="dialog"
   data-window-control="support"
-  class="group/support inline-flex items-center justify-center w-9 h-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tt-focus-ring"
+  class="group/support inline-flex items-center justify-center w-9 h-full cursor-pointer"
   {onclick}
 >
   <span

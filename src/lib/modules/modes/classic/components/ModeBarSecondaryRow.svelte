@@ -243,7 +243,7 @@
     >
       <button
         type="button"
-        class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text-secondary hover:text-tt-text border border-tt-separator/50 transition-all duration-150 active:scale-95 cursor-pointer select-none"
+        class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text-secondary hover:text-tt-text border border-tt-separator/50 transition-[background-color,color,border-color,transform] duration-150 active:scale-95 cursor-pointer select-none"
         onclick={onopenlanguagemodal}
         title={t("arena.selectLanguage")}
         aria-label={t("arena.selectLanguage")}
@@ -260,7 +260,7 @@
     >
       <button
         type="button"
-        class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text-secondary hover:text-tt-text border border-tt-separator/50 transition-all duration-150 active:scale-95 cursor-pointer select-none"
+        class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text-secondary hover:text-tt-text border border-tt-separator/50 transition-[background-color,color,border-color,transform] duration-150 active:scale-95 cursor-pointer select-none"
         onclick={onopenquotelanguagemodal}
         title={t("arena.selectQuoteLanguage")}
         aria-label={t("arena.selectQuoteLanguage")}
@@ -277,7 +277,7 @@
     >
       <button
         type="button"
-        class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text-secondary hover:text-tt-text border border-tt-separator/50 transition-all duration-150 active:scale-95 cursor-pointer select-none"
+        class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text-secondary hover:text-tt-text border border-tt-separator/50 transition-[background-color,color,border-color,transform] duration-150 active:scale-95 cursor-pointer select-none"
         onclick={onopentechlanguagemodal}
         title={t("arena.selectTechLanguage")}
         aria-label={t("arena.selectTechLanguage")}

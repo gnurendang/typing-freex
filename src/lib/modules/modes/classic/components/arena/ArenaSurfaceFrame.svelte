@@ -34,6 +34,7 @@
   interface Props {
     variant: ArenaSurfaceVariant;
     density: ArenaLayoutDensity;
+    surfaceSlotMinHeightPx?: number;
     mode: string;
     difficulty: string;
     customText: string | null;
@@ -63,6 +64,7 @@
   let {
     variant,
     density,
+    surfaceSlotMinHeightPx,
     mode,
     difficulty,
     customText,
@@ -132,26 +134,38 @@
   </AppCard>
 {:else}
   <div
-    class="w-full relative z-10 flex flex-col"
+    class={[
+      'w-full relative z-10 flex flex-col',
+      surfaceSlotMinHeightPx ? 'justify-between' : '',
+    ].filter(Boolean).join(' ')}
     data-arena-surface="cardless"
     style="contain: layout style;"
+    style:min-height={surfaceSlotMinHeightPx ? `${surfaceSlotMinHeightPx}px` : undefined}
   >
     <ArenaCardlessHeader
       vm={cardlessHeaderVm}
       {density}
+      {isRunning}
       {changeTextLabel}
+      {restartLabel}
       {difficultyLabel}
       {onOpenCustomTextSelector}
+      {onRestart}
     />
 
     <ArenaCapsLockBanner visible={capsLockVisible} compactTop={true} />
 
-    <div class="relative w-full">
+    <div
+      class={[
+        'relative w-full',
+        surfaceSlotMinHeightPx ? 'flex-1 flex flex-col justify-center' : '',
+      ].filter(Boolean).join(' ')}
+    >
       {@render children?.()}
       <ArenaFocusOverlay visible={showFocusOverlay} {onRefocus} />
     </div>
 
-    {#if cardlessHeaderVm.showRestartButton}
+    {#if cardlessHeaderVm.showRestartButton && cardlessHeaderVm.restartPlacement !== 'header_right'}
       <div
         class={[
           'flex items-center justify-center',

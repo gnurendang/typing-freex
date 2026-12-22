@@ -71,11 +71,11 @@
         ? 'bg-status-green'
         : 'bg-tt-text-secondary/40'}"
     ></span>
-    <span class="uppercase tracking-wider font-semibold text-[11px]">{mode}</span>
+    <span class="uppercase tracking-wider font-semibold text-xs">{mode}</span>
     {#if mode !== 'zen' && difficulty !== 'normal'}
       <span class="text-tt-separator/80">·</span>
       <span
-        class="uppercase tracking-wider font-semibold text-[11px] {difficulty === 'master'
+        class="uppercase tracking-wider font-semibold text-xs {difficulty === 'master'
           ? 'text-status-red'
           : 'text-status-orange'}"
       >
@@ -111,7 +111,7 @@
     <div class="flex items-center gap-2">
       {#if mode === 'words' && remainingWordsCount != null}
         <div class="flex items-center gap-1.5">
-          <span class="text-[10px] uppercase font-semibold text-tt-text-secondary tracking-wider">
+          <span class="text-xs uppercase font-semibold text-tt-text-secondary tracking-wider">
             {t('arena.kpiWords')}
           </span>
           <span
@@ -124,7 +124,7 @@
 
       {#if (mode === 'quote' || mode === 'tech') && quoteWordsCount != null}
         <div class="flex items-center gap-1.5 animate-fade-in">
-          <span class="text-[10px] uppercase font-semibold text-tt-text-secondary tracking-wider">
+          <span class="text-xs uppercase font-semibold text-tt-text-secondary tracking-wider">
             {t('arena.kpiWords')}
           </span>
           <span
@@ -137,7 +137,7 @@
 
       {#if mode === 'zen'}
         <div class="flex items-center gap-1.5 animate-fade-in">
-          <span class="text-[10px] uppercase font-semibold text-tt-text-secondary tracking-wider">
+          <span class="text-xs uppercase font-semibold text-tt-text-secondary tracking-wider">
             {t('arena.kpiSpaces')}
           </span>
           <span
@@ -149,7 +149,7 @@
       {/if}
 
       <div class="flex items-center gap-1.5">
-        <span class="text-[10px] uppercase font-semibold text-tt-text-secondary tracking-wider">
+        <span class="text-xs uppercase font-semibold text-tt-text-secondary tracking-wider">
           {mode === 'time' || (mode === 'custom' && !!customTimeLimit)
             ? t('arena.kpiRemaining')
             : t('arena.kpiElapsed')}

@@ -141,7 +141,7 @@
       <!-- Font Size Presets -->
       <div class="flex items-center gap-1.5">
         <span
-          class="text-[10px] sm:text-[11px] font-semibold text-tt-text-secondary uppercase tracking-wider"
+          class="text-xs font-medium text-tt-text-secondary"
         >
           {t("arena.fontSize")}
         </span>
@@ -163,7 +163,7 @@
       <!-- Arena Card Width -->
       <div class="flex items-center gap-1.5">
         <span
-          class="text-[10px] sm:text-[11px] font-semibold text-tt-text-secondary uppercase tracking-wider"
+          class="text-xs font-medium text-tt-text-secondary"
         >
           {t("arena.arenaWidth")}
         </span>
@@ -185,7 +185,7 @@
       <!-- Visible Lines Count -->
       <div class="flex items-center gap-1.5">
         <span
-          class="text-[10px] sm:text-[11px] font-semibold text-tt-text-secondary uppercase tracking-wider"
+          class="text-xs font-medium text-tt-text-secondary"
         >
           {t("arena.visibleLines")}
         </span>
@@ -212,7 +212,7 @@
       {#if store.mode !== "zen"}
         <div class="flex items-center gap-1.5">
           <span
-            class="text-[10px] sm:text-[11px] font-semibold text-tt-text-secondary uppercase tracking-wider"
+            class="text-xs font-medium text-tt-text-secondary"
           >
             {t("arena.difficulty")}
           </span>
@@ -244,7 +244,7 @@
           aria-label={t("arena.tapeToggle")}
         >
           <FilmStrip class="w-3.5 h-3.5" />
-          <span class="text-[11px] uppercase font-mono"
+          <span class="text-[13px] font-medium leading-none"
             >{t("arena.tapeToggle")}</span
           >
         </AppChip>
@@ -303,7 +303,7 @@
           aria-label={`${t("arena.caretStyleToggle")}: ${store.caretStyle}`}
         >
           <CursorText class="w-3.5 h-3.5" />
-          <span class="text-[11px] uppercase font-mono"
+          <span class="text-[13px] font-medium leading-none"
             >{store.caretStyle}</span
           >
         </AppChip>

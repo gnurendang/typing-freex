@@ -20,7 +20,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cleanup, fireEvent, render } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { resolveClassicArenaLayout } from '@/core/classic';
+import {
+  resolveCardChromeHeightPx,
+  resolveClassicArenaLayout,
+  resolveClassicStagePlacement,
+  type ArenaFontSizePreset,
+  type ArenaVisualAssist,
+} from '@/core/classic';
 import {
   buildCardlessHeaderViewModel,
   resolveArenaSurfaceVariant,
@@ -121,6 +127,75 @@ describe('Classic Arena Surface & Cardless 5-Stage UNIX Pipeline', () => {
     expect(cardlessWithHandTape.estimatedTotalHeightPx).toBeLessThanOrEqual(480 - 8);
   });
 
+  it('maintains 0px visual-assist parity between Card and Cardless across modes, presets, lines, stats, and viewports', () => {
+    const assists: readonly ArenaVisualAssist[] = ['keymap', 'hand_guide'];
+    const statsFlags: readonly boolean[] = [true, false];
+    const presets: readonly ArenaFontSizePreset[] = ['xs', 'sm', 'md', 'lg', 'xl'];
+    const linesList: readonly number[] = [1, 2, 3, 4, 5];
+    const tapeFlags: readonly boolean[] = [false, true];
+    const stages = [
+      { width: 1440, height: 900 },
+      { width: 1024, height: 620 },
+      { width: 800, height: 480 },
+      { width: 360, height: 320 },
+    ];
+
+    for (const stage of stages) {
+      for (const visualAssist of assists) {
+        for (const showLiveStats of statsFlags) {
+          for (const fontSizePreset of presets) {
+            for (const visibleLines of linesList) {
+              for (const tapeEnabled of tapeFlags) {
+                const input = {
+                  stageWidthPx: stage.width,
+                  stageHeightPx: stage.height,
+                  fontSizePreset,
+                  visibleLines,
+                  tapeEnabled,
+                  showLiveStats,
+                  isCustomDrawerOpen: false,
+                  visualAssist,
+                  keymapSize: 1.0,
+                  keymapStyle: 'staggered' as const,
+                  keymapShowKeys: 'full' as const,
+                  handGuideSize: 1.0,
+                  handGuideHands: 'both' as const,
+                };
+
+                const cardSpec = resolveClassicArenaLayout({ ...input, arenaCardless: false });
+                const cardlessSpec = resolveClassicArenaLayout({ ...input, arenaCardless: true });
+
+                expect(cardlessSpec.density).toBe(cardSpec.density);
+                expect(cardlessSpec.assistMarginTopPx).toBe(cardSpec.assistMarginTopPx);
+                expect(cardlessSpec.effectiveKeymapScale).toBe(cardSpec.effectiveKeymapScale);
+                expect(cardlessSpec.effectiveHandGuideScale).toBe(cardSpec.effectiveHandGuideScale);
+                expect(cardlessSpec.fontSizePx).toBe(cardSpec.fontSizePx);
+                expect(cardlessSpec.lineHeightPx).toBe(cardSpec.lineHeightPx);
+                expect(cardlessSpec.rowGapPx).toBe(cardSpec.rowGapPx);
+                expect(cardlessSpec.effectiveVisibleLines).toBe(cardSpec.effectiveVisibleLines);
+                expect(cardlessSpec.estimatedTotalHeightPx).toBeLessThanOrEqual(stage.height - 8);
+
+                const placement = resolveClassicStagePlacement(
+                  { arenaCardless: true, showLiveStats, visualAssist },
+                  cardSpec,
+                  cardlessSpec,
+                );
+                const expectedSurfaceHeight =
+                  resolveCardChromeHeightPx(cardSpec.density, showLiveStats) +
+                  cardSpec.estimatedWordStreamHeightPx;
+                expect(placement.surfaceSlotMinHeightPx).toBe(expectedSurfaceHeight);
+                expect(placement.cardlessRestartPlacement).toBe(
+                  showLiveStats ? 'below' : 'header_right',
+                );
+                expect(placement.restartOverlapSafePx).toBeGreaterThanOrEqual(0);
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+
   it('resolves surface variant and header view-model cleanly across all 6 modes', () => {
     expect(resolveArenaSurfaceVariant(false, false)).toBe('card');
     expect(resolveArenaSurfaceVariant(true, true)).toBe('card');
@@ -175,6 +250,22 @@ describe('Classic Arena Surface & Cardless 5-Stage UNIX Pipeline', () => {
     expect(customActive.contextLabel).toBe('My Drill');
     expect(customActive.showPrimaryCounter).toBe(true);
     expect(customActive.showInlineLiveStats).toBe(false);
+    expect(customActive.restartPlacement).toBe('below');
+
+    const assistNoStats = buildCardlessHeaderViewModel(
+      makeHeaderInput({ visualAssist: 'keymap', showLiveStats: false }),
+    );
+    expect(assistNoStats.restartPlacement).toBe('header_right');
+
+    const handNoStats = buildCardlessHeaderViewModel(
+      makeHeaderInput({ visualAssist: 'hand_guide', showLiveStats: false }),
+    );
+    expect(handNoStats.restartPlacement).toBe('header_right');
+
+    const assistWithStats = buildCardlessHeaderViewModel(
+      makeHeaderInput({ visualAssist: 'keymap', showLiveStats: true }),
+    );
+    expect(assistWithStats.restartPlacement).toBe('below');
   });
 
   it('defaults test.arena_cardless to false and toggles/resets cleanly in stores', () => {
@@ -339,6 +430,50 @@ describe('Classic Arena Surface & Cardless 5-Stage UNIX Pipeline', () => {
       name: 'Restart (Tab / Esc)',
     });
     expect(runningRestartBtn.className).toContain('opacity-20');
+    cleanup();
+
+    const headerRightVm = buildCardlessHeaderViewModel(
+      makeHeaderInput({ visualAssist: 'hand_guide', showLiveStats: false }),
+    );
+    const headerRightView = render(ArenaSurfaceFrame, {
+      variant: 'cardless',
+      density: 'spacious',
+      surfaceSlotMinHeightPx: 220,
+      mode: 'time',
+      difficulty: 'normal',
+      customText: '',
+      customTextTitle: '',
+      customTimeLimit: null,
+      isSelectingCustomText: false,
+      isRunning: false,
+      showLiveStats: false,
+      showFocusOverlay: false,
+      capsLockVisible: false,
+      remainingWordsCount: undefined,
+      quoteWordsCount: undefined,
+      zenSpacesCount: 0,
+      timeRemainingSeconds: 30,
+      speedDisplay: '0',
+      accuracyDisplay: '100',
+      cardlessHeaderVm: headerRightVm,
+      changeTextLabel: 'Change Text',
+      restartLabel: 'Restart (Tab / Esc)',
+      difficultyLabel: null,
+      onOpenCustomTextSelector,
+      onRefocus,
+      onRestart,
+    });
+    const surfaceEl = headerRightView.container.querySelector(
+      '[data-arena-surface="cardless"]',
+    ) as HTMLElement | null;
+    expect(surfaceEl?.style.minHeight).toBe('220px');
+    const headerRestartBtns = headerRightView.getAllByRole('button', {
+      name: 'Restart (Tab / Esc)',
+    });
+    expect(headerRestartBtns).toHaveLength(1);
+    expect(headerRestartBtns[0]?.getAttribute('tabindex')).toBe('-1');
+    expect(headerRestartBtns[0]?.className).toContain('min-h-[44px]');
+    expect(headerRestartBtns[0]?.className).toContain('min-w-[44px]');
   });
 
   it('renders and triggers the Cardless toggle in ModeBarCustomizeDrawer', () => {
