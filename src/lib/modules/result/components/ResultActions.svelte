@@ -56,7 +56,7 @@
     class="min-h-[44px] min-w-[210px] px-6 font-semibold border border-tt-separator/60 hover:border-tt-primary/40"
     onclick={onrepeat}
   >
-    <ArrowCounterClockwise class="w-4 h-4 shrink-0 text-tt-primary" aria-hidden="true" />
+    <ArrowCounterClockwise class="w-4 h-4 shrink-0 text-tt-result-speed-fg" aria-hidden="true" />
     <span>{actions.repeatLabel}</span>
   </AppButton>
 

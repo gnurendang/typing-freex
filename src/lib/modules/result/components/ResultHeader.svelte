@@ -18,6 +18,7 @@
 
 <script lang="ts">
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
+  import { RESULT_ATTRIBUTION_MAX_WIDTH } from '../logic/result-layout-policy.js';
   import type { ResultHeaderViewModel } from '../types/result-ui.types.js';
 
   interface Props {
@@ -32,7 +33,7 @@
   <h1
     class={[
       'flex flex-wrap items-baseline justify-center gap-x-2.5 text-3xl sm:text-4xl font-extrabold tracking-tight',
-      header.isFailed ? 'text-status-red' : 'text-tt-text',
+      header.isFailed ? 'text-tt-result-failed-title' : 'text-tt-text',
     ].join(' ')}
   >
     <span>{header.titleText}</span>
@@ -63,10 +64,13 @@
   <!-- Row 2: Dedicated Wrappable Source Attribution (Zero Clipping) -->
   {#if header.attributionText}
     <p
-      class="max-w-2xl mx-auto px-2 text-[0.875rem] text-tt-text-secondary leading-relaxed break-words [overflow-wrap:anywhere]"
+      class={[
+        RESULT_ATTRIBUTION_MAX_WIDTH,
+        'mx-auto px-2 text-[0.875rem] text-tt-text-secondary leading-relaxed break-words [overflow-wrap:anywhere]',
+      ].join(' ')}
       data-result-attribution="true"
     >
-      <span class="font-medium text-tt-text/80">
+      <span class="font-semibold text-tt-text">
         {header.attributionKind === 'custom'
           ? t('result.customTitleLabel')
           : t('result.sourceLabel')}

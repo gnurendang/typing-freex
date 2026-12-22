@@ -143,6 +143,7 @@
     "avgLatencyWithPauses": "Avg {ms}ms · {pauses} pauses",
     "keystrokeMistakes": "{count} keystroke mistakes",
     "keystrokeClean": "Zero keystroke errors",
+    "charLegend": "Correct / Incorrect / Extra / Missed",
     "notSavedFiltered": "Excluded from history by your save filter settings.",
     "notSavedFailed": "Failed difficulty runs are not recorded in history.",
     "notSavedZen": "Zen sessions are free-practice and not recorded in history.",

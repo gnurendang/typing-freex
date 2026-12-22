@@ -112,6 +112,15 @@ function resolveLanguageLabel(
   return getLanguageDisplayName(rawLang);
 }
 
+function resolveDifficultyLabel(
+  difficulty: EngineConfig['difficulty'],
+  t: ResultTranslator,
+): string {
+  if (difficulty === 'expert') return t('arena.diffExpert');
+  if (difficulty === 'master') return t('arena.diffMaster');
+  return t('arena.diffNormal');
+}
+
 function resolveDifficultyAccent(
   difficulty: EngineConfig['difficulty'],
   t: ResultTranslator,
@@ -236,6 +245,17 @@ export function buildClassicResultViewModel(
 
   const pbVisible = !isFailed && isPersonalBest;
 
+  const testTypeSecondaryParts: string[] = [
+    resolveDifficultyLabel(result.config.difficulty, t),
+  ];
+  if (result.config.punctuation) {
+    testTypeSecondaryParts.push(t('arena.punctuation'));
+  }
+  if (result.config.numbers) {
+    testTypeSecondaryParts.push(t('arena.numbers'));
+  }
+  const testTypeSecondary = testTypeSecondaryParts.join(' · ');
+
   return {
     announcementText: `${titleText}: ${netSpeed} ${unitLabel}, ${accuracyText} ${t('result.accuracy')}`,
     header: {
@@ -258,7 +278,7 @@ export function buildClassicResultViewModel(
     },
     telemetry: {
       testTypePrimary: modeLabel,
-      testTypeSecondary: languageLabel,
+      testTypeSecondary,
       rawSpeedValue: rawSpeed,
       rawSpeedUnitLabel: unitLabel,
       rawKeystrokeRatioText: t('result.keystrokeRatio', {
@@ -274,6 +294,7 @@ export function buildClassicResultViewModel(
         keystrokeTotal,
         keystrokeMistakes,
       },
+      charLegendText: t('result.charLegend'),
       consistencyText,
       consistencySubtext,
       timeLabel: t('result.timeLabel'),

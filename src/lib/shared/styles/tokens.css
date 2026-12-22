@@ -139,6 +139,19 @@
   --tt-meter-bad-shadow: rgba(153, 27, 27, 0.26);
   --tt-meter-idle-shadow: rgba(0, 0, 0, 0.14);
 
+  /* Classic Result Screen Tokens (Light — WCAG 2.2 AA >= 4.5:1 text, >= 3:1 non-text) */
+  --tt-result-speed-fg: #0055B3;
+  --tt-result-speed-stroke: #0066CC;
+  --tt-result-area-fill: rgba(0, 102, 204, 0.08);
+  --tt-result-raw-stroke: #52525B;
+  --tt-result-error-fg: #B91C1C;
+  --tt-result-error-marker: #B91C1C;
+  --tt-result-failed-title: #B91C1C;
+  --tt-result-marker-glyph: #FFFFFF;
+  --tt-result-correct-fg: #166534;
+  --tt-result-extra-fg: #9A3412;
+  --tt-result-focus-ring: rgba(15, 23, 42, 0.36);
+
   /* Hand Guide Light (High-Contrast WCAG 2.2 AA + Hacktron CAD Wireframe) */
   --tt-hand-skin: #E2E8F0;
   --tt-hand-outline: #64748B;
@@ -465,6 +478,19 @@
   --tt-meter-bad-fg: #FCA5A5;
   --tt-meter-bad-shadow: rgba(252, 165, 165, 0.24);
   --tt-meter-idle-shadow: rgba(0, 0, 0, 0.5);
+
+  /* Classic Result Screen Tokens (Dark — WCAG 2.2 AA >= 4.5:1 text, >= 3:1 non-text) */
+  --tt-result-speed-fg: #60A5FA;
+  --tt-result-speed-stroke: #3B82F6;
+  --tt-result-area-fill: rgba(96, 165, 250, 0.10);
+  --tt-result-raw-stroke: #A1A1AA;
+  --tt-result-error-fg: #FF6B63;
+  --tt-result-error-marker: #FF453A;
+  --tt-result-failed-title: #FF6B63;
+  --tt-result-marker-glyph: #FFFFFF;
+  --tt-result-correct-fg: #4ADE80;
+  --tt-result-extra-fg: #FBBF24;
+  --tt-result-focus-ring: rgba(255, 255, 255, 0.34);
 
   /* Status Palette (Dark) */
   --color-status-red: #ff453a;

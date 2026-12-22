@@ -143,6 +143,7 @@
     "avgLatencyWithPauses": "Rata-rata {ms}ms · {pauses} jeda",
     "keystrokeMistakes": "{count} kesalahan ketukan",
     "keystrokeClean": "Nol kesalahan ketukan",
+    "charLegend": "Benar / Salah / Ekstra / Terlewat",
     "notSavedFiltered": "Tidak disimpan ke riwayat oleh filter penyimpanan Anda.",
     "notSavedFailed": "Sesi gagal pada mode sulit tidak dicatat ke riwayat.",
     "notSavedZen": "Sesi Zen bersifat latihan bebas dan tidak dicatat ke riwayat.",

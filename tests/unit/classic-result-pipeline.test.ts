@@ -57,6 +57,31 @@ function assertResultAntiSlopSource(source: string, relPath: string) {
   expect(source, `${relPath} must not contain transition-all`).not.toContain('transition-all');
   expect(source, `${relPath} must not contain backdrop-blur-`).not.toContain('backdrop-blur-');
   expect(source, `${relPath} must not contain bg-gradient-to-`).not.toContain('bg-gradient-to-');
+  expect(source, `${relPath} must not contain focus-visible:outline-2`).not.toContain(
+    'focus-visible:outline-2',
+  );
+  expect(source, `${relPath} must not contain focus-visible:outline-tt-focus-ring`).not.toContain(
+    'focus-visible:outline-tt-focus-ring',
+  );
+  expect(source, `${relPath} must not contain focus-visible:ring-tt-focus-ring`).not.toContain(
+    'focus-visible:ring-tt-focus-ring',
+  );
+  expect(source, `${relPath} must not contain murky translucent pill bg-tt-primary/12`).not.toContain(
+    'bg-tt-primary/12',
+  );
+  expect(source, `${relPath} must not contain murky translucent pill bg-status-red/12`).not.toContain(
+    'bg-status-red/12',
+  );
+  expect(source, `${relPath} must not contain murky border-tt-primary/35`).not.toContain(
+    'border-tt-primary/35',
+  );
+  expect(source, `${relPath} must not contain murky border-status-red/35`).not.toContain(
+    'border-status-red/35',
+  );
+  expect(source, `${relPath} must not contain linearGradient`).not.toContain('<linearGradient');
+  expect(source, `${relPath} must not contain opacity-50 on controls`).not.toContain('opacity-50');
+  expect(source, `${relPath} must not hardcode stroke="white"`).not.toContain('stroke="white"');
+  expect(source, `${relPath} must not hardcode fill="white"`).not.toContain('fill="white"');
   expect(source, `${relPath} must not contain hardcoded hex colors`).not.toMatch(
     /#[0-9a-fA-F]{6}\b/,
   );
@@ -213,6 +238,8 @@ describe('Classic Mode Result 6-Stage UNIX Pipeline', () => {
     expect(quoteVm.hero.isPersonalBest).toBe(true);
     expect(quoteVm.hero.speedUnitLabel).toBe('CPM');
     expect(quoteVm.telemetry.timeLabel).toBe('Time');
+    expect(quoteVm.telemetry.testTypeSecondary).toBe('Normal · Punctuation');
+    expect(quoteVm.telemetry.charLegendText).toBe('Correct / Incorrect / Extra / Missed');
     expect(quoteVm.telemetry.rawKeystrokeRatioText).toBe('139 / 146 keys');
     expect(quoteVm.telemetry.chars.keystrokeMistakes).toBe(7);
     expect(quoteVm.actions.repeatLabel).toBe('Repeat Test');
@@ -275,8 +302,16 @@ describe('Classic Mode Result 6-Stage UNIX Pipeline', () => {
     expect(fractionalModel.xTicks[fractionalModel.xTicks.length - 1]?.label).toBe('2.4s');
     expect(fractionalModel.wpmPath).not.toContain('NaN');
     expect(findClosestPointIndex(fractionalModel.points, 680)).toBe(2);
-    expect(computeTooltipPlacement(650, 720).transform).toBe('translateX(-100%)');
-    expect(computeTooltipPlacement(60, 720).transform).toBe('translateX(0%)');
+    expect(computeTooltipPlacement(650, 720)).toEqual({
+      leftPercent: (650 / 720) * 100,
+      transform: 'translateX(calc(-100% - 12px))',
+      edge: 'end',
+    });
+    expect(computeTooltipPlacement(60, 720)).toEqual({
+      leftPercent: (60 / 720) * 100,
+      transform: 'translateX(12px)',
+      edge: 'start',
+    });
   });
 
   it('renders wider max-w-6xl unified stage, single Repeat Test button, non-wrapping Characters, and consistent Time label', async () => {
@@ -309,24 +344,36 @@ describe('Classic Mode Result 6-Stage UNIX Pipeline', () => {
 
     const rendered = render(ResultView, { uuid: null });
     expect(rendered.container.querySelector('.max-w-6xl')).not.toBeNull();
+    expect(rendered.container.querySelector('.my-auto')).not.toBeNull();
     expect(rendered.container.querySelector('[data-result-stage="true"]')).not.toBeNull();
     expect(rendered.container.querySelector('[data-result-pb="true"]')).not.toBeNull();
 
     const attrEl = rendered.container.querySelector('[data-result-attribution="true"]');
     expect(attrEl?.textContent).toContain(longSource);
     expect(attrEl?.className).not.toContain('truncate');
+    expect(attrEl?.className).toContain('break-words');
 
     // Only single Repeat Test action button (no Next Test or History buttons)
     expect(rendered.getByRole('button', { name: 'Repeat Test' })).toBeTruthy();
     expect(rendered.queryByRole('button', { name: /Next Test/i })).toBeNull();
     expect(rendered.queryByRole('button', { name: /History/i })).toBeNull();
 
-    // Telemetry strip: non-wrapping Characters row & consistent Sentence/Title-case Time label
+    // Telemetry strip: non-wrapping Characters row, explicit WCAG 1.4.1 legend & consistent Time label
     const charsRow = rendered.container.querySelector('[data-result-characters-row="true"]');
     expect(charsRow?.className).toContain('whitespace-nowrap');
+    expect(charsRow?.querySelectorAll('.rounded-full')).toHaveLength(0);
+    expect(rendered.getByText('Correct / Incorrect / Extra / Missed')).toBeTruthy();
     expect(rendered.getByText('Time')).toBeTruthy();
     expect(rendered.queryByText('TIME')).toBeNull();
     expect(rendered.getByText('139 / 146 keys')).toBeTruthy();
+
+    // Chart controls use aria-pressed and min-h-[44px]
+    const chartButtons = rendered.container.querySelectorAll('[data-result-chart="true"] button');
+    expect(chartButtons).toHaveLength(3);
+    for (const btn of chartButtons) {
+      expect(btn.getAttribute('aria-pressed')).toBe('true');
+      expect(btn.className).toContain('min-h-[44px]');
+    }
 
     // Chart uses semantic status-red error markers, never dead ios-red
     const chartMarkers = rendered.container.querySelector('[data-chart-error-markers="true"]');
@@ -353,6 +400,7 @@ describe('Classic Mode Result 6-Stage UNIX Pipeline', () => {
   it('passes strict anti-AI-slop source audit across all result module files', () => {
     const files = [
       'src/lib/modules/result/types/result-ui.types.ts',
+      'src/lib/modules/result/logic/result-layout-policy.ts',
       'src/lib/modules/result/logic/result-presenter.ts',
       'src/lib/modules/result/logic/result-chart-math.ts',
       'src/lib/modules/result/controllers/result.controller.svelte.ts',
@@ -360,12 +408,22 @@ describe('Classic Mode Result 6-Stage UNIX Pipeline', () => {
       'src/lib/modules/result/components/ResultHeader.svelte',
       'src/lib/modules/result/components/ResultHeroSummary.svelte',
       'src/lib/modules/result/components/ResultChart.svelte',
+      'src/lib/modules/result/components/ResultChartControls.svelte',
       'src/lib/modules/result/components/ResultTelemetryStrip.svelte',
       'src/lib/modules/result/components/ResultActions.svelte',
+      'src/lib/modules/result/components/ResultEmptyState.svelte',
     ];
 
     for (const relPath of files) {
       assertResultAntiSlopSource(readRepoFile(relPath), relPath);
     }
+
+    const appPageSource = readRepoFile('src/lib/shared/ui/AppPage.svelte');
+    expect(appPageSource).toContain("verticalAlign = 'start'");
+    expect(appPageSource).toContain("verticalAlign === 'center' ? 'my-auto' : ''");
+    expect(appPageSource).toContain('min-h-full');
+
+    const chartSource = readRepoFile('src/lib/modules/result/components/ResultChart.svelte');
+    expect(chartSource).not.toMatch(/<text[\s\S]*?text-xs/);
   });
 });

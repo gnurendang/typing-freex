@@ -18,6 +18,7 @@
 
 <script lang="ts">
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
+  import { RESULT_TELEMETRY_GRID } from '../logic/result-layout-policy.js';
   import type { ResultTelemetryViewModel } from '../types/result-ui.types.js';
 
   interface Props {
@@ -29,7 +30,10 @@
 </script>
 
 <section
-  class="rounded-2xl bg-tt-surface border border-tt-separator/45 divide-y lg:divide-y-0 lg:divide-x divide-tt-separator/35 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.15fr_0.95fr_1.5fr_0.9fr_0.95fr]"
+  class={[
+    'rounded-2xl bg-tt-surface border border-tt-separator/45 divide-y lg:divide-y-0 lg:divide-x divide-tt-separator/35 grid',
+    RESULT_TELEMETRY_GRID,
+  ].join(' ')}
   aria-label={t('result.characters')}
   data-result-telemetry="true"
 >
@@ -61,36 +65,32 @@
     </span>
   </div>
 
-  <!-- 3. Characters Breakdown (Single-Line Non-Wrapping + Keystroke Reconciliation) -->
+  <!-- 3. Characters Breakdown (WCAG 1.4.1 Explicit Legend + Single-Line Values) -->
   <div class="px-4 py-3.5 flex flex-col justify-between gap-1 sm:col-span-2 lg:col-span-1">
     <span class="text-[0.8125rem] font-medium text-tt-text-secondary">
       {t('result.characters')}
     </span>
     <div
+      role="group"
       class="flex items-center gap-x-2 text-lg font-bold tabular-nums leading-snug whitespace-nowrap"
       data-result-characters-row="true"
-      title={`${t('result.correct')} / ${t('result.incorrect')} / ${t('result.extra')} / ${t('result.missed')}`}
+      aria-label={`${t('result.correct')} ${telemetry.chars.correct}, ${t('result.incorrect')} ${telemetry.chars.incorrect}, ${t('result.extra')} ${telemetry.chars.extra}, ${t('result.missed')} ${telemetry.chars.missed}`}
     >
-      <span class="inline-flex items-center gap-1.5 text-tt-text">
-        <span class="w-2 h-2 rounded-full bg-tt-success shrink-0" aria-hidden="true"></span>
-        <span>{telemetry.chars.correct}</span>
+      <span class="text-tt-result-correct-fg">{telemetry.chars.correct}</span>
+      <span class="text-tt-text-secondary font-normal" aria-hidden="true">/</span>
+      <span class={telemetry.chars.incorrect > 0 ? 'text-tt-result-error-fg' : 'text-tt-text-secondary'}>
+        {telemetry.chars.incorrect}
       </span>
-      <span class="text-tt-text-secondary" aria-hidden="true">/</span>
-      <span class="inline-flex items-center gap-1.5 text-tt-text">
-        <span class="w-2 h-2 rounded-full bg-tt-incorrect shrink-0" aria-hidden="true"></span>
-        <span>{telemetry.chars.incorrect}</span>
+      <span class="text-tt-text-secondary font-normal" aria-hidden="true">/</span>
+      <span class={telemetry.chars.extra > 0 ? 'text-tt-result-extra-fg' : 'text-tt-text-secondary'}>
+        {telemetry.chars.extra}
       </span>
-      <span class="text-tt-text-secondary" aria-hidden="true">/</span>
-      <span class="inline-flex items-center gap-1.5 text-tt-text">
-        <span class="w-2 h-2 rounded-full bg-tt-extra shrink-0" aria-hidden="true"></span>
-        <span>{telemetry.chars.extra}</span>
-      </span>
-      <span class="text-tt-text-secondary" aria-hidden="true">/</span>
-      <span class="inline-flex items-center gap-1.5 text-tt-text">
-        <span class="w-2 h-2 rounded-full bg-tt-untyped shrink-0" aria-hidden="true"></span>
-        <span>{telemetry.chars.missed}</span>
-      </span>
+      <span class="text-tt-text-secondary font-normal" aria-hidden="true">/</span>
+      <span class="text-tt-text-secondary">{telemetry.chars.missed}</span>
     </div>
+    <span class="text-[0.8125rem] text-tt-text-secondary tabular-nums">
+      {telemetry.charLegendText}
+    </span>
     <span class="text-[0.8125rem] text-tt-text-secondary tabular-nums">
       {telemetry.chars.keystrokeMistakes > 0
         ? t('result.keystrokeMistakes', { count: telemetry.chars.keystrokeMistakes })

@@ -23,6 +23,7 @@
   interface Props extends HTMLAttributes<HTMLDivElement> {
     maxWidth?: string;
     padded?: boolean;
+    verticalAlign?: 'start' | 'center';
     class?: string;
     children?: Snippet;
     [key: string]: unknown;
@@ -31,6 +32,7 @@
   let {
     maxWidth = 'max-w-5xl',
     padded = true,
+    verticalAlign = 'start',
     class: className = '',
     children,
     ...rest
@@ -39,7 +41,8 @@
 
 <div
   class={[
-    'relative flex-1 min-h-full w-full flex flex-col items-center justify-start bg-transparent',
+    'relative w-full min-h-full flex flex-col items-center bg-transparent',
+    verticalAlign === 'center' ? 'flex-none justify-start' : 'flex-1 justify-start',
     className,
   ].filter(Boolean).join(' ')}
   {...rest}
@@ -47,9 +50,10 @@
   <div
     class={[
       'w-full mx-auto flex flex-col',
+      verticalAlign === 'center' ? 'my-auto' : '',
       maxWidth,
       padded ? 'p-4 sm:p-6 lg:p-8 gap-6' : '',
-    ].join(' ')}
+    ].filter(Boolean).join(' ')}
     style="contain: layout style;"
   >
     {@render children?.()}

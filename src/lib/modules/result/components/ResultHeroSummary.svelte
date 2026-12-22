@@ -43,14 +43,14 @@
       {hero.speedUnitLabel}
     </div>
     <div
-      class="text-5xl sm:text-6xl font-extrabold tracking-tight text-tt-primary tabular-nums leading-none"
+      class="text-5xl sm:text-6xl font-extrabold tracking-tight text-tt-result-speed-fg tabular-nums leading-none"
       data-testid="result-hero-speed"
     >
       {hero.netSpeed}
     </div>
     {#if hero.isPersonalBest}
       <div
-        class="inline-flex items-center gap-1.5 pt-1 text-[0.8125rem] font-semibold text-tt-primary"
+        class="inline-flex items-center gap-1.5 pt-1 text-[0.8125rem] font-semibold text-tt-result-speed-fg"
         data-result-pb="true"
         role="status"
       >

@@ -81,6 +81,17 @@
   --color-tt-meter-warn-fg: var(--tt-meter-warn-fg);
   --color-tt-meter-bad-bg: var(--tt-meter-bad-bg);
   --color-tt-meter-bad-fg: var(--tt-meter-bad-fg);
+  --color-tt-result-speed-fg: var(--tt-result-speed-fg);
+  --color-tt-result-speed-stroke: var(--tt-result-speed-stroke);
+  --color-tt-result-area-fill: var(--tt-result-area-fill);
+  --color-tt-result-raw-stroke: var(--tt-result-raw-stroke);
+  --color-tt-result-error-fg: var(--tt-result-error-fg);
+  --color-tt-result-error-marker: var(--tt-result-error-marker);
+  --color-tt-result-failed-title: var(--tt-result-failed-title);
+  --color-tt-result-marker-glyph: var(--tt-result-marker-glyph);
+  --color-tt-result-correct-fg: var(--tt-result-correct-fg);
+  --color-tt-result-extra-fg: var(--tt-result-extra-fg);
+  --color-tt-result-focus-ring: var(--tt-result-focus-ring);
   --color-tt-intro-success-fg: var(--tt-intro-success-fg);
   --color-tt-intro-enter-bg: var(--tt-intro-enter-bg);
   --color-tt-intro-enter-fg: var(--tt-intro-enter-fg);

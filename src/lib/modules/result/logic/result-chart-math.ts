@@ -29,6 +29,10 @@ import type {
   ResultChartModel,
   ResultTimelinePoint,
 } from '../types/result-ui.types.js';
+import {
+  RESULT_CHART_DEFAULTS,
+  resolveTooltipEdgeMode,
+} from './result-layout-policy.js';
 
 export interface ChartGeometryOptions {
   readonly viewBoxWidth?: number;
@@ -44,8 +48,8 @@ export interface ChartGeometryOptions {
   readonly showErrors?: boolean;
 }
 
-const DEFAULT_PADDING = { top: 22, right: 22, bottom: 30, left: 48 };
-const PLOT_INSET_X = 10;
+const DEFAULT_PADDING = RESULT_CHART_DEFAULTS.padding;
+const PLOT_INSET_X = RESULT_CHART_DEFAULTS.plotInsetX;
 
 export function formatSecondTick(second: number): string {
   return Number.isInteger(second) ? `${second}s` : `${second.toFixed(1)}s`;
@@ -76,8 +80,8 @@ export function computeResultChartModel(
   data: readonly ResultTimelinePoint[],
   options: ChartGeometryOptions = {},
 ): ResultChartModel {
-  const viewBoxWidth = options.viewBoxWidth ?? 720;
-  const viewBoxHeight = options.viewBoxHeight ?? 210;
+  const viewBoxWidth = options.viewBoxWidth ?? RESULT_CHART_DEFAULTS.viewBoxWidth;
+  const viewBoxHeight = options.viewBoxHeight ?? RESULT_CHART_DEFAULTS.viewBoxHeight;
   const padding = options.padding ?? DEFAULT_PADDING;
   const showWpm = options.showWpm ?? true;
   const showRaw = options.showRaw ?? true;
@@ -216,14 +220,17 @@ export function computeTooltipPlacement(
   pointX: number,
   viewBoxWidth: number,
 ): ChartTooltipPlacement {
+  const offset = RESULT_CHART_DEFAULTS.tooltipOffsetPx;
+  const edge = resolveTooltipEdgeMode(pointX, viewBoxWidth);
   let transform = 'translateX(-50%)';
-  if (pointX > viewBoxWidth * 0.75) {
-    transform = 'translateX(-100%)';
-  } else if (pointX < viewBoxWidth * 0.25) {
-    transform = 'translateX(0%)';
+  if (edge === 'end') {
+    transform = `translateX(calc(-100% - ${offset}px))`;
+  } else if (edge === 'start') {
+    transform = `translateX(${offset}px)`;
   }
   return {
-    leftPercent: (pointX / viewBoxWidth) * 100,
+    leftPercent: viewBoxWidth > 0 ? (pointX / viewBoxWidth) * 100 : 50,
     transform,
+    edge,
   };
 }

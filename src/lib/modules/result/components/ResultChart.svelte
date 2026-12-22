@@ -23,7 +23,9 @@
     computeTooltipPlacement,
     findClosestPointIndex,
   } from '../logic/result-chart-math.js';
+  import { RESULT_CHART_DEFAULTS } from '../logic/result-layout-policy.js';
   import type { ResultTimelinePoint } from '../types/result-ui.types.js';
+  import ResultChartControls from './ResultChartControls.svelte';
 
   const { t } = useI18n();
 
@@ -36,20 +38,22 @@
   let {
     data = [],
     unit = 'WPM',
-    height = 196,
+    height = RESULT_CHART_DEFAULTS.viewBoxHeight,
   }: Props = $props();
-
-  const componentId = $props.id();
-  const gradientId = `result-chart-grad-${componentId}`;
 
   let showWpm = $state(true);
   let showRaw = $state(true);
   let showErrors = $state(true);
   let hoveredIndex = $state<number | null>(null);
 
+  $effect(() => {
+    void data;
+    hoveredIndex = null;
+  });
+
   const model = $derived(
     computeResultChartModel(data, {
-      viewBoxWidth: 720,
+      viewBoxWidth: RESULT_CHART_DEFAULTS.viewBoxWidth,
       viewBoxHeight: height,
       showWpm,
       showRaw,
@@ -58,8 +62,16 @@
   );
 
   let svgContainer = $state<HTMLElement | null>(null);
-  let cachedRect: DOMRect | null = null;
   let rafPending = false;
+
+  function updateHoveredFromClientX(clientX: number) {
+    if (model.points.length === 0 || !svgContainer) return;
+    const rect = svgContainer.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const mouseX = clientX - rect.left;
+    const svgX = (mouseX / rect.width) * model.viewBoxWidth;
+    hoveredIndex = findClosestPointIndex(model.points, svgX);
+  }
 
   function handlePointerMove(e: PointerEvent | MouseEvent) {
     if (model.points.length === 0 || !svgContainer) return;
@@ -68,17 +80,15 @@
     rafPending = true;
     requestAnimationFrame(() => {
       rafPending = false;
-      if (!svgContainer) return;
-      cachedRect = svgContainer.getBoundingClientRect();
-      if (cachedRect.width <= 0) return;
-      const mouseX = clientX - cachedRect.left;
-      const svgX = (mouseX / cachedRect.width) * model.viewBoxWidth;
-      hoveredIndex = findClosestPointIndex(model.points, svgX);
+      updateHoveredFromClientX(clientX);
     });
   }
 
+  function handlePointerDown(e: PointerEvent) {
+    updateHoveredFromClientX(e.clientX);
+  }
+
   function handlePointerLeave() {
-    cachedRect = null;
     hoveredIndex = null;
   }
 
@@ -119,76 +129,18 @@
 </script>
 
 <div class="w-full select-none" data-result-chart="true">
-  <!-- Header / Interactive Series Toggles -->
-  <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-    <div class="flex flex-wrap items-center gap-2">
-      <!-- Net Speed Toggle -->
-      <button
-        type="button"
-        aria-pressed={showWpm}
-        title={t('result.chartToggleNet', {
-          action: showWpm ? t('result.chartActionHide') : t('result.chartActionShow'),
-        })}
-        class={[
-          'min-h-[44px] inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[0.8125rem] transition-[background-color,border-color,opacity] duration-150 cursor-pointer',
-          showWpm
-            ? 'bg-tt-primary/12 border-tt-primary/35 text-tt-primary font-semibold'
-            : 'opacity-50 border-tt-separator/60 hover:opacity-80 text-tt-text-secondary line-through',
-        ].join(' ')}
-        onclick={() => (showWpm = !showWpm)}
-      >
-        <span class="w-2.5 h-2.5 rounded-full bg-tt-primary inline-block shrink-0" aria-hidden="true"></span>
-        <span>{(unit || 'WPM').toLowerCase()}</span>
-      </button>
+  <ResultChartControls
+    {unit}
+    totalErrors={model.totalErrors}
+    {showWpm}
+    {showRaw}
+    {showErrors}
+    ontogglewpm={() => (showWpm = !showWpm)}
+    ontoggleraw={() => (showRaw = !showRaw)}
+    ontoggleerrors={() => (showErrors = !showErrors)}
+  />
 
-      <!-- Raw Speed Toggle -->
-      <button
-        type="button"
-        aria-pressed={showRaw}
-        title={t('result.chartToggleRaw', {
-          action: showRaw ? t('result.chartActionHide') : t('result.chartActionShow'),
-        })}
-        class={[
-          'min-h-[44px] inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[0.8125rem] transition-[background-color,border-color,opacity] duration-150 cursor-pointer',
-          showRaw
-            ? 'bg-tt-surface-2 border-tt-separator/70 text-tt-text font-semibold'
-            : 'opacity-50 border-tt-separator/60 hover:opacity-80 text-tt-text-secondary line-through',
-        ].join(' ')}
-        onclick={() => (showRaw = !showRaw)}
-      >
-        <span
-          class="w-3.5 h-0 border-t-2 border-dashed border-tt-text-secondary inline-block shrink-0"
-          aria-hidden="true"
-        ></span>
-        <span>{t('result.chartRawLabel')}</span>
-      </button>
-
-      <!-- Errors Toggle -->
-      <button
-        type="button"
-        aria-pressed={showErrors}
-        title={t('result.chartToggleErrors', {
-          action: showErrors ? t('result.chartActionHide') : t('result.chartActionShow'),
-        })}
-        class={[
-          'min-h-[44px] inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[0.8125rem] transition-[background-color,border-color,opacity] duration-150 cursor-pointer',
-          showErrors
-            ? 'bg-status-red/12 border-status-red/35 text-status-red font-semibold'
-            : 'opacity-50 border-tt-separator/60 hover:opacity-80 text-tt-text-secondary line-through',
-        ].join(' ')}
-        onclick={() => (showErrors = !showErrors)}
-      >
-        <span class="font-bold leading-none" aria-hidden="true">✕</span>
-        <span class="tabular-nums">{t('result.chartErrorsLabel', { count: model.totalErrors })}</span>
-      </button>
-    </div>
-
-    <span class="text-[0.8125rem] text-tt-text-secondary hidden lg:inline-block">
-      {t('result.chartScrubHint')}
-    </span>
-  </div>
-
-  <!-- Chart SVG Container (Pointer + Keyboard Scrub) -->
+  <!-- Chart SVG Container (Pointer + Touch + Keyboard Scrub, Zero Blue-Box Focus) -->
   <div
     bind:this={svgContainer}
     role="slider"
@@ -200,8 +152,9 @@
       ? `${activePoint.secondLabel}, ${activePoint.wpm} ${unit}`
       : undefined}
     tabindex="0"
-    class="relative w-full overflow-hidden cursor-crosshair rounded-xl focus-visible:outline-2 focus-visible:outline-tt-focus-ring"
+    class="relative w-full overflow-visible cursor-crosshair rounded-xl focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--tt-result-focus-ring)]"
     onpointermove={handlePointerMove}
+    onpointerdown={handlePointerDown}
     onmouseleave={handlePointerLeave}
     onblur={handlePointerLeave}
     onkeydown={handleChartKeyDown}
@@ -209,15 +162,8 @@
     <svg
       viewBox={`0 0 ${model.viewBoxWidth} ${model.viewBoxHeight}`}
       class="w-full h-auto overflow-visible block"
+      aria-hidden="true"
     >
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="var(--tt-primary)" stop-opacity="0.28" />
-          <stop offset="65%" stop-color="var(--tt-primary)" stop-opacity="0.06" />
-          <stop offset="100%" stop-color="var(--tt-primary)" stop-opacity="0.0" />
-        </linearGradient>
-      </defs>
-
       <!-- Y Axis Gridlines & Labels -->
       <g class="grid-lines">
         {#each model.yTicks as tick (tick.val)}
@@ -226,16 +172,17 @@
             y1={tick.y}
             x2={model.padding.left + model.plotWidth}
             y2={tick.y}
-            stroke="currentColor"
-            class="text-tt-separator/45"
+            stroke="var(--tt-separator)"
+            stroke-opacity={tick.val === 0 ? '0.85' : '0.45'}
             stroke-dasharray={tick.val === 0 ? undefined : '3,3'}
             stroke-width="1"
           />
           <text
-            x={model.padding.left - 8}
+            x={model.padding.left - 10}
             y={tick.y + 4}
             text-anchor="end"
-            class="text-xs fill-tt-text-secondary font-medium tabular-nums"
+            font-size={RESULT_CHART_DEFAULTS.tickFontSize}
+            class="fill-tt-text-secondary font-medium tabular-nums"
           >
             {tick.val}
           </text>
@@ -247,20 +194,21 @@
         {#each model.xTicks as tick (tick.second)}
           <text
             x={tick.x}
-            y={model.padding.top + model.plotHeight + 18}
+            y={model.padding.top + model.plotHeight + 20}
             text-anchor="middle"
-            class="text-xs fill-tt-text-secondary tabular-nums"
+            font-size={RESULT_CHART_DEFAULTS.tickFontSize}
+            class="fill-tt-text-secondary font-medium tabular-nums"
           >
             {tick.label}
           </text>
         {/each}
       </g>
 
-      <!-- Net Area Gradient Fill -->
+      <!-- Subtle Flat Area Fill Under Net Speed Curve -->
       {#if showWpm && model.wpmAreaPath}
         <path
           d={model.wpmAreaPath}
-          fill={`url(#${gradientId})`}
+          fill="var(--tt-result-area-fill)"
           class="pointer-events-none"
         />
       {/if}
@@ -270,9 +218,7 @@
         <path
           d={model.rawPath}
           fill="none"
-          stroke="currentColor"
-          stroke-opacity="0.85"
-          class="text-tt-text-secondary"
+          stroke="var(--tt-result-raw-stroke)"
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
@@ -285,7 +231,7 @@
         <path
           d={model.wpmPath}
           fill="none"
-          stroke="var(--tt-primary)"
+          stroke="var(--tt-result-speed-stroke)"
           stroke-width="2.5"
           stroke-linecap="round"
           stroke-linejoin="round"
@@ -300,7 +246,9 @@
             cx={onlyPt.x}
             cy={onlyPt.yRaw}
             r="4"
-            class="fill-tt-surface-2 stroke-tt-text-secondary stroke-2"
+            fill="var(--tt-surface-2)"
+            stroke="var(--tt-result-raw-stroke)"
+            stroke-width="2"
           />
         {/if}
         {#if showWpm}
@@ -308,7 +256,9 @@
             cx={onlyPt.x}
             cy={onlyPt.yWpm}
             r="5"
-            class="fill-tt-primary stroke-tt-surface stroke-2"
+            fill="var(--tt-result-speed-stroke)"
+            stroke="var(--tt-surface)"
+            stroke-width="2"
           />
         {/if}
       {/if}
@@ -320,21 +270,21 @@
             <circle
               cx={err.x}
               cy={err.yWpm}
-              r="8"
-              class="fill-status-red/25"
+              r="7.5"
+              class="fill-status-red/20"
             />
             <circle
               cx={err.x}
               cy={err.yWpm}
               r="5"
-              class="fill-status-red stroke-tt-surface stroke-1.5"
+              class="fill-status-red stroke-tt-surface stroke-[1.5]"
             />
             <line
               x1={err.x - 2.2}
               y1={err.yWpm - 2.2}
               x2={err.x + 2.2}
               y2={err.yWpm + 2.2}
-              stroke="white"
+              stroke="var(--tt-result-marker-glyph)"
               stroke-width="1.5"
               stroke-linecap="round"
             />
@@ -343,7 +293,7 @@
               y1={err.yWpm - 2.2}
               x2={err.x - 2.2}
               y2={err.yWpm + 2.2}
-              stroke="white"
+              stroke="var(--tt-result-marker-glyph)"
               stroke-width="1.5"
               stroke-linecap="round"
             />
@@ -359,8 +309,8 @@
             y1={model.padding.top}
             x2={activePoint.x}
             y2={model.padding.top + model.plotHeight}
-            stroke="currentColor"
-            class="text-tt-primary/60"
+            stroke="var(--tt-result-speed-stroke)"
+            stroke-opacity="0.7"
             stroke-width="1.5"
             stroke-dasharray="3,3"
           />
@@ -370,7 +320,9 @@
               cx={activePoint.x}
               cy={activePoint.yRaw}
               r="4"
-              class="fill-tt-surface-2 stroke-tt-text stroke-2"
+              fill="var(--tt-surface-2)"
+              stroke="var(--tt-text)"
+              stroke-width="2"
             />
           {/if}
 
@@ -379,34 +331,36 @@
               cx={activePoint.x}
               cy={activePoint.yWpm}
               r="5"
-              class="fill-tt-primary stroke-tt-surface stroke-2"
+              fill="var(--tt-result-speed-stroke)"
+              stroke="var(--tt-surface)"
+              stroke-width="2"
             />
           {/if}
         </g>
       {/if}
     </svg>
 
-    <!-- Solid Layer-3 Hover / Scrub Tooltip (Zero Backdrop Blur) -->
+    <!-- Solid Layer-3 Hover / Scrub Tooltip (Zero Backdrop Blur, 12px Marker Clearance) -->
     {#if activePoint}
       <div
-        class="absolute pointer-events-none z-30 transition-[transform,left,top] duration-75 ease-out"
+        class="absolute pointer-events-none z-30 motion-safe:transition-[transform,left] motion-safe:duration-75 ease-out"
         style={tooltipStyle}
         data-chart-tooltip="true"
       >
-        <div class="px-3 py-2 rounded-xl bg-tt-surface-elevated border border-tt-separator/70 shadow-md text-[0.8125rem] select-none space-y-1 min-w-[148px]">
+        <div class="px-3 py-2 rounded-xl bg-tt-surface-elevated border border-tt-separator/75 shadow-sm text-[0.8125rem] select-none space-y-1 min-w-[152px]">
           <div class="flex items-center justify-between gap-3 pb-1 border-b border-tt-separator/45 font-semibold text-tt-text tabular-nums">
             <span>{t('result.chartTimeAxis', { second: activePoint.second })}</span>
             {#if activePoint.errors > 0}
-              <span class="text-status-red font-bold">
+              <span class="text-tt-result-error-fg font-bold">
                 {t('result.chartErrCount', { count: activePoint.errors })}
               </span>
             {/if}
           </div>
 
           {#if showWpm}
-            <div class="flex items-center justify-between gap-3 text-tt-primary font-bold tabular-nums">
+            <div class="flex items-center justify-between gap-3 text-tt-result-speed-fg font-bold tabular-nums">
               <span class="inline-flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-tt-primary inline-block" aria-hidden="true"></span>
+                <span class="w-2.5 h-0.5 rounded-full bg-tt-result-speed-stroke inline-block shrink-0" aria-hidden="true"></span>
                 <span>{unit}:</span>
               </span>
               <span>{activePoint.wpm}</span>
@@ -416,7 +370,7 @@
           {#if showRaw}
             <div class="flex items-center justify-between gap-3 text-tt-text-secondary tabular-nums">
               <span class="inline-flex items-center gap-1.5">
-                <span class="w-2.5 h-0 border-t-2 border-dashed border-tt-text-secondary inline-block" aria-hidden="true"></span>
+                <span class="w-2.5 h-0 border-t-2 border-dashed border-tt-result-raw-stroke inline-block shrink-0" aria-hidden="true"></span>
                 <span>{t('result.chartRawTooltip')}</span>
               </span>
               <span class="font-semibold text-tt-text">{activePoint.rawWpm}</span>
@@ -424,7 +378,7 @@
           {/if}
 
           {#if showErrors && activePoint.errors > 0}
-            <div class="flex items-center justify-between gap-3 text-status-red font-semibold pt-0.5 tabular-nums">
+            <div class="flex items-center justify-between gap-3 text-tt-result-error-fg font-semibold pt-0.5 tabular-nums">
               <span>{t('result.chartErrorsTooltip')}</span>
               <span class="font-bold">✕ {activePoint.errors}</span>
             </div>

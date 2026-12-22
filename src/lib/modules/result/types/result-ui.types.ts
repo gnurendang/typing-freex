@@ -76,6 +76,7 @@ export interface ResultTelemetryViewModel {
   readonly rawSpeedUnitLabel: 'WPM' | 'CPM';
   readonly rawKeystrokeRatioText: string;
   readonly chars: ResultCharBreakdownViewModel;
+  readonly charLegendText: string;
   readonly consistencyText: string;
   readonly consistencySubtext: string;
   readonly timeLabel: string;
@@ -144,6 +145,7 @@ export interface ChartXAxisTick {
 export interface ChartTooltipPlacement {
   readonly leftPercent: number;
   readonly transform: string;
+  readonly edge: 'start' | 'center' | 'end';
 }
 
 export interface ResultChartModel {
