@@ -127,3 +127,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **i18n, Tokens & Version Bump**:
   - Updated English (`en`) and Indonesian (`id`) localization files and UI tokens (`tokens.css`, `typing-arena.css`) to support all new controls and dialogs.
   - Bumped application version to `0.1.3` across `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `flatpak/com.typing_freex.app.metainfo.xml`.
+
+## [0.1.4] - 2026-12-17
+
+### Added
+- **Customize for Classic Mode**:
+  - Added **Cardless** mode toggle in `ModeBarCustomizeDrawer.svelte`
+  
+### Changed
+- **Fix UI/UX**:
+  - Optimized the UI/UX design for better performance
+  - Clean and minimalist design style
+  
