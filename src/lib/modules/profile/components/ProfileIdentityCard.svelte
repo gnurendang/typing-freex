@@ -61,11 +61,11 @@
           <div class="min-w-0 flex-1">
             <h2
               id="active-profile-heading"
-              class="font-bold text-xl sm:text-2xl text-tt-text tracking-tight leading-tight truncate"
+              class="font-bold text-xl sm:text-2xl text-tt-text tracking-tight leading-tight break-words"
             >
               {identity.name}
             </h2>
-            <p class="text-[0.8125rem] text-tt-text-secondary mt-0.5 truncate">
+            <p class="text-[0.8125rem] text-tt-text-secondary mt-0.5 break-words">
               @{identity.slug}
             </p>
           </div>

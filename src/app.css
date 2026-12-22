@@ -57,6 +57,9 @@
   --color-tt-text-secondary: var(--tt-text-secondary);
   --color-tt-text-muted: var(--tt-text-secondary);
   --color-tt-primary: var(--tt-primary);
+  --color-tt-text-accent: var(--tt-text-accent);
+  --color-tt-primary-btn-bg: var(--tt-primary-btn-bg);
+  --color-tt-primary-btn-fg: var(--tt-primary-btn-fg);
   --color-tt-untyped: var(--tt-untyped);
   --color-tt-correct: var(--tt-correct);
   --color-tt-incorrect: var(--tt-incorrect);

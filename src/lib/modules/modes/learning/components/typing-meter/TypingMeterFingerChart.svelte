@@ -62,6 +62,10 @@
       </p>
     </div>
 
+    <p class="md:hidden text-[0.8125rem] text-tt-text-secondary">
+      {t('learning.typingMeter.mobileScrollHint')}
+    </p>
+
     <div class="overflow-x-auto py-1">
       <div class="min-w-[540px] grid grid-cols-9 gap-1.5 sm:gap-2">
         {#each vm.columns as col (col.fingerGroup)}
@@ -74,10 +78,10 @@
               score: col.ariaScore,
             })}
             class={[
-              'min-h-[44px] rounded-xl px-1 py-2.5 flex flex-col items-center gap-1.5 cursor-pointer select-none motion-safe:transition-[background-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tt-primary',
+              'min-h-[44px] rounded-xl px-1 py-2.5 flex flex-col items-center gap-1.5 cursor-pointer select-none border motion-safe:transition-[background-color,border-color] duration-150',
               isSelected
-                ? 'bg-tt-surface-elevated ring-2 ring-tt-primary'
-                : 'bg-tt-surface-2 hover:bg-tt-surface-3/70',
+                ? 'bg-tt-surface-elevated border-tt-primary'
+                : 'bg-tt-surface-2 border-transparent hover:bg-tt-surface-3/70',
             ].join(' ')}
             onclick={() => onselectfinger(col.fingerGroup)}
           >
@@ -86,11 +90,15 @@
             </span>
 
             <!-- Vertical GPU scaleY bar -->
-            <div class="h-24 w-full max-w-[30px] rounded-lg bg-tt-surface overflow-hidden flex items-end">
-              <div
-                class={['w-full h-full origin-bottom motion-safe:transition-transform duration-200', resolveBarColorClass(col.tier)].join(' ')}
-                style="transform: scaleY({col.scaleRatio});"
-              ></div>
+            <div class="h-24 w-full max-w-[30px] rounded-lg bg-tt-surface overflow-hidden flex items-end border border-tt-separator/30">
+              {#if col.scaleRatio > 0}
+                <div
+                  class={['w-full h-full origin-bottom motion-safe:transition-transform duration-200', resolveBarColorClass(col.tier)].join(' ')}
+                  style="transform: scaleY({col.scaleRatio});"
+                ></div>
+              {:else}
+                <div class="w-full h-[2px] bg-tt-separator/70" aria-hidden="true"></div>
+              {/if}
             </div>
 
             <span class="text-[0.8125rem] font-semibold text-tt-text leading-tight text-center">
@@ -98,6 +106,9 @@
             </span>
             <span class="text-[0.8125rem] font-mono tabular-nums text-tt-text-secondary leading-none">
               {col.latencyText}
+            </span>
+            <span class="text-[0.8125rem] font-mono tabular-nums text-tt-text-secondary leading-none">
+              {col.accuracyText}
             </span>
           </button>
         {/each}

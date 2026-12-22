@@ -623,7 +623,7 @@
     earnedStars={learningStore.courseStats.earnedStars}
     maxStars={learningStore.courseStats.maxStars}
     completionPct={learningStore.courseStats.completionPct}
-    certificateCount={learningStore.certificates.length}
+    certificateCount={learningStore.certifiedChapterCount}
     arenaTitle={activeArenaTitle}
     arenaStageLabel={activeArenaStageLabel}
     arenaSupportsLanguage={activeArenaSupportsLanguage}
@@ -797,13 +797,14 @@
     <LearningMobileTabbar
       mode={navLayoutMode}
       {displayedTab}
-      certificateCount={learningStore.certificates.length}
+      certificateCount={learningStore.certifiedChapterCount}
       ontabchange={handleTabChange}
     />
   {/if}
 
   <CertificateModal
     certificate={inspectedCertificate}
+    allCertificates={learningStore.certificates}
     chapters={learningStore.chapters}
     profileName={profileStore.activeProfile?.name ?? t('learning.certificates.defaultLearner')}
     {resolveLanguageLabel}

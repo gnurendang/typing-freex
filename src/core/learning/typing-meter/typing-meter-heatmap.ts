@@ -126,27 +126,27 @@ const MATRIX_ROWS: readonly (readonly MatrixKeyDef[])[] = [
 const TONE_STYLES: Readonly<Record<TypingMeterTone, TypingMeterHeatStyle>> = Object.freeze({
   idle: {
     tone: 'idle',
-    bg: 'bg-tt-surface dark:bg-tt-surface-3',
+    bg: 'bg-tt-surface dark:bg-tt-surface-3 border border-tt-separator/60',
     text: 'text-tt-text',
-    shadow: 'shadow-[0_2.5px_0_0_var(--tt-meter-idle-shadow)]',
+    shadow: '',
   },
   good: {
     tone: 'good',
-    bg: 'bg-tt-meter-good-bg',
+    bg: 'bg-tt-meter-good-bg border border-tt-meter-good-fg/25',
     text: 'text-tt-meter-good-fg',
-    shadow: 'shadow-[0_2.5px_0_0_var(--tt-meter-good-shadow)]',
+    shadow: '',
   },
   warn: {
     tone: 'warn',
-    bg: 'bg-tt-meter-warn-bg',
+    bg: 'bg-tt-meter-warn-bg border border-tt-meter-warn-fg/25',
     text: 'text-tt-meter-warn-fg font-semibold',
-    shadow: 'shadow-[0_2.5px_0_0_var(--tt-meter-warn-shadow)]',
+    shadow: '',
   },
   bad: {
     tone: 'bad',
-    bg: 'bg-tt-meter-bad-bg',
+    bg: 'bg-tt-meter-bad-bg border border-tt-meter-bad-fg/30',
     text: 'text-tt-meter-bad-fg font-bold',
-    shadow: 'shadow-[0_2.5px_0_0_var(--tt-meter-bad-shadow)]',
+    shadow: '',
   },
 });
 
@@ -197,7 +197,7 @@ export function formatTypingMeterCellBadge(
   record: KeyTelemetryRecord | undefined,
   lens: TypingMeterLens,
 ): string {
-  if (!record || record.totalAttempts <= 0) return '-';
+  if (!record || record.totalAttempts <= 0) return '—';
   switch (lens) {
     case 'mastery':
       return `${Math.round(record.masteryScore)}`;

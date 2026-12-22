@@ -32,6 +32,7 @@
     areAllContextHunksExpanded,
     buildRevisionCompareOptions,
     canRestoreRevision,
+    formatComparisonLabel,
     hasCollapsibleContextHunks,
   } from '../logic/diff-presenter';
   import type { DiffDisplayLine, DiffViewMode } from '../types/diff.types';
@@ -73,6 +74,7 @@
   let wrapLines = $state(true);
   let expandedHunks = $state<Record<string, boolean>>({});
   let copiedPatch = $state(false);
+  let copyError = $state(false);
   let copyTimer: ReturnType<typeof setTimeout> | null = null;
 
   let displayLines = $derived.by<DiffDisplayLine[]>(() => {
@@ -118,6 +120,7 @@
     void diff?.target_revision;
     expandedHunks = {};
     copiedPatch = false;
+    copyError = false;
   });
 
   $effect(() => {
@@ -149,6 +152,7 @@
 
   async function handleCopyPatch() {
     if (!diff?.raw_diff) return;
+    copyError = false;
     try {
       await navigator.clipboard.writeText(diff.raw_diff);
       copiedPatch = true;
@@ -158,7 +162,8 @@
         copyTimer = null;
       }, 2000);
     } catch {
-      // Clipboard API unavailable
+      copiedPatch = false;
+      copyError = true;
     }
   }
 </script>
@@ -173,7 +178,7 @@
     <span class="flex flex-col">
       <span>{t('customText.diffTitle')}</span>
       <span class="text-[0.8125rem] font-normal text-tt-text-secondary tabular-nums mt-0.5">
-        {t('customText.diffComparing', { target: targetRevision, base: baseRevision })}
+        {formatComparisonLabel(baseRevision, targetRevision, t('customText.diffInitialEmpty'), t)}
       </span>
     </span>
   {/snippet}
@@ -198,8 +203,27 @@
       oncopyPatch={handleCopyPatch}
     />
 
+    {#if copiedPatch}
+      <p role="status" aria-live="polite" class="sr-only">
+        {t('customText.diffPatchCopied')}
+      </p>
+    {/if}
+
+    {#if copyError}
+      <p
+        role="alert"
+        class="text-[0.8125rem] font-medium text-tt-incorrect bg-tt-gitdiff-del-bg border border-tt-gitdiff-del-accent/40 rounded-lg px-3.5 py-2"
+      >
+        {t('customText.diffCopyFailed')}
+      </p>
+    {/if}
+
     {#if isLoading}
-      <div class="py-16 text-center text-tt-text-secondary text-sm flex flex-col items-center justify-center gap-3">
+      <div
+        role="status"
+        aria-live="polite"
+        class="py-16 text-center text-tt-text-secondary text-sm flex flex-col items-center justify-center gap-3"
+      >
         <div class="w-6 h-6 border-2 border-tt-primary border-t-transparent rounded-full animate-spin" aria-hidden="true"></div>
         <span>{t('common.loading')}</span>
       </div>
@@ -254,7 +278,7 @@
           onclick={() => onrestore(diff.target_revision)}
         >
           <PhClockCounterClockwise class="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{t('customText.restoreThisRevision')} (#{diff.target_revision})</span>
+          <span>{t('customText.restoreThisRevisionWithNum', { rev: diff.target_revision })}</span>
         </AppButton>
       {/if}
     </div>

@@ -41,6 +41,7 @@
 
   const MAX_VISIBLE = 3;
   const TOAST_DURATION_MS = 4500;
+  let toastIdSeed = 0;
 
   interface ActiveToastEntry {
     id: string;
@@ -68,7 +69,7 @@
       void ensureGamificationLocalesRegistered();
       const next = achievementStore.dequeueToast();
       if (next) {
-        const id = `${next.achievementId}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const id = `${next.achievementId}_${++toastIdSeed}`;
         const timer = setTimeout(() => {
           dismissToast(id);
         }, TOAST_DURATION_MS);
@@ -107,8 +108,8 @@
 >
   {#each activeToasts as toast (toast.id)}
     <div
-      role="alert"
-      aria-live="assertive"
+      role="status"
+      aria-live="polite"
       transition:fly={{ x: 100, duration: 220 }}
       animate:flip={{ duration: 220 }}
       class="pointer-events-auto w-full"
@@ -128,15 +129,15 @@
         />
 
         <div class="flex-1 min-w-0">
-          <span class="block text-[0.8125rem] font-semibold text-tt-primary leading-tight">
+          <span class="block text-[0.8125rem] font-semibold text-tt-text-accent leading-tight">
             {toast.item.category === 'advancement'
               ? t('achievements.toastAdvancement')
               : t('achievements.toastTitle')}
           </span>
-          <h4 class="font-bold text-sm text-tt-text truncate leading-tight mt-0.5">
+          <h4 class="font-bold text-sm text-tt-text break-words leading-tight mt-0.5">
             {t(toast.item.labelKey)}
           </h4>
-          <p class="text-[0.8125rem] text-tt-text-secondary truncate mt-0.5">
+          <p class="text-[0.8125rem] text-tt-text-secondary break-words leading-snug mt-0.5">
             {formatMissionDescription(t(toast.item.descKey), speedUnit)}
           </p>
         </div>

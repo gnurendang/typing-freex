@@ -22,12 +22,17 @@
   import type { ChapterCertificateEvaluation, LearningChapterDef } from '@/core/learning';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { AppButton, AppDialog } from '#lib/shared/ui/index.js';
-  import { ArrowUp, CheckCircle, Printer } from 'phosphor-svelte';
-  import { resolveCertificateUpgradeGuidance } from '../logic/certificate-presenter.js';
+  import { ArrowUp, CheckCircle, ClockCounterClockwise, Printer } from 'phosphor-svelte';
+  import {
+    resolveCertificateTierTheme,
+    resolveCertificateUpgradeGuidance,
+    resolveSupersedingCertificateTier,
+  } from '../logic/certificate-presenter.js';
   import CertificateDocument from './CertificateDocument.svelte';
 
   interface Props {
     certificate: LearningCertificateDto | null;
+    allCertificates?: readonly LearningCertificateDto[];
     chapters: readonly LearningChapterDef[];
     profileName: string;
     resolveLanguageLabel?: (langCode: string) => string;
@@ -41,6 +46,7 @@
 
   let {
     certificate,
+    allCertificates = [],
     chapters,
     profileName,
     resolveLanguageLabel = (lang: string) => lang,
@@ -71,8 +77,18 @@
     return resolveChapterEvaluation(matchedChapter, certificate.language);
   });
 
+  const supersededByTier = $derived(
+    certificate ? resolveSupersedingCertificateTier(certificate, allCertificates) : null,
+  );
+  const isHistorical = $derived(supersededByTier !== null);
+  const supersededTheme = $derived(
+    supersededByTier ? resolveCertificateTierTheme(supersededByTier) : null,
+  );
+
   const upgradeGuidance = $derived(
-    certificate ? resolveCertificateUpgradeGuidance(certificate.tier, chapterEval) : null,
+    certificate && !isHistorical
+      ? resolveCertificateUpgradeGuidance(certificate.tier, chapterEval)
+      : null,
   );
 
   function handlePrint() {
@@ -99,17 +115,29 @@
         {languageLabel}
         {speedUnit}
         {chapterEval}
+        {isHistorical}
+        {supersededByTier}
       />
 
-      <!-- Flat Left-Accented Tier Progression Guide (Zero Nested Card Cages) -->
-      {#if upgradeGuidance?.kind === 'max_tier'}
+      <!-- Flat Left-Accented Tier Progression or Historical Record Notice -->
+      {#if isHistorical && supersededTheme}
+        <div class="border-l-[3px] border-l-tt-separator pl-3.5 py-1 flex items-center gap-2 text-[0.8125rem] text-tt-text-secondary">
+          <ClockCounterClockwise class="w-4 h-4 text-tt-text-secondary shrink-0" aria-hidden="true" />
+          <span>
+            {t('learning.certificates.historicalRecordNote', {
+              rank: supersededTheme.romanRank,
+              tier: t(supersededTheme.titleKey),
+            })}
+          </span>
+        </div>
+      {:else if upgradeGuidance?.kind === 'max_tier'}
         <div class="border-l-[3px] border-l-tt-success pl-3.5 py-1 flex items-center gap-2 text-[0.8125rem] text-tt-text">
           <CheckCircle class="w-4 h-4 text-tt-success shrink-0" weight="fill" aria-hidden="true" />
           <span class="font-medium">{t('learning.certificates.maxTierAchieved')}</span>
         </div>
       {:else if upgradeGuidance?.kind === 'upgrade_gold' || upgradeGuidance?.kind === 'upgrade_distinction'}
         <div class="border-l-[3px] border-l-tt-primary pl-3.5 py-1 flex flex-wrap items-center gap-2 text-[0.8125rem] text-tt-text-secondary">
-          <ArrowUp class="w-4 h-4 text-tt-primary shrink-0" weight="bold" aria-hidden="true" />
+          <ArrowUp class="w-4 h-4 text-tt-text-accent shrink-0" weight="bold" aria-hidden="true" />
           <span>
             {upgradeGuidance.kind === 'upgrade_gold'
               ? t('learning.certificates.upgradeHintGold', {

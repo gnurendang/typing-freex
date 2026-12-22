@@ -26,9 +26,10 @@
   interface Props {
     items: readonly CertificateLegendItemViewModel[];
     totalEarned: number;
+    certifiedChapters?: number;
   }
 
-  let { items, totalEarned }: Props = $props();
+  let { items, totalEarned, certifiedChapters }: Props = $props();
 
   const { t } = useI18n();
 </script>
@@ -45,9 +46,21 @@
         </p>
       </div>
 
-      <div class="inline-flex items-center gap-2 text-sm font-mono font-semibold text-tt-text shrink-0 tabular-nums self-start sm:self-center">
-        <Certificate class="w-4 h-4 text-tt-primary shrink-0" weight="fill" aria-hidden="true" />
-        <span>{t('learning.certificates.statsTotal', { count: totalEarned })}</span>
+      <div class="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-mono font-semibold text-tt-text shrink-0 tabular-nums self-start sm:self-center">
+        <span class="inline-flex items-center gap-1.5">
+          <Certificate class="w-4 h-4 text-tt-text-accent shrink-0" weight="fill" aria-hidden="true" />
+          <span>
+            {certifiedChapters !== undefined
+              ? t('learning.certificates.chaptersCertified', { count: certifiedChapters })
+              : t('learning.certificates.statsTotal', { count: totalEarned })}
+          </span>
+        </span>
+        {#if certifiedChapters !== undefined && totalEarned !== certifiedChapters}
+          <span class="text-tt-text-secondary font-normal" aria-hidden="true">·</span>
+          <span class="text-tt-text-secondary text-[0.8125rem] font-medium">
+            {t('learning.certificates.milestonesTotal', { count: totalEarned })}
+          </span>
+        {/if}
       </div>
     </div>
 
@@ -83,7 +96,7 @@
                     'w-3.5 h-3.5',
                     starIdx <= item.filledStars
                       ? 'tf-cert-star'
-                      : 'text-tt-text-secondary/30',
+                      : 'tf-cert-star-empty',
                   ].join(' ')}
                   weight={starIdx <= item.filledStars ? 'fill' : 'regular'}
                 />

@@ -34,6 +34,8 @@
   import type { RevisionDiffResult } from '@/core/ipc';
   import {
     buildDiffStatsSummary,
+    isReversedDiffComparison,
+    resolveDiffWrapButtonClass,
     toDiffCompareSelectOptions,
   } from '../../logic/diff-presenter.js';
   import type { DiffViewMode } from '../../types/diff.types';
@@ -83,6 +85,9 @@
   const targetSelectOptions = $derived(toDiffCompareSelectOptions(targetOptions));
   const canSwap = $derived(baseRevision >= 1 && baseRevision !== targetRevision);
   const statsSummary = $derived(diff ? buildDiffStatsSummary(diff, t) : null);
+  const isReversed = $derived(isReversedDiffComparison(baseRevision, targetRevision));
+  const baseSelectId = 'tf-diff-base-select';
+  const targetSelectId = 'tf-diff-target-select';
 </script>
 
 <div class="space-y-3.5 pb-4 border-b border-tt-separator/45 [contain:layout_style]">
@@ -91,10 +96,11 @@
     <!-- Revision Selectors -->
     <div class="flex flex-wrap items-end gap-2.5">
       <div class="space-y-1 min-w-[156px]">
-        <span class="block text-[0.8125rem] font-medium text-tt-text-secondary">
+        <label for={baseSelectId} class="block text-[0.8125rem] font-medium text-tt-text-secondary">
           {t('customText.diffBaseLabel')}
-        </span>
+        </label>
         <AppSelect
+          id={baseSelectId}
           size="md"
           value={String(baseRevision)}
           options={baseSelectOptions}
@@ -105,7 +111,7 @@
 
       <button
         type="button"
-        class="min-h-[44px] min-w-[44px] rounded-lg bg-tt-surface hover:bg-tt-surface-2 border border-tt-separator/70 text-tt-text flex items-center justify-center motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+        class="min-h-[44px] min-w-[44px] rounded-lg bg-tt-surface hover:bg-tt-surface-2 border border-tt-separator/70 text-tt-text flex items-center justify-center motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed shrink-0"
         disabled={!canSwap}
         title={t('customText.diffSwapRevisions')}
         aria-label={t('customText.diffSwapRevisions')}
@@ -115,10 +121,11 @@
       </button>
 
       <div class="space-y-1 min-w-[156px]">
-        <span class="block text-[0.8125rem] font-medium text-tt-text-secondary">
+        <label for={targetSelectId} class="block text-[0.8125rem] font-medium text-tt-text-secondary">
           {t('customText.diffTargetLabel')}
-        </span>
+        </label>
         <AppSelect
+          id={targetSelectId}
           size="md"
           value={String(targetRevision)}
           options={targetSelectOptions}
@@ -133,14 +140,14 @@
       <AppSegmented rounded={false} strong>
         <AppSegmentedButton
           active={viewMode === 'unified'}
-          class="min-h-[38px] text-[0.8125rem] px-3.5"
+          class="min-h-[44px] text-[0.8125rem] px-3.5"
           onclick={() => onviewModeChange('unified')}
         >
           {t('customText.diffViewUnified')}
         </AppSegmentedButton>
         <AppSegmentedButton
           active={viewMode === 'split'}
-          class="min-h-[38px] text-[0.8125rem] px-3.5"
+          class="min-h-[44px] text-[0.8125rem] px-3.5"
           onclick={() => onviewModeChange('split')}
         >
           {t('customText.diffViewSplit')}
@@ -152,9 +159,7 @@
         aria-pressed={wrapLines}
         class={[
           'min-h-[44px] px-3.5 rounded-lg border text-[0.8125rem] font-semibold flex items-center gap-1.5 motion-safe:transition-colors duration-150 cursor-pointer',
-          wrapLines
-            ? 'bg-tt-primary text-white border-tt-primary'
-            : 'bg-tt-surface hover:bg-tt-surface-2 text-tt-text border-tt-separator/70',
+          resolveDiffWrapButtonClass(wrapLines),
         ].join(' ')}
         onclick={ontoggleWrap}
       >
@@ -211,19 +216,32 @@
     <!-- Beginner Legend (WCAG 1.4.1 non-color + label indicators) -->
     <div class="flex items-center gap-4 flex-wrap text-[0.8125rem] text-tt-text-secondary">
       <span class="inline-flex items-center gap-1.5">
-        <span class="inline-flex items-center justify-center w-5 h-5 rounded font-mono font-bold bg-tt-gitdiff-del-bg text-tt-gitdiff-del-fg">−</span>
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded font-mono font-bold bg-tt-gitdiff-del-bg text-tt-gitdiff-del-fg border border-tt-gitdiff-del-accent/40" aria-hidden="true">−</span>
         <span>{t('customText.diffLegendRemoved')}</span>
       </span>
       <span class="inline-flex items-center gap-1.5">
-        <span class="inline-flex items-center justify-center w-5 h-5 rounded font-mono font-bold bg-tt-gitdiff-add-bg text-tt-gitdiff-add-fg">+</span>
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded font-mono font-bold bg-tt-gitdiff-add-bg text-tt-gitdiff-add-fg border border-tt-gitdiff-add-accent/40" aria-hidden="true">+</span>
         <span>{t('customText.diffLegendAdded')}</span>
       </span>
       <span class="inline-flex items-center gap-1.5">
-        <span class="px-1.5 py-0.5 rounded font-mono font-semibold bg-tt-gitdiff-add-word-bg text-tt-gitdiff-add-fg">abc</span>
-        <span>{t('customText.diffLegendModified')}</span>
+        <del class="px-1.5 py-0.5 rounded font-mono font-semibold no-underline line-through bg-tt-gitdiff-del-word-bg text-tt-gitdiff-del-fg" aria-hidden="true">abc</del>
+        <span>{t('customText.diffLegendModifiedOld')}</span>
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <ins class="px-1.5 py-0.5 rounded font-mono font-semibold no-underline underline decoration-2 underline-offset-2 bg-tt-gitdiff-add-word-bg text-tt-gitdiff-add-fg" aria-hidden="true">xyz</ins>
+        <span>{t('customText.diffLegendModifiedNew')}</span>
       </span>
     </div>
   </div>
+
+  {#if isReversed}
+    <p
+      role="status"
+      class="text-[0.8125rem] text-tt-text bg-tt-surface-2 border-l-[3px] border-l-tt-primary px-3 py-2 rounded-r-md leading-relaxed"
+    >
+      {t('customText.diffReversedHint', { base: baseRevision, target: targetRevision })}
+    </p>
+  {/if}
 
   <p class="text-[0.8125rem] text-tt-text-secondary leading-relaxed max-w-[65ch]">
     {t('customText.diffBeginnerHint')}

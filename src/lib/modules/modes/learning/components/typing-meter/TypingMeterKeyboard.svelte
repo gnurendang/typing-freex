@@ -39,10 +39,12 @@
   import { resolveSpeedUnitLabelKey } from '../../logic/learning-speed-format.js';
   import {
     buildKeyInspectorViewModel,
+    buildTypingMeterKeyAriaLabel,
     buildTypingMeterLegendItems,
     doesCellMatchMeterFilter,
   } from '../../logic/typing-meter-presenter.js';
-  import { ArrowRight, Play, X } from 'phosphor-svelte';
+  import TypingMeterKeyInspector from './TypingMeterKeyInspector.svelte';
+  import { CheckCircle, WarningCircle, X, XCircle } from 'phosphor-svelte';
 
   interface Props {
     recordsByChar: Readonly<Record<string, KeyTelemetryRecord>>;
@@ -170,49 +172,76 @@
       </div>
     </div>
 
-    <!-- Clean Typographic Legend & Active Cross-Filter Status (Zero Decorative Pills) -->
+    <!-- WCAG 1.4.1 Icon + Text Legend, Shift Status & Active Cross-Filter -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
         {#each legendItems as item (item.id)}
-          <div class="inline-flex items-center gap-2">
-            <span class={['w-2.5 h-2.5 rounded-full shrink-0', item.dotClass].join(' ')} aria-hidden="true"></span>
-            <span class="font-medium text-tt-text text-[0.8125rem] leading-snug">{t(item.labelKey)}</span>
+          <div class="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-tt-text">
+            <span
+              class={['inline-flex items-center justify-center w-5 h-5 rounded', item.chipClass].join(' ')}
+              aria-hidden="true"
+            >
+              {#if item.markerKind === 'check'}
+                <CheckCircle class="w-3.5 h-3.5" weight="fill" />
+              {:else if item.markerKind === 'warning'}
+                <WarningCircle class="w-3.5 h-3.5" weight="fill" />
+              {:else}
+                <XCircle class="w-3.5 h-3.5" weight="fill" />
+              {/if}
+            </span>
+            <span>{t(item.labelKey)}</span>
           </div>
         {/each}
       </div>
 
-      {#if hasActiveFilter}
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span class="text-[0.8125rem] font-semibold text-tt-primary">
-            {#if selectedFingerGroup}
-              {t('learning.typingMeter.activeFingerFilter', {
-                finger: t(`learning.typingMeter.fingerFull.${selectedFingerGroup}`),
-              })}
-            {:else if selectedRowZone}
-              {t('learning.typingMeter.activeRowFilter', {
-                row: t(`learning.typingMeter.rowZones.${selectedRowZone}`),
-              })}
-            {/if}
-          </span>
-          <AppButton
-            variant="tonal"
-            size="small"
-            inline={true}
-            class="min-h-[44px]"
-            onclick={onclearfilter}
+      <div class="flex flex-wrap items-center gap-3">
+        {#if shiftActive}
+          <span
+            role="status"
+            aria-live="polite"
+            class="text-[0.8125rem] font-semibold text-tt-text-accent"
           >
-            <X class="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{t('learning.typingMeter.clearFilter')}</span>
-          </AppButton>
-        </div>
-      {/if}
+            {t('learning.typingMeter.shiftPreviewActive')}
+          </span>
+        {/if}
+
+        {#if hasActiveFilter}
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-[0.8125rem] font-semibold text-tt-text-accent">
+              {#if selectedFingerGroup}
+                {t('learning.typingMeter.activeFingerFilter', {
+                  finger: t(`learning.typingMeter.fingerFull.${selectedFingerGroup}`),
+                })}
+              {:else if selectedRowZone}
+                {t('learning.typingMeter.activeRowFilter', {
+                  row: t(`learning.typingMeter.rowZones.${selectedRowZone}`),
+                })}
+              {/if}
+            </span>
+            <AppButton
+              variant="tonal"
+              size="small"
+              inline={true}
+              class="min-h-[44px]"
+              onclick={onclearfilter}
+            >
+              <X class="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('learning.typingMeter.clearFilter')}</span>
+            </AppButton>
+          </div>
+        {/if}
+      </div>
     </div>
 
-    <!-- Mechanical 60-Column Interactive Keyboard Matrix (Delegated Click Handler) -->
+    <p class="md:hidden text-[0.8125rem] text-tt-text-secondary">
+      {t('learning.typingMeter.mobileScrollHint')}
+    </p>
+
+    <!-- Flat Mechanical 60-Column Interactive Keyboard Matrix (Zero Nested Cage) -->
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
-      class="p-3.5 sm:p-4 md:p-5 bg-tt-surface-2 rounded-2xl border border-tt-separator/60 flex flex-col gap-2 overflow-x-auto min-w-0"
+      class="p-3 sm:p-4 bg-tt-surface-2 rounded-2xl flex flex-col gap-2 overflow-x-auto min-w-0"
       onclick={handleKeyboardGridClick}
     >
       <div class="min-w-[680px] sm:min-w-[740px] flex flex-col gap-2 w-full">
@@ -224,31 +253,33 @@
             {#each row as cell (cell.id)}
               {@const isSelected = !cell.isDecorative && !cell.isShift && selectedCellId === cell.id}
               {@const matchesFilter = doesCellMatchMeterFilter(cell, selectedFingerGroup, selectedRowZone)}
+              {@const record = !cell.isDecorative && !cell.isShift ? recordsByChar[cell.activeChar] : undefined}
+              {@const ariaLabel = buildTypingMeterKeyAriaLabel(cell, record, shiftActive, t)}
               <button
                 type="button"
                 data-cell-id={cell.id}
                 style="contain: layout style; grid-column: span {cell.span};"
                 disabled={cell.isDecorative}
                 tabindex={cell.isDecorative ? -1 : 0}
+                aria-label={ariaLabel}
                 aria-pressed={cell.isShift ? shiftActive : isSelected}
                 class={[
-                  'relative h-[54px] py-1 px-1 rounded-lg flex flex-col items-center justify-center motion-safe:transition-[transform,opacity,background-color] duration-100 select-none overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tt-primary',
+                  'relative h-[56px] py-1 px-1 rounded-lg flex flex-col items-center justify-center motion-safe:transition-[background-color,border-color,color] duration-100 select-none overflow-hidden',
                   cell.isDecorative
-                    ? 'cursor-default opacity-60 pointer-events-none bg-tt-surface dark:bg-tt-surface-3 text-tt-text-secondary shadow-[0_2.5px_0_0_var(--tt-meter-idle-shadow)]'
+                    ? 'cursor-default pointer-events-none bg-tt-bg/70 text-tt-text-secondary border border-tt-separator/45'
                     : cell.isShift && shiftActive
-                      ? 'cursor-pointer translate-y-[1px] ring-2 ring-tt-primary bg-tt-primary text-white font-bold z-10'
-                      : isSelected
-                        ? `cursor-pointer translate-y-[1px] ring-2 ring-tt-primary z-10 ${cell.style.bg} ${cell.style.text}`
-                        : `cursor-pointer hover:-translate-y-0.5 active:translate-y-[2px] ${cell.style.bg} ${cell.style.text} ${cell.style.shadow}`,
-                  hasActiveFilter && !cell.isDecorative && !cell.isShift
-                    ? matchesFilter
-                      ? 'ring-2 ring-tt-primary/80 opacity-100'
-                      : 'opacity-35'
-                    : '',
+                      ? 'cursor-pointer bg-tt-primary-btn-bg text-tt-primary-btn-fg border border-tt-primary-btn-bg font-bold'
+                      : hasActiveFilter && !cell.isShift && !matchesFilter
+                        ? 'cursor-pointer bg-tt-bg text-tt-text-secondary border border-dashed border-tt-separator/60 opacity-75'
+                        : isSelected
+                          ? `cursor-pointer ring-2 ring-tt-primary z-10 ${cell.style.bg} ${cell.style.text}`
+                          : hasActiveFilter && matchesFilter
+                            ? `cursor-pointer ring-2 ring-tt-primary ${cell.style.bg} ${cell.style.text}`
+                            : `cursor-pointer hover:brightness-97 ${cell.style.bg} ${cell.style.text}`,
                 ].filter(Boolean).join(' ')}
               >
                 {#if cell.sub && !shiftActive}
-                  <span class="pointer-events-none absolute top-1 left-1.5 text-xs font-mono leading-none opacity-80">
+                  <span class="pointer-events-none absolute top-0.5 left-1 text-[0.8125rem] font-mono leading-none">
                     {cell.sub}
                   </span>
                 {/if}
@@ -263,15 +294,15 @@
                         : 'text-sm font-bold font-mono',
                   ].join(' ')}
                 >
-                  {cell.isSpace ? t('analytics.spaceKey') : cell.displayLabel}
+                  {cell.isSpace ? t('learning.typingMeter.spaceKey') : cell.displayLabel}
                 </span>
 
                 {#if !cell.isDecorative && !cell.isModifier && !cell.isSpace}
-                  <span class="pointer-events-none text-xs font-mono tabular-nums leading-none mt-1 opacity-90">
+                  <span class="pointer-events-none text-[0.8125rem] font-mono tabular-nums leading-none mt-1">
                     {cell.badgeText}
                   </span>
                 {:else if cell.isSpace && cell.hasData}
-                  <span class="pointer-events-none text-xs font-mono tabular-nums leading-none mt-1 opacity-90">
+                  <span class="pointer-events-none text-[0.8125rem] font-mono tabular-nums leading-none mt-1">
                     {cell.badgeText}
                   </span>
                 {/if}
@@ -282,117 +313,13 @@
       </div>
     </div>
 
-    <!-- On-Demand Flat 1px-Divided Key Telemetry Inspector + Curriculum Bridge -->
     {#if inspectorVm}
-      {@const keyName = inspectorVm.isSpace ? t('analytics.spaceKey') : inspectorVm.activeChar}
-      <div class="pt-4 border-t border-tt-separator/35 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="w-12 h-12 shrink-0 rounded-xl bg-tt-surface-2 shadow-[0_3px_0_0_var(--tt-meter-idle-shadow)] flex items-center justify-center text-lg sm:text-xl font-bold font-mono text-tt-primary select-none ring-1 ring-tt-primary/35">
-            {inspectorVm.isSpace ? t('analytics.spaceShort') : inspectorVm.activeChar}
-          </div>
-
-          <div class="flex flex-col gap-0.5 min-w-0">
-            <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-              <span class="font-bold text-sm text-tt-text">
-                {t('analytics.keyPerformance', { key: keyName })}
-              </span>
-              <span class="text-[0.8125rem] font-semibold text-tt-primary">
-                {t(`learning.mastery.tiers.${inspectorVm.tier}`)}
-              </span>
-            </div>
-            <div class="text-[0.8125rem] text-tt-text-secondary flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              {#if inspectorVm.fingerGroup}
-                <span>{t(`learning.typingMeter.fingerFull.${inspectorVm.fingerGroup}`)}</span>
-              {/if}
-              {#if inspectorVm.rowZone && inspectorVm.rowZone !== 'space'}
-                <span aria-hidden="true">·</span>
-                <span>{t(`learning.typingMeter.rowZones.${inspectorVm.rowZone}`)}</span>
-              {/if}
-            </div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-5 sm:gap-6">
-          <div class="text-left sm:text-right">
-            <div class="text-[0.8125rem] text-tt-text-secondary font-medium">
-              {t('learning.typingMeter.inspector.masteryScore')}
-            </div>
-            <div class="text-base font-bold font-mono tabular-nums text-tt-text">
-              {inspectorVm.scoreText}
-            </div>
-          </div>
-
-          <div class="text-left sm:text-right">
-            <div class="text-[0.8125rem] text-tt-text-secondary font-medium">
-              {t('learning.arena.accuracyLabel')}
-            </div>
-            <div class="text-base font-bold font-mono tabular-nums text-tt-text">
-              {inspectorVm.accuracyText}
-              {#if inspectorVm.attemptsText}
-                <span class="text-[0.8125rem] font-normal text-tt-text-secondary ml-0.5">
-                  {inspectorVm.attemptsText}
-                </span>
-              {/if}
-            </div>
-          </div>
-
-          <div class="text-left sm:text-right">
-            <div class="text-[0.8125rem] text-tt-text-secondary font-medium">
-              {t('learning.typingMeter.inspector.latency')}
-            </div>
-            <div class="text-base font-bold font-mono tabular-nums text-tt-text">
-              {inspectorVm.latencyText}
-              {#if inspectorVm.speedText}
-                <span class="text-[0.8125rem] font-normal text-tt-text-secondary ml-0.5">
-                  ({inspectorVm.speedText})
-                </span>
-              {/if}
-            </div>
-          </div>
-
-          {#if inspectorVm.bridge}
-            {@const bridge = inspectorVm.bridge}
-            <AppButton
-              variant={bridge.isUnlocked ? 'primary' : 'tonal'}
-              size="medium"
-              inline={true}
-              class="min-h-[44px] whitespace-normal sm:whitespace-nowrap text-left"
-              onclick={() => {
-                if (bridge.isUnlocked) {
-                  onopenlesson(bridge.level);
-                } else {
-                  oninspectchapter(bridge.chapterId);
-                }
-              }}
-            >
-              {#if bridge.isUnlocked}
-                <Play class="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
-                <span>
-                  {t('learning.typingMeter.practiceLesson', {
-                    lesson: t(bridge.level.titleKey),
-                  })}
-                </span>
-              {:else}
-                <span>
-                  {t('learning.typingMeter.viewInChapter', {
-                    chapter: bridge.chapterOrder,
-                  })}
-                </span>
-                <ArrowRight class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              {/if}
-            </AppButton>
-          {/if}
-
-          <button
-            type="button"
-            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl hover:bg-tt-surface-2 text-tt-text-secondary hover:text-tt-text cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tt-primary"
-            onclick={() => (selectedCellId = null)}
-            aria-label={t('common.close')}
-          >
-            <X class="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
+      <TypingMeterKeyInspector
+        inspector={inspectorVm}
+        {onopenlesson}
+        {oninspectchapter}
+        onclose={() => (selectedCellId = null)}
+      />
     {/if}
   </div>
 </AppCard>

@@ -68,21 +68,21 @@
   >
     <AppSegmentedButton
       active={activeRoute === 'achievements'}
-      class="flex-1 sm:flex-initial rounded-lg min-h-[40px] px-3.5 text-[0.8125rem]"
+      class="flex-1 sm:flex-initial rounded-lg min-h-[44px] px-3.5 text-[0.8125rem]"
       onclick={() => goto('/profiles/achievements')}
     >
       {t('achievements.navAchievements')}
     </AppSegmentedButton>
     <AppSegmentedButton
       active={activeRoute === 'advancements'}
-      class="flex-1 sm:flex-initial rounded-lg min-h-[40px] px-3.5 text-[0.8125rem]"
+      class="flex-1 sm:flex-initial rounded-lg min-h-[44px] px-3.5 text-[0.8125rem]"
       onclick={() => goto('/profiles/advancements')}
     >
       {t('achievements.navAdvancements')}
     </AppSegmentedButton>
     <AppSegmentedButton
       active={activeRoute === 'gallery'}
-      class="flex-1 sm:flex-initial rounded-lg min-h-[40px] px-3.5 text-[0.8125rem]"
+      class="flex-1 sm:flex-initial rounded-lg min-h-[44px] px-3.5 text-[0.8125rem]"
       onclick={() => goto('/profiles/gallery')}
     >
       {t('achievements.navGallery')}

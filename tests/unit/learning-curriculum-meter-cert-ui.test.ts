@@ -43,9 +43,11 @@ import {
   buildTypingMeterOverviewViewModel,
 } from '#lib/modules/modes/learning/logic/typing-meter-presenter.js';
 import {
+  buildCertificateChapterGroups,
   buildCertificateLegendViewModels,
   buildCertificateMiniCardViewModel,
   resolveCertificateUpgradeGuidance,
+  resolveSupersedingCertificateTier,
 } from '#lib/modules/modes/learning/logic/certificate-presenter.js';
 import ChapterSidebar from '#lib/modules/modes/learning/components/ChapterSidebar.svelte';
 import ChapterHeroCard from '#lib/modules/modes/learning/components/ChapterHeroCard.svelte';
@@ -90,7 +92,7 @@ const SAMPLE_CERT: LearningCertificateDto = {
 
 const SAMPLE_CERT_EVAL: ChapterCertificateEvaluation = {
   chapterId: 'ch01_home_row',
-  isEligible: true,
+  eligible: true,
   tier: 'gold',
   earnedStars: 140,
   maxStars: 204,
@@ -416,6 +418,98 @@ describe('Learning Curriculum, TypingMeter & Certificates UNIX Pipeline', () => 
     const certDocSrc = readRepoFile('src/lib/modules/modes/learning/components/CertificateDocument.svelte');
     const miniCardSrc = readRepoFile('src/lib/modules/modes/learning/components/certificates/CertificateMiniCard.svelte');
     expect(certDocSrc).not.toContain('{chapterOrderLabel} —');
+    expect(certDocSrc).not.toContain('M8 20 C16 6');
     expect(miniCardSrc.slice(miniCardSrc.indexOf('</script>'))).not.toContain('—');
+
+    const kbSrc = readRepoFile('src/lib/modules/modes/learning/components/typing-meter/TypingMeterKeyboard.svelte');
+    expect(kbSrc).not.toContain('text-xs');
+    expect(kbSrc).not.toContain('opacity-35');
+    expect(kbSrc).not.toContain('focus-visible:ring-2');
+    expect(kbSrc).not.toContain('analytics.');
+  });
+
+  it('groups preserved Tier I/II/III certificates honestly without leaking live Tier III stars into history', () => {
+    const silver: LearningCertificateDto = {
+      certificate_id: 'cert-silv-0001',
+      chapter_id: firstChapter.id,
+      language: 'universal',
+      tier: 'silver',
+      wpm: 30,
+      accuracy: 95,
+      consistency: 88,
+      issued_at: '2026-12-01T10:00:00Z',
+      earned_stars: 70,
+      max_stars: 204,
+    };
+    const gold: LearningCertificateDto = {
+      certificate_id: 'cert-gold-0002',
+      chapter_id: firstChapter.id,
+      language: 'universal',
+      tier: 'gold',
+      wpm: 42,
+      accuracy: 97,
+      consistency: 91,
+      issued_at: '2026-12-03T10:00:00Z',
+      earned_stars: 140,
+      max_stars: 204,
+    };
+    const distinction: LearningCertificateDto = {
+      certificate_id: 'cert-dist-0003',
+      chapter_id: firstChapter.id,
+      language: 'universal',
+      tier: 'distinction',
+      wpm: 58,
+      accuracy: 99.4,
+      consistency: 95,
+      issued_at: '2026-12-07T10:00:00Z',
+      earned_stars: 204,
+      max_stars: 204,
+    };
+
+    const allCerts = [silver, gold, distinction];
+    const groups = buildCertificateChapterGroups({
+      certificates: allCerts,
+      chapters,
+      speedUnit: 'wpm',
+      resolveChapterEvaluation: () => ({
+        ...SAMPLE_CERT_EVAL,
+        tier: 'distinction',
+        earnedStars: 204,
+        nextTier: null,
+        starsNeededForNextTier: 0,
+      }),
+    });
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0]?.activeCertificate.tier).toBe('distinction');
+    expect(groups[0]?.historyItems.map((h) => h.tier)).toEqual(['gold', 'silver']);
+    expect(groups[0]?.historyItems[0]?.earnedStars).toBe(140);
+    expect(groups[0]?.historyItems[1]?.earnedStars).toBe(70);
+    expect(resolveSupersedingCertificateTier(silver, allCerts)).toBe('distinction');
+    expect(resolveSupersedingCertificateTier(distinction, allCerts)).toBeNull();
+
+    const { container } = render(CertificatesGalleryView, {
+      props: {
+        certificates: allCerts,
+        chapters,
+        resolveLanguageLabel: (code) => code,
+        resolveChapterEvaluation: () => ({
+          ...SAMPLE_CERT_EVAL,
+          tier: 'distinction',
+          earnedStars: 204,
+          nextTier: null,
+          starsNeededForNextTier: 0,
+        }),
+        speedUnit: 'wpm',
+        ongotocurriculum: vi.fn(),
+        oninspectcertificate: vi.fn(),
+      },
+    });
+    expect(container.textContent).toContain('Progress History');
+    expect(container.textContent).toContain('TFX-CERT-SILV');
+    expect(container.textContent).toContain('TFX-CERT-GOLD');
+    expect(container.textContent).toContain('TFX-CERT-DIST');
+    expect(container.textContent).toContain('1 Certified');
+    expect(container.textContent).toContain('3 Total Milestones');
   });
 });

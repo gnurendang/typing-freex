@@ -265,21 +265,21 @@
         <AppSegmented wrap={true} rounded={false} class="shrink-0">
           <AppSegmentedButton
             active={categoryFilter === 'all'}
-            class="min-h-[40px] px-3 rounded-lg text-[0.8125rem]"
+            class="min-h-[44px] px-3 rounded-lg text-[0.8125rem]"
             onclick={() => (categoryFilter = 'all')}
           >
             {t('achievements.filterAll')}
           </AppSegmentedButton>
           <AppSegmentedButton
             active={categoryFilter === 'achievement'}
-            class="min-h-[40px] px-3 rounded-lg text-[0.8125rem]"
+            class="min-h-[44px] px-3 rounded-lg text-[0.8125rem]"
             onclick={() => (categoryFilter = 'achievement')}
           >
             {t('achievements.filterAchievements')}
           </AppSegmentedButton>
           <AppSegmentedButton
             active={categoryFilter === 'advancement'}
-            class="min-h-[40px] px-3 rounded-lg text-[0.8125rem]"
+            class="min-h-[44px] px-3 rounded-lg text-[0.8125rem]"
             onclick={() => (categoryFilter = 'advancement')}
           >
             {t('achievements.filterAdvancements')}
@@ -302,7 +302,7 @@
                 onclick={() => handleSelectEntry(entry)}
                 class="min-h-[60px] flex items-start gap-3 p-3 rounded-xl border text-left motion-safe:transition-colors duration-150 {entry.isPinnedInActiveSlot
                   ? 'bg-tt-surface-2 border-tt-primary text-tt-text cursor-default'
-                  : 'bg-tt-surface border-tt-separator/45 hover:bg-tt-surface-2 hover:border-tt-separator text-tt-text cursor-pointer'} disabled:opacity-75"
+                  : 'bg-tt-surface border-tt-separator/45 hover:bg-tt-surface-2 hover:border-tt-separator text-tt-text cursor-pointer disabled:opacity-55'}"
               >
                 <div class="shrink-0 pt-0.5">
                   <TrophyIcon
@@ -323,7 +323,7 @@
                       {entry.title}
                     </span>
                     {#if entry.isPinnedInActiveSlot}
-                      <span class="text-[0.8125rem] font-semibold text-tt-primary shrink-0">
+                      <span class="text-[0.8125rem] font-semibold text-tt-text-accent shrink-0">
                         {t('achievements.currentlyPinnedBadge')}
                       </span>
                     {:else if entry.pinnedInSlot !== null}
@@ -336,7 +336,7 @@
                     {entry.categoryLabel} · {entry.badgeText}
                   </span>
                   {#if entry.description}
-                    <span class="text-[0.8125rem] text-tt-text-secondary leading-snug line-clamp-2">
+                    <span class="text-[0.8125rem] text-tt-text-secondary leading-snug">
                       {entry.description}
                     </span>
                   {/if}

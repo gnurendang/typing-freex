@@ -17,6 +17,8 @@
  */
 
 import { cleanup, fireEvent, render } from '@testing-library/svelte';
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RevisionDiffResult, TextRevision } from '@/core/ipc';
 import {
@@ -135,13 +137,18 @@ describe('Revision Diff Inspector UNIX Pipeline & Anti-Slop Contract', () => {
     expect(getByText('0 unchanged')).toBeTruthy();
     expect(getByText('Removed')).toBeTruthy();
     expect(getByText('Added')).toBeTruthy();
-    expect(getByText('Word changed')).toBeTruthy();
+    expect(getByText('Removed word')).toBeTruthy();
+    expect(getByText('Added word')).toBeTruthy();
 
     // Anti-slop invariants
     expect(container.querySelectorAll('.badge')).toHaveLength(0);
     const html = container.innerHTML;
     expect(html).not.toContain('p-3.5 rounded-2xl bg-tt-surface-2 border');
     expect(html).not.toContain('transition-all');
+    expect(html).not.toContain('min-h-[38px]');
+    expect(html).not.toContain('disabled:opacity-40');
+    expect(getByRole('button', { name: 'Unified' }).className).toContain('min-h-[44px]');
+    expect(getByRole('button', { name: 'Split' }).className).toContain('min-h-[44px]');
     expect(getByRole('button', { name: 'Wrap Lines' }).className).toContain('min-h-[44px]');
     expect(getByRole('button', { name: 'Copy Diff' }).className).toContain('min-h-[44px]');
     expect(getByRole('button', { name: 'Swap base and target revisions' }).className).toContain('min-h-[44px]');
@@ -167,7 +174,7 @@ describe('Revision Diff Inspector UNIX Pipeline & Anti-Slop Contract', () => {
     expect(dialog).toBeTruthy();
     expect(dialog.className).toContain('w-[96vw]');
     expect(getByText('Revision Diff Inspector')).toBeTruthy();
-    expect(getByText('Comparing Rev 1 with Rev 0')).toBeTruthy();
+    expect(getByText('Comparing #1 with #0 (Empty)')).toBeTruthy();
     expect(getByText('@@ -0,0 +1,1 @@')).toBeTruthy();
     expect(getByText('HALO SEMUANYA')).toBeTruthy();
 
@@ -183,7 +190,58 @@ describe('Revision Diff Inspector UNIX Pipeline & Anti-Slop Contract', () => {
 
     // Switch to Split view and verify dual-pane headers render cleanly
     fireEvent.click(getByRole('button', { name: 'Split' }));
-    expect(getByText('Before · Rev #0')).toBeTruthy();
-    expect(getByText('After · Rev #1')).toBeTruthy();
+    expect(getByText('Before · #0 (Empty)')).toBeTruthy();
+    expect(getByText('After · #1')).toBeTruthy();
+  });
+
+  it('renders semantic <del>/<ins> inline edits and reversed comparison hint', () => {
+    i18n.setLocale('en');
+    const modDiff: RevisionDiffResult = {
+      base_revision: 2,
+      target_revision: 1,
+      additions: 1,
+      deletions: 1,
+      equal: 0,
+      lines: [
+        { tag: 'delete', old_line_num: 1, new_line_num: null, text: 'hello old world' },
+        { tag: 'insert', old_line_num: null, new_line_num: 1, text: 'hello new world' },
+      ],
+      raw_diff: '@@ -1,1 +1,1 @@\n-hello old world\n+hello new world',
+    };
+
+    const { getByRole } = render(DiffInspector, {
+      opened: true,
+      diff: modDiff,
+      revisions: SAMPLE_REVISIONS,
+      activeRevision: 2,
+      baseRevision: 2,
+      targetRevision: 1,
+      isLoading: false,
+      onselectComparison: vi.fn(),
+      onswapRevisions: vi.fn(),
+      onclose: vi.fn(),
+      onrestore: vi.fn(),
+    });
+
+    const dialog = getByRole('dialog');
+    const delTexts = Array.from(dialog.querySelectorAll('del')).map((el) => el.textContent);
+    const insTexts = Array.from(dialog.querySelectorAll('ins')).map((el) => el.textContent);
+    expect(delTexts).toContain('old');
+    expect(insTexts).toContain('new');
+    expect(dialog.textContent).toContain('Viewing changes backwards');
+  });
+
+  it('guards diff source files against text-xs regressions', () => {
+    for (const relPath of [
+      'src/lib/modules/custom-text/components/DiffInspector.svelte',
+      'src/lib/modules/custom-text/components/diff/DiffToolbar.svelte',
+      'src/lib/modules/custom-text/components/diff/DiffUnifiedView.svelte',
+      'src/lib/modules/custom-text/components/diff/DiffSplitView.svelte',
+      'src/lib/modules/custom-text/components/diff/DiffInlineSegments.svelte',
+      'src/lib/modules/custom-text/components/diff/DiffHunkToggle.svelte',
+    ]) {
+      const src = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
+      expect(src, `${relPath} must not contain text-xs`).not.toContain('text-xs');
+    }
   });
 });

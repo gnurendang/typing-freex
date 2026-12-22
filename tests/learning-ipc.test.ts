@@ -98,5 +98,59 @@ describe('Learning Mode Per-Profile IPC Isolation', () => {
     expect(updated.completed_count).toBe(2);
     expect(updated.total_time_seconds).toBe(32);
   });
+
+  it('preserves Tier I silver and Tier II gold certificates alongside Tier III distinction', async () => {
+    const silver = await learningApi.saveCertificate({
+      language: 'en',
+      chapter_id: 'ch01_home_row',
+      tier: 'silver',
+      wpm: 30,
+      accuracy: 95,
+      consistency: 88,
+      earned_stars: 6,
+      max_stars: 18,
+    });
+    const gold = await learningApi.saveCertificate({
+      language: 'en',
+      chapter_id: 'ch01_home_row',
+      tier: 'gold',
+      wpm: 45,
+      accuracy: 97,
+      consistency: 91,
+      earned_stars: 11,
+      max_stars: 18,
+    });
+    const dist = await learningApi.saveCertificate({
+      language: 'en',
+      chapter_id: 'ch01_home_row',
+      tier: 'distinction',
+      wpm: 60,
+      accuracy: 99,
+      consistency: 95,
+      earned_stars: 18,
+      max_stars: 18,
+    });
+
+    expect(silver.certificate_id).not.toBe(gold.certificate_id);
+    expect(gold.certificate_id).not.toBe(dist.certificate_id);
+
+    // Worse retry of silver must not clobber original snapshot
+    const silverRetry = await learningApi.saveCertificate({
+      language: 'en',
+      chapter_id: 'ch01_home_row',
+      tier: 'silver',
+      wpm: 20,
+      accuracy: 90,
+      consistency: 80,
+      earned_stars: 5,
+      max_stars: 18,
+    });
+    expect(silverRetry.wpm).toBe(30);
+    expect(silverRetry.earned_stars).toBe(6);
+
+    const all = await learningApi.listCertificates('en');
+    expect(all).toHaveLength(3);
+    expect(all.map((c) => c.tier).sort()).toEqual(['distinction', 'gold', 'silver']);
+  });
 });
 

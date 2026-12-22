@@ -152,12 +152,14 @@ export function buildFingerChartViewModels(
   const columns = fingers.map((finger) => {
     const score = finger.avgMasteryScore;
     const scaleRatio =
-      score !== null ? Math.max(0.06, clampRatio(score / 100)) : 0.04;
+      score !== null ? Math.max(0.06, clampRatio(score / 100)) : 0;
     return {
       fingerGroup: finger.fingerGroup,
       scoreText: score !== null ? String(Math.round(score)) : '—',
       ariaScore: score !== null ? Math.round(score) : 0,
       latencyText: finger.avgLatencyMs !== null ? `${finger.avgLatencyMs}ms` : '—',
+      accuracyText: finger.accuracyPct !== null ? `${finger.accuracyPct}%` : '—',
+      attemptsCount: finger.totalAttempts,
       scaleRatio,
       tier: finger.tier,
     };
@@ -232,23 +234,121 @@ export function buildTypingMeterLegendItems(
   switch (activeLens) {
     case 'mastery':
       return [
-        { id: 'good', dotClass: 'bg-status-green', labelKey: 'learning.typingMeter.legends.masteryGood' },
-        { id: 'warn', dotClass: 'bg-status-orange', labelKey: 'learning.typingMeter.legends.masteryWarn' },
-        { id: 'bad', dotClass: 'bg-status-red', labelKey: 'learning.typingMeter.legends.masteryBad' },
+        {
+          id: 'good',
+          dotClass: 'bg-status-green',
+          chipClass: 'bg-tt-meter-good-bg text-tt-meter-good-fg',
+          markerKind: 'check',
+          labelKey: 'learning.typingMeter.legends.masteryGood',
+        },
+        {
+          id: 'warn',
+          dotClass: 'bg-status-orange',
+          chipClass: 'bg-tt-meter-warn-bg text-tt-meter-warn-fg',
+          markerKind: 'warning',
+          labelKey: 'learning.typingMeter.legends.masteryWarn',
+        },
+        {
+          id: 'bad',
+          dotClass: 'bg-status-red',
+          chipClass: 'bg-tt-meter-bad-bg text-tt-meter-bad-fg',
+          markerKind: 'alert',
+          labelKey: 'learning.typingMeter.legends.masteryBad',
+        },
       ];
     case 'error_rate':
       return [
-        { id: 'good', dotClass: 'bg-status-green', labelKey: 'learning.typingMeter.legends.errorGood' },
-        { id: 'warn', dotClass: 'bg-status-orange', labelKey: 'learning.typingMeter.legends.errorWarn' },
-        { id: 'bad', dotClass: 'bg-status-red', labelKey: 'learning.typingMeter.legends.errorBad' },
+        {
+          id: 'good',
+          dotClass: 'bg-status-green',
+          chipClass: 'bg-tt-meter-good-bg text-tt-meter-good-fg',
+          markerKind: 'check',
+          labelKey: 'learning.typingMeter.legends.errorGood',
+        },
+        {
+          id: 'warn',
+          dotClass: 'bg-status-orange',
+          chipClass: 'bg-tt-meter-warn-bg text-tt-meter-warn-fg',
+          markerKind: 'warning',
+          labelKey: 'learning.typingMeter.legends.errorWarn',
+        },
+        {
+          id: 'bad',
+          dotClass: 'bg-status-red',
+          chipClass: 'bg-tt-meter-bad-bg text-tt-meter-bad-fg',
+          markerKind: 'alert',
+          labelKey: 'learning.typingMeter.legends.errorBad',
+        },
       ];
     case 'latency':
       return [
-        { id: 'good', dotClass: 'bg-status-green', labelKey: 'learning.typingMeter.legends.latencyGood' },
-        { id: 'warn', dotClass: 'bg-status-orange', labelKey: 'learning.typingMeter.legends.latencyWarn' },
-        { id: 'bad', dotClass: 'bg-status-red', labelKey: 'learning.typingMeter.legends.latencyBad' },
+        {
+          id: 'good',
+          dotClass: 'bg-status-green',
+          chipClass: 'bg-tt-meter-good-bg text-tt-meter-good-fg',
+          markerKind: 'check',
+          labelKey: 'learning.typingMeter.legends.latencyGood',
+        },
+        {
+          id: 'warn',
+          dotClass: 'bg-status-orange',
+          chipClass: 'bg-tt-meter-warn-bg text-tt-meter-warn-fg',
+          markerKind: 'warning',
+          labelKey: 'learning.typingMeter.legends.latencyWarn',
+        },
+        {
+          id: 'bad',
+          dotClass: 'bg-status-red',
+          chipClass: 'bg-tt-meter-bad-bg text-tt-meter-bad-fg',
+          markerKind: 'alert',
+          labelKey: 'learning.typingMeter.legends.latencyBad',
+        },
       ];
   }
+}
+
+export type TypingMeterTranslator = (
+  key: string,
+  params?: Record<string, string | number>,
+) => string;
+
+/**
+ * Generates descriptive screen-reader labels for every mechanical keycap button.
+ */
+export function buildTypingMeterKeyAriaLabel(
+  cell: TypingMeterKeyCell,
+  record: KeyTelemetryRecord | undefined,
+  shiftActive: boolean,
+  t: TypingMeterTranslator,
+): string {
+  if (cell.isDecorative) {
+    return t('learning.typingMeter.keyAria.decorative', { key: cell.displayLabel });
+  }
+  if (cell.isShift) {
+    return t('learning.typingMeter.keyAria.shiftToggle', {
+      state: shiftActive
+        ? t('learning.typingMeter.shiftPreviewActive')
+        : t('learning.typingMeter.shiftPreviewInactive'),
+    });
+  }
+  const keyName = cell.isSpace ? t('learning.typingMeter.spaceKey') : cell.activeChar;
+  const fingerLabel = cell.fingerGroup
+    ? t(`learning.typingMeter.fingerFull.${cell.fingerGroup}`)
+    : '';
+
+  if (!record || record.totalAttempts <= 0) {
+    return t('learning.typingMeter.keyAria.untested', {
+      key: keyName,
+      finger: fingerLabel,
+    });
+  }
+
+  return t('learning.typingMeter.keyAria.tested', {
+    key: keyName,
+    finger: fingerLabel,
+    value: cell.badgeText,
+    tier: t(`learning.mastery.tiers.${record.tier}`),
+  });
 }
 
 /**

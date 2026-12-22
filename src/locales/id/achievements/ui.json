@@ -46,6 +46,7 @@
   "difficultyMasterOnly": "Khusus Master",
   "difficultyHardcore": "Expert · Master",
   "requirementsLabel": "Syarat",
+  "standardRules": "Aturan standar",
   "constraintMinDuration": "Min {duration}",
   "constraintPerfectAcc": "100% Akurasi",
   "constraintMinAcc": "≥{acc}% Akurasi",

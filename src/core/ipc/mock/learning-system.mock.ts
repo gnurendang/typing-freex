@@ -156,15 +156,12 @@ export const learningSystemHandlers: Record<string, MockHandler> = {
     learning_certificate_save: (args) => {
         const cert = args?.cert as LearningCertificateSaveDto;
         const bucket = getActiveLearningBucket();
-        const k = `${cert.language}::${cert.chapter_id}`;
+        const k = `${cert.language}::${cert.chapter_id}::${cert.tier}`;
         const now = nowIso();
-        const rank = (t: string) => (t === 'distinction' ? 3 : t === 'gold' ? 2 : 1);
         const prev = bucket.certificates.get(k);
-        if (
-            prev &&
-            (rank(prev.tier) > rank(cert.tier) ||
-                (rank(prev.tier) === rank(cert.tier) && prev.wpm >= cert.wpm))
-        ) {
+        const incomingStars = cert.earned_stars ?? -1;
+        const prevStars = prev?.earned_stars ?? -1;
+        if (prev && prev.wpm >= cert.wpm && prevStars >= incomingStars) {
             return prev;
         }
         const saved: LearningCertificateDto = {
@@ -176,6 +173,8 @@ export const learningSystemHandlers: Record<string, MockHandler> = {
             accuracy: cert.accuracy,
             consistency: cert.consistency,
             issued_at: now,
+            earned_stars: cert.earned_stars ?? null,
+            max_stars: cert.max_stars ?? null,
         };
         bucket.certificates.set(k, saved);
         return saved;

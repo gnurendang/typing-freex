@@ -129,20 +129,23 @@
             />
           {/if}
 
-          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 min-h-[44px]">
             <span class="text-[0.8125rem] font-medium tabular-nums text-tt-text-secondary whitespace-nowrap">
               {t('achievements.showingCount', { shown: filteredCount, total: totalCount })}
             </span>
 
-            {#if hasActiveFilters}
-              <button
-                type="button"
-                onclick={onReset}
-                class="min-h-[44px] px-3 rounded-xl text-[0.8125rem] font-semibold text-tt-primary hover:bg-tt-surface-2 motion-safe:transition-colors duration-150 cursor-pointer whitespace-nowrap"
-              >
-                {t('achievements.resetFilters')}
-              </button>
-            {/if}
+            <button
+              type="button"
+              disabled={!hasActiveFilters}
+              aria-hidden={!hasActiveFilters}
+              tabindex={hasActiveFilters ? 0 : -1}
+              onclick={onReset}
+              class="min-h-[44px] px-3 rounded-xl text-[0.8125rem] font-semibold text-tt-text-accent hover:bg-tt-surface-2 motion-safe:transition-colors duration-150 cursor-pointer whitespace-nowrap {hasActiveFilters
+                ? 'visible'
+                : 'invisible pointer-events-none'}"
+            >
+              {t('achievements.resetFilters')}
+            </button>
           </div>
         </div>
       </div>
@@ -159,11 +162,11 @@
             {@const isActive = status === opt.key}
             <AppSegmentedButton
               active={isActive}
-              class="flex-1 sm:flex-initial rounded-lg min-h-[38px] px-3 text-[0.8125rem] gap-1.5"
+              class="flex-1 sm:flex-initial rounded-lg min-h-[44px] px-3 text-[0.8125rem] gap-1.5"
               onclick={() => onStatusChange(opt.key)}
             >
               <span>{t(opt.labelKey)}</span>
-              <span class="tabular-nums opacity-75">({statusCounts[opt.key]})</span>
+              <span class="tabular-nums text-tt-text-secondary">({statusCounts[opt.key]})</span>
             </AppSegmentedButton>
           {/each}
         </AppSegmented>
@@ -178,7 +181,7 @@
             {@const isActive = difficulty === opt.key}
             <AppSegmentedButton
               active={isActive}
-              class="flex-1 sm:flex-initial rounded-lg min-h-[38px] px-3 text-[0.8125rem] gap-1.5"
+              class="flex-1 sm:flex-initial rounded-lg min-h-[44px] px-3 text-[0.8125rem] gap-1.5"
               onclick={() => onDifficultyChange(opt.key)}
             >
               {#if opt.key === 'normal'}
@@ -189,7 +192,7 @@
                 <Crown class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               {/if}
               <span>{t(opt.labelKey)}</span>
-              <span class="tabular-nums opacity-75">({difficultyCounts[opt.key]})</span>
+              <span class="tabular-nums text-tt-text-secondary">({difficultyCounts[opt.key]})</span>
             </AppSegmentedButton>
           {/each}
         </AppSegmented>

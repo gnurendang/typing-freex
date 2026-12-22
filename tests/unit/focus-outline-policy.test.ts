@@ -78,6 +78,22 @@ describe('Global Zero Blue-Box Focus Policy', () => {
       'src/lib/modules/about/components/AboutDetailsView.svelte',
       'src/lib/modules/about/components/AboutLegalView.svelte',
       'src/lib/modules/about/components/AboutCreditsView.svelte',
+      'src/lib/modules/custom-text/components/DiffInspector.svelte',
+      'src/lib/modules/custom-text/components/diff/DiffToolbar.svelte',
+      'src/lib/modules/custom-text/components/diff/DiffUnifiedView.svelte',
+      'src/lib/modules/custom-text/components/diff/DiffSplitView.svelte',
+      'src/lib/modules/custom-text/components/diff/DiffHunkToggle.svelte',
+      'src/lib/modules/profile/components/TrophyCard.svelte',
+      'src/lib/modules/profile/components/TrophyPinButton.svelte',
+      'src/lib/modules/profile/components/TrophyShowcase.svelte',
+      'src/lib/modules/profile/components/ProfileHubNav.svelte',
+      'src/lib/modules/modes/learning/components/typing-meter/TypingMeterFingerChart.svelte',
+      'src/lib/modules/modes/learning/components/typing-meter/TypingMeterRowZones.svelte',
+      'src/lib/modules/modes/learning/components/typing-meter/TypingMeterKeyboard.svelte',
+      'src/lib/modules/modes/learning/components/typing-meter/TypingMeterKeyInspector.svelte',
+      'src/lib/modules/modes/learning/components/certificates/CertificateMiniCard.svelte',
+      'src/lib/modules/modes/learning/components/navigation/LearningBrowseToolbar.svelte',
+      'src/lib/modules/modes/learning/components/navigation/LearningMobileTabbar.svelte',
     ];
 
     for (const relPath of guardedFiles) {

@@ -33,7 +33,6 @@ import {
   computeLanguageChapterSnapshot,
   computeLanguageLevelSnapshot,
   evaluateChapterCertificateEligibility,
-  getCertificateTierRank,
   getRecommendedNextLevelId,
   getRecommendedNextSubLevelId,
   listCompletedLanguagesForLevel,
@@ -370,37 +369,47 @@ export async function recordLessonCompletion(
       const certEval = evaluateChapterCertificateEligibility(chapter, certLang, nextIndex);
 
       if (certEval.eligible && certEval.tier) {
-        const existingCert = allCertificates.find(
-          (c) => c.language === certLang && c.chapter_id === chapter.id,
+        const targetTier = certEval.tier as CertificateTier;
+        const sameTierCert = allCertificates.find(
+          (c) =>
+            c.language === certLang &&
+            c.chapter_id === chapter.id &&
+            c.tier === targetTier,
         );
         const incomingWpm = certEval.avgWpm > 0 ? certEval.avgWpm : evaluation.wpm;
         const incomingAcc = certEval.avgAccuracy > 0 ? certEval.avgAccuracy : evaluation.accuracy;
         const incomingCons = certEval.avgConsistency ?? evaluation.consistency;
+        const incomingStars = certEval.earnedStars;
+        const incomingMaxStars = certEval.maxStars;
         const shouldSave =
-          !existingCert ||
-          getCertificateTierRank(certEval.tier) > getCertificateTierRank(existingCert.tier) ||
-          (getCertificateTierRank(certEval.tier) === getCertificateTierRank(existingCert.tier) &&
-            incomingWpm > existingCert.wpm);
+          !sameTierCert ||
+          incomingWpm > sameTierCert.wpm ||
+          incomingStars > (sameTierCert.earned_stars ?? -1);
 
         if (shouldSave) {
           const savedCert = await learningApi.saveCertificate({
             language: certLang,
             chapter_id: chapter.id,
-            tier: certEval.tier as CertificateTier,
+            tier: targetTier,
             wpm: incomingWpm,
             accuracy: incomingAcc,
             consistency: incomingCons,
+            earned_stars: incomingStars,
+            max_stars: incomingMaxStars,
           });
+          // Non-destructive merge per (language, chapter_id, tier) preserving Tier I/II history.
           const nextCerts = allCertificates.filter(
-            (c) => !(c.language === savedCert.language && c.chapter_id === savedCert.chapter_id),
+            (c) =>
+              !(
+                c.language === savedCert.language &&
+                c.chapter_id === savedCert.chapter_id &&
+                c.tier === savedCert.tier
+              ),
           );
           nextCerts.push(savedCert);
           allCertificates = nextCerts;
 
-          const isNewOrUpgraded =
-            !existingCert ||
-            getCertificateTierRank(savedCert.tier) > getCertificateTierRank(existingCert.tier);
-          if (isNewOrUpgraded) {
+          if (!sameTierCert) {
             issuedCert = savedCert;
           }
         }
@@ -441,6 +450,19 @@ const keyMasteryByChar = $derived.by<Record<string, LearningKeyMasteryDto>>(() =
 const certificateByChapterId = $derived.by<Record<string, LearningCertificateDto>>(() =>
   resolveEffectiveCertificateMap(chapters, allCertificates, getEffectiveChapterLanguage),
 );
+
+const certifiedChapterCount = $derived.by<number>(() => {
+  const seen: Record<string, true> = {};
+  let count = 0;
+  for (const cert of allCertificates) {
+    const key = `${cert.language}::${cert.chapter_id}`;
+    if (!seen[key]) {
+      seen[key] = true;
+      count++;
+    }
+  }
+  return count;
+});
 
 const levelUnlockMap = $derived.by<Record<string, boolean>>(() =>
   resolveLevelUnlockMap(
@@ -606,6 +628,9 @@ export function useLearningStore() {
     },
     get certificateByChapterId() {
       return certificateByChapterId;
+    },
+    get certifiedChapterCount() {
+      return certifiedChapterCount;
     },
     get levelUnlockMap() {
       return levelUnlockMap;

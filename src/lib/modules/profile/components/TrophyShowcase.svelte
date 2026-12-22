@@ -63,7 +63,7 @@
         type="button"
         onclick={() => openPicker(entry.slot)}
         aria-label="{t('achievements.slotLabel', { slot: entry.slot })}: {occ.title} ({occ.badgeText})"
-        class="showcase-card group relative rounded-2xl bg-tt-surface border border-tt-separator/50 hover:border-tt-primary motion-safe:transition-[border-color,background-color] duration-150 flex flex-col items-center justify-center p-2 sm:p-3.5 text-center cursor-pointer w-full h-full overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tt-primary"
+        class="showcase-card group relative rounded-2xl bg-tt-surface border border-tt-separator/50 hover:border-tt-primary motion-safe:transition-[border-color,background-color] duration-150 flex flex-col items-center justify-center p-2 sm:p-3.5 text-center cursor-pointer w-full h-full"
       >
         <TrophyIcon
           uniqueId={`showcase-${entry.slot}-${occ.id}`}
@@ -76,7 +76,7 @@
           size="md"
           class="w-9 h-9 sm:w-14 sm:h-14"
         />
-        <span class="block text-[0.8125rem] font-semibold text-tt-text line-clamp-2 leading-tight group-hover:text-tt-primary motion-safe:transition-colors duration-150 max-w-full px-0.5">
+        <span class="block text-[0.8125rem] font-semibold text-tt-text leading-tight group-hover:text-tt-text-accent motion-safe:transition-colors duration-150 max-w-full px-0.5 break-words">
           {occ.title}
         </span>
       </button>
@@ -85,7 +85,7 @@
         type="button"
         onclick={() => openPicker(entry.slot)}
         aria-label="{t('achievements.slotLabel', { slot: entry.slot })} · {t('achievements.showcaseEmpty')}"
-        class="showcase-card rounded-2xl border border-dashed border-tt-separator/55 hover:border-tt-primary hover:bg-tt-surface-2/40 bg-tt-surface/60 motion-safe:transition-[border-color,background-color] duration-150 flex flex-col items-center justify-center gap-1 sm:gap-2 p-2 sm:p-3.5 text-tt-text-secondary hover:text-tt-text cursor-pointer w-full h-full overflow-hidden text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tt-primary"
+        class="showcase-card rounded-2xl border border-dashed border-tt-separator/55 hover:border-tt-primary hover:bg-tt-surface-2/40 bg-tt-surface/60 motion-safe:transition-[border-color,background-color] duration-150 flex flex-col items-center justify-center gap-1 sm:gap-2 p-2 sm:p-3.5 text-tt-text-secondary hover:text-tt-text cursor-pointer w-full h-full text-center"
       >
         <Plus class="w-5 h-5 shrink-0" aria-hidden="true" />
         <div class="flex flex-col items-center gap-0.5">
@@ -158,16 +158,25 @@
 
   .showcase-slot-item {
     width: var(--showcase-card-size);
-    height: var(--showcase-card-size);
+    min-height: var(--showcase-card-size);
     flex: 0 0 var(--showcase-card-size);
-    aspect-ratio: 1 / 1;
     display: flex;
     box-sizing: border-box;
   }
 
   .showcase-card {
-    aspect-ratio: 1 / 1;
     box-sizing: border-box;
     gap: 0.375rem;
+  }
+
+  @media (min-width: 640px) {
+    .showcase-slot-item {
+      height: var(--showcase-card-size);
+      aspect-ratio: 1 / 1;
+    }
+
+    .showcase-card {
+      aspect-ratio: 1 / 1;
+    }
   }
 </style>

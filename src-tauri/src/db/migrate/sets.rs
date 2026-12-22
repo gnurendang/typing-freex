@@ -17,7 +17,7 @@
 use super::runner::Migration;
 
 /// Canonical schema version for per-profile databases (`profiles/<uuid>/typing_freex.db`).
-pub const CURRENT_SCHEMA_VERSION: u32 = 4;
+pub const CURRENT_SCHEMA_VERSION: u32 = 5;
 
 /// Canonical schema version for the global registry database (`registry.db`).
 pub const CURRENT_REGISTRY_SCHEMA_VERSION: u32 = 1;
@@ -43,6 +43,11 @@ pub const PROFILE_MIGRATIONS: &[Migration] = &[
         version: 4,
         name: "0004_purge_raw_wpm_missions",
         sql: include_str!("../../../migrations/profile/0004_purge_raw_wpm_missions.sql"),
+    },
+    Migration {
+        version: 5,
+        name: "0005_learning_certificate_tier_history",
+        sql: include_str!("../../../migrations/profile/0005_learning_certificate_tier_history.sql"),
     },
 ];
 

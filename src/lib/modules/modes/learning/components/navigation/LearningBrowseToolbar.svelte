@@ -99,7 +99,7 @@
         <span class="font-bold text-xs tracking-tight text-tt-text whitespace-nowrap">
           {t('app.name')}
         </span>
-        <span class="text-[10px] text-tt-text-secondary font-mono hidden sm:inline-block whitespace-nowrap">
+        <span class="text-[0.8125rem] text-tt-text-secondary font-mono hidden sm:inline-block whitespace-nowrap">
           {t('learning.header.modeLabel')}
         </span>
       </div>
@@ -121,7 +121,7 @@
           aria-label={t(item.i18nKey)}
           aria-current={active ? 'page' : undefined}
           class={[
-            'h-7 px-3 rounded-lg flex items-center gap-1.5 text-xs font-medium motion-safe:transition-[background-color,color,box-shadow,transform] duration-150 cursor-pointer shrink-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-tt-primary',
+            'h-7 px-3 rounded-lg flex items-center gap-1.5 text-[0.8125rem] font-medium motion-safe:transition-[background-color,color,box-shadow,transform] duration-150 cursor-pointer shrink-0 active:scale-95',
             active
               ? 'bg-white text-black shadow-xs font-semibold'
               : 'text-tt-text-secondary hover:text-tt-text hover:bg-black/5 dark:hover:bg-white/5',
@@ -133,13 +133,11 @@
           {#if item.id === 'certificates' && certificateCount > 0}
             <span
               class={[
-                'px-1.5 py-0.2 rounded-md font-mono text-[10px] font-bold leading-4 tabular-nums',
-                active
-                  ? 'bg-black/10 text-black'
-                  : 'bg-status-green/15 text-status-green',
+                'font-mono text-[0.8125rem] font-semibold tabular-nums',
+                active ? 'text-black' : 'text-tt-text-accent',
               ].join(' ')}
             >
-              {certificateCount}
+              ({certificateCount})
             </span>
           {/if}
         </button>
@@ -179,7 +177,7 @@
           type="button"
           title={t('learning.shortcuts.openButtonTooltip')}
           aria-label={t('learning.shortcuts.openButtonAria')}
-          class="h-7 px-2 rounded-lg flex items-center justify-center text-xs font-medium text-tt-text-secondary hover:text-tt-text hover:bg-black/5 dark:hover:bg-white/5 motion-safe:transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-tt-primary"
+          class="h-7 px-2 rounded-lg flex items-center justify-center text-xs font-medium text-tt-text-secondary hover:text-tt-text hover:bg-black/5 dark:hover:bg-white/5 motion-safe:transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 active:scale-95"
           onclick={onopenshortcuts}
         >
           <Keyboard class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -192,7 +190,7 @@
         aria-label={t('learning.tabs.settings')}
         aria-current={displayedTab === 'settings' ? 'page' : undefined}
         class={[
-          'h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-medium motion-safe:transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-tt-primary',
+          'h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-medium motion-safe:transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 active:scale-95',
           displayedTab === 'settings'
             ? 'bg-white text-black shadow-xs font-semibold'
             : 'text-tt-text-secondary hover:text-tt-text hover:bg-black/5 dark:hover:bg-white/5',
@@ -210,7 +208,7 @@
       type="button"
       title={t('learning.header.backToModes')}
       aria-label={t('learning.header.backToModes')}
-      class="h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-medium text-status-red hover:bg-status-red/10 motion-safe:transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-tt-primary"
+      class="h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-medium text-status-red hover:bg-status-red/10 motion-safe:transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 active:scale-95"
       onclick={onback}
     >
       <SignOut class="w-4 h-4 shrink-0" aria-hidden="true" />

@@ -20,14 +20,16 @@
   import './CertificateDocument.css';
   import type { SpeedUnit } from '@/core/typing-engine';
   import type { LearningCertificateDto } from '@/core/ipc/contracts';
-  import type { ChapterCertificateEvaluation, LearningChapterDef } from '@/core/learning';
+  import type { ChapterCertificateEvaluation, CertificateTier, LearningChapterDef } from '@/core/learning';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
+  import { AppBrandMark } from '#lib/shared/ui/index.js';
   import { Star } from 'phosphor-svelte';
   import {
     convertLearningSpeed,
     resolveSpeedUnitLabelKey,
   } from '../logic/learning-speed-format.js';
   import {
+    formatCertificateIssuedDate,
     formatCertificateSerial,
     resolveCertificateTierTheme,
   } from '../logic/certificate-presenter.js';
@@ -41,6 +43,8 @@
     languageLabel: string;
     speedUnit?: SpeedUnit;
     chapterEval?: ChapterCertificateEvaluation | null;
+    isHistorical?: boolean;
+    supersededByTier?: CertificateTier | null;
   }
 
   let {
@@ -51,19 +55,39 @@
     languageLabel,
     speedUnit = 'wpm',
     chapterEval = null,
+    isHistorical = false,
+    supersededByTier = null,
   }: Props = $props();
 
   const { t } = useI18n();
 
   const tierTheme = $derived(resolveCertificateTierTheme(certificate.tier));
-  const formattedDate = $derived(certificate.issued_at.slice(0, 10));
+  const formattedDate = $derived(formatCertificateIssuedDate(certificate.issued_at));
   const serialCode = $derived(formatCertificateSerial(certificate.certificate_id));
   const speedValue = $derived(convertLearningSpeed(certificate.wpm, speedUnit));
   const speedUnitLabel = $derived(t(resolveSpeedUnitLabelKey(speedUnit)));
   const chapterOrderLabel = $derived(
     chapter ? t('learning.sidebar.chapterPrefix', { order: chapter.order }) : null,
   );
-  const hasStarContext = $derived(Boolean(chapterEval && chapterEval.maxStars > 0));
+
+  // Strictly display recorded snapshot stars on historical certificates (never leak live Tier III stars).
+  const snapshotStars = $derived.by(() => {
+    if (
+      typeof certificate.earned_stars === 'number' &&
+      typeof certificate.max_stars === 'number' &&
+      certificate.max_stars > 0
+    ) {
+      return { earned: certificate.earned_stars, max: certificate.max_stars };
+    }
+    if (!isHistorical && chapterEval && chapterEval.maxStars > 0) {
+      return { earned: chapterEval.earnedStars, max: chapterEval.maxStars };
+    }
+    return null;
+  });
+
+  const supersededTheme = $derived(
+    supersededByTier ? resolveCertificateTierTheme(supersededByTier) : null,
+  );
 </script>
 
 <article
@@ -128,7 +152,7 @@
                   'w-3.5 h-3.5',
                   starIdx <= tierTheme.filledStars
                     ? 'tf-cert-star'
-                    : 'text-tt-text-secondary/30',
+                    : 'tf-cert-star-empty',
                 ].join(' ')}
                 weight={starIdx <= tierTheme.filledStars ? 'fill' : 'regular'}
                 aria-hidden="true"
@@ -144,11 +168,7 @@
           <h3 class="tf-cert-title text-tt-text">
             {t('learning.certificates.documentTitle')}
           </h3>
-          <div class="flex items-center gap-2.5 w-44 sm:w-56" aria-hidden="true">
-            <span class="flex-1 h-px tf-cert-rule-line"></span>
-            <span class="w-1.5 h-1.5 rotate-45 bg-[var(--cert-frame)] shrink-0"></span>
-            <span class="flex-1 h-px tf-cert-rule-line"></span>
-          </div>
+          <div class="w-44 sm:w-56 h-px tf-cert-rule-line" aria-hidden="true"></div>
         </div>
 
         <div class="flex flex-col items-center gap-0.5 mt-0.5">
@@ -175,16 +195,24 @@
             <span>{languageLabel}</span>
             <span aria-hidden="true">·</span>
             <span class="tf-cert-accent font-semibold">{t(tierTheme.taglineKey)}</span>
-            {#if hasStarContext && chapterEval}
+            {#if snapshotStars}
               <span aria-hidden="true">·</span>
               <span class="tabular-nums font-semibold tf-cert-accent">
                 {t('learning.certificates.starsAchievedShort', {
-                  earned: chapterEval.earnedStars,
-                  max: chapterEval.maxStars,
+                  earned: snapshotStars.earned,
+                  max: snapshotStars.max,
                 })}
               </span>
             {/if}
           </div>
+          {#if isHistorical && supersededTheme}
+            <p class="text-[0.8125rem] font-medium text-tt-text-secondary mt-0.5">
+              {t('learning.certificates.supersededNotice', {
+                rank: supersededTheme.romanRank,
+                tier: t(supersededTheme.titleKey),
+              })}
+            </p>
+          {/if}
         </div>
       </div>
 
@@ -227,25 +255,16 @@
         </div>
       </div>
 
-      <!-- Row 4: Official Authentication Footer (Signature · Embossed Ribbon Seal · Serial ID) -->
+      <!-- Row 4: Honest Offline Verification Footer (Local Mark · Tier Seal · Serial ID) -->
       <footer class="w-full grid grid-cols-3 items-end gap-3 px-2">
-        <div class="flex flex-col items-center gap-1">
-          <!-- Lightweight Single-Stroke Calligraphic Board Monogram -->
-          <svg
-            viewBox="0 0 120 26"
-            class="w-24 sm:w-28 h-5 sm:h-6 text-tt-text opacity-85"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M8 20 C16 6, 26 4, 24 18 C23 22, 34 8, 42 15 C48 20, 56 6, 65 14 C72 19, 82 9, 92 15 C100 19, 108 12, 114 13"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <div class="w-full max-w-[160px] h-px tf-cert-rule-line" aria-hidden="true"></div>
+        <div class="flex flex-col items-center gap-1.5">
+          <div class="inline-flex items-center gap-1.5 text-tt-text">
+            <AppBrandMark variant="emblem" class="w-5 h-5" />
+            <span class="text-[0.8125rem] font-semibold">
+              {t('learning.certificates.verifiedOffline')}
+            </span>
+          </div>
+          <div class="w-full max-w-[168px] h-px tf-cert-rule-line" aria-hidden="true"></div>
           <span class="tf-cert-footer-label text-tt-text-secondary">
             {t('learning.certificates.authorizedBy')}
           </span>

@@ -66,7 +66,7 @@
       aria-label={t(item.i18nKey)}
       aria-current={active ? 'page' : undefined}
       class={[
-        'relative flex flex-col items-center justify-center flex-1 h-full py-1 text-center motion-safe:transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-tt-primary',
+        'relative flex flex-col items-center justify-center flex-1 h-full py-1 text-center motion-safe:transition-colors cursor-pointer',
         active ? 'text-black dark:text-white font-semibold' : 'text-tt-text-secondary hover:text-tt-text',
       ].join(' ')}
       onclick={() => ontabchange(item.id)}
@@ -75,14 +75,14 @@
         <IconComponent class="w-5 h-5 shrink-0" weight={active ? 'fill' : 'regular'} aria-hidden="true" />
         {#if item.id === 'certificates' && certificateCount > 0}
           <span
-            class="absolute -top-1 -right-2.5 min-w-[14px] h-[14px] px-1 rounded-full bg-status-green text-white font-mono text-[9px] font-bold flex items-center justify-center leading-none tabular-nums"
+            class="absolute -top-1.5 -right-3.5 min-w-[18px] h-[18px] px-1 rounded-full bg-tt-primary-btn-bg text-tt-primary-btn-fg font-mono text-[0.75rem] font-bold flex items-center justify-center leading-none tabular-nums"
           >
             {certificateCount}
           </span>
         {/if}
       </div>
       {#if mode === 'tabbar-full'}
-        <span class="text-[10px] mt-0.5 truncate max-w-[76px] font-medium leading-tight">
+        <span class="text-[0.8125rem] mt-0.5 truncate max-w-[84px] font-medium leading-tight">
           {t(item.i18nKey)}
         </span>
       {/if}

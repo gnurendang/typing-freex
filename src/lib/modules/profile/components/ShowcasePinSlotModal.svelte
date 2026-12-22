@@ -66,6 +66,32 @@
     );
   });
 
+  const ACTION_META: Record<
+    ShowcaseSlotRowViewModel['actionKind'],
+    { labelKey: string; classes: string }
+  > = {
+    unpin: {
+      labelKey: 'achievements.unpinSlot',
+      classes: 'text-status-red bg-tt-surface-2 hover:bg-tt-surface-3',
+    },
+    place: {
+      labelKey: 'achievements.placeInSlot',
+      classes: 'bg-tt-primary-btn-bg hover:brightness-105 text-tt-primary-btn-fg',
+    },
+    move: {
+      labelKey: 'achievements.moveToSlot',
+      classes: 'bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text',
+    },
+    swap: {
+      labelKey: 'achievements.swapWithSlot',
+      classes: 'bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text',
+    },
+    replace: {
+      labelKey: 'achievements.replaceButton',
+      classes: 'bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text',
+    },
+  };
+
   async function executeRowAction(row: ShowcaseSlotRowViewModel) {
     if (!vm || isSubmitting) return;
     isSubmitting = true;
@@ -152,7 +178,7 @@
             <span>{vm.target.categoryLabel}</span>
             <span> · </span>
             {#if vm.currentPinnedSlot !== null}
-              <span class="text-tt-primary font-semibold">
+              <span class="text-tt-text-accent font-semibold">
                 {t('achievements.currentlyPinnedIn', { slot: vm.currentPinnedSlot })}
               </span>
             {:else if vm.isFull}
@@ -177,6 +203,7 @@
       <div class="rounded-xl border border-tt-separator/45 bg-tt-surface divide-y divide-tt-separator/35 max-h-[52vh] overflow-y-auto">
         {#each vm.rows as row (row.slot)}
           {@const occ = row.occupant}
+          {@const actionMeta = ACTION_META[row.actionKind]}
           <div
             class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-3.5 py-3 motion-safe:transition-colors duration-150 {row.isTargetItem
               ? 'bg-tt-surface-2/85'
@@ -185,7 +212,7 @@
             <div class="flex items-center gap-3 min-w-0 flex-1">
               <span
                 class="w-7 h-7 rounded-lg flex items-center justify-center text-[0.8125rem] font-bold tabular-nums shrink-0 {row.isTargetItem
-                  ? 'bg-tt-primary text-white'
+                  ? 'bg-tt-primary-btn-bg text-tt-primary-btn-fg'
                   : 'bg-tt-surface-2 text-tt-text-secondary'}"
               >
                 {row.slot}
@@ -216,11 +243,11 @@
               <div class="min-w-0 flex-1 flex flex-col gap-0.5">
                 {#if occ}
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-[0.8125rem] font-bold leading-snug {row.isTargetItem ? 'text-tt-primary' : 'text-tt-text'}">
+                    <span class="text-[0.8125rem] font-bold leading-snug {row.isTargetItem ? 'text-tt-text-accent' : 'text-tt-text'}">
                       {occ.title}
                     </span>
                     {#if row.isTargetItem}
-                      <span class="text-[0.8125rem] font-semibold text-tt-primary">
+                      <span class="text-[0.8125rem] font-semibold text-tt-text-accent">
                         · {t('achievements.currentlyPinnedBadge')}
                       </span>
                     {/if}
@@ -240,57 +267,23 @@
             </div>
 
             <div class="shrink-0 flex items-center justify-end">
-              {#if row.actionKind === 'unpin'}
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onclick={() => executeRowAction(row)}
-                  class="min-h-[44px] px-3.5 py-2 rounded-xl text-[0.8125rem] font-semibold inline-flex items-center gap-1.5 text-status-red bg-tt-surface-2 hover:bg-tt-surface-3 motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-50"
-                >
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onclick={() => executeRowAction(row)}
+                class="min-h-[44px] px-3.5 py-2 rounded-xl text-[0.8125rem] font-semibold inline-flex items-center gap-1.5 motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-55 {actionMeta.classes}"
+              >
+                {#if row.actionKind === 'unpin'}
                   <Trash class="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{t('achievements.unpinSlot')}</span>
-                </button>
-              {:else if row.actionKind === 'place'}
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onclick={() => executeRowAction(row)}
-                  class="min-h-[44px] px-3.5 py-2 rounded-xl text-[0.8125rem] font-semibold inline-flex items-center gap-1.5 bg-tt-primary hover:brightness-105 text-white motion-safe:transition-opacity duration-150 cursor-pointer disabled:opacity-50"
-                >
+                {:else if row.actionKind === 'place'}
                   <PushPin class="w-4 h-4 shrink-0" weight="fill" aria-hidden="true" />
-                  <span>{t('achievements.placeInSlot')}</span>
-                </button>
-              {:else if row.actionKind === 'move'}
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onclick={() => executeRowAction(row)}
-                  class="min-h-[44px] px-3.5 py-2 rounded-xl text-[0.8125rem] font-semibold inline-flex items-center gap-1.5 bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-50"
-                >
+                {:else if row.actionKind === 'move'}
                   <ArrowRight class="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{t('achievements.moveToSlot')}</span>
-                </button>
-              {:else if row.actionKind === 'swap'}
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onclick={() => executeRowAction(row)}
-                  class="min-h-[44px] px-3.5 py-2 rounded-xl text-[0.8125rem] font-semibold inline-flex items-center gap-1.5 bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-50"
-                >
+                {:else}
                   <ArrowsClockwise class="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{t('achievements.swapWithSlot')}</span>
-                </button>
-              {:else}
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onclick={() => executeRowAction(row)}
-                  class="min-h-[44px] px-3.5 py-2 rounded-xl text-[0.8125rem] font-semibold inline-flex items-center gap-1.5 bg-tt-surface-2 hover:bg-tt-surface-3 text-tt-text motion-safe:transition-colors duration-150 cursor-pointer disabled:opacity-50"
-                >
-                  <ArrowsClockwise class="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{t('achievements.replaceButton')}</span>
-                </button>
-              {/if}
+                {/if}
+                <span>{t(actionMeta.labelKey)}</span>
+              </button>
             </div>
           </div>
         {/each}

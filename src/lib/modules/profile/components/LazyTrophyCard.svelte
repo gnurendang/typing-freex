@@ -76,9 +76,9 @@
 
 <div
   bind:this={cardEl}
-  class="trophy-card-root group relative p-4 rounded-2xl border motion-safe:transition-[border-color,transform,opacity] duration-150 flex flex-col items-center justify-between text-center min-h-[208px] cursor-default [contain:layout_style_paint] [content-visibility:auto] [contain-intrinsic-size:auto_208px] {item.isUnlocked
+  class="trophy-card-root group relative p-4 rounded-2xl border motion-safe:transition-[border-color,transform] duration-150 flex flex-col items-center justify-between text-center min-h-[212px] cursor-default [contain:layout_style_paint] [content-visibility:auto] [contain-intrinsic-size:auto_212px] {item.isUnlocked
     ? 'bg-tt-surface border-tt-separator/55 hover:border-tt-primary/60 motion-safe:hover:-translate-y-0.5'
-    : 'bg-tt-surface/65 border-tt-separator/35 opacity-80 hover:opacity-100 hover:border-tt-separator/70'}"
+    : 'bg-tt-surface/75 border-tt-separator/40 hover:border-tt-separator/70'}"
 >
   <!-- Corner-Anchored Clean Pin Toggle (Zero Layout/Size Impact) -->
   {#if item.isUnlocked}
@@ -97,7 +97,7 @@
   <div class="w-full flex items-center justify-start min-h-[24px] pr-9">
     {#if difficultyTag}
       <span
-        class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md leading-tight {difficultyTag.badgeClasses}"
+        class="inline-flex items-center gap-1 text-[0.8125rem] font-semibold px-2 py-0.5 rounded-md leading-tight {difficultyTag.badgeClasses}"
       >
         {#if difficultyTag.key === 'master'}
           <Crown class="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -138,7 +138,7 @@
   <div class="w-full mt-1 flex flex-col items-center gap-2">
     <div class="min-h-[2.625rem] flex items-center justify-center w-full px-1">
       <span
-        class="block text-[0.8125rem] sm:text-sm font-bold text-tt-text line-clamp-2 group-hover:text-tt-primary motion-safe:transition-colors duration-150 leading-snug"
+        class="block text-[0.8125rem] sm:text-sm font-bold text-tt-text group-hover:text-tt-text-accent motion-safe:transition-colors duration-150 leading-snug break-words"
         {title}
       >
         {title}

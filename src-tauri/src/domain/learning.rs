@@ -75,6 +75,10 @@ pub struct LearningCertificateDto {
     pub accuracy: f64,
     pub consistency: Option<f64>,
     pub issued_at: String,
+    #[serde(default)]
+    pub earned_stars: Option<i32>,
+    #[serde(default)]
+    pub max_stars: Option<i32>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -85,6 +89,10 @@ pub struct LearningCertificateSaveDto {
     pub wpm: f64,
     pub accuracy: f64,
     pub consistency: Option<f64>,
+    #[serde(default)]
+    pub earned_stars: Option<i32>,
+    #[serde(default)]
+    pub max_stars: Option<i32>,
 }
 
 /// Normalized validated progress input ready for persistence.
@@ -108,6 +116,8 @@ pub struct ValidatedLearningCertificate {
     pub wpm: f64,
     pub accuracy: f64,
     pub consistency: Option<f64>,
+    pub earned_stars: Option<i32>,
+    pub max_stars: Option<i32>,
 }
 
 /// Validates and trims a required non-empty identifier field.
@@ -168,6 +178,15 @@ pub fn validate_learning_progress(
 pub fn validate_learning_certificate(
     cert: &LearningCertificateSaveDto,
 ) -> AppResult<ValidatedLearningCertificate> {
+    let max_stars = cert.max_stars.map(|m| m.max(0));
+    let earned_stars = cert.earned_stars.map(|e| {
+        let clamped_low = e.max(0);
+        match max_stars {
+            Some(max) => clamped_low.min(max),
+            None => clamped_low,
+        }
+    });
+
     Ok(ValidatedLearningCertificate {
         language: normalize_non_empty(&cert.language, "language")?,
         chapter_id: normalize_non_empty(&cert.chapter_id, "chapter_id")?,
@@ -175,6 +194,8 @@ pub fn validate_learning_certificate(
         wpm: cert.wpm.clamp(0.0, 500.0),
         accuracy: cert.accuracy.clamp(0.0, 100.0),
         consistency: cert.consistency.map(|c| c.clamp(0.0, 100.0)),
+        earned_stars,
+        max_stars,
     })
 }
 

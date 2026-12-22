@@ -78,8 +78,6 @@
 
   const containerSize = $derived(sizeClasses[size] ?? 'w-10 h-10');
   const gradientId = $derived(`svg-adv-${uniqueId || shape}-${tier}-${instanceId}`);
-  const isHighTier = $derived(isActuallyUnlocked && tier >= 11);
-  const isApexTier = $derived(isActuallyUnlocked && tier >= 26);
 
   const ADV_SHAPE_COMPONENTS = {
     hex_badge: HexBadgeShape,
@@ -115,41 +113,6 @@
   data-unlocked={isActuallyUnlocked}
   style="--adv-fill: {meta.fillColor}; --adv-accent: {meta.accentColor};"
 >
-  {#if isActuallyUnlocked && tier > 0}
-    <svg
-      viewBox="0 0 48 48"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      class="adv-bg-layer absolute inset-0 w-full h-full pointer-events-none overflow-visible"
-      aria-hidden="true"
-    >
-      <defs>
-        <radialGradient id="{gradientId}-aura" cx="50%" cy="50%" r="50%">
-          <stop
-            offset="0%"
-            stop-color={meta.accentColor}
-            stop-opacity={isApexTier ? '0.36' : isHighTier ? '0.24' : '0.14'}
-          />
-          <stop offset="65%" stop-color={meta.fillColor} stop-opacity="0.08" />
-          <stop offset="100%" stop-color={meta.fillColor} stop-opacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="24" cy="24" r="22" fill="url(#{gradientId}-aura)" class="adv-aura-ring" />
-      {#if isHighTier}
-        <circle
-          cx="24"
-          cy="24"
-          r="20.5"
-          stroke={meta.accentColor}
-          stroke-width="0.9"
-          stroke-dasharray={isApexTier ? '4 2 1 2' : '3 3'}
-          opacity="0.55"
-          class="adv-orbit-ring"
-        />
-      {/if}
-    </svg>
-  {/if}
-
   {#key `${shape}-${tier}-${isActuallyUnlocked}`}
     <div class="adv-shape-stage relative w-full h-full flex items-center justify-center">
       <ActiveShape
@@ -185,17 +148,6 @@
     transform: translate3d(0, -2.5px, 0) scale(1.06);
   }
 
-  .adv-orbit-ring {
-    transform-origin: 24px 24px;
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease-out;
-  }
-
-  .adv-trophy-root.is-unlocked:hover .adv-orbit-ring,
-  :global(.trophy-card-root:hover) .adv-trophy-root.is-unlocked .adv-orbit-ring {
-    transform: rotate(35deg) scale(1.03);
-    opacity: 0.85;
-  }
-
   .adv-trophy-root.is-unlocked :global(.shape-accent) {
     transform-origin: 24px 24px;
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -227,7 +179,6 @@
       animation: none !important;
     }
     .adv-trophy-root,
-    .adv-orbit-ring,
     .adv-trophy-root :global(.shape-accent) {
       transition: none !important;
       transform: none !important;

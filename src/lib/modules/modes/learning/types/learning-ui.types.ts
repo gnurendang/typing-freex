@@ -21,6 +21,7 @@
  * TypingMeter, and Certificates (UNIX Stage 1 — zero runtime dependencies).
  */
 
+import type { LearningCertificateDto } from '@/core/ipc/contracts';
 import type {
   CertificateTier,
   FingerGroupId,
@@ -95,6 +96,8 @@ export interface TypingMeterFingerColumnViewModel {
   readonly scoreText: string;
   readonly ariaScore: number;
   readonly latencyText: string;
+  readonly accuracyText: string;
+  readonly attemptsCount: number;
   readonly scaleRatio: number;
   readonly tier: KeyMasteryTier;
 }
@@ -127,6 +130,8 @@ export interface TypingMeterLegendItemViewModel {
   readonly id: Exclude<TypingMeterTone, 'idle'>;
   readonly labelKey: string;
   readonly dotClass: string;
+  readonly chipClass: string;
+  readonly markerKind: 'check' | 'warning' | 'alert';
 }
 
 export interface TypingMeterKeyInspectorViewModel {
@@ -172,6 +177,7 @@ export interface CertificateMiniCardViewModel {
   readonly certificateId: string;
   readonly chapterId: string;
   readonly chapterOrder: number | null;
+  readonly language: string;
   readonly tier: CertificateTier;
   readonly romanRank: 'I' | 'II' | 'III';
   readonly filledStars: 1 | 2 | 3;
@@ -183,8 +189,38 @@ export interface CertificateMiniCardViewModel {
   readonly accuracyRounded: number;
   readonly earnedStars: number | null;
   readonly maxStars: number | null;
+  readonly isHistorical: boolean;
+  readonly supersededByTier: CertificateTier | null;
   readonly upgradeGuidance: CertificateUpgradeGuidance;
   readonly criteriaShortKey: string;
+}
+
+export interface CertificateHistoryItemViewModel {
+  readonly certificateId: string;
+  readonly tier: CertificateTier;
+  readonly romanRank: 'I' | 'II' | 'III';
+  readonly filledStars: 1 | 2 | 3;
+  readonly titleKey: string;
+  readonly sealSubtitleKey: string;
+  readonly serial: string;
+  readonly issuedDateText: string;
+  readonly speedValue: number;
+  readonly accuracyRounded: number;
+  readonly earnedStars: number | null;
+  readonly maxStars: number | null;
+  readonly supersededByTier: CertificateTier;
+}
+
+export interface CertificateChapterGroupViewModel {
+  readonly groupKey: string;
+  readonly chapterId: string;
+  readonly chapterOrder: number | null;
+  readonly chapter: LearningChapterDef | null;
+  readonly language: string;
+  readonly activeCertificate: LearningCertificateDto;
+  readonly activeCard: CertificateMiniCardViewModel;
+  readonly historyCertificates: readonly LearningCertificateDto[];
+  readonly historyItems: readonly CertificateHistoryItemViewModel[];
 }
 
 export type SubLevelSegmentRole = 'intro' | 'practice' | 'final_exam';

@@ -23,7 +23,7 @@
    * tabular-nums metrics, and zero rainbow gradients or ALL CAPS eyebrow kickers.
    */
   import type { Snippet } from 'svelte';
-  import { AppBadge, AppCard } from '#lib/shared/ui/index.js';
+  import { AppCard } from '#lib/shared/ui/index.js';
   import { Trophy } from 'phosphor-svelte';
   import type { TrophyProgressSummaryViewModel } from '../types/profile-ui.types';
 
@@ -60,7 +60,7 @@
 
         {#if displayMode === 'percent-first'}
           <div class="flex items-baseline gap-2.5 flex-wrap">
-            <span class="text-3xl sm:text-4xl font-bold tabular-nums text-tt-text">
+            <span class="text-2xl sm:text-3xl font-bold tabular-nums text-tt-text">
               {summary.percent}%
             </span>
             <span class="text-sm font-medium tabular-nums text-tt-text-secondary">
@@ -75,7 +75,7 @@
             <span class="text-sm font-medium text-tt-text-secondary">
               {countLabel}
             </span>
-            <span class="text-sm font-semibold tabular-nums text-tt-primary">
+            <span class="text-sm font-semibold tabular-nums text-tt-text-accent">
               ({summary.percent}%)
             </span>
           </div>
@@ -87,13 +87,12 @@
           {@render actionsSlot()}
         </div>
       {:else if masteredLabel}
-        <div class="self-start sm:self-center shrink-0">
-          <AppBadge variant="success" size="md" role="status">
-            {#snippet icon()}
-              <Trophy class="w-3.5 h-3.5" aria-hidden="true" />
-            {/snippet}
-            {masteredLabel}
-          </AppBadge>
+        <div
+          role="status"
+          class="self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold tabular-nums text-tt-success"
+        >
+          <Trophy class="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{masteredLabel}</span>
         </div>
       {/if}
     </div>

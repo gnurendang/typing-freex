@@ -20,7 +20,7 @@ use uuid::Uuid;
 use crate::db::collect_rows;
 use crate::db::migrate::chrono_now_iso;
 use crate::domain::learning::{
-    certificate_tier_rank, compute_mastery_score, LearningCertificateDto, LearningKeyMasteryDto,
+    compute_mastery_score, LearningCertificateDto, LearningKeyMasteryDto,
     LearningKeyMasteryUpdateDto, LearningProgressDto, ValidatedLearningCertificate,
     ValidatedLearningProgress,
 };
@@ -65,6 +65,8 @@ fn map_certificate_row(row: &Row<'_>) -> rusqlite::Result<LearningCertificateDto
         accuracy: row.get(5)?,
         consistency: row.get(6)?,
         issued_at: row.get(7)?,
+        earned_stars: row.get(8)?,
+        max_stars: row.get(9)?,
     })
 }
 
@@ -268,10 +270,11 @@ pub fn list_certificates(
     if let Some(lang) = language {
         let mut stmt = conn
             .prepare(
-                "SELECT certificate_id, language, chapter_id, tier, wpm, accuracy, consistency, issued_at
+                "SELECT certificate_id, language, chapter_id, tier, wpm, accuracy, consistency,
+                        issued_at, earned_stars, max_stars
                  FROM learning_certificate
                  WHERE language = ?1
-                 ORDER BY issued_at DESC",
+                 ORDER BY issued_at DESC, certificate_id ASC",
             )
             .map_err(|e| AppError::Database(e.to_string()))?;
         let rows = stmt
@@ -281,9 +284,10 @@ pub fn list_certificates(
     } else {
         let mut stmt = conn
             .prepare(
-                "SELECT certificate_id, language, chapter_id, tier, wpm, accuracy, consistency, issued_at
+                "SELECT certificate_id, language, chapter_id, tier, wpm, accuracy, consistency,
+                        issued_at, earned_stars, max_stars
                  FROM learning_certificate
-                 ORDER BY issued_at DESC",
+                 ORDER BY issued_at DESC, certificate_id ASC",
             )
             .map_err(|e| AppError::Database(e.to_string()))?;
         let rows = stmt
@@ -298,70 +302,45 @@ pub fn save_certificate(
     cert: ValidatedLearningCertificate,
 ) -> AppResult<LearningCertificateDto> {
     let now = chrono_now_iso();
-    let existing: Option<(String, String, f64, f64, Option<f64>, String)> = conn
+    let existing: Option<LearningCertificateDto> = conn
         .query_row(
-            "SELECT certificate_id, tier, wpm, accuracy, consistency, issued_at
+            "SELECT certificate_id, language, chapter_id, tier, wpm, accuracy, consistency,
+                    issued_at, earned_stars, max_stars
              FROM learning_certificate
-             WHERE language = ?1 AND chapter_id = ?2",
-            params![&cert.language, &cert.chapter_id],
-            |row| {
-                Ok((
-                    row.get(0)?,
-                    row.get(1)?,
-                    row.get(2)?,
-                    row.get(3)?,
-                    row.get(4)?,
-                    row.get(5)?,
-                ))
-            },
+             WHERE language = ?1 AND chapter_id = ?2 AND tier = ?3",
+            params![&cert.language, &cert.chapter_id, &cert.tier],
+            map_certificate_row,
         )
         .optional()
         .map_err(|e| AppError::Database(e.to_string()))?;
 
-    if let Some((
-        existing_id,
-        existing_tier,
-        existing_wpm,
-        existing_acc,
-        existing_cons,
-        existing_issued,
-    )) = existing
-    {
-        let incoming_better = certificate_tier_rank(&cert.tier)
-            > certificate_tier_rank(&existing_tier)
-            || (certificate_tier_rank(&cert.tier) == certificate_tier_rank(&existing_tier)
-                && cert.wpm > existing_wpm);
+    if let Some(prev) = existing {
+        let incoming_better = cert.wpm > prev.wpm
+            || cert.earned_stars.unwrap_or(-1) > prev.earned_stars.unwrap_or(-1);
 
         if !incoming_better {
-            return Ok(LearningCertificateDto {
-                certificate_id: existing_id,
-                language: cert.language,
-                chapter_id: cert.chapter_id,
-                tier: existing_tier,
-                wpm: existing_wpm,
-                accuracy: existing_acc,
-                consistency: existing_cons,
-                issued_at: existing_issued,
-            });
+            return Ok(prev);
         }
 
         conn.execute(
             "UPDATE learning_certificate
-             SET tier = ?1, wpm = ?2, accuracy = ?3, consistency = ?4, issued_at = ?5
-             WHERE certificate_id = ?6",
+             SET wpm = ?1, accuracy = ?2, consistency = ?3, issued_at = ?4,
+                 earned_stars = ?5, max_stars = ?6
+             WHERE certificate_id = ?7",
             params![
-                cert.tier,
                 cert.wpm,
                 cert.accuracy,
                 cert.consistency,
                 now,
-                existing_id
+                cert.earned_stars,
+                cert.max_stars,
+                prev.certificate_id
             ],
         )
         .map_err(|e| AppError::Database(e.to_string()))?;
 
         return Ok(LearningCertificateDto {
-            certificate_id: existing_id,
+            certificate_id: prev.certificate_id,
             language: cert.language,
             chapter_id: cert.chapter_id,
             tier: cert.tier,
@@ -369,14 +348,17 @@ pub fn save_certificate(
             accuracy: cert.accuracy,
             consistency: cert.consistency,
             issued_at: now,
+            earned_stars: cert.earned_stars,
+            max_stars: cert.max_stars,
         });
     }
 
     let certificate_id = Uuid::new_v4().to_string();
     conn.execute(
         "INSERT INTO learning_certificate (
-            certificate_id, language, chapter_id, tier, wpm, accuracy, consistency, issued_at
-         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            certificate_id, language, chapter_id, tier, wpm, accuracy, consistency,
+            issued_at, earned_stars, max_stars
+         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
         params![
             certificate_id,
             cert.language,
@@ -385,7 +367,9 @@ pub fn save_certificate(
             cert.wpm,
             cert.accuracy,
             cert.consistency,
-            now
+            now,
+            cert.earned_stars,
+            cert.max_stars
         ],
     )
     .map_err(|e| AppError::Database(format!("Failed to save certificate: {}", e)))?;
@@ -399,6 +383,8 @@ pub fn save_certificate(
         accuracy: cert.accuracy,
         consistency: cert.consistency,
         issued_at: now,
+        earned_stars: cert.earned_stars,
+        max_stars: cert.max_stars,
     })
 }
 
@@ -425,4 +411,57 @@ pub fn reset_learning_progress(conn: &Connection, language: Option<&str>) -> App
             .map_err(|e| AppError::Database(e.to_string()))?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::migrate::run_migrations;
+
+    fn make_cert(tier: &str, wpm: f64, earned: i32, max: i32) -> ValidatedLearningCertificate {
+        ValidatedLearningCertificate {
+            language: "en".to_string(),
+            chapter_id: "ch_01".to_string(),
+            tier: tier.to_string(),
+            wpm,
+            accuracy: 98.0,
+            consistency: Some(92.0),
+            earned_stars: Some(earned),
+            max_stars: Some(max),
+        }
+    }
+
+    #[test]
+    fn preserves_silver_and_gold_after_earning_distinction() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        run_migrations(&mut conn).unwrap();
+
+        let silver = save_certificate(&conn, make_cert("silver", 35.0, 6, 18)).unwrap();
+        let gold = save_certificate(&conn, make_cert("gold", 48.0, 11, 18)).unwrap();
+        let dist = save_certificate(&conn, make_cert("distinction", 62.0, 18, 18)).unwrap();
+
+        assert_ne!(silver.certificate_id, gold.certificate_id);
+        assert_ne!(gold.certificate_id, dist.certificate_id);
+
+        // Worse retry for silver must NOT overwrite original silver snapshot
+        let retry = save_certificate(&conn, make_cert("silver", 25.0, 5, 18)).unwrap();
+        assert_eq!(retry.certificate_id, silver.certificate_id);
+        assert_eq!(retry.wpm, 35.0);
+        assert_eq!(retry.earned_stars, Some(6));
+
+        // Better same-tier PB updates only that tier
+        let improved_gold = save_certificate(&conn, make_cert("gold", 52.0, 14, 18)).unwrap();
+        assert_eq!(improved_gold.certificate_id, gold.certificate_id);
+        assert_eq!(improved_gold.wpm, 52.0);
+        assert_eq!(improved_gold.earned_stars, Some(14));
+
+        let all = list_certificates(&conn, Some("en")).unwrap();
+        assert_eq!(all.len(), 3);
+        let silver_row = all.iter().find(|c| c.tier == "silver").unwrap();
+        assert_eq!(silver_row.wpm, 35.0);
+        assert_eq!(silver_row.earned_stars, Some(6));
+        let dist_row = all.iter().find(|c| c.tier == "distinction").unwrap();
+        assert_eq!(dist_row.wpm, 62.0);
+        assert_eq!(dist_row.earned_stars, Some(18));
+    }
 }

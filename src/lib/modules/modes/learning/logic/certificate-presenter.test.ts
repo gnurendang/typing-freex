@@ -71,6 +71,7 @@ describe('certificate-presenter', () => {
 
     expect(buildCertificateGalleryStats(certs)).toEqual({
       totalCount: 4,
+      certifiedChapterCount: 3,
       silverCount: 2,
       goldCount: 1,
       distinctionCount: 1,

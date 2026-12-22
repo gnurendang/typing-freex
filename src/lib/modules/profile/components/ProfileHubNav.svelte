@@ -23,7 +23,7 @@
    * Zero hardcoded hex colors, zero icon cages, zero non-interactive pills, GPU-only scaleX.
    */
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
-  import { CaretRight, Medal, Sparkle, Trophy } from 'phosphor-svelte';
+  import { CaretRight, Medal, SquaresFour, Trophy } from 'phosphor-svelte';
   import type { ProfileHubCardViewModel } from '../types/profile-ui.types';
 
   interface Props {
@@ -56,16 +56,16 @@
 
     <a
       href={card.href}
-      class="group p-5 rounded-2xl bg-tt-surface border border-tt-separator/45 hover:border-tt-primary/60 flex flex-col justify-between gap-4 no-underline motion-safe:transition-[border-color,transform] motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tt-primary"
+      class="group p-5 rounded-2xl bg-tt-surface border border-tt-separator/45 hover:border-tt-primary/60 flex flex-col justify-between gap-4 no-underline motion-safe:transition-[border-color,transform] motion-safe:duration-150 motion-safe:hover:-translate-y-0.5"
     >
       <div class="flex flex-col gap-3">
         <div class="flex items-center justify-between gap-3">
           {#if card.id === 'achievements'}
-            <Trophy class="w-5 h-5 text-tt-primary shrink-0" aria-hidden="true" />
+            <Trophy class="w-5 h-5 text-tt-text-accent shrink-0" aria-hidden="true" />
           {:else if card.id === 'advancements'}
-            <Medal class="w-5 h-5 text-tt-primary shrink-0" aria-hidden="true" />
+            <Medal class="w-5 h-5 text-tt-text-accent shrink-0" aria-hidden="true" />
           {:else}
-            <Sparkle class="w-5 h-5 text-tt-primary shrink-0" aria-hidden="true" />
+            <SquaresFour class="w-5 h-5 text-tt-text-accent shrink-0" aria-hidden="true" />
           {/if}
 
           <span class="text-[0.8125rem] font-semibold tabular-nums text-tt-text-secondary">

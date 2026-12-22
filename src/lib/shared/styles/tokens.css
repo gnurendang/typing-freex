@@ -103,6 +103,10 @@
   --tt-text: #000000;
   --tt-text-secondary: #48484A;
   --tt-primary: #007AFF;
+  --tt-text-accent: #0055B3;
+  --tt-primary-btn-bg: #0066D6;
+  --tt-primary-btn-fg: #FFFFFF;
+  --tt-cert-star-empty: #64748B;
   --tt-untyped: #76767A;
   --tt-correct: #000000;
   --tt-incorrect: #D70015;
@@ -443,6 +447,10 @@
   --tt-text: #FFFFFF;
   --tt-text-secondary: #98989D;
   --tt-primary: #0A84FF;
+  --tt-text-accent: #60A5FA;
+  --tt-primary-btn-bg: #0066D6;
+  --tt-primary-btn-fg: #FFFFFF;
+  --tt-cert-star-empty: #94A3B8;
   --tt-untyped: #8E8E93;
   --tt-correct: #FFFFFF;
   --tt-incorrect: #FF453A;

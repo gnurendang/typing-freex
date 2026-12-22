@@ -21,7 +21,7 @@
   import type { KeyMasteryTier, TypingMeterOverview } from '@/core/learning';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { AppCard } from '#lib/shared/ui/index.js';
-  import { CheckCircle, Clock, Pulse, Target } from 'phosphor-svelte';
+  import { CheckCircle, CircleDashed, Clock, MinusCircle, Pulse, Target, XCircle } from 'phosphor-svelte';
   import { buildTypingMeterOverviewViewModel } from '../../logic/typing-meter-presenter.js';
   import { resolveBarColorClass } from './typing-meter-ui-utils.js';
 
@@ -36,9 +36,11 @@
 
   const vm = $derived(buildTypingMeterOverviewViewModel(overview, speedUnit));
 
-  function resolveTierDotClass(tier: KeyMasteryTier): string {
-    if (tier === 'untested') return 'bg-tt-text-secondary';
-    return resolveBarColorClass(tier);
+  function resolveTierIconColor(tier: KeyMasteryTier): string {
+    if (tier === 'mastered') return 'text-tt-meter-good-fg';
+    if (tier === 'learning') return 'text-tt-meter-warn-fg';
+    if (tier === 'weak') return 'text-tt-meter-bad-fg';
+    return 'text-tt-text-secondary';
   }
 </script>
 
@@ -50,8 +52,8 @@
     {#each vm.kpis as kpi (kpi.id)}
       <div
         class={[
-          'rounded-2xl p-4 sm:p-5 bg-tt-surface flex flex-col justify-between border border-tt-separator/35 shadow-xs [contain:layout_style]',
-          kpi.highlight ? 'ring-1 ring-tt-primary/35' : '',
+          'rounded-2xl p-4 sm:p-5 bg-tt-surface flex flex-col justify-between border border-tt-separator/45 [contain:layout_style]',
+          kpi.highlight ? 'border-l-[3px] border-l-tt-primary' : '',
         ].filter(Boolean).join(' ')}
       >
         <div class="flex items-center justify-between gap-2 mb-2">
@@ -60,7 +62,7 @@
           </span>
           {#if kpi.id === 'mastered'}
             <CheckCircle
-              class={['w-4 h-4 shrink-0', kpi.highlight ? 'text-tt-primary' : 'text-tt-text-secondary'].join(' ')}
+              class={['w-4 h-4 shrink-0', kpi.highlight ? 'text-tt-text-accent' : 'text-tt-text-secondary'].join(' ')}
               aria-hidden="true"
             />
           {:else if kpi.id === 'latency'}
@@ -69,7 +71,7 @@
             <Target class="w-4 h-4 shrink-0 text-tt-text-secondary" aria-hidden="true" />
           {:else}
             <Pulse
-              class={['w-4 h-4 shrink-0', kpi.highlight ? 'text-tt-primary' : 'text-tt-text-secondary'].join(' ')}
+              class={['w-4 h-4 shrink-0', kpi.highlight ? 'text-tt-text-accent' : 'text-tt-text-secondary'].join(' ')}
               aria-hidden="true"
             />
           {/if}
@@ -79,7 +81,7 @@
           <span
             class={[
               'text-2xl sm:text-3xl font-extrabold tracking-tight font-mono tabular-nums',
-              kpi.highlight ? 'text-tt-primary' : 'text-tt-text',
+              kpi.highlight ? 'text-tt-text-accent' : 'text-tt-text',
             ].join(' ')}
           >
             {kpi.valueText}
@@ -108,8 +110,11 @@
           <p class="text-[0.8125rem] text-tt-text-secondary mt-0.5 leading-relaxed">
             {t('learning.typingMeter.distributionSubtitle', { total: vm.totalTrackedKeys })}
           </p>
+          <p class="text-[0.8125rem] text-tt-text-secondary mt-1 leading-relaxed max-w-[65ch]">
+            {t('learning.typingMeter.formulaHint')}
+          </p>
         </div>
-        <span class="text-sm font-mono font-bold tabular-nums text-tt-primary shrink-0">
+        <span class="text-sm font-mono font-bold tabular-nums text-tt-text-accent shrink-0">
           {t('learning.typingMeter.coverageBadge', { pct: vm.masteryCoveragePct })}
         </span>
       </div>
@@ -119,7 +124,15 @@
           <div class="py-2.5 sm:py-1.5 lg:py-0 lg:px-4 first:pt-0 lg:first:pl-0 last:pb-0 lg:last:pr-0 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2 text-[0.8125rem]">
               <span class="inline-flex items-center gap-2 font-semibold text-tt-text">
-                <span class={['w-2.5 h-2.5 rounded-full shrink-0', resolveTierDotClass(tier.id)].join(' ')} aria-hidden="true"></span>
+                {#if tier.id === 'mastered'}
+                  <CheckCircle class={['w-4 h-4 shrink-0', resolveTierIconColor(tier.id)].join(' ')} weight="fill" aria-hidden="true" />
+                {:else if tier.id === 'learning'}
+                  <MinusCircle class={['w-4 h-4 shrink-0', resolveTierIconColor(tier.id)].join(' ')} weight="fill" aria-hidden="true" />
+                {:else if tier.id === 'weak'}
+                  <XCircle class={['w-4 h-4 shrink-0', resolveTierIconColor(tier.id)].join(' ')} weight="fill" aria-hidden="true" />
+                {:else}
+                  <CircleDashed class={['w-4 h-4 shrink-0', resolveTierIconColor(tier.id)].join(' ')} aria-hidden="true" />
+                {/if}
                 <span>{t(tier.labelKey)}</span>
               </span>
               <span class="font-mono font-bold tabular-nums text-tt-text">

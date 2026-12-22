@@ -94,6 +94,7 @@ const SAMPLE_PROFILE: ProfileDto = {
 
 function assertAntiSlopHtml(html: string) {
   expect(html).not.toContain('text-3xs');
+  expect(html).not.toContain('focus-visible:outline-2');
   expect(html).not.toContain('uppercase tracking-wider');
   expect(html).not.toContain('uppercase tracking-widest');
   expect(html).not.toContain('transition-all');
@@ -346,5 +347,51 @@ describe('Profile, Achievements, Advancements & Trophy Gallery UNIX Pipeline', (
 
     const { getByRole: getToastRegion } = render(AchievementToast);
     expect(getToastRegion('region').className).toContain('inset-x-4');
+  });
+
+  it('guards profile/trophy source files against wings, aura halos, Sparkle cliché, and blue-box focus', () => {
+    const rankFxSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/lib/modules/profile/components/trophies/TrophyRankEffects.svelte'),
+      'utf8',
+    );
+    expect(rankFxSrc).not.toContain('fx-aura-breathe');
+    expect(rankFxSrc).not.toContain('dominant-baseline="central"');
+    expect(rankFxSrc).not.toContain('wing-l');
+
+    const advSvgSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/lib/modules/profile/components/trophies/AdvancementTrophySvg.svelte'),
+      'utf8',
+    );
+    expect(advSvgSrc).not.toContain('adv-aura-ring');
+    expect(advSvgSrc).not.toContain('adv-orbit-ring');
+
+    const hubNavSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/lib/modules/profile/components/ProfileHubNav.svelte'),
+      'utf8',
+    );
+    expect(hubNavSrc).not.toContain('Sparkle');
+
+    const toastSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/lib/modules/profile/components/AchievementToast.svelte'),
+      'utf8',
+    );
+    expect(toastSrc).not.toContain('Math.random()');
+    expect(toastSrc).not.toContain('aria-live="assertive"');
+
+    const achPageSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/lib/modules/profile/components/AchievementsPageView.svelte'),
+      'utf8',
+    );
+    expect(achPageSrc).toContain('buildAchievementsSummary(achievementItems)');
+
+    for (const relPath of [
+      'src/lib/modules/profile/components/TrophyCard.svelte',
+      'src/lib/modules/profile/components/LazyTrophyCard.svelte',
+      'src/lib/modules/profile/components/TrophyRequirementsList.svelte',
+      'src/lib/modules/profile/components/TierLadderDialog.svelte',
+    ]) {
+      const src = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
+      expect(src, `${relPath} must not contain text-xs`).not.toContain('text-xs');
+    }
   });
 });

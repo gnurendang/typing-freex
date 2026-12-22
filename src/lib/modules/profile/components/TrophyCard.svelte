@@ -32,7 +32,8 @@
   import { buildTrophyCardViewModel } from '../logic/trophy-card-presenter';
   import TrophyIcon from './TrophyIcon.svelte';
   import TrophyPinButton from './TrophyPinButton.svelte';
-  import { Crown, Flame, ListNumbers, ShieldCheck } from 'phosphor-svelte';
+  import TrophyRequirementsList from './TrophyRequirementsList.svelte';
+  import { ListNumbers } from 'phosphor-svelte';
 
   interface Props {
     item: AchievementItem;
@@ -71,7 +72,7 @@
 
 <article
   bind:this={cardEl}
-  class="trophy-card-root relative rounded-2xl p-5 flex flex-col justify-between gap-4 [contain:layout_style_paint] [content-visibility:auto] [contain-intrinsic-size:auto_272px] motion-safe:transition-[border-color,transform] duration-150 border {vm.isUnlocked
+  class="trophy-card-root relative rounded-2xl p-5 flex flex-col justify-between gap-4 [contain:layout_style_paint] [content-visibility:auto] [contain-intrinsic-size:auto_320px] motion-safe:transition-[border-color,transform] duration-150 border {vm.isUnlocked
     ? 'bg-tt-surface border-tt-separator/55 hover:border-tt-primary/60 motion-safe:hover:-translate-y-0.5'
     : 'bg-tt-surface/65 border-tt-separator/35 hover:border-tt-separator/65'}"
 >
@@ -114,96 +115,57 @@
       </div>
     </div>
 
-    {#if (!vm.isAdvancement && onViewLadder) || (vm.isUnlocked && onPin)}
-      <div class="flex items-center gap-0.5 shrink-0 -mr-2 -mt-2 self-start">
-        {#if !vm.isAdvancement && onViewLadder}
-          <button
-            type="button"
-            title={t('achievements.viewLadder')}
-            aria-label={t('achievements.viewLadder')}
-            onclick={() => onViewLadder(item)}
-            class="min-h-[44px] min-w-[44px] w-11 h-11 rounded-full bg-transparent hover:bg-tt-surface-2/75 text-tt-text-secondary hover:text-tt-text flex items-center justify-center motion-safe:transition-[color,background-color] duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tt-primary"
-          >
-            <ListNumbers class="w-[18px] h-[18px]" aria-hidden="true" />
-          </button>
-        {/if}
+    <div class="flex items-center justify-end gap-0.5 shrink-0 -mr-2 -mt-2 self-start {!vm.isAdvancement ? 'min-w-[90px]' : 'min-w-[44px]'} min-h-[44px]">
+      {#if !vm.isAdvancement && onViewLadder}
+        <button
+          type="button"
+          title={t('achievements.viewLadder')}
+          aria-label={t('achievements.viewLadder')}
+          onclick={() => onViewLadder(item)}
+          class="min-h-[44px] min-w-[44px] w-11 h-11 rounded-full bg-transparent hover:bg-tt-surface-2/75 text-tt-text-secondary hover:text-tt-text flex items-center justify-center motion-safe:transition-[color,background-color] duration-150 cursor-pointer"
+        >
+          <ListNumbers class="w-[18px] h-[18px]" aria-hidden="true" />
+        </button>
+      {/if}
 
-        {#if vm.isUnlocked && onPin}
-          <TrophyPinButton
-            {isPinned}
-            {pinnedSlot}
-            onclick={() => onPin(item)}
-          />
-        {/if}
-      </div>
-    {/if}
+      {#if vm.isUnlocked && onPin}
+        <TrophyPinButton
+          {isPinned}
+          {pinnedSlot}
+          onclick={() => onPin(item)}
+        />
+      {/if}
+    </div>
   </div>
 
   <!-- Body: Title, Description & Flat Hairline Specification Rows -->
   <div class="flex flex-col gap-3 flex-1">
     <div class="flex flex-col gap-1">
-      <div class="flex items-baseline justify-between gap-2">
-        <h3 class="font-bold text-sm sm:text-[0.9375rem] text-tt-text leading-snug">
-          {vm.title}
-        </h3>
-        {#if !vm.isAdvancement && vm.nextTierLabel}
-          <span class="shrink-0 text-[0.8125rem] font-semibold tabular-nums text-tt-text-secondary">
-            → {vm.nextTierLabel}
-          </span>
-        {/if}
-      </div>
+      <h3 class="font-bold text-sm sm:text-[0.9375rem] text-tt-text leading-snug">
+        {vm.title}
+      </h3>
+      {#if !vm.isAdvancement}
+        <span class="min-h-[1.25rem] text-[0.8125rem] font-semibold tabular-nums text-tt-text-secondary">
+          {#if vm.nextTierLabel}
+            {t('achievements.nextTier')}: {vm.nextTierLabel}
+          {/if}
+        </span>
+      {/if}
       <p class="text-[0.8125rem] text-tt-text-secondary leading-relaxed">
         {vm.description}
       </p>
     </div>
 
-    <!-- Flat 1px Hairline-Divided Mission Requirements (Full-Width Balanced Rows) -->
-    <dl class="border-t border-tt-separator/30 divide-y divide-tt-separator/25 pt-1 m-0">
-      <!-- Difficulty Requirement Row -->
-      <div class="py-2.5 flex items-center justify-between gap-2 flex-wrap">
-        <dt class="text-[0.8125rem] font-medium text-tt-text-secondary">
-          {t('achievements.eligibleDifficulties')}
-        </dt>
-        <dd class="flex items-center gap-1.5 flex-wrap m-0">
-          {#each vm.difficultyItems as diff (diff.key)}
-            <span
-              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold leading-tight {diff.badgeClasses}"
-            >
-              {#if diff.key === 'normal'}
-                <ShieldCheck class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              {:else if diff.key === 'expert'}
-                <Flame class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              {:else}
-                <Crown class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              {/if}
-              {diff.label}
-            </span>
-          {/each}
-        </dd>
-      </div>
-
-      <!-- Eligible Modes Row -->
-      <div class="py-2.5 flex flex-col gap-1">
-        <dt class="text-[0.8125rem] font-medium text-tt-text-secondary">
-          {t('achievements.eligibleModes')}
-        </dt>
-        <dd class="text-[0.8125rem] font-medium text-tt-text leading-snug m-0">
-          {vm.eligibleModesText}
-        </dd>
-      </div>
-
-      <!-- Rules / Constraints Row -->
-      {#if vm.constraintBadges.length > 0}
-        <div class="py-2.5 last:pb-0 flex flex-col gap-1">
-          <dt class="text-[0.8125rem] font-medium text-tt-text-secondary">
-            {t('achievements.requirementsLabel')}
-          </dt>
-          <dd class="text-[0.8125rem] font-medium tabular-nums text-tt-text leading-snug m-0">
-            {vm.constraintsText}
-          </dd>
-        </div>
-      {/if}
-    </dl>
+    <!-- Flat 1px Hairline-Divided Mission Requirements (Consistent Height Across Siblings) -->
+    <div class="mt-auto">
+      <TrophyRequirementsList
+        difficultyItems={vm.difficultyItems}
+        eligibleModesText={vm.eligibleModesText}
+        constraintsText={vm.constraintsText}
+        hasConstraints={vm.constraintBadges.length > 0}
+        alwaysShowRulesRow={true}
+      />
+    </div>
   </div>
 
   <!-- Footer: Tabular Progress & GPU-Only scaleX Track -->
@@ -232,8 +194,8 @@
           : vm.isUnlocked
             ? 'bg-tt-primary'
             : vm.progress.ratio > 0
-              ? 'bg-tt-primary/80'
-              : 'bg-tt-text-secondary/35'}"
+              ? 'bg-tt-primary'
+              : 'bg-tt-surface-3'}"
         style="transform: scaleX({vm.progress.ratio});"
       ></div>
     </div>

@@ -63,10 +63,10 @@
           type="button"
           aria-pressed={isSelected}
           class={[
-            'w-full min-h-[44px] rounded-xl p-3 text-left flex flex-col gap-2 cursor-pointer select-none motion-safe:transition-[background-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tt-primary',
+            'w-full min-h-[44px] rounded-xl p-3 text-left flex flex-col gap-2 cursor-pointer select-none border motion-safe:transition-[background-color,border-color] duration-150',
             isSelected
-              ? 'bg-tt-surface-elevated ring-2 ring-tt-primary'
-              : 'bg-tt-surface-2 hover:bg-tt-surface-3/70',
+              ? 'bg-tt-surface-elevated border-tt-primary'
+              : 'bg-tt-surface-2 border-transparent hover:bg-tt-surface-3/70',
           ].join(' ')}
           onclick={() => onselectrow(row.zone)}
         >

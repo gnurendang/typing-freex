@@ -137,3 +137,78 @@ export function areAllContextHunksExpanded(
   if (contextHunks.length === 0) return false;
   return contextHunks.every((h) => Boolean(expandedMap[h.id]));
 }
+
+export type DiffLineSemanticKind =
+  | 'added'
+  | 'removed'
+  | 'modified_old'
+  | 'modified_new'
+  | 'unchanged';
+
+/**
+ * Formats a revision number cleanly, showing the localized empty label for #0.
+ */
+export function formatRevisionToken(
+  revision: number,
+  initialEmptyLabel: string,
+): string {
+  return revision === 0 ? initialEmptyLabel : `#${revision}`;
+}
+
+/**
+ * Returns true when comparing backwards (Base newer than Target).
+ */
+export function isReversedDiffComparison(
+  baseRevision: number,
+  targetRevision: number,
+): boolean {
+  return baseRevision > targetRevision;
+}
+
+/**
+ * Formats the dialog comparison subtitle cleanly (handles #0 empty baseline).
+ */
+export function formatComparisonLabel(
+  baseRevision: number,
+  targetRevision: number,
+  initialEmptyLabel: string,
+  t: DiffTranslator,
+): string {
+  const baseToken = formatRevisionToken(baseRevision, initialEmptyLabel);
+  const targetToken = formatRevisionToken(targetRevision, initialEmptyLabel);
+  return t('customText.diffComparing', {
+    target: targetToken,
+    base: baseToken,
+  });
+}
+
+/**
+ * Canonical non-color screen-reader prefix for each diff line type (WCAG 1.4.1 / 4.1.2).
+ */
+export function getDiffLineAriaPrefix(
+  kind: DiffLineSemanticKind,
+  t: DiffTranslator,
+): string {
+  switch (kind) {
+    case 'added':
+      return t('customText.diffLineAddedSr');
+    case 'removed':
+      return t('customText.diffLineRemovedSr');
+    case 'modified_old':
+      return t('customText.diffLineModifiedOldSr');
+    case 'modified_new':
+      return t('customText.diffLineModifiedNewSr');
+    case 'unchanged':
+    default:
+      return t('customText.diffLineUnchangedSr');
+  }
+}
+
+/**
+ * Deterministic WCAG 2.2 AA button styling for toolbar toggle buttons.
+ */
+export function resolveDiffWrapButtonClass(active: boolean): string {
+  return active
+    ? 'bg-tt-primary-btn-bg text-tt-primary-btn-fg border-tt-primary-btn-bg'
+    : 'bg-tt-surface hover:bg-tt-surface-2 text-tt-text border-tt-separator/70';
+}

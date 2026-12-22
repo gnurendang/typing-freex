@@ -82,7 +82,7 @@
   );
 
   const pinnedLookup = $derived(getPinnedItemsLookup(achievementStore.showcaseSlots));
-  const summary = $derived(buildAchievementsSummary(filterResult.items));
+  const summary = $derived(buildAchievementsSummary(achievementItems));
   const masteredLabel = $derived(
     summary.masteredCount > 0
       ? t('achievements.masteredCount', {

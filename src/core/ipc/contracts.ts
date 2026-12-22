@@ -346,6 +346,8 @@ export interface LearningCertificateDto {
   accuracy: number;
   consistency: number | null;
   issued_at: string;
+  earned_stars?: number | null;
+  max_stars?: number | null;
 }
 
 export interface LearningCertificateSaveDto {
@@ -355,6 +357,8 @@ export interface LearningCertificateSaveDto {
   wpm: number;
   accuracy: number;
   consistency: number | null;
+  earned_stars?: number | null;
+  max_stars?: number | null;
 }
 
 export type DesktopPlatform = 'linux' | 'windows' | 'macos' | 'unknown';

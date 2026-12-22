@@ -41,7 +41,9 @@
     block?: boolean;
     align?: 'left' | 'right';
     menuHeader?: string;
+    id?: string;
     ariaLabel?: string;
+    ariaLabelledBy?: string;
     class?: string;
     onchange?: (value: string | number) => void;
     onopenchange?: (open: boolean) => void;
@@ -57,7 +59,9 @@
     block = false,
     align = 'left',
     menuHeader,
+    id,
     ariaLabel,
+    ariaLabelledBy,
     class: className = '',
     onchange,
     onopenchange,
@@ -219,8 +223,10 @@
   <button
     bind:this={triggerRef}
     type="button"
+    {id}
     disabled={Boolean(disabled)}
-    aria-label={resolvedAriaLabel}
+    aria-label={ariaLabelledBy ? undefined : resolvedAriaLabel}
+    aria-labelledby={ariaLabelledBy}
     aria-haspopup="listbox"
     aria-expanded={isOpen}
     class={[

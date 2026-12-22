@@ -402,11 +402,13 @@ Matriks penguasaan per karakter (*TypingMeter*) per bahasa untuk menentukan tomb
 - `language`, `key_char` (`PRIMARY KEY (language, key_char)`): Kunci karakter per bahasa.
 - `total_attempts`, `correct_attempts`, `total_latency_ms`, `mastery_score` (`0.0..100.0`), `updated_at`.
 
-#### 12. `learning_certificate` *(Ditambahkan pada migrasi `0003_learning_mode.sql`)*
-Sertifikat kelulusan ujian akhir bab Mode Learning milik profil aktif.
-- `certificate_id` (`TEXT PRIMARY KEY`): UUID sertifikat.
-- `language`, `chapter_id` (`UNIQUE (language, chapter_id)`), `tier` (`'silver' | 'gold' | 'distinction'`), `wpm`, `accuracy`, `consistency`, `issued_at`.
-- **Modul pengelola**: `src-tauri/src/commands/learning.rs`.
+#### 12. `learning_certificate` *(Ditambahkan pada `0003_learning_mode.sql`, diperbarui pada `0005_learning_certificate_tier_history.sql`)*
+Sertifikat kelulusan ujian akhir bab Mode Learning milik profil aktif dengan riwayat progres per tingkat (`silver`, `gold`, `distinction`).
+- `certificate_id` (`TEXT PRIMARY KEY`): UUID v4 sertifikat.
+- `language`, `chapter_id`, `tier` (`UNIQUE (language, chapter_id, tier)`), `tier` (`CHECK IN ('silver', 'gold', 'distinction')`), `wpm`, `accuracy`, `consistency`, `issued_at`, `earned_stars` (`INTEGER` nullable snapshot), `max_stars` (`INTEGER` nullable snapshot).
+- **Indeks**: `idx_learning_certificate_chapter ON learning_certificate (language, chapter_id)`.
+- **Aturan Historis**: Meraih Tier II (`gold`) atau Tier III (`distinction`) membuat baris UUID baru tanpa menghapus atau menimpa Tier I (`silver`) maupun Tier II (`gold`). Pembaruan hanya terjadi pada baris tier yang sama jika `wpm` atau `earned_stars` lebih tinggi.
+- **Modul pengelola**: `src-tauri/src/commands/learning.rs`, `src-tauri/src/db/learning_repo.rs`.
 
 ---
 

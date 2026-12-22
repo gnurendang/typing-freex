@@ -59,9 +59,9 @@
   aria-label={actionLabel}
   aria-pressed={isPinned}
   class={[
-    'min-h-[44px] min-w-[44px] w-11 h-11 rounded-full inline-flex items-center justify-center shrink-0 motion-safe:transition-[color,background-color] duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tt-primary',
+    'min-h-[44px] min-w-[44px] w-11 h-11 rounded-full inline-flex items-center justify-center shrink-0 motion-safe:transition-[color,background-color] duration-150 cursor-pointer',
     isPinned
-      ? 'bg-tt-surface-2/80 text-tt-primary hover:bg-tt-surface-3'
+      ? 'bg-tt-surface-2/85 text-tt-text-accent hover:bg-tt-surface-3'
       : 'bg-transparent text-tt-text-secondary hover:text-tt-text hover:bg-tt-surface-2/75',
     className,
   ].filter(Boolean).join(' ')}

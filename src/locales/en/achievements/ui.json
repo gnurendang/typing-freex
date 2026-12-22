@@ -46,6 +46,7 @@
   "difficultyMasterOnly": "Master Only",
   "difficultyHardcore": "Expert · Master",
   "requirementsLabel": "Rules",
+  "standardRules": "Standard rules",
   "constraintMinDuration": "Min {duration}",
   "constraintPerfectAcc": "100% Acc",
   "constraintMinAcc": "≥{acc}% Acc",

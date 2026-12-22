@@ -50,7 +50,7 @@
   <!-- Clickable 16:9 Formal Miniature Diploma -->
   <button
     type="button"
-    class="tf-cert-mini-card text-left text-tt-text cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tt-primary"
+    class="tf-cert-mini-card text-left text-tt-text cursor-pointer"
     data-cert-tier={vm.tier}
     aria-label={t('learning.certificates.documentAria', {
       tier: t(vm.titleKey),
@@ -95,7 +95,7 @@
                   'w-3 h-3',
                   starIdx <= vm.filledStars
                     ? 'tf-cert-star'
-                    : 'text-tt-text-secondary/30',
+                    : 'tf-cert-star-empty',
                 ].join(' ')}
                 weight={starIdx <= vm.filledStars ? 'fill' : 'regular'}
               />
@@ -152,7 +152,9 @@
   <!-- Clean Utility Bar Below Frame (Zero Truncation, 44px Touch Target) -->
   <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
     <span class="text-[0.8125rem] text-tt-text-secondary leading-snug min-w-0 flex-1">
-      {#if vm.upgradeGuidance.kind === 'max_tier'}
+      {#if vm.isHistorical}
+        {t('learning.certificates.historyBadge')}
+      {:else if vm.upgradeGuidance.kind === 'max_tier'}
         {t('learning.certificates.maxTierShort')}
       {:else if vm.upgradeGuidance.kind === 'upgrade_gold'}
         {t('learning.certificates.upgradeShortGold', {

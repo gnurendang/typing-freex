@@ -590,8 +590,20 @@ export function resolveEffectiveProgressMap(
   return resolved;
 }
 
+function isHigherPriorityCertificate(
+  candidate: LearningCertificateDto,
+  existing: LearningCertificateDto | undefined,
+): boolean {
+  if (!existing) return true;
+  const candRank = getCertificateTierRank(candidate.tier);
+  const existRank = getCertificateTierRank(existing.tier);
+  if (candRank !== existRank) return candRank > existRank;
+  if (candidate.wpm !== existing.wpm) return candidate.wpm > existing.wpm;
+  return candidate.issued_at > existing.issued_at;
+}
+
 /**
- * Resolves chapter certificates per chapter ID, honoring universal vs language-scoped chapters.
+ * Resolves the highest-rank chapter certificate per chapter ID, honoring universal vs language-scoped chapters.
  */
 export function resolveEffectiveCertificateMap(
   chapters: readonly LearningChapterDef[],
@@ -602,8 +614,11 @@ export function resolveEffectiveCertificateMap(
   const fallbackByChapter = new Map<string, LearningCertificateDto>();
 
   for (const cert of allCertificates) {
-    byLangAndChapter.set(`${cert.language}::${cert.chapter_id}`, cert);
-    if (!fallbackByChapter.has(cert.chapter_id)) {
+    const langKey = `${cert.language}::${cert.chapter_id}`;
+    if (isHigherPriorityCertificate(cert, byLangAndChapter.get(langKey))) {
+      byLangAndChapter.set(langKey, cert);
+    }
+    if (isHigherPriorityCertificate(cert, fallbackByChapter.get(cert.chapter_id))) {
       fallbackByChapter.set(cert.chapter_id, cert);
     }
   }

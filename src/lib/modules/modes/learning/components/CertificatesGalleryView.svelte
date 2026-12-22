@@ -30,12 +30,12 @@
   import { Certificate } from "phosphor-svelte";
   import { resolveSpeedUnitLabelKey } from "../logic/learning-speed-format.js";
   import {
+    buildCertificateChapterGroups,
+    buildCertificateGalleryStats,
     buildCertificateLegendViewModels,
-    buildCertificateMiniCardViewModel,
-    sortCertificatesByChapterOrder,
   } from "../logic/certificate-presenter.js";
   import CertificateTierLegend from "./certificates/CertificateTierLegend.svelte";
-  import CertificateMiniCard from "./certificates/CertificateMiniCard.svelte";
+  import CertificateChapterGroup from "./certificates/CertificateChapterGroup.svelte";
 
   interface Props {
     certificates: readonly LearningCertificateDto[];
@@ -62,23 +62,19 @@
 
   const { t } = useI18n();
 
+  const galleryStats = $derived(buildCertificateGalleryStats(certificates));
   const legendItems = $derived(buildCertificateLegendViewModels(certificates));
-  const sortedCertificates = $derived(
-    sortCertificatesByChapterOrder(certificates, chapters),
+  const chapterGroups = $derived(
+    buildCertificateChapterGroups({
+      certificates,
+      chapters,
+      speedUnit,
+      resolveChapterEvaluation,
+    }),
   );
-  const batch = createProgressiveBatch(() => sortedCertificates.length, 24, 24);
-  const visibleCertificates = $derived(
-    sortedCertificates.slice(0, batch.visibleCount),
-  );
+  const batch = createProgressiveBatch(() => chapterGroups.length, 16, 16);
+  const visibleGroups = $derived(chapterGroups.slice(0, batch.visibleCount));
   const speedUnitLabel = $derived(t(resolveSpeedUnitLabelKey(speedUnit)));
-
-  const chapterById = $derived.by(() => {
-    const map: Record<string, LearningChapterDef> = {};
-    for (const ch of chapters) {
-      map[ch.id] = ch;
-    }
-    return map;
-  });
 
   function resolveChapterTitle(
     chapter: LearningChapterDef | null,
@@ -93,11 +89,12 @@
 >
   <CertificateTierLegend
     items={legendItems}
-    totalEarned={certificates.length}
+    totalEarned={galleryStats.totalCount}
+    certifiedChapters={galleryStats.certifiedChapterCount}
   />
 
-  <!-- 16:9 Miniature Diploma Gallery Grid or Empty State -->
-  {#if sortedCertificates.length === 0}
+  <!-- Grouped Chapter Certificates (Active Highest Tier + Progress History) -->
+  {#if chapterGroups.length === 0}
     <AppCard padding="p-8" class="text-center">
       <div class="flex flex-col items-center gap-3">
         <Certificate
@@ -122,29 +119,17 @@
     </AppCard>
   {:else}
     <div
-      class="grid grid-cols-1 lg:grid-cols-2 gap-5 [contain:layout_style]"
+      class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start [contain:layout_style]"
       role="list"
       aria-label={t("learning.tabs.certificates")}
     >
-      {#each visibleCertificates as cert (cert.certificate_id)}
-        {@const chapter = chapterById[cert.chapter_id] ?? null}
-        {@const evalData =
-          chapter && resolveChapterEvaluation
-            ? resolveChapterEvaluation(chapter, cert.language)
-            : null}
-        {@const vm = buildCertificateMiniCardViewModel({
-          cert,
-          chapter,
-          evalData,
-          speedUnit,
-        })}
-
-        <CertificateMiniCard
-          {vm}
-          chapterTitle={resolveChapterTitle(chapter, cert.chapter_id)}
-          languageLabel={resolveLanguageLabel(cert.language)}
+      {#each visibleGroups as group (group.groupKey)}
+        <CertificateChapterGroup
+          {group}
+          chapterTitle={resolveChapterTitle(group.chapter, group.chapterId)}
+          languageLabel={resolveLanguageLabel(group.language)}
           {speedUnitLabel}
-          oninspect={() => oninspectcertificate(cert)}
+          {oninspectcertificate}
         />
       {/each}
     </div>

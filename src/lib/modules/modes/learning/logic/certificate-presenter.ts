@@ -33,8 +33,11 @@ import {
   type ChapterCertificateEvaluation,
   type LearningChapterDef,
 } from '@/core/learning';
+import { formatShortCalendarDate } from '#lib/shared/utils/date-format.js';
 import { convertLearningSpeed } from './learning-speed-format.js';
 import type {
+  CertificateChapterGroupViewModel,
+  CertificateHistoryItemViewModel,
   CertificateLegendItemViewModel,
   CertificateMiniCardViewModel,
   CertificateUpgradeGuidance,
@@ -58,6 +61,7 @@ export interface CertificateTierTheme {
 
 export interface CertificateGalleryStats {
   readonly totalCount: number;
+  readonly certifiedChapterCount: number;
   readonly silverCount: number;
   readonly goldCount: number;
   readonly distinctionCount: number;
@@ -129,8 +133,10 @@ export function buildCertificateGalleryStats(
   let silverCount = 0;
   let goldCount = 0;
   let distinctionCount = 0;
+  const uniqueChapters = new Set<string>();
 
   for (const cert of certificates) {
+    uniqueChapters.add(`${cert.language}::${cert.chapter_id}`);
     if (cert.tier === 'distinction') {
       distinctionCount++;
     } else if (cert.tier === 'gold') {
@@ -142,6 +148,7 @@ export function buildCertificateGalleryStats(
 
   return Object.freeze({
     totalCount: certificates.length,
+    certifiedChapterCount: uniqueChapters.size,
     silverCount,
     goldCount,
     distinctionCount,
@@ -215,32 +222,203 @@ export function buildCertificateLegendViewModels(
 }
 
 /**
+ * Resolves the highest tier superseding a given certificate within the same (language, chapter_id),
+ * or null if this certificate is currently the highest earned tier.
+ */
+export function resolveSupersedingCertificateTier(
+  cert: LearningCertificateDto,
+  allCertificates: readonly LearningCertificateDto[],
+): CertificateTier | null {
+  const selfRank = getCertificateTierRank(cert.tier);
+  let highestRank = selfRank;
+  let highestTier: CertificateTier | null = null;
+
+  for (const other of allCertificates) {
+    if (other.language !== cert.language || other.chapter_id !== cert.chapter_id) {
+      continue;
+    }
+    const otherRank = getCertificateTierRank(other.tier);
+    if (otherRank > highestRank) {
+      highestRank = otherRank;
+      highestTier = other.tier;
+    }
+  }
+
+  return highestTier;
+}
+
+/**
+ * Formats an issued_at ISO timestamp via the shared locale-aware short calendar formatter.
+ */
+export function formatCertificateIssuedDate(isoTimestamp: string): string {
+  return formatShortCalendarDate(isoTimestamp) || isoTimestamp.slice(0, 10);
+}
+
+/**
  * Projects a single miniature 16:9 gallery certificate card view-model.
+ * Strictly isolates recorded star snapshots on historical certificates so Tier III live stars
+ * never overwrite historical Tier I / Tier II records.
  */
 export function buildCertificateMiniCardViewModel(input: {
   readonly cert: LearningCertificateDto;
   readonly chapter: LearningChapterDef | null;
   readonly evalData: ChapterCertificateEvaluation | null;
   readonly speedUnit: SpeedUnit;
+  readonly isHistorical?: boolean;
+  readonly supersededByTier?: CertificateTier | null;
 }): CertificateMiniCardViewModel {
-  const { cert, chapter, evalData, speedUnit } = input;
+  const {
+    cert,
+    chapter,
+    evalData,
+    speedUnit,
+    isHistorical = false,
+    supersededByTier = null,
+  } = input;
   const theme = resolveCertificateTierTheme(cert.tier);
+
+  const hasRecordedStars =
+    typeof cert.earned_stars === 'number' &&
+    typeof cert.max_stars === 'number' &&
+    cert.max_stars > 0;
+  const earnedStars = hasRecordedStars
+    ? cert.earned_stars!
+    : !isHistorical && evalData && evalData.maxStars > 0
+      ? evalData.earnedStars
+      : null;
+  const maxStars = hasRecordedStars
+    ? cert.max_stars!
+    : !isHistorical && evalData && evalData.maxStars > 0
+      ? evalData.maxStars
+      : null;
+
   return {
     certificateId: cert.certificate_id,
     chapterId: cert.chapter_id,
     chapterOrder: chapter ? chapter.order : null,
+    language: cert.language,
     tier: cert.tier,
     romanRank: theme.romanRank,
     filledStars: theme.filledStars,
     titleKey: theme.titleKey,
     sealSubtitleKey: theme.sealSubtitleKey,
     serial: formatCertificateSerial(cert.certificate_id),
-    issuedDateText: cert.issued_at.slice(0, 10),
+    issuedDateText: formatCertificateIssuedDate(cert.issued_at),
     speedValue: convertLearningSpeed(cert.wpm, speedUnit),
     accuracyRounded: Math.round(cert.accuracy),
-    earnedStars: evalData && evalData.maxStars > 0 ? evalData.earnedStars : null,
-    maxStars: evalData && evalData.maxStars > 0 ? evalData.maxStars : null,
-    upgradeGuidance: resolveCertificateUpgradeGuidance(cert.tier, evalData),
+    earnedStars,
+    maxStars,
+    isHistorical,
+    supersededByTier,
+    upgradeGuidance: resolveCertificateUpgradeGuidance(
+      cert.tier,
+      isHistorical ? null : evalData,
+    ),
     criteriaShortKey: theme.criteriaShortKey,
   };
+}
+
+/**
+ * Groups preserved Tier I / II / III certificates per (chapter_id, language),
+ * ordering chapters by curriculum sequence with the highest earned tier prominent
+ * and preserved lower tiers neatly listed as Progress History.
+ */
+export function buildCertificateChapterGroups(input: {
+  readonly certificates: readonly LearningCertificateDto[];
+  readonly chapters: readonly LearningChapterDef[];
+  readonly speedUnit: SpeedUnit;
+  readonly resolveChapterEvaluation?: (
+    chapter: LearningChapterDef,
+    language: string,
+  ) => ChapterCertificateEvaluation;
+}): CertificateChapterGroupViewModel[] {
+  const { certificates, chapters, speedUnit, resolveChapterEvaluation } = input;
+  const chapterById = new Map<string, LearningChapterDef>();
+  for (const ch of chapters) {
+    chapterById.set(ch.id, ch);
+  }
+
+  const buckets = new Map<string, LearningCertificateDto[]>();
+  for (const cert of certificates) {
+    const key = `${cert.language}::${cert.chapter_id}`;
+    const list = buckets.get(key);
+    if (list) {
+      list.push(cert);
+    } else {
+      buckets.set(key, [cert]);
+    }
+  }
+
+  const groups: CertificateChapterGroupViewModel[] = [];
+  for (const [groupKey, rows] of buckets.entries()) {
+    const sortedRows = [...rows].sort((a, b) => {
+      const rankDiff = getCertificateTierRank(b.tier) - getCertificateTierRank(a.tier);
+      if (rankDiff !== 0) return rankDiff;
+      if (b.wpm !== a.wpm) return b.wpm - a.wpm;
+      return b.issued_at.localeCompare(a.issued_at);
+    });
+
+    const activeCertificate = sortedRows[0];
+    if (!activeCertificate) continue;
+
+    const historyCertificates = sortedRows.slice(1);
+    const chapter = chapterById.get(activeCertificate.chapter_id) ?? null;
+    const evalData =
+      chapter && resolveChapterEvaluation
+        ? resolveChapterEvaluation(chapter, activeCertificate.language)
+        : null;
+
+    const activeCard = buildCertificateMiniCardViewModel({
+      cert: activeCertificate,
+      chapter,
+      evalData,
+      speedUnit,
+      isHistorical: false,
+      supersededByTier: null,
+    });
+
+    const historyItems: CertificateHistoryItemViewModel[] = historyCertificates.map(
+      (hist) => {
+        const theme = resolveCertificateTierTheme(hist.tier);
+        const hasRecordedStars =
+          typeof hist.earned_stars === 'number' &&
+          typeof hist.max_stars === 'number' &&
+          hist.max_stars > 0;
+        return {
+          certificateId: hist.certificate_id,
+          tier: hist.tier,
+          romanRank: theme.romanRank,
+          filledStars: theme.filledStars,
+          titleKey: theme.titleKey,
+          sealSubtitleKey: theme.sealSubtitleKey,
+          serial: formatCertificateSerial(hist.certificate_id),
+          issuedDateText: formatCertificateIssuedDate(hist.issued_at),
+          speedValue: convertLearningSpeed(hist.wpm, speedUnit),
+          accuracyRounded: Math.round(hist.accuracy),
+          earnedStars: hasRecordedStars ? hist.earned_stars! : null,
+          maxStars: hasRecordedStars ? hist.max_stars! : null,
+          supersededByTier: activeCertificate.tier,
+        };
+      },
+    );
+
+    groups.push({
+      groupKey,
+      chapterId: activeCertificate.chapter_id,
+      chapterOrder: chapter ? chapter.order : null,
+      chapter,
+      language: activeCertificate.language,
+      activeCertificate,
+      activeCard,
+      historyCertificates,
+      historyItems,
+    });
+  }
+
+  return groups.sort((a, b) => {
+    const orderA = a.chapterOrder ?? Number.MAX_SAFE_INTEGER;
+    const orderB = b.chapterOrder ?? Number.MAX_SAFE_INTEGER;
+    if (orderA !== orderB) return orderA - orderB;
+    return a.language.localeCompare(b.language);
+  });
 }

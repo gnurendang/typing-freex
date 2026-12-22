@@ -92,6 +92,20 @@
     </p>
   </header>
 
+  {#if snapshot.overview.testedCount === 0}
+    <div
+      role="status"
+      class="rounded-xl bg-tt-surface border border-tt-separator/45 border-l-[3px] border-l-tt-primary px-4 py-3.5 flex flex-col gap-1"
+    >
+      <span class="text-sm font-bold text-tt-text">
+        {t('learning.typingMeter.emptyStateTitle')}
+      </span>
+      <p class="text-[0.8125rem] text-tt-text-secondary leading-relaxed max-w-[65ch]">
+        {t('learning.typingMeter.emptyStateDesc')}
+      </p>
+    </div>
+  {/if}
+
   <TypingMeterOverviewBar overview={snapshot.overview} {speedUnit} />
 
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">

@@ -402,5 +402,49 @@ mod tests {
         assert_eq!(net_ach_count, 1);
         assert_eq!(net_showcase_count, 1);
     }
+
+    #[test]
+    fn test_migration_0005_preserves_certificate_tier_history() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        // Run migrations 1..=4 (simulate an existing v4 profile DB)
+        run_migration_set(&mut conn, &PROFILE_MIGRATIONS[..4]).unwrap();
+
+        conn.execute(
+            "INSERT INTO learning_certificate (certificate_id, language, chapter_id, tier, wpm, accuracy, consistency, issued_at)
+             VALUES ('cert-orig-silver', 'en', 'ch_01', 'silver', 32.0, 95.0, 88.0, '2026-01-10T08:00:00Z')",
+            [],
+        )
+        .unwrap();
+
+        run_migrations(&mut conn).unwrap();
+
+        let (orig_id, orig_issued, orig_earned): (String, String, Option<i32>) = conn
+            .query_row(
+                "SELECT certificate_id, issued_at, earned_stars FROM learning_certificate WHERE language = 'en' AND chapter_id = 'ch_01' AND tier = 'silver'",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(orig_id, "cert-orig-silver");
+        assert_eq!(orig_issued, "2026-01-10T08:00:00Z");
+        assert_eq!(orig_earned, None);
+
+        conn.execute(
+            "INSERT INTO learning_certificate (certificate_id, language, chapter_id, tier, wpm, accuracy, consistency, issued_at, earned_stars, max_stars)
+             VALUES ('cert-gold', 'en', 'ch_01', 'gold', 42.0, 97.0, 91.0, '2026-01-12T09:00:00Z', 10, 18),
+                    ('cert-dist', 'en', 'ch_01', 'distinction', 55.0, 99.5, 96.0, '2026-01-15T10:00:00Z', 18, 18)",
+            [],
+        )
+        .unwrap();
+
+        let total_rows: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM learning_certificate WHERE language = 'en' AND chapter_id = 'ch_01'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(total_rows, 3);
+    }
 }
 
