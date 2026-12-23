@@ -184,3 +184,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed `typing-meter-heatmap.ts` emitting ASCII `'-'` instead of `'—'` and `typing-meter-presenter.ts` rendering a `0.04` fake bar height for untested fingers.
 - Fixed `focus-visible:outline-2` blue-box focus policy violations across Diff Inspector, Profile/Trophy, TypingMeter, Certificate, and Learning navigation components, and added all affected files to `tests/unit/focus-outline-policy.test.ts`.
 - Fixed the `isEligible` fixture typo (`eligible`) in `tests/unit/learning-curriculum-meter-cert-ui.test.ts`.
+
+## [0.1.6] - 2026-12-23
+
+### Added
+- **Official Tauri v2 In-App Updater (`tauri-plugin-updater` `2.14.1`, Rust-Only)**:
+  - Integrated `tauri-plugin-updater = "2.14.1"` (`rustls-tls`, `zip`) strictly in Rust via `src-tauri/src/platform/updater_policy.rs`, `updater_service.rs`, and thin IPC adapters in `commands/update.rs`, with zero `@tauri-apps/plugin-updater` JS dependency and zero `updater:*` permissions in `capabilities/default.json`.
+  - Enabled `bundle.createUpdaterArtifacts: true`, `plugins.updater.requireSignedVersion: true` (CVE-2026-95625), and `windows.installMode: "passive"` in `src-tauri/tauri.conf.json` while keeping `app.security.csp` (`connect-src`) strictly locked offline.
+  - Added SQLite WAL safety checkpoints in `src-tauri/src/db/manager.rs`: `checkpoint_all_passive()` before Linux/macOS installs (keeping connections alive if a prompt is cancelled) and `checkpoint_all_for_exit()` (`TRUNCATE`) on `on_before_exit` and restart.
+  - Added pure core helpers (`src/core/update/updater-capability.ts`), typed IPC `Channel` streaming (`update_get_capability`, `update_download_and_install`, `update_cancel_install`, `update_restart_app`), and mock handlers in `src/core/ipc/mock/update.mock.ts`.
+  - Added `UpdateProgressSection.svelte` and `update-progress-presenter.ts` displaying real throttled byte counts (`64 KiB` / `50 ms`), clamped percentages (`tabular-nums`), GPU `scaleX` progress bar, indeterminate mode when `Content-Length` is absent, cooperative download cancellation, and full EN/ID i18n copy parity.
+- **CI Signing, `latest.json` Manifest & Cargo Resilience Pipeline**:
+  - Added `scripts/ci/generate-updater-manifest.mjs` emitting deterministic `latest.json` entries strictly for signed artifacts with `trusted comment:` version validation, explicitly excluding `*-offline-setup.exe`.
+  - Added `scripts/ci/resolve-rust-deps.sh` (`--check-lock`, `--resolve`, `--verify`, opt-in `--git-index`) using scoped HTTP/1.1 sparse-index resilience flags (`CARGO_HTTP_MULTIPLEXING=false`, `CARGO_HTTP_LOW_SPEED_LIMIT=0`, `CARGO_HTTP_TIMEOUT=120`, `CARGO_NET_RETRY=5`) and separating retried `cargo fetch` from fail-fast `cargo check --locked`.
+  - Added bilingual setup guide `docs/updater-setup-guide.md` (ID & EN) and expanded unit/contract tests (`tests/unit/updater-manifest.test.ts`, `tests/unit/update-policy.test.ts`, `tests/unit/window-header-menu-ui.test.ts`, `tests/unit/focus-outline-policy.test.ts`).
+
+### Changed
+- **Strictly Manual, Distribution-Aware Update Flow (`UpdateCheckDialog.svelte`)**:
+  - Changed `DEFAULT_AUTO_CHECK_ENABLED` to `false` so metadata checks and downloads remain strictly manual by default; downloads are blocked while `typingActivity.isTyping` is active.
+  - Gated in-app updates honestly by OS/format: Windows NSIS (always targeting compact `*-setup.exe` ~11 MB and reusing installed WebView2 even from `*-offline-setup.exe` ~295 MB installs), Windows MSI, writable GNU/Linux AppImage, and GNU/Linux `.deb` (when `dpkg` and `pkexec`/`zenity`/`kdialog` exist). Flatpak, read-only AppImage, missing polkit, and ad-hoc signed macOS builds hide the in-app update button and preserve the **Official Download Website** button.
+  - Added symmetrical Light/Dark `--tt-update-progress-track` and `--tt-update-progress-fill` tokens in `src/lib/shared/styles/tokens.css`.
+- **Release Pipeline & Build Config Hardening**:
+  - Switched `[profile.release]` in `src-tauri/Cargo.toml` to `strip = false` so Tauri CLI preserves `__TAURI_BUNDLE_TYPE` for multi-format updater targeting.
+  - Updated `scripts/ci/build-windows.sh` (Pass 2 `offlineInstaller` sets `createUpdaterArtifacts: false`), `scripts/ci/rename-artifacts.sh` (normalizes `.sig` files and skips `*-offline-setup.exe.sig`), `scripts/ci/run-quality-gate.sh` (preflight `--check-lock`), and `.github/workflows/{release,gnu-linux-release,windows-release}.yml` (explicit `TAURI_SIGNING_PRIVATE_KEY` secret forwarding and `latest.json` step before checksums).
+  - Updated `scripts/ci/verify-workflows.mjs` (219 checks), `AGENTS.md`, `.agent/rules/{00-project-overview,01-tech-stack,05-workflow-safety}.md`, `docs/release-workflow-guide.md`, and `docs/github-release-guide.md`.
+
+### Fixed
+- Fixed `scripts/ci/build-gnu-linux.sh` signing ordering so AppImage Minisign `.sig` is generated **after** `sanitize-appimage.sh` repacks the SquashFS (preventing `InvalidSignature` errors).
+- Fixed `rustc E0599` in `src-tauri/src/platform/updater_service.rs` by chaining `.target(...)`, `.timeout(...)`, `.on_before_exit(...)`, and `.build()` directly on `app.updater_builder()`.
+- Fixed wasted retries on deterministic compile errors by moving `cargo check --locked` out of `retry.sh` in `scripts/ci/resolve-rust-deps.sh`.
+- Fixed stray `focus-visible:outline-2 focus-visible:outline-tt-focus-ring` classes in `UpdateCheckDialog.svelte` to comply with the global Zero Blue-Box focus policy (`focus-policy.css`).
