@@ -29,6 +29,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  findReusablePermissionEscalations,
+  getPermissionRank,
+  parseWorkflowPermissions,
+} from './lib/workflow-permissions.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -78,6 +83,7 @@ const requiredScripts = [
   'scripts/ci/compile-macos-icon.sh',
   'scripts/ci/classify-macos-worker.sh',
   'scripts/ci/lib/macos-worker-json.mjs',
+  'scripts/ci/lib/workflow-permissions.mjs',
   'scripts/ci/run-macos-pool-fallback.sh',
   'scripts/ci/attach-release-assets.sh',
   'scripts/ci/build-flatpak.sh',
@@ -316,18 +322,15 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       `${wf}: uses hedged parallel pool racing with plural active-run-ids cleanup`,
       `${wf}: must pass --strategy hedged and clean up all IDs from .macos-worker-active-run-ids`,
     );
-    const macosTopPerms = content.slice(0, content.indexOf('concurrency:'));
-    const attachJobStart = content.indexOf('  attach-macos-assets:');
-    const attachJobBlock = attachJobStart > 0 ? content.slice(attachJobStart) : '';
     check(
       content.includes('macos_status:') &&
         content.includes('allow_unavailable:') &&
         content.includes('max_waves:') &&
-        attachJobBlock.includes('scripts/ci/attach-release-assets.sh') &&
-        attachJobBlock.includes('contents: write') &&
-        !macosTopPerms.includes('contents: write'),
-      `${wf}: exposes macos_status, retry waves, allow_unavailable, and least-privilege attach-macos-assets job`,
-      `${wf}: must expose macos_status/allow_unavailable/max_waves and scope contents: write strictly to attach-macos-assets`,
+        !content.includes('attach-macos-assets:') &&
+        !content.includes('attach_to_tag:') &&
+        !content.includes('contents: write'),
+      `${wf}: pure build-only macOS orchestrator (exposes macos_status/allow_unavailable/max_waves, zero contents: write)`,
+      `${wf}: must expose macos_status/allow_unavailable/max_waves and MUST NOT embed attach-macos-assets or contents: write (use macos-attach-release.yml)`,
     );
     const hasAll4Pools =
       content.includes('macos-15-intel') &&
@@ -363,6 +366,33 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       content.includes("cache_tauri: 'false'"),
       `${wf}: disables unused cache_tauri lookup on macOS DMG builds`,
       `${wf}: must set cache_tauri: 'false' (macOS DMG builds have no ~/.cache/tauri)`,
+    );
+  }
+
+  if (wf === '.github/workflows/macos-attach-release.yml') {
+    const parsedAttach = parseWorkflowPermissions(content);
+    const buildJob = parsedAttach.jobs.get('build-macos');
+    const attachJob = parsedAttach.jobs.get('attach-macos-assets');
+    const topContentsRank = parsedAttach.topLevel ? getPermissionRank(parsedAttach.topLevel, 'contents') : 0;
+    const topActionsRank = parsedAttach.topLevel ? getPermissionRank(parsedAttach.topLevel, 'actions') : 0;
+    const buildContentsRank = buildJob?.permissions ? getPermissionRank(buildJob.permissions, 'contents') : topContentsRank;
+    const buildActionsRank = buildJob?.permissions ? getPermissionRank(buildJob.permissions, 'actions') : topActionsRank;
+    const attachContentsRank = attachJob?.permissions ? getPermissionRank(attachJob.permissions, 'contents') : topContentsRank;
+    check(
+      content.includes('workflow_dispatch:') && !/^\s*workflow_call\s*:/m.test(content),
+      `${wf}: workflow_dispatch-only standalone recovery workflow`,
+      `${wf}: must be workflow_dispatch-only (never reusable workflow_call)`,
+    );
+    check(
+      topContentsRank <= 1 &&
+        topActionsRank === 0 &&
+        buildJob?.usesPath === '.github/workflows/macos-release.yml' &&
+        buildContentsRank <= 1 &&
+        buildActionsRank === 2 &&
+        attachContentsRank === 2 &&
+        content.includes('scripts/ci/attach-release-assets.sh'),
+      `${wf}: isolates contents: write strictly to attach-macos-assets and keeps build-macos least-privilege`,
+      `${wf}: must keep top-level & build-macos free of contents: write, call macos-release.yml with actions: write, and scope contents: write strictly to attach-macos-assets`,
     );
   }
 
@@ -540,6 +570,22 @@ for (const wf of githubWorkflows) {
     }
   }
 }
+
+const workflowTextByPath = new Map();
+for (const wf of githubWorkflows) {
+  workflowTextByPath.set(wf, readText(wf));
+}
+const permissionEscalations = findReusablePermissionEscalations(workflowTextByPath);
+check(
+  permissionEscalations.length === 0,
+  `All reusable workflow_call caller jobs satisfy callee top-level & nested job permissions (${githubWorkflows.length} workflows checked)`,
+  permissionEscalations
+    .map(
+      (v) =>
+        `${v.callerPath} (${v.callerJobId}) -> ${v.calleePath}: ${v.message}`,
+    )
+    .join('\n  [FAIL] '),
+);
 
 // 3b. Verify Flatpak manifest, metainfo & app.html anti-regression runtime contracts
 const flatpakManifest = readText('flatpak/com.typing_freex.app.yml');

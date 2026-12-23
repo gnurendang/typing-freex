@@ -52,7 +52,7 @@ Manual Trigger (`gh workflow run release.yml` / Web UI / Forgejo API)
 │        • `run-macos-pool-fallback.sh` (`--strategy hedged`, waves)   │
 │        • Races `macos-15-intel`, `macos-26-intel`, `macos-15`, `macos-26`│
 │        • `--allow-unavailable` selaras `!require_all_targets`        │
-│        • `attach-release-assets.sh` (susulkan DMG ke Draft Release)  │
+│        • `macos-attach-release.yml` (susulkan DMG ke Draft Release)  │
 │        • Cache bersama per arsitektur (`macos-pool-shared`)          │
 │        • `CARGO_TARGET_*_RUSTFLAGS` + ThinLTO macOS + dist reuse     │
 │        • Cancel pool kalah otomatis saat 1 runner acquired           │
@@ -87,7 +87,8 @@ Manual Trigger (`gh workflow run release.yml` / Web UI / Forgejo API)
 | [`.github/workflows/release.yml`](../.github/workflows/release.yml) | `workflow_dispatch` | Orkestrator rilis 4-tahap lintas OS (Resolve + Gate + Per-OS Builders + Publish Draft Release). |
 | [`.github/workflows/gnu-linux-release.yml`](../.github/workflows/gnu-linux-release.yml) | `workflow_call` + `workflow_dispatch` | Build GNU/Linux x86_64 (`.AppImage` & `.deb` di container `ubuntu:22.04` + `.flatpak` GNOME 51). |
 | [`.github/workflows/windows-release.yml`](../.github/workflows/windows-release.yml) | `workflow_call` + `workflow_dispatch` | Build Windows x86_64 (`windows-2025`) NSIS ringan (`embedBootstrapper`), opsional standalone offline NSIS, & MSI. |
-| [`.github/workflows/macos-release.yml`](../.github/workflows/macos-release.yml) | `workflow_call` + `workflow_dispatch` | Orkestrator tipis macOS (`ubuntu-24.04`, `actions: write`) yang men-dispatch worker terisolasi secara **hedged parallel race** (`--strategy hedged`, maks 4 concurrent) via `run-macos-pool-fallback.sh` + `classify-macos-worker.sh` dengan cleanup plural `.macos-worker-active-run-ids`. |
+| [`.github/workflows/macos-release.yml`](../.github/workflows/macos-release.yml) | `workflow_call` + `workflow_dispatch` | Orkestrator tipis murni build-only macOS (`ubuntu-24.04`, `contents: read` + `actions: write`) yang men-dispatch worker terisolasi secara **hedged parallel race** (`--strategy hedged`, maks 4 concurrent) via `run-macos-pool-fallback.sh` + `classify-macos-worker.sh` dengan cleanup plural `.macos-worker-active-run-ids`. |
+| [`.github/workflows/macos-attach-release.yml`](../.github/workflows/macos-attach-release.yml) | `workflow_dispatch` | Recovery attacher khusus (`contents: write` terisolasi di sibling job `attach-macos-assets`) yang memanggil `macos-release.yml` lalu menyusulkan `.dmg` & memperbarui checksum/catatan rilis via `scripts/ci/attach-release-assets.sh` tanpa melanggar izin statis `release.yml`. |
 | [`.github/workflows/macos-build-worker.yml`](../.github/workflows/macos-build-worker.yml) | `workflow_dispatch` (API) | Worker tunggal terisolasi (`CARGO_PROFILE_RELEASE_LTO=thin`, `timeout-minutes: 45`, reuse `prebuilt-frontend-dist` opsional) yang menjalankan `build-macos-dual` (`arm64` + `x86_64` `.dmg`). |
 | [`.github/actions/setup-toolchain/action.yml`](../.github/actions/setup-toolchain/action.yml) | Composite Action | Instalasi terpadu PNPM, Node.js, Rust, Cargo cache, deps frontend, & `pnpm run sync`. |
 | [`.github/actions/build-macos-dual/action.yml`](../.github/actions/build-macos-dual/action.yml) | Composite Action | Build sekuensial `arm64` + `x86_64` DMG (`cache_tauri: 'false'`, target-scoped `CARGO_TARGET_*_RUSTFLAGS`, skip `vite build` saat `dist/` sudah ada). |

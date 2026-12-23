@@ -1,0 +1,140 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# Dedicated macOS Late-Attach Recovery Workflow (workflow_dispatch ONLY).
+# Strict UNIX separation: keeps reusable `macos-release.yml` pure build-only
+# (`contents: read, actions: write`) so `release.yml` never fails GitHub Actions'
+# static nested-job permission check. Runs `attach-release-assets.sh` with
+# `contents: write` scoped exclusively to the sibling `attach-macos-assets` job.
+
+name: macOS Attach to Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      attach_to_tag:
+        description: 'Existing Draft/Release tag (e.g. v0.1.6) to attach DMGs & refresh checksums'
+        required: true
+        type: string
+      ref:
+        description: 'Git ref to build (leave empty for current branch; do not assume draft tag exists)'
+        required: false
+        type: string
+        default: ''
+      primary_runner:
+        description: 'Primary macOS runner pool label (defaults to macos-15-intel)'
+        required: false
+        type: string
+        default: 'macos-15-intel'
+      secondary_fallback_runner:
+        description: 'Secondary macOS fallback runner pool label (defaults to macos-26-intel)'
+        required: false
+        type: string
+        default: 'macos-26-intel'
+      tertiary_fallback_runner:
+        description: 'Tertiary macOS fallback runner pool label (defaults to macos-15)'
+        required: false
+        type: string
+        default: 'macos-15'
+      quaternary_fallback_runner:
+        description: 'Quaternary macOS fallback runner pool label (defaults to macos-26)'
+        required: false
+        type: string
+        default: 'macos-26'
+      custom_fallback_runner:
+        description: 'Optional 5th fallback runner label (e.g. self-hosted or larger runner); skipped when empty'
+        required: false
+        type: string
+        default: ''
+      build_arm64:
+        description: 'Build Apple Silicon (arm64) DMG'
+        required: false
+        type: boolean
+        default: true
+      build_x86_64:
+        description: 'Build Intel (x86_64) DMG'
+        required: false
+        type: boolean
+        default: true
+      strategy:
+        description: 'Pool acquisition strategy: hedged (parallel race, default) or sequential'
+        required: false
+        type: string
+        default: 'hedged'
+      max_parallel:
+        description: 'Max concurrent macOS worker pools in hedged mode (1..4 recommended on Free public)'
+        required: false
+        type: number
+        default: 4
+      max_waves:
+        description: 'Retry waves when all pools hit runner_unavailable'
+        required: false
+        type: number
+        default: 3
+      wave_cooldown_seconds:
+        description: 'Cooldown delay in seconds between retry waves'
+        required: false
+        type: number
+        default: 60
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-attach-${{ inputs.attach_to_tag }}
+  cancel-in-progress: false
+
+jobs:
+  build-macos:
+    name: Build macOS DMGs via Isolated Worker Pools
+    permissions:
+      contents: read
+      actions: write
+    uses: ./.github/workflows/macos-release.yml
+    with:
+      ref: ${{ inputs.ref }}
+      primary_runner: ${{ inputs.primary_runner }}
+      secondary_fallback_runner: ${{ inputs.secondary_fallback_runner }}
+      tertiary_fallback_runner: ${{ inputs.tertiary_fallback_runner }}
+      quaternary_fallback_runner: ${{ inputs.quaternary_fallback_runner }}
+      custom_fallback_runner: ${{ inputs.custom_fallback_runner }}
+      build_arm64: ${{ inputs.build_arm64 }}
+      build_x86_64: ${{ inputs.build_x86_64 }}
+      strategy: ${{ inputs.strategy }}
+      max_parallel: ${{ inputs.max_parallel }}
+      max_waves: ${{ inputs.max_waves }}
+      wave_cooldown_seconds: ${{ inputs.wave_cooldown_seconds }}
+      allow_unavailable: false
+
+  attach-macos-assets:
+    name: Attach macOS DMGs to Existing Release
+    needs: [build-macos]
+    if: ${{ needs.build-macos.outputs.macos_built == 'true' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 1
+
+      - name: Download built macOS DMG artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: raw-artifacts-macos-*
+          path: incoming-macos-artifacts
+
+      - name: Attach macOS DMGs and refresh checksums & release notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="${{ inputs.attach_to_tag }}"
+          VERSION="${TAG_NAME#v}"
+          bash scripts/ci/attach-release-assets.sh \
+            --repo "${GITHUB_REPOSITORY}" \
+            --tag "${TAG_NAME}" \
+            --version "${VERSION}" \
+            --incoming-dir incoming-macos-artifacts

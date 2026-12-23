@@ -628,7 +628,7 @@ done
 
 clear_active_run_file
 RECOVERY_TAG="v${VERSION:-<version>}"
-MSG="All ${POOL_COUNT} macOS runner pool(s) (${POOLS_DISPLAY}) remained unavailable across ${MAX_WAVES} wave(s) due to GitHub-hosted runner capacity outages. Once capacity recovers, attach DMGs without rebuilding Linux/Windows via: gh workflow run macos-release.yml -f attach_to_tag=${RECOVERY_TAG} -f max_waves=3"
+MSG="All ${POOL_COUNT} macOS runner pool(s) (${POOLS_DISPLAY}) remained unavailable across ${MAX_WAVES} wave(s) due to GitHub-hosted runner capacity outages. Once capacity recovers, attach DMGs without rebuilding Linux/Windows via: gh workflow run macos-attach-release.yml -f attach_to_tag=${RECOVERY_TAG} -f max_waves=3"
 
 emit_output "built" "false"
 emit_output "macos_status" "runner_unavailable"
