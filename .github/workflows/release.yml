@@ -142,6 +142,8 @@ jobs:
       version: ${{ needs.resolve-release.outputs.version }}
       custom_fallback_runner: ${{ inputs.macos_custom_runner }}
       parent_run_id: ${{ github.run_id }}
+      max_waves: 1
+      allow_unavailable: ${{ !inputs.require_all_targets }}
 
   publish-release:
     name: Stage 3 — Checksums, Provenance & Publish Release
@@ -179,6 +181,7 @@ jobs:
       - name: Download all OS release artifacts
         uses: actions/download-artifact@v8
         with:
+          pattern: raw-artifacts-*
           path: incoming-artifacts
 
       - name: Normalize artifact filenames and collect SBOM
@@ -239,6 +242,12 @@ jobs:
               echo ""
               echo "> [!WARNING]"
               echo "> Partial build notice: The following requested platform build(s) did not complete in this workflow run due to runner availability or build failure:${MISSING_TARGETS}."
+              if [[ "$MISSING_TARGETS" == *"macOS"* ]]; then
+                echo "> Once GitHub-hosted macOS runner capacity recovers, attach both macOS DMGs without rebuilding GNU/Linux or Windows via:"
+                echo "> \`\`\`bash"
+                echo "> gh workflow run macos-release.yml -f attach_to_tag=v${RELEASE_VERSION} -f max_waves=3"
+                echo "> \`\`\`"
+              fi
             } >> RELEASE_BODY.md
           fi
 

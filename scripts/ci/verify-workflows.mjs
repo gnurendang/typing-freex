@@ -77,7 +77,9 @@ const requiredScripts = [
   'scripts/ci/build-macos.sh',
   'scripts/ci/compile-macos-icon.sh',
   'scripts/ci/classify-macos-worker.sh',
+  'scripts/ci/lib/macos-worker-json.mjs',
   'scripts/ci/run-macos-pool-fallback.sh',
+  'scripts/ci/attach-release-assets.sh',
   'scripts/ci/build-flatpak.sh',
   'scripts/ci/verify-flatpak-preflight.sh',
   'scripts/ci/check-license.sh',
@@ -247,6 +249,12 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       `${wf}: actions: write scoped strictly to macos-release job`,
       `${wf}: actions: write MUST be scoped strictly to macos-release job (not top-level permissions)`,
     );
+    check(
+      macosJobBlock.includes('allow_unavailable:') &&
+        content.includes('pattern: raw-artifacts-*'),
+      `${wf}: passes allow_unavailable to macOS and filters Stage 3 downloads to raw-artifacts-*`,
+      `${wf}: must pass allow_unavailable to macos-release and filter Stage 3 download-artifact with pattern: raw-artifacts-*`,
+    );
   }
 
   // Enforce isolated single-pool worker contract in macos-build-worker.yml
@@ -307,6 +315,19 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       content.includes('--strategy') && content.includes('hedged') && content.includes('.macos-worker-active-run-ids'),
       `${wf}: uses hedged parallel pool racing with plural active-run-ids cleanup`,
       `${wf}: must pass --strategy hedged and clean up all IDs from .macos-worker-active-run-ids`,
+    );
+    const macosTopPerms = content.slice(0, content.indexOf('concurrency:'));
+    const attachJobStart = content.indexOf('  attach-macos-assets:');
+    const attachJobBlock = attachJobStart > 0 ? content.slice(attachJobStart) : '';
+    check(
+      content.includes('macos_status:') &&
+        content.includes('allow_unavailable:') &&
+        content.includes('max_waves:') &&
+        attachJobBlock.includes('scripts/ci/attach-release-assets.sh') &&
+        attachJobBlock.includes('contents: write') &&
+        !macosTopPerms.includes('contents: write'),
+      `${wf}: exposes macos_status, retry waves, allow_unavailable, and least-privilege attach-macos-assets job`,
+      `${wf}: must expose macos_status/allow_unavailable/max_waves and scope contents: write strictly to attach-macos-assets`,
     );
     const hasAll4Pools =
       content.includes('macos-15-intel') &&
@@ -691,6 +712,15 @@ check(
     !manifestGenMjs.includes("lines[0].startsWith('untrusted comment:')"),
   'scripts/ci/generate-updater-manifest.mjs delegates Base64 Minisign validation to lib/minisign-sig.mjs',
   'scripts/ci/generate-updater-manifest.mjs must import ./lib/minisign-sig.mjs and must NOT validate undecoded plaintext headers',
+);
+const macosFallbackSh = readText('scripts/ci/run-macos-pool-fallback.sh');
+check(
+  macosFallbackSh.includes('lib/macos-worker-json.mjs') &&
+    macosFallbackSh.includes('--max-waves') &&
+    macosFallbackSh.includes('--allow-unavailable') &&
+    macosFallbackSh.includes('macos_status'),
+  'scripts/ci/run-macos-pool-fallback.sh delegates JSON/CSV parsing to lib/macos-worker-json.mjs and supports waves/allow-unavailable',
+  'scripts/ci/run-macos-pool-fallback.sh must delegate to lib/macos-worker-json.mjs and expose --max-waves, --allow-unavailable, and macos_status',
 );
 check(
   renameArtifactsSh.includes('*-offline-setup.exe.sig') &&

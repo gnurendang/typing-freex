@@ -193,4 +193,8 @@ Secara default, `gh workflow run release.yml` membuat **Draft Release** agar And
 - **Error `Tag 'vX.Y.Z' does not match package.json version`**: Terjadi bila Anda memakai override `-f tag=...` yang tidak sama dengan versi di `package.json`. Cukup jalankan `gh workflow run release.yml` tanpa `-f tag=...` agar otomatis sinkron.
 - **Ingin menguji/membangun 1 OS atau Flatpak saja**: Jalankan `gh workflow run gnu-linux-release.yml` (atau tambahkan `-f build_appimage_deb=false -f build_flatpak=true` khusus Flatpak), `gh workflow run windows-release.yml`, atau `gh workflow run macos-release.yml` secara terpisah.
 - **Error `Invalid Tauri v2 signature format` / `Signed version mismatch`**: `@tauri-apps/cli` menulis `.sig` sebagai Base64 satu baris (`dW50cnVzdGVk...`), bukan teks mentah multi-baris. Validasi dipusatkan di `scripts/ci/lib/minisign-sig.mjs` dan diperiksa fail-fast di Stage 2 lewat `scripts/ci/verify-updater-sig.mjs`. Pastikan selalu menandatangani lewat `tauri build` atau `tauri signer sign --app-version <versi>`.
+- **Semua pool macOS GitHub-hosted tidak tersedia (`The job was not acquired by Runner of type hosted`, GitHub Discussion `#211885`)**: Saat `require_all_targets: false`, `release.yml` tetap menerbitkan Draft GNU/Linux + Windows + `latest.json` secara hijau dengan `::warning::` (`macos_status=runner_unavailable`). Setelah kapasitas macOS GitHub pulih, susulkan kedua `.dmg` + perbarui checksum & catatan rilis **tanpa rebuild Linux/Windows** lewat 1 perintah:
+  ```bash
+  gh workflow run macos-release.yml -f attach_to_tag=v0.1.6 -f max_waves=3
+  ```
 - **Header lisensi gagal pada berkas baru**: Jalankan `pnpm run license:add` secara lokal, commit & push, lalu ulangi.

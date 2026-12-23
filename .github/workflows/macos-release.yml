@@ -76,10 +76,28 @@ on:
         required: false
         type: number
         default: 4
+      max_waves:
+        description: 'Retry waves when all pools hit runner_unavailable (1 inside Release, 2+ standalone)'
+        required: false
+        type: number
+        default: 1
+      wave_cooldown_seconds:
+        description: 'Cooldown delay in seconds between retry waves'
+        required: false
+        type: number
+        default: 60
+      allow_unavailable:
+        description: 'Soft-fail (exit 0 + warning) when all pools hit hosted runner_unavailable'
+        required: false
+        type: boolean
+        default: false
     outputs:
       macos_built:
         description: 'Whether macOS artifacts were built by primary or any fallback pool'
         value: ${{ jobs.resolve-and-build-macos.outputs.built }}
+      macos_status:
+        description: 'Final macOS pool status (success, runner_unavailable, build_failure, etc.)'
+        value: ${{ jobs.resolve-and-build-macos.outputs.macos_status }}
       macos_worker_run_id:
         description: 'Workflow run ID of the winning isolated macOS worker run'
         value: ${{ jobs.resolve-and-build-macos.outputs.worker_run_id }}
@@ -139,6 +157,26 @@ on:
         required: false
         type: number
         default: 4
+      max_waves:
+        description: 'Retry waves when all pools hit runner_unavailable (default 2 standalone)'
+        required: false
+        type: number
+        default: 2
+      wave_cooldown_seconds:
+        description: 'Cooldown delay in seconds between retry waves'
+        required: false
+        type: number
+        default: 60
+      allow_unavailable:
+        description: 'Soft-fail (exit 0 + warning) when all pools hit hosted runner_unavailable'
+        required: false
+        type: boolean
+        default: false
+      attach_to_tag:
+        description: 'Optional existing Draft/Release tag (e.g. v0.1.6) to attach DMGs & refresh checksums'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -152,12 +190,13 @@ jobs:
   resolve-and-build-macos:
     name: macOS Isolated Pool Orchestrator
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     permissions:
       contents: read
       actions: write
     outputs:
       built: ${{ steps.macos_pool.outputs.built }}
+      macos_status: ${{ steps.macos_pool.outputs.macos_status }}
       worker_run_id: ${{ steps.macos_pool.outputs.worker_run_id }}
       winning_runner: ${{ steps.macos_pool.outputs.winning_runner }}
 
@@ -185,6 +224,9 @@ jobs:
           POOLS_CSV="${{ inputs.primary_runner }},${{ inputs.secondary_fallback_runner }},${{ inputs.tertiary_fallback_runner }},${{ inputs.quaternary_fallback_runner }},${{ inputs.custom_fallback_runner }}"
           STRATEGY_VAL="${{ inputs.strategy || 'hedged' }}"
           MAX_PAR_VAL="${{ inputs.max_parallel || 4 }}"
+          MAX_WAVES_VAL="${{ inputs.max_waves || 1 }}"
+          WAVE_COOLDOWN_VAL="${{ inputs.wave_cooldown_seconds || 60 }}"
+          ALLOW_UNAVAIL_VAL="${{ inputs.allow_unavailable == true || inputs.allow_unavailable == 'true' }}"
           PARENT_RUN_VAL="${{ inputs.parent_run_id }}"
           EXTRA_ARGS=()
           if [[ -n "$PARENT_RUN_VAL" ]]; then
@@ -200,6 +242,9 @@ jobs:
             --pools "${POOLS_CSV}" \
             --strategy "${STRATEGY_VAL}" \
             --max-parallel "${MAX_PAR_VAL}" \
+            --max-waves "${MAX_WAVES_VAL}" \
+            --wave-cooldown-seconds "${WAVE_COOLDOWN_VAL}" \
+            --allow-unavailable "${ALLOW_UNAVAIL_VAL}" \
             --stagger-seconds 3 \
             --poll-interval-seconds 15 \
             --worker-workflow "macos-build-worker.yml" \
@@ -272,3 +317,39 @@ jobs:
           overwrite: true
           if-no-files-found: error
           retention-days: 7
+
+  attach-macos-assets:
+    name: Attach macOS DMGs to Existing Release
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' &&
+      inputs.attach_to_tag != '' &&
+      needs.resolve-and-build-macos.outputs.built == 'true' }}
+    needs: [resolve-and-build-macos]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 1
+
+      - name: Download built macOS DMG artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: raw-artifacts-macos-*
+          path: incoming-macos-artifacts
+
+      - name: Attach macOS DMGs and refresh checksums & release notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="${{ inputs.attach_to_tag }}"
+          VERSION="${TAG_NAME#v}"
+          bash scripts/ci/attach-release-assets.sh \
+            --repo "${GITHUB_REPOSITORY}" \
+            --tag "${TAG_NAME}" \
+            --version "${VERSION}" \
+            --incoming-dir incoming-macos-artifacts

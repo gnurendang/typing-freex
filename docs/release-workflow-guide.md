@@ -48,8 +48,11 @@ Manual Trigger (`gh workflow run release.yml` / Web UI / Forgejo API)
 │  │     • NSIS Ringan (`embedBootstrapper`) + MSI + Opsional Offline    │
 │  │     • Fail-fast Stage 2 Base64 Minisign check (`verify-updater-sig`)│
 │  └─► macos-release.yml (orkestrator tipis di `ubuntu-24.04`):        │
-│        • `run-macos-pool-fallback.sh` (`--strategy hedged`)          │
+│        • `lib/macos-worker-json.mjs` + `classify-macos-worker.sh`    │
+│        • `run-macos-pool-fallback.sh` (`--strategy hedged`, waves)   │
 │        • Races `macos-15-intel`, `macos-26-intel`, `macos-15`, `macos-26`│
+│        • `--allow-unavailable` selaras `!require_all_targets`        │
+│        • `attach-release-assets.sh` (susulkan DMG ke Draft Release)  │
 │        • Cache bersama per arsitektur (`macos-pool-shared`)          │
 │        • `CARGO_TARGET_*_RUSTFLAGS` + ThinLTO macOS + dist reuse     │
 │        • Cancel pool kalah otomatis saat 1 runner acquired           │

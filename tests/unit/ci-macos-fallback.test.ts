@@ -21,10 +21,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import {
+  extractRunFields,
+  findWorkerRunId,
+  normalizePoolsCsv,
+} from '../../scripts/ci/lib/macos-worker-json.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const CLASSIFY_SCRIPT = path.join(ROOT, 'scripts/ci/classify-macos-worker.sh');
 const FALLBACK_SCRIPT = path.join(ROOT, 'scripts/ci/run-macos-pool-fallback.sh');
+const ATTACH_SCRIPT = path.join(ROOT, 'scripts/ci/attach-release-assets.sh');
 
 const tempDirs: string[] = [];
 
@@ -195,7 +201,8 @@ function writeMockGh(
     | 'all_unavailable'
     | 'hedged_first_acquired'
     | 'hedged_three_down_one_wins'
-    | 'hedged_build_fail_cancels_all',
+    | 'hedged_build_fail_cancels_all'
+    | 'hedged_wave2_recovers',
 ): string {
   const ghPath = path.join(dir, 'mock-gh');
   const stateFile = path.join(dir, 'state.json');
@@ -309,6 +316,25 @@ if (args[0] === 'run' && args[1] === 'view') {
     process.exit(0);
   }
 
+  if (scenario === 'hedged_wave2_recovers') {
+    if (dispatch?.attemptId.includes('-w2-') && dispatch.runner === 'macos-26') {
+      process.stdout.write(JSON.stringify({
+        status: 'completed',
+        conclusion: 'success',
+        url: \`https://example.test/runs/\${runId}\`,
+        jobs: [{ databaseId: runId * 10, conclusion: 'success', runner_name: 'AppleSilicon-26', steps: [{ name: 'Build macOS dual-target DMGs', conclusion: 'success' }] }],
+      }));
+      process.exit(0);
+    }
+    process.stdout.write(JSON.stringify({
+      status: 'completed',
+      conclusion: 'cancelled',
+      url: \`https://example.test/runs/\${runId}\`,
+      jobs: [{ databaseId: runId * 10, conclusion: 'cancelled', runner_name: '', steps: [] }],
+    }));
+    process.exit(0);
+  }
+
   let conclusion = 'cancelled';
   let runnerName = '';
   let steps = [];
@@ -339,6 +365,10 @@ if (args[0] === 'api') {
       { annotation_level: 'failure', message: 'The job was not acquired by Runner of type hosted even after multiple attempts' },
     ]));
   } else if (scenario === 'all_unavailable' || (scenario === 'hedged_three_down_one_wins' && !url.includes('9000040'))) {
+    process.stdout.write(JSON.stringify([
+      { annotation_level: 'failure', message: 'The job was not acquired by Runner of type hosted even after multiple attempts' },
+    ]));
+  } else if (scenario === 'hedged_wave2_recovers') {
     process.stdout.write(JSON.stringify([
       { annotation_level: 'failure', message: 'The job was not acquired by Runner of type hosted even after multiple attempts' },
     ]));
@@ -663,5 +693,260 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
     expect(res.stdout).toContain('All 2 macOS runner pool(s)');
     const state = JSON.parse(fs.readFileSync(stateFile, 'utf8')) as { dispatches: unknown[] };
     expect(state.dispatches).toHaveLength(2);
+  });
+
+  it('soft-fails with exit 0, warning, and macos_status=runner_unavailable when --allow-unavailable true', () => {
+    const dir = makeTempDir();
+    const ghBin = writeMockGh(dir, 'all_unavailable');
+    const outputFile = path.join(dir, 'github_output.txt');
+
+    const res = spawnSync(
+      'bash',
+      [
+        FALLBACK_SCRIPT,
+        '--repo',
+        'gnurendang/typing-freex',
+        '--dispatch-ref',
+        'main',
+        '--target-ref',
+        'f204f1d',
+        '--version',
+        '0.1.6',
+        '--pools',
+        'macos-15-intel,macos-26-intel,macos-15,macos-26,',
+        '--strategy',
+        'hedged',
+        '--max-parallel',
+        '4',
+        '--max-waves',
+        '1',
+        '--allow-unavailable',
+        'true',
+        '--stagger-seconds',
+        '0',
+        '--poll-interval-seconds',
+        '0',
+        '--discovery-timeout-seconds',
+        '5',
+        '--pool-timeout-seconds',
+        '5',
+        '--github-output',
+      ],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '810', GITHUB_RUN_ATTEMPT: '1' },
+      },
+    );
+
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain('::warning::');
+    expect(res.stdout).not.toContain('macos-26,)');
+    expect(res.stdout).toContain('attach_to_tag=v0.1.6');
+    const outputs = parseKv(fs.readFileSync(outputFile, 'utf8'));
+    expect(outputs.built).toBe('false');
+    expect(outputs.macos_status).toBe('runner_unavailable');
+  });
+
+  it('retries across bounded waves on runner_unavailable and succeeds on wave 2', () => {
+    const dir = makeTempDir();
+    const ghBin = writeMockGh(dir, 'hedged_wave2_recovers');
+    const outputFile = path.join(dir, 'github_output.txt');
+
+    const res = spawnSync(
+      'bash',
+      [
+        FALLBACK_SCRIPT,
+        '--repo',
+        'gnurendang/typing-freex',
+        '--dispatch-ref',
+        'main',
+        '--target-ref',
+        'f204f1d',
+        '--version',
+        '0.1.6',
+        '--pools',
+        'macos-15-intel,macos-26',
+        '--strategy',
+        'hedged',
+        '--max-parallel',
+        '2',
+        '--max-waves',
+        '2',
+        '--wave-cooldown-seconds',
+        '0',
+        '--stagger-seconds',
+        '0',
+        '--poll-interval-seconds',
+        '0',
+        '--discovery-timeout-seconds',
+        '5',
+        '--pool-timeout-seconds',
+        '5',
+        '--github-output',
+      ],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '811', GITHUB_RUN_ATTEMPT: '1' },
+      },
+    );
+
+    expect(res.status).toBe(0);
+    const outputs = parseKv(fs.readFileSync(outputFile, 'utf8'));
+    expect(outputs.built).toBe('true');
+    expect(outputs.macos_status).toBe('success');
+    expect(outputs.winning_runner).toBe('macos-26');
+  });
+
+  it('does NOT retry wave 2 when wave 1 fails with real build_failure', () => {
+    const dir = makeTempDir();
+    const ghBin = writeMockGh(dir, 'hedged_build_fail_cancels_all');
+    const stateFile = path.join(dir, 'state.json');
+
+    const res = spawnSync(
+      'bash',
+      [
+        FALLBACK_SCRIPT,
+        '--repo',
+        'gnurendang/typing-freex',
+        '--dispatch-ref',
+        'main',
+        '--target-ref',
+        'f204f1d',
+        '--pools',
+        'macos-15-intel,macos-26-intel',
+        '--strategy',
+        'hedged',
+        '--max-parallel',
+        '2',
+        '--max-waves',
+        '2',
+        '--wave-cooldown-seconds',
+        '0',
+        '--stagger-seconds',
+        '0',
+        '--poll-interval-seconds',
+        '0',
+        '--discovery-timeout-seconds',
+        '5',
+        '--pool-timeout-seconds',
+        '5',
+      ],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, GH_BIN: ghBin, GITHUB_RUN_ID: '812', GITHUB_RUN_ATTEMPT: '1' },
+      },
+    );
+
+    expect(res.status).toBe(1);
+    const state = JSON.parse(fs.readFileSync(stateFile, 'utf8')) as { dispatches: unknown[] };
+    expect(state.dispatches).toHaveLength(2);
+  });
+});
+
+describe('lib/macos-worker-json.mjs (pure helper)', () => {
+  it('normalizes trailing commas, whitespace, and duplicates while preserving priority order', () => {
+    expect(normalizePoolsCsv(' macos-15-intel , macos-26-intel, macos-15-intel, , macos-15 ,')).toEqual([
+      'macos-15-intel',
+      'macos-26-intel',
+      'macos-15',
+    ]);
+  });
+
+  it('finds run ID by attempt token and extracts normalized runner fields', () => {
+    const runs = [
+      { databaseId: 111, displayTitle: 'macOS Build Worker [other] (macos-15)' },
+      { databaseId: 222, displayTitle: 'macOS Build Worker [999-1-w2-p2] (macos-26)' },
+    ];
+    expect(findWorkerRunId(runs, '999-1-w2-p2')).toBe('222');
+    expect(findWorkerRunId(runs, 'missing')).toBe('');
+
+    expect(
+      extractRunFields({
+        status: 'IN_PROGRESS',
+        conclusion: '',
+        url: 'https://example.test/runs/222',
+        jobs: [{ databaseId: 2220, runner_name: 'MacCloud-26' }],
+      }),
+    ).toEqual({
+      status: 'in_progress',
+      conclusion: '',
+      url: 'https://example.test/runs/222',
+      jobId: '2220',
+      runnerName: 'MacCloud-26',
+    });
+  });
+});
+
+describe('attach-release-assets.sh (atomic late DMG attacher)', () => {
+  it('merges macOS DMGs with existing release assets, refreshes checksums & notes, and uploads with --clobber', () => {
+    const dir = makeTempDir();
+    const incomingDir = path.join(dir, 'incoming');
+    const logFile = path.join(dir, 'gh-calls.json');
+    fs.mkdirSync(path.join(incomingDir, 'raw-artifacts-macos-arm64'), { recursive: true });
+    fs.mkdirSync(path.join(incomingDir, 'raw-artifacts-macos-x86_64'), { recursive: true });
+    fs.writeFileSync(path.join(incomingDir, 'raw-artifacts-macos-arm64', 'Typing FreeX_0.1.6_aarch64.dmg'), 'arm64-dmg-bytes');
+    fs.writeFileSync(path.join(incomingDir, 'raw-artifacts-macos-x86_64', 'Typing FreeX_0.1.6_x64.dmg'), 'x64-dmg-bytes');
+    fs.writeFileSync(logFile, '[]');
+
+    const mockGh = path.join(dir, 'mock-gh-release');
+    fs.writeFileSync(
+      mockGh,
+      `#!/usr/bin/env node
+const fs = require('node:fs');
+const path = require('node:path');
+const args = process.argv.slice(2);
+const logPath = ${JSON.stringify(logFile)};
+const calls = JSON.parse(fs.readFileSync(logPath, 'utf8'));
+calls.push(args);
+fs.writeFileSync(logPath, JSON.stringify(calls));
+if (args[0] === 'release' && args[1] === 'view') process.exit(0);
+if (args[0] === 'release' && args[1] === 'download') {
+  const dIdx = args.indexOf('--dir');
+  const outDir = args[dIdx + 1];
+  fs.writeFileSync(path.join(outDir, 'TypingFreeX-0.1.6-gnu-linux-x86_64.AppImage'), 'linux-appimage');
+  fs.writeFileSync(path.join(outDir, 'SHA256SUMS.txt'), 'stale');
+  process.exit(0);
+}
+if (args[0] === 'release' && args[1] === 'upload') process.exit(0);
+if (args[0] === 'release' && args[1] === 'edit') {
+  const nIdx = args.indexOf('--notes-file');
+  const body = fs.readFileSync(args[nIdx + 1], 'utf8');
+  if (!body.includes('TypingFreeX-0.1.6-macos-arm64.dmg') || !body.includes('TypingFreeX-0.1.6-gnu-linux-x86_64.AppImage')) {
+    process.exit(2);
+  }
+  if (body.includes('Partial build notice')) {
+    process.exit(3);
+  }
+  process.exit(0);
+}
+process.exit(1);
+`,
+      { mode: 0o755 },
+    );
+
+    const res = spawnSync(
+      'bash',
+      [
+        ATTACH_SCRIPT,
+        '--repo',
+        'gnurendang/typing-freex',
+        '--tag',
+        'v0.1.6',
+        '--version',
+        '0.1.6',
+        '--incoming-dir',
+        incomingDir,
+      ],
+      { encoding: 'utf8', env: { ...process.env, GH_BIN: mockGh } },
+    );
+
+    expect(res.status).toBe(0);
+    const calls = JSON.parse(fs.readFileSync(logFile, 'utf8')) as string[][];
+    const uploadCall = calls.find((c) => c[0] === 'release' && c[1] === 'upload');
+    expect(uploadCall).toBeDefined();
+    expect(uploadCall).toContain('--clobber');
+    expect(uploadCall?.some((a) => a.endsWith('TypingFreeX-0.1.6-macos-arm64.dmg'))).toBe(true);
+    expect(uploadCall?.some((a) => a.endsWith('SHA256SUMS.txt'))).toBe(true);
+    expect(uploadCall?.some((a) => a.endsWith('SHA512SUMS.txt'))).toBe(true);
   });
 });
