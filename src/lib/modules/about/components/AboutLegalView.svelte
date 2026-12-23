@@ -33,25 +33,25 @@
 </script>
 
 <div
-  class="rounded-2xl bg-[var(--tt-about-panel-bg)] border border-[var(--tt-about-panel-border)] divide-y divide-[var(--tt-about-panel-divider)] px-4 sm:px-5 py-1"
+  class="w-full min-w-0 max-w-full overflow-hidden rounded-2xl bg-[var(--tt-about-panel-bg)] border border-[var(--tt-about-panel-border)] divide-y divide-[var(--tt-about-panel-divider)] px-4 sm:px-5 py-1"
 >
-  <div class="py-3.5 flex flex-col gap-1.5">
-    <h4 class="text-sm font-bold text-tt-text">
+  <div class="py-3.5 flex flex-col gap-1.5 min-w-0">
+    <h4 class="text-sm font-bold text-tt-text break-words [overflow-wrap:anywhere]">
       {t('settings.aboutLicenseType')}
     </h4>
-    <p class="text-[0.8125rem] text-[var(--tt-about-text-muted)]">
+    <p class="text-[0.8125rem] text-[var(--tt-about-text-muted)] break-words [overflow-wrap:anywhere]">
       {licenseCopyright}
     </p>
-    <p class="text-[0.8125rem] text-tt-text leading-relaxed max-w-[65ch] mt-1">
+    <p class="text-[0.8125rem] text-tt-text leading-relaxed max-w-[65ch] mt-1 break-words [overflow-wrap:anywhere]">
       {t('settings.aboutLicenseDesc')}
     </p>
   </div>
 
-  <div class="py-3.5 flex flex-col gap-1">
-    <h4 class="text-[0.8125rem] sm:text-sm font-semibold text-tt-text">
+  <div class="py-3.5 flex flex-col gap-1 min-w-0">
+    <h4 class="text-[0.8125rem] sm:text-sm font-semibold text-tt-text break-words [overflow-wrap:anywhere]">
       {t('aboutDialog.warrantyTitle')}
     </h4>
-    <p class="text-[0.8125rem] text-[var(--tt-about-text-muted)] leading-relaxed max-w-[65ch]">
+    <p class="text-[0.8125rem] text-[var(--tt-about-text-muted)] leading-relaxed max-w-[65ch] break-words [overflow-wrap:anywhere]">
       {t('aboutDialog.warrantyBody')}
     </p>
   </div>

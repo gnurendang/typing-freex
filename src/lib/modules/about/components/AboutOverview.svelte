@@ -41,16 +41,16 @@
   const { t } = useI18n();
 </script>
 
-<div class="flex flex-col items-center gap-4 pb-1">
+<div class="flex flex-col items-center gap-4 pb-1 min-w-0 w-full">
   <!-- Centered Identity Hero -->
-  <div class="flex flex-col items-center text-center gap-1.5 pt-1">
+  <div class="flex flex-col items-center text-center gap-1.5 pt-1 min-w-0 max-w-full">
     <AppBrandMark class="w-16 h-16 mb-1" variant="emblem" />
 
-    <h3 class="text-xl font-bold tracking-tight text-tt-text leading-tight">
+    <h3 class="text-xl font-bold tracking-tight text-tt-text leading-tight break-words max-w-full">
       {viewModel.brandName}
     </h3>
 
-    <p class="text-[0.8125rem] sm:text-sm text-[var(--tt-about-text-muted)]">
+    <p class="text-[0.8125rem] sm:text-sm text-[var(--tt-about-text-muted)] break-words max-w-full">
       {viewModel.contributorsLabel}
     </p>
 
@@ -59,10 +59,10 @@
       data-about-action="copy-version"
       title={t(viewModel.copyVersionTooltipKey)}
       aria-label={t('aboutDialog.copyVersionAria', viewModel.copyVersionAriaParams)}
-      class="mt-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[var(--tt-about-pill-bg)] hover:bg-[var(--tt-about-pill-hover)] text-[var(--tt-about-pill-fg)] text-[0.8125rem] font-semibold tabular-nums inline-flex items-center justify-center gap-2 motion-safe:transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer select-none"
+      class="mt-1.5 min-h-[44px] max-w-full px-4 py-2 rounded-full bg-[var(--tt-about-pill-bg)] hover:bg-[var(--tt-about-pill-hover)] text-[var(--tt-about-pill-fg)] text-[0.8125rem] font-semibold tabular-nums inline-flex flex-wrap items-center justify-center gap-2 motion-safe:transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer select-none"
       onclick={onCopyDiagnostic}
     >
-      <span>{viewModel.versionTag} ({t(viewModel.packageFormatKey)})</span>
+      <span class="break-words">{viewModel.versionTag} ({t(viewModel.packageFormatKey)})</span>
       {#if viewModel.isVersionCopied}
         <Check class="w-3.5 h-3.5 shrink-0" weight="bold" aria-hidden="true" />
       {:else}
@@ -84,7 +84,7 @@
             class="w-full min-h-[44px] px-4 py-2.5 flex items-center justify-between gap-3 text-left text-[0.8125rem] sm:text-sm font-medium text-tt-text hover:bg-[var(--tt-about-row-hover)] focus-visible:bg-[var(--tt-about-row-hover)] motion-safe:transition-colors duration-100 cursor-pointer select-none"
             onclick={() => onRowAction(row.action)}
           >
-            <span class="leading-snug">{t(row.labelKey)}</span>
+            <span class="leading-snug min-w-0 break-words">{t(row.labelKey)}</span>
             {#if row.action.kind === 'external'}
               <ArrowSquareOut
                 class="w-4 h-4 shrink-0 text-[var(--tt-about-text-muted)]"

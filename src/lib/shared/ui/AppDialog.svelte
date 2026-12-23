@@ -110,7 +110,7 @@
       >
         {#if title || titleSlot}
           <div class="px-5 pt-4 pb-3 border-b border-tt-separator/30 flex items-center justify-between gap-3 shrink-0">
-            <h3 class="font-bold text-base sm:text-lg text-tt-text leading-tight">
+            <h3 class="font-bold text-base sm:text-lg text-tt-text leading-tight min-w-0 break-words">
               {#if titleSlot}
                 {@render titleSlot()}
               {:else}
@@ -130,7 +130,7 @@
           </div>
         {/if}
 
-        <div class="px-5 py-4 overflow-y-auto flex-1">
+        <div class="px-5 py-4 overflow-y-auto overflow-x-hidden min-w-0 flex-1">
           {@render children?.()}
         </div>
 

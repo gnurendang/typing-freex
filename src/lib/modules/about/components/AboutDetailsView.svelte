@@ -34,17 +34,17 @@
 </script>
 
 <div
-  class="rounded-2xl bg-[var(--tt-about-panel-bg)] border border-[var(--tt-about-panel-border)] px-4 sm:px-5 py-2"
+  class="w-full min-w-0 max-w-full overflow-hidden rounded-2xl bg-[var(--tt-about-panel-bg)] border border-[var(--tt-about-panel-border)] px-4 sm:px-5 py-2"
 >
-  <dl class="divide-y divide-[var(--tt-about-panel-divider)]">
+  <dl class="divide-y divide-[var(--tt-about-panel-divider)] min-w-0">
     {#each rows as row (row.id)}
-      <div class="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
+      <div class="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4 min-w-0">
         <dt class="text-[0.8125rem] font-medium text-[var(--tt-about-text-muted)] shrink-0">
           {t(row.labelKey)}
         </dt>
         <dd
           class={[
-            'text-[0.8125rem] sm:text-sm font-semibold text-tt-text break-words sm:text-right',
+            'min-w-0 text-[0.8125rem] sm:text-sm font-semibold text-tt-text break-words [overflow-wrap:anywhere] sm:text-right',
             row.tabular ? 'tabular-nums' : '',
           ]
             .filter(Boolean)

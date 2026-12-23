@@ -34,19 +34,19 @@
 </script>
 
 <div
-  class="rounded-2xl bg-[var(--tt-about-panel-bg)] border border-[var(--tt-about-panel-border)] divide-y divide-[var(--tt-about-panel-divider)] px-4 sm:px-5 py-1"
+  class="w-full min-w-0 max-w-full overflow-hidden rounded-2xl bg-[var(--tt-about-panel-bg)] border border-[var(--tt-about-panel-border)] divide-y divide-[var(--tt-about-panel-divider)] px-4 sm:px-5 py-1"
 >
   {#each credits as credit (credit.id)}
-    <div class="py-3 flex flex-col gap-0.5">
-      <div class="flex items-baseline justify-between gap-3 flex-wrap">
-        <span class="text-sm font-semibold text-tt-text">
+    <div class="py-3 flex flex-col gap-0.5 min-w-0">
+      <div class="flex items-baseline justify-between gap-3 flex-wrap min-w-0">
+        <span class="text-sm font-semibold text-tt-text break-words [overflow-wrap:anywhere]">
           {credit.name}
         </span>
-        <span class="text-[0.8125rem] font-medium text-[var(--tt-about-text-muted)]">
+        <span class="text-[0.8125rem] font-medium text-[var(--tt-about-text-muted)] break-words">
           {t(credit.roleKey)}
         </span>
       </div>
-      <p class="text-[0.8125rem] text-[var(--tt-about-text-muted)] leading-snug">
+      <p class="text-[0.8125rem] text-[var(--tt-about-text-muted)] leading-snug break-words [overflow-wrap:anywhere]">
         {t(credit.detailKey)}
       </p>
     </div>

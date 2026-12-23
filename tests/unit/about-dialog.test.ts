@@ -255,4 +255,26 @@ describe('Global About Dialog Anti-AI-Slop, Security, Focus & Token Symmetry Con
     expect(tokensCss).not.toMatch(/--tt-about-pill-bg:\s*rgba\(/);
     expect(tokensCss).not.toMatch(/--tt-about-pill-hover:\s*rgba\(/);
   });
+
+  it('prevents long inline code paths and tokens from clipping horizontally in About and AppDialog', () => {
+    const appDialogSrc = readRepoFile('src/lib/shared/ui/AppDialog.svelte');
+    expect(appDialogSrc).toContain('overflow-y-auto overflow-x-hidden min-w-0 flex-1');
+
+    const whatsNewSrc = readRepoFile('src/lib/modules/about/components/AboutWhatsNewView.svelte');
+    expect(whatsNewSrc).toContain('code.about-changelog-code');
+    expect(whatsNewSrc).toContain('word-break: break-all;');
+    expect(whatsNewSrc).toContain('overflow-wrap: anywhere;');
+    expect(whatsNewSrc).toContain('box-decoration-break: clone;');
+    expect(whatsNewSrc).toContain('overflow-hidden');
+
+    for (const relPath of [
+      'src/lib/modules/about/components/AboutDetailsView.svelte',
+      'src/lib/modules/about/components/AboutLegalView.svelte',
+      'src/lib/modules/about/components/AboutCreditsView.svelte',
+    ]) {
+      const src = readRepoFile(relPath);
+      expect(src, `${relPath} must constrain horizontal overflow`).toContain('overflow-hidden');
+      expect(src, `${relPath} must allow long unbroken tokens to wrap`).toContain('[overflow-wrap:anywhere]');
+    }
+  });
 });

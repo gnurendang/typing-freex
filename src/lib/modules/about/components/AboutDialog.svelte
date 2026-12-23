@@ -105,11 +105,11 @@
   {opened}
   onclose={handleClose}
   size="md"
-  maxWidth="max-w-[480px]"
+  maxWidth={viewModel.activeView === 'whats-new' ? 'max-w-[560px]' : 'max-w-[480px]'}
   showCloseButton={false}
   panelClass="[contain:layout_style]"
 >
-  <div class="flex flex-col gap-3">
+  <div class="flex flex-col gap-3 min-w-0 w-full">
     <!-- Bottles / Adwaita Compact Modal Header -->
     <div class="flex items-center justify-between gap-2 min-h-[44px] -mt-1">
       {#if !viewModel.isOverview}
@@ -126,7 +126,7 @@
         <span class="w-11 shrink-0" aria-hidden="true"></span>
       {/if}
 
-      <h2 class="text-base font-bold text-tt-text tracking-tight text-center leading-snug">
+      <h2 class="text-base font-bold text-tt-text tracking-tight text-center leading-snug min-w-0 break-words">
         {#if viewModel.subViewTitleKey}
           {t(viewModel.subViewTitleKey)}
         {:else}
