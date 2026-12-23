@@ -18,8 +18,10 @@
 
 import { APP_VERSION } from '../../app/app-version';
 import type {
+  InAppUpdateCapabilityDto,
   RuntimeDistributionDto,
   UpdateCheckResponseDto,
+  UpdateInstallResultDto,
 } from '../contracts';
 import { readArg, type MockHandler } from './store';
 
@@ -33,8 +35,29 @@ function resolveMockDistro(): RuntimeDistributionDto {
   };
 }
 
+function resolveMockCapability(): InAppUpdateCapabilityDto {
+  return {
+    supported: false,
+    reason: 'updater_unconfigured',
+    target_key: null,
+    requires_admin_prompt: false,
+    reuses_webview2: false,
+    auto_restarts_on_install: false,
+  };
+}
+
 export const updateHandlers: Record<string, MockHandler> = {
   update_get_distribution: () => resolveMockDistro(),
+  update_get_capability: () => resolveMockCapability(),
+  update_download_and_install: (): UpdateInstallResultDto => ({
+    status: 'error',
+    version: null,
+    auto_restarting: false,
+    error_code: 'install_failed',
+    error_message: 'In-app updater is unavailable in browser mock mode.',
+  }),
+  update_cancel_install: () => false,
+  update_restart_app: () => undefined,
   update_check_latest: (args): UpdateCheckResponseDto => {
     const etag = readArg<string | null>(args, 'etag', 'etag', null);
     const currentTag = `v${APP_VERSION}`;

@@ -143,6 +143,48 @@ impl DatabaseManager {
         &self.base_dir
     }
 
+    /// Runs a non-blocking `PASSIVE` WAL checkpoint on registry and active profile DBs.
+    /// Keeps connections open so the running app stays intact if an update prompt is cancelled.
+    pub fn checkpoint_all_passive(&self) {
+        if let Ok(reg) = self.registry_conn.lock()
+            && let Err(e) = reg.execute_batch("PRAGMA wal_checkpoint(PASSIVE);")
+        {
+            crate::log_warn!("db", "Passive WAL checkpoint failed on registry.db: {}", e);
+        }
+        if let Ok(active_guard) = self.active_profile.lock()
+            && let Some(active) = active_guard.as_ref()
+            && let Err(e) = active.conn.execute_batch("PRAGMA wal_checkpoint(PASSIVE);")
+        {
+            crate::log_warn!(
+                "db",
+                "Passive WAL checkpoint failed on profile {}: {}",
+                active.uuid,
+                e
+            );
+        }
+    }
+
+    /// Runs a `TRUNCATE` WAL checkpoint on registry and active profile DBs before exit/restart.
+    /// Ensures all committed frames are flushed into the primary SQLite files before update swap.
+    pub fn checkpoint_all_for_exit(&self) {
+        if let Ok(reg) = self.registry_conn.lock()
+            && let Err(e) = reg.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")
+        {
+            crate::log_warn!("db", "Exit WAL checkpoint failed on registry.db: {}", e);
+        }
+        if let Ok(active_guard) = self.active_profile.lock()
+            && let Some(active) = active_guard.as_ref()
+            && let Err(e) = active.conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")
+        {
+            crate::log_warn!(
+                "db",
+                "Exit WAL checkpoint failed on profile {}: {}",
+                active.uuid,
+                e
+            );
+        }
+    }
+
     pub fn register_existing_profile(&self, record: &ProfileRecord) -> Result<(), AppError> {
         let reg = self
             .registry_conn

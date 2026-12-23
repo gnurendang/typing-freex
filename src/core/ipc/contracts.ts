@@ -407,6 +407,52 @@ export interface UpdateCheckResponseDto {
   readonly error_message?: string | null;
 }
 
+export interface InAppUpdateCapabilityDto {
+  readonly supported: boolean;
+  readonly reason: string;
+  readonly target_key: string | null;
+  readonly requires_admin_prompt: boolean;
+  readonly reuses_webview2: boolean;
+  readonly auto_restarts_on_install: boolean;
+}
+
+export type UpdateInstallPhase =
+  | 'idle'
+  | 'starting'
+  | 'downloading'
+  | 'verifying'
+  | 'installing'
+  | 'ready_to_restart'
+  | 'cancelled'
+  | 'error';
+
+export type UpdateErrorCode =
+  | 'network_error'
+  | 'signature_invalid'
+  | 'version_mismatch'
+  | 'target_not_found'
+  | 'disk_full'
+  | 'permission_denied'
+  | 'user_cancelled'
+  | 'install_failed';
+
+export interface UpdateProgressEventDto {
+  readonly phase: UpdateInstallPhase;
+  readonly downloaded_bytes: number;
+  readonly total_bytes: number | null;
+  readonly percent: number | null;
+  readonly error_code?: UpdateErrorCode | string | null;
+  readonly error_message?: string | null;
+}
+
+export interface UpdateInstallResultDto {
+  readonly status: 'ready_to_restart' | 'up_to_date' | 'cancelled' | 'error';
+  readonly version: string | null;
+  readonly auto_restarting: boolean;
+  readonly error_code?: UpdateErrorCode | string | null;
+  readonly error_message?: string | null;
+}
+
 // Backward compatibility alias during migration
 export type AchievementProgressDto = AchievementDto;
 

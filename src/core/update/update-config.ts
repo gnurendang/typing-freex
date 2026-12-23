@@ -28,7 +28,13 @@ export { GITHUB_RELEASES_URL, OFFICIAL_DOWNLOAD_URL };
 export const GITHUB_LATEST_RELEASE_API_URL =
   'https://api.github.com/repos/gnurendang/typing-freex/releases/latest' as const;
 
-/** Minimum interval between automatic online update checks (12 hours). */
+export const LATEST_UPDATER_MANIFEST_URL =
+  'https://github.com/gnurendang/typing-freex/releases/latest/download/latest.json' as const;
+
+/** Strictly manual default: no background network requests unless user opts in. */
+export const DEFAULT_AUTO_CHECK_ENABLED = false;
+
+/** Minimum interval between optional online metadata checks (12 hours). */
 export const UPDATE_CHECK_COOLDOWN_MS = 12 * 60 * 60 * 1000;
 
 /** Global `registry.db` (`app_setting`) keys routed via `app.` prefix. */

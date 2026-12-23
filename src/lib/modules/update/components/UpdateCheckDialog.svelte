@@ -18,8 +18,9 @@
 
 <script lang="ts">
   /**
-   * Bottles-Inspired Optional Update Check Dialog (Stage 4d of Update UNIX Pipeline).
+   * Bottles-Inspired Software Updates Dialog (Stage 4d of Update UNIX Pipeline).
    * - Lazily imported on demand from `WindowChromeFrame.svelte` (0 KB Initial JS impact)
+   * - Strictly manual in-app download/install via Rust-only `tauri-plugin-updater` 2.14.1
    * - Flat Layer 2 specification sheet with 1px dividers, semantic `--tt-update-*` tokens,
    *   >= 0.8125rem (13px) typography, zero badges, zero nested card cages, zero blur.
    */
@@ -29,6 +30,7 @@
     ArrowSquareOut,
     Check,
     CheckCircle,
+    DownloadSimple,
     EyeSlash,
     WarningCircle,
     WifiSlash,
@@ -36,9 +38,11 @@
   import { APP_VERSION } from '$core/app/app-version';
   import { playMenuCancel } from '#lib/shared/audio/menu-sfx.js';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
+  import { typingActivity } from '#lib/shared/stores/typing-activity.svelte.js';
   import { AppButton, AppDialog, AppToggle } from '#lib/shared/ui/index.js';
   import { updateController } from '../controllers/update.controller.svelte.js';
   import { buildUpdateDialogViewModel } from '../logic/update-presenter.js';
+  import UpdateProgressSection from './UpdateProgressSection.svelte';
 
   interface Props {
     opened: boolean;
@@ -66,6 +70,13 @@
       lastCheckedAtMs: updateController.lastCheckedAtMs,
       launchState: updateController.launchState,
       errorMessage: updateController.errorMessage,
+      capability: updateController.capability,
+      installPhase: updateController.installPhase,
+      downloadedBytes: updateController.downloadedBytes,
+      totalBytes: updateController.totalBytes,
+      installErrorCode: updateController.installErrorCode,
+      installErrorMessage: updateController.installErrorMessage,
+      isTypingBlocked: updateController.isTypingBlocked && Boolean(typingActivity.isTyping),
     }),
   );
 
@@ -145,9 +156,51 @@
         {/each}
       </dl>
 
-      <!-- Action Stack -->
+      {#if viewModel.capabilityNoteKey}
+        <p class="mt-3 pt-3 border-t border-tt-separator/35 text-[0.8125rem] text-[var(--tt-update-text-muted)] leading-relaxed">
+          {t(viewModel.capabilityNoteKey)}
+        </p>
+      {/if}
+
+      <UpdateProgressSection
+        progress={viewModel.progress}
+        oncancel={() => void updateController.cancelInAppUpdate()}
+      />
+
+      <!-- Action Stack (At most 1 primary CTA; Official Download Website always preserved) -->
       <div class="flex flex-col gap-2.5 mt-4 pt-3.5 border-t border-tt-separator/35">
-        {#if viewModel.hasUpdate}
+        {#if viewModel.showRestartButton}
+          <AppButton
+            variant="primary"
+            size="large"
+            block
+            rounded
+            class="min-h-[44px] text-sm font-semibold"
+            data-update-action="restart-app"
+            onclick={() => void updateController.restartNow()}
+          >
+            <ArrowClockwise class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
+            <span>{t('update.restartNowCta')}</span>
+          </AppButton>
+        {:else if viewModel.showInAppUpdateButton || viewModel.showRetryUpdateButton}
+          <AppButton
+            variant="primary"
+            size="large"
+            block
+            rounded
+            disabled={viewModel.isChecking || viewModel.isInstallActive}
+            class="min-h-[44px] text-sm font-semibold"
+            data-update-action="install-in-app"
+            onclick={() => void updateController.startInAppUpdate()}
+          >
+            <DownloadSimple class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
+            <span>
+              {viewModel.showRetryUpdateButton
+                ? t('update.retryUpdateAction')
+                : t('update.updateNowCta', { version: viewModel.heroVersionParam })}
+            </span>
+          </AppButton>
+        {:else if viewModel.hasUpdate && !viewModel.isInstallActive}
           <AppButton
             variant="primary"
             size="large"
@@ -166,51 +219,69 @@
         {/if}
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            disabled={viewModel.isChecking}
-            class={[
-              'min-h-[44px] px-4 py-2 rounded-full bg-[var(--tt-update-control-bg)] hover:bg-[var(--tt-update-control-hover)] text-tt-text text-[0.8125rem] sm:text-sm font-medium inline-flex items-center justify-center gap-2 motion-safe:transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-tt-focus-ring',
-              viewModel.hasUpdate && !viewModel.canSkipVersion ? 'sm:col-span-2' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            data-update-action="check-now"
-            onclick={() => void updateController.checkNow({ manual: true })}
-          >
-            <ArrowClockwise
+          {#if !viewModel.isInstallActive && !viewModel.showRestartButton}
+            <button
+              type="button"
+              disabled={viewModel.isChecking}
               class={[
-                'w-4 h-4 shrink-0',
-                viewModel.isChecking ? 'motion-safe:animate-spin' : '',
+                'min-h-[44px] px-4 py-2 rounded-full bg-[var(--tt-update-control-bg)] hover:bg-[var(--tt-update-control-hover)] text-tt-text text-[0.8125rem] sm:text-sm font-medium inline-flex items-center justify-center gap-2 motion-safe:transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed',
+                viewModel.hasUpdate && !viewModel.showInAppUpdateButton && !viewModel.showRetryUpdateButton && !viewModel.canSkipVersion
+                  ? 'sm:col-span-2'
+                  : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
-              weight="bold"
-              aria-hidden="true"
-            />
-            <span>{viewModel.isChecking ? t('update.checkingAction') : t('update.checkNowAction')}</span>
-          </button>
+              data-update-action="check-now"
+              onclick={() => void updateController.checkNow({ manual: true })}
+            >
+              <ArrowClockwise
+                class={[
+                  'w-4 h-4 shrink-0',
+                  viewModel.isChecking ? 'motion-safe:animate-spin' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                weight="bold"
+                aria-hidden="true"
+              />
+              <span>{viewModel.isChecking ? t('update.checkingAction') : t('update.checkNowAction')}</span>
+            </button>
+          {/if}
+
+          {#if viewModel.showInAppUpdateButton || viewModel.showRetryUpdateButton || !viewModel.hasUpdate || viewModel.isInstallActive || viewModel.showRestartButton}
+            <button
+              type="button"
+              disabled={viewModel.isLaunching}
+              class={[
+                'min-h-[44px] px-4 py-2 rounded-full bg-[var(--tt-update-control-bg)] hover:bg-[var(--tt-update-control-hover)] text-tt-text text-[0.8125rem] sm:text-sm font-medium inline-flex items-center justify-center gap-2 motion-safe:transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed',
+                viewModel.isInstallActive || viewModel.showRestartButton ? 'sm:col-span-2' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              data-update-action="open-official-download"
+              onclick={() => void updateController.openOfficialDownload()}
+            >
+              <ArrowSquareOut class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
+              <span>
+                {viewModel.isLaunching ? t('update.openingBrowser') : t('update.officialWebsiteAction')}
+              </span>
+            </button>
+          {/if}
 
           {#if viewModel.canSkipVersion}
             <button
               type="button"
-              class="min-h-[44px] px-4 py-2 rounded-full bg-[var(--tt-update-control-bg)] hover:bg-[var(--tt-update-control-hover)] text-tt-text text-[0.8125rem] sm:text-sm font-medium inline-flex items-center justify-center gap-2 motion-safe:transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-tt-focus-ring"
+              class={[
+                'min-h-[44px] px-4 py-2 rounded-full bg-[var(--tt-update-control-bg)] hover:bg-[var(--tt-update-control-hover)] text-tt-text text-[0.8125rem] sm:text-sm font-medium inline-flex items-center justify-center gap-2 motion-safe:transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer select-none',
+                viewModel.showInAppUpdateButton || viewModel.showRetryUpdateButton ? 'sm:col-span-2' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
               data-update-action="skip-version"
               onclick={() => void updateController.skipAvailableVersion()}
             >
               <EyeSlash class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
               <span>{t('update.skipVersionAction')}</span>
-            </button>
-          {:else if !viewModel.hasUpdate}
-            <button
-              type="button"
-              disabled={viewModel.isLaunching}
-              class="min-h-[44px] px-4 py-2 rounded-full bg-[var(--tt-update-control-bg)] hover:bg-[var(--tt-update-control-hover)] text-tt-text text-[0.8125rem] sm:text-sm font-medium inline-flex items-center justify-center gap-2 motion-safe:transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-tt-focus-ring"
-              data-update-action="open-official-download"
-              onclick={() => void updateController.openOfficialDownload()}
-            >
-              <ArrowSquareOut class="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
-              <span>{t('update.officialWebsiteAction')}</span>
             </button>
           {/if}
         </div>
@@ -234,7 +305,7 @@
       </div>
     </section>
 
-    <!-- Optional Auto-Check Preference Row -->
+    <!-- Optional Auto-Check Preference Row (Metadata only; downloads are always manual) -->
     <div class="flex items-center justify-between gap-4 px-1 py-1">
       <div class="min-w-0 flex-1">
         <label

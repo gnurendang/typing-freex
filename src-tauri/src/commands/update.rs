@@ -19,6 +19,13 @@ use crate::error::AppResult;
 use crate::platform::update_checker::{
     check_latest_release, current_runtime_distribution, RuntimeDistributionInfo, UpdateCheckResponse,
 };
+use crate::platform::updater_policy::InAppUpdateCapabilityInfo;
+use crate::platform::updater_service::{
+    current_updater_capability, download_and_install_update, restart_after_update,
+    UpdateInstallResult, UpdateProgressEvent, UpdaterState,
+};
+use tauri::ipc::Channel;
+use tauri::{AppHandle, State};
 
 #[tauri::command]
 pub fn update_get_distribution() -> AppResult<RuntimeDistributionInfo> {
@@ -28,4 +35,29 @@ pub fn update_get_distribution() -> AppResult<RuntimeDistributionInfo> {
 #[tauri::command]
 pub async fn update_check_latest(etag: Option<String>) -> AppResult<UpdateCheckResponse> {
     spawn_blocking_task(move || Ok(check_latest_release(etag.as_deref()))).await
+}
+
+#[tauri::command]
+pub fn update_get_capability(app: AppHandle) -> AppResult<InAppUpdateCapabilityInfo> {
+    Ok(current_updater_capability(&app))
+}
+
+#[tauri::command]
+pub async fn update_download_and_install(
+    app: AppHandle,
+    state: State<'_, UpdaterState>,
+    expected_version: Option<String>,
+    on_progress: Channel<UpdateProgressEvent>,
+) -> AppResult<UpdateInstallResult> {
+    download_and_install_update(app, state.inner().clone(), expected_version, on_progress).await
+}
+
+#[tauri::command]
+pub fn update_cancel_install(state: State<'_, UpdaterState>) -> AppResult<bool> {
+    Ok(state.cancel_active())
+}
+
+#[tauri::command]
+pub fn update_restart_app(app: AppHandle) -> AppResult<()> {
+    restart_after_update(&app)
 }

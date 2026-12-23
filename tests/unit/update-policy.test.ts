@@ -29,11 +29,15 @@ import {
 } from '../../src/core/external/index.js';
 import type { ReleaseAssetDto, RuntimeDistributionDto } from '../../src/core/ipc/contracts.js';
 import {
+  DEFAULT_AUTO_CHECK_ENABLED,
   UPDATE_CHECK_COOLDOWN_MS,
+  canOfferInAppUpdate,
   compareSemver,
+  computeProgressPercent,
   isNewerVersion,
   isUpdateAvailable,
   parseCachedReleaseJson,
+  resolveExpectedUpdaterTargetKey,
   resolvePreferredArtifactNames,
   selectRecommendedAsset,
   serializeCachedReleaseJson,
@@ -44,6 +48,10 @@ import {
   formatByteSize,
   formatDistributionSummary,
 } from '../../src/lib/modules/update/logic/update-presenter.js';
+import {
+  buildUpdateProgressViewModel,
+  mapUpdateErrorCodeToKey,
+} from '../../src/lib/modules/update/logic/update-progress-presenter.js';
 
 const ROOT_DIR = resolve(import.meta.dirname, '../..');
 
@@ -278,17 +286,149 @@ describe('Update Presenter & Anti-AI-Slop Contracts (Stage 4)', () => {
     );
     expect(controllerSrc).not.toContain('setInterval');
     expect(controllerSrc).toContain("addEventListener('online'");
+    expect(controllerSrc).toContain('DEFAULT_AUTO_CHECK_ENABLED');
+    expect(DEFAULT_AUTO_CHECK_ENABLED).toBe(false);
 
-    const rawDialogSrc = readRepoFile('src/lib/modules/update/components/UpdateCheckDialog.svelte');
-    const dialogSrc = rawDialogSrc.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(dialogSrc).not.toContain('open-github-releases');
+    const guardedComponents = [
+      'src/lib/modules/update/components/UpdateCheckDialog.svelte',
+      'src/lib/modules/update/components/UpdateProgressSection.svelte',
+    ];
+    for (const relPath of guardedComponents) {
+      const source = readRepoFile(relPath)
+        .replace(/<!--[\s\S]*?-->/g, '')
+        .replace(/\/\*[\s\S]*?\*\//g, '');
+      expect(source).not.toContain('open-github-releases');
+      expect(source).not.toContain('AppBadge');
+      expect(source).not.toMatch(/\btext-(?:xs|2xs|3xs)\b/);
+      expect(source).not.toContain('transition-all');
+      expect(source).not.toContain('transition-[width]');
+      expect(source).not.toContain('backdrop-blur');
+      expect(source).not.toContain('animate-pulse');
+      expect(source).not.toMatch(/uppercase\s+tracking-wider/);
+      expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(source).not.toContain('—');
+    }
+
+    const dialogSrc = readRepoFile('src/lib/modules/update/components/UpdateCheckDialog.svelte');
     expect(dialogSrc).toContain('open-official-download');
-    expect(dialogSrc).not.toContain('AppBadge');
-    expect(dialogSrc).not.toMatch(/\btext-(?:xs|2xs|3xs)\b/);
-    expect(dialogSrc).not.toContain('transition-all');
-    expect(dialogSrc).not.toContain('backdrop-blur');
-    expect(dialogSrc).not.toMatch(/uppercase\s+tracking-wider/);
-    expect(dialogSrc).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-    expect(dialogSrc).not.toContain('—');
+    expect(dialogSrc).toContain('install-in-app');
+    expect(dialogSrc).toContain('restart-app');
+  });
+
+  it('computes honest capability matrix, real progress bar state, and Windows WebView2 reuse', () => {
+    expect(computeProgressPercent(0, 100)).toBe(0);
+    expect(computeProgressPercent(42, 100)).toBe(42);
+    expect(computeProgressPercent(250, 100)).toBe(100);
+    expect(computeProgressPercent(10, null)).toBeNull();
+    expect(computeProgressPercent(10, 0)).toBeNull();
+
+    expect(
+      resolveExpectedUpdaterTargetKey({
+        os: 'windows',
+        arch: 'x86_64',
+        distro_id: 'windows',
+        distro_name: 'Windows',
+        package_format: 'exe',
+      }),
+    ).toBe('windows-x86_64-nsis');
+
+    expect(canOfferInAppUpdate(null)).toBe(false);
+    expect(mapUpdateErrorCodeToKey('signature_invalid')).toBe('update.errSignatureInvalid');
+    expect(mapUpdateErrorCodeToKey('version_mismatch')).toBe('update.errVersionMismatch');
+    expect(mapUpdateErrorCodeToKey('disk_full')).toBe('update.errDiskFull');
+
+    const dlProgress = buildUpdateProgressViewModel({
+      phase: 'downloading',
+      downloadedBytes: 5 * 1024 * 1024,
+      totalBytes: 10 * 1024 * 1024,
+      errorCode: null,
+      errorMessage: null,
+      formatBytes: formatByteSize,
+    });
+    expect(dlProgress.visible).toBe(true);
+    expect(dlProgress.percent).toBe(50);
+    expect(dlProgress.percentText).toBe('50%');
+    expect(dlProgress.scaleX).toBe(0.5);
+    expect(dlProgress.sizeText).toBe('5.0 MB / 10.0 MB');
+    expect(dlProgress.canCancel).toBe(true);
+    expect(dlProgress.isIndeterminate).toBe(false);
+
+    const indeterminate = buildUpdateProgressViewModel({
+      phase: 'downloading',
+      downloadedBytes: 2 * 1024 * 1024,
+      totalBytes: null,
+      errorCode: null,
+      errorMessage: null,
+      formatBytes: formatByteSize,
+    });
+    expect(indeterminate.percent).toBeNull();
+    expect(indeterminate.percentText).toBeNull();
+    expect(indeterminate.sizeText).toBe('2.0 MB');
+    expect(indeterminate.isIndeterminate).toBe(true);
+
+    const winVm = buildUpdateDialogViewModel({
+      status: 'available',
+      currentVersion: '0.1.5',
+      latestTag: 'v0.1.6',
+      publishedAt: '2026-12-23T00:00:00Z',
+      distribution: {
+        os: 'windows',
+        arch: 'x86_64',
+        distro_id: 'windows',
+        distro_name: 'Windows',
+        package_format: 'exe',
+      },
+      assets: [{ name: 'TypingFreeX-0.1.6-windows-x86_64-setup.exe', size_bytes: 11_534_336 }],
+      autoCheckEnabled: false,
+      isSkipped: false,
+      lastCheckedAtMs: 0,
+      launchState: 'idle',
+      errorMessage: null,
+      capability: {
+        supported: true,
+        reason: 'ok',
+        target_key: 'windows-x86_64-nsis',
+        requires_admin_prompt: false,
+        reuses_webview2: true,
+        auto_restarts_on_install: true,
+      },
+      installPhase: 'idle',
+    });
+    expect(winVm.showInAppUpdateButton).toBe(true);
+    expect(winVm.capabilityNoteKey).toBe('update.windowsWebview2ReuseNote');
+    expect(winVm.specRows.find((r) => r.id === 'package')?.value).toBe(
+      'TypingFreeX-0.1.6-windows-x86_64-setup.exe (11.0 MB)',
+    );
+
+    const flatpakVm = buildUpdateDialogViewModel({
+      status: 'available',
+      currentVersion: '0.1.5',
+      latestTag: 'v0.1.6',
+      publishedAt: null,
+      distribution: {
+        os: 'linux',
+        arch: 'x86_64',
+        distro_id: 'debian',
+        distro_name: 'GNOME 51',
+        package_format: 'flatpak',
+      },
+      assets: [],
+      autoCheckEnabled: false,
+      isSkipped: false,
+      lastCheckedAtMs: 0,
+      launchState: 'idle',
+      errorMessage: null,
+      capability: {
+        supported: false,
+        reason: 'managed_by_flatpak',
+        target_key: null,
+        requires_admin_prompt: false,
+        reuses_webview2: false,
+        auto_restarts_on_install: false,
+      },
+      installPhase: 'idle',
+    });
+    expect(flatpakVm.showInAppUpdateButton).toBe(false);
+    expect(flatpakVm.capabilityNoteKey).toBe('update.flatpakManagedNote');
   });
 });

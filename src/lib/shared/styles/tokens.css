@@ -70,6 +70,8 @@
   --tt-update-control-bg: #E5E5EA;
   --tt-update-control-hover: #D6D6DD;
   --tt-update-text-muted: #48484A;
+  --tt-update-progress-track: #D6D6DD;
+  --tt-update-progress-fill: #0066D6;
   --tt-menu-bg: #FFFFFF;
   --tt-menu-border: rgba(15, 23, 42, 0.12);
   --tt-menu-hover: rgba(15, 23, 42, 0.06);
@@ -425,6 +427,8 @@
   --tt-update-control-bg: #46464B;
   --tt-update-control-hover: #54545A;
   --tt-update-text-muted: #B8B8C0;
+  --tt-update-progress-track: #4A4A52;
+  --tt-update-progress-fill: #0A84FF;
   --tt-menu-bg: #262629;
   --tt-menu-border: rgba(255, 255, 255, 0.12);
   --tt-menu-hover: rgba(255, 255, 255, 0.08);

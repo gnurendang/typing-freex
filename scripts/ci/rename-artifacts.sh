@@ -55,8 +55,14 @@ while IFS= read -r -d '' file; do
   dest=""
 
   case "$base" in
+    *.AppImage.sig)
+      dest="TypingFreeX-${VERSION}-gnu-linux-x86_64.AppImage.sig"
+      ;;
     *.AppImage)
       dest="TypingFreeX-${VERSION}-gnu-linux-x86_64.AppImage"
+      ;;
+    *.deb.sig)
+      dest="TypingFreeX-${VERSION}-gnu-linux-x86_64.deb.sig"
       ;;
     *.deb)
       dest="TypingFreeX-${VERSION}-gnu-linux-x86_64.deb"
@@ -64,11 +70,20 @@ while IFS= read -r -d '' file; do
     *.flatpak)
       dest="TypingFreeX-${VERSION}-gnu-linux-x86_64.flatpak"
       ;;
+    *-offline-setup.exe.sig)
+      continue
+      ;;
     *-offline-setup.exe)
       dest="TypingFreeX-${VERSION}-windows-x86_64-offline-setup.exe"
       ;;
+    *-setup.exe.sig)
+      dest="TypingFreeX-${VERSION}-windows-x86_64-setup.exe.sig"
+      ;;
     *-setup.exe)
       dest="TypingFreeX-${VERSION}-windows-x86_64-setup.exe"
+      ;;
+    *.msi.sig)
+      dest="TypingFreeX-${VERSION}-windows-x86_64.msi.sig"
       ;;
     *.msi)
       dest="TypingFreeX-${VERSION}-windows-x86_64.msi"

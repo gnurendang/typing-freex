@@ -57,7 +57,8 @@ Manual Trigger (`gh workflow run release.yml` / Web UI / Forgejo API)
         ▼
 ┌──────────────────────────────────────────────────────────────────────┐
 │ Stage 3: publish-release (Atomik, Default Draft Aman)                │
-│  • `scripts/ci/rename-artifacts.sh`  (penamaan kanonikal)            │
+│  • `scripts/ci/rename-artifacts.sh`  (penamaan kanonikal + `.sig`)   │
+│  • `scripts/ci/generate-updater-manifest.mjs` (`latest.json` ringan) │
 │  • `scripts/ci/generate-checksums.sh` (SHA256 + SHA512)              │
 │  • Optional GPG detached signatures (`.asc`)                         │
 │  • `actions/attest@v4` (SLSA build provenance attestation)           │
@@ -137,6 +138,7 @@ TypingFreeX-{VERSION}-{os}-{arch}.{ext}
 | :--- | :--- |
 | `SHA256SUMS.txt` | Hash kriptografis SHA-256 seluruh artefak rilis (terurut alfabetis). |
 | `SHA512SUMS.txt` | Hash kriptografis SHA-512 seluruh artefak rilis (terurut alfabetis). |
+| `latest.json` + `*.sig` | Manifest pembaruan Tauri v2 (`tauri-plugin-updater` `2.14.1`, `requireSignedVersion: true`) — hanya dihasilkan bila `TAURI_SIGNING_PRIVATE_KEY` tersedia. Windows `windows-x86_64-nsis` selalu menunjuk `*-setup.exe` ringan (~11 MB, *reuses WebView2*). |
 | `SHA256SUMS.txt.asc` / `SHA512SUMS.txt.asc` | Tanda tangan GPG terpisah *(dihasilkan bila secret GPG dikonfigurasi)*. |
 | `SBOM-rust.txt` | Software Bill of Materials dependensi Rust (`cargo tree --locked`). |
 | GitHub Attestation (`actions/attest@v4`) | Bukti asal-usul build SLSA terverifikasi lewat `gh attestation verify`. |
@@ -149,7 +151,7 @@ TypingFreeX-{VERSION}-{os}-{arch}.{ext}
 2. **Path Sanitization**: `RUSTFLAGS` meremap direktori workspace dan direktori `~/.cargo` ke prefix kanonikal (`/workspace`, `/cargo`).
 3. **Locked Dependencies**: Frontend memakai `pnpm install --frozen-lockfile`, backend Rust memakai `--locked` dengan `Cargo.lock` terkunci serta `rust-toolchain.toml`.
 4. **Arsitektur & Ukuran Optimal**:
-   - **x86_64 (GNU/Linux, Windows, Intel macOS)**: `-C target-cpu=x86-64` (SSE2 baseline) bersama `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `panic = "abort"`, dan `strip = true`.
+   - **x86_64 (GNU/Linux, Windows, Intel macOS)**: `-C target-cpu=x86-64` (SSE2 baseline) bersama `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `panic = "abort"`, dan `strip = false` (mempertahankan penanda `__TAURI_BUNDLE_TYPE` untuk deteksi format updater `nsis`/`msi`/`appimage`/`deb`).
    - **Apple Silicon (`aarch64-apple-darwin`)**: `-C target-cpu=apple-m1` dengan build native terpisah dari `x86_64` sehingga ukuran `.dmg` ~50% lebih kecil daripada binary universal.
    - **GNU/Linux AppImage Portable**: Dibangun di container `ubuntu:22.04` (`glibc 2.35+`) dengan `bundleMediaFramework: false` agar ukuran tetap ringan dan berjalan di distro lama maupun terbaru tanpa crash `.relr.dyn`.
 

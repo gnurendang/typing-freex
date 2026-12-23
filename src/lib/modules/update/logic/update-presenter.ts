@@ -23,6 +23,7 @@
 
 import { formatAppVersionTag } from '$core/app/app-version';
 import {
+  canOfferInAppUpdate,
   isNewerVersion,
   resolvePreferredArtifactNames,
   selectRecommendedAsset,
@@ -33,17 +34,22 @@ import type {
   UpdateDialogViewModel,
   UpdateSpecRow,
 } from '../types/update-ui.types.js';
+import {
+  buildUpdateProgressViewModel,
+  resolveCapabilityNoteKey,
+} from './update-progress-presenter.js';
 
 export type {
   UpdateDialogViewInput,
   UpdateDialogViewModel,
   UpdateLaunchState,
+  UpdateProgressViewModel,
   UpdateSpecRow,
   UpdateUiStatus,
 } from '../types/update-ui.types.js';
 
 /**
- * Formats byte count into a clean human-readable MB/KB label without locale surprises.
+ * Formats byte count into a clean human-readable MB/KB/B label without locale surprises.
  */
 export function formatByteSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '';
@@ -164,6 +170,29 @@ export function buildUpdateDialogViewModel(input: UpdateDialogViewInput): Update
     });
   }
 
+  const installPhase = input.installPhase ?? 'idle';
+  const isInstallActive =
+    installPhase === 'starting' ||
+    installPhase === 'downloading' ||
+    installPhase === 'verifying' ||
+    installPhase === 'installing';
+  const showRestartButton = installPhase === 'ready_to_restart';
+  const canInApp = canOfferInAppUpdate(input.capability);
+  const showRetryUpdateButton =
+    canInApp && hasUpdate && (installPhase === 'cancelled' || installPhase === 'error');
+  const showInAppUpdateButton = canInApp && hasUpdate && installPhase === 'idle';
+
+  const progress = buildUpdateProgressViewModel({
+    phase: installPhase,
+    downloadedBytes: input.downloadedBytes ?? 0,
+    totalBytes: input.totalBytes ?? null,
+    errorCode: input.installErrorCode ?? null,
+    errorMessage: input.installErrorMessage ?? null,
+    formatBytes: formatByteSize,
+  });
+
+  const capabilityNoteKey = resolveCapabilityNoteKey(input.capability, hasUpdate);
+
   let heroTitleKey = 'update.idleTitle';
   let heroSubtitleKey = 'update.idleSubtitle';
   let statusTone: UpdateDialogViewModel['statusTone'] = 'neutral';
@@ -172,9 +201,15 @@ export function buildUpdateDialogViewModel(input: UpdateDialogViewInput): Update
     heroTitleKey = 'update.checkingTitle';
     heroSubtitleKey = 'update.checkingSubtitle';
     statusTone = 'primary';
+  } else if (showRestartButton) {
+    heroTitleKey = 'update.phaseReadyToRestart';
+    heroSubtitleKey = 'update.safetyNote';
+    statusTone = 'success';
   } else if (hasUpdate) {
     heroTitleKey = 'update.availableTitle';
-    heroSubtitleKey = 'update.availableSubtitle';
+    heroSubtitleKey = canInApp
+      ? 'update.availableInAppSubtitle'
+      : 'update.availableSubtitle';
     statusTone = 'primary';
   } else if (input.status === 'up-to-date') {
     heroTitleKey = 'update.upToDateTitle';
@@ -191,7 +226,9 @@ export function buildUpdateDialogViewModel(input: UpdateDialogViewInput): Update
   }
 
   let feedback: UpdateDialogViewModel['feedback'] = null;
-  if (input.launchState === 'error') {
+  if (input.isTypingBlocked) {
+    feedback = { tone: 'error', messageKey: 'update.typingBlockedError' };
+  } else if (input.launchState === 'error') {
     feedback = { tone: 'error', messageKey: 'update.launchError' };
   } else if (input.launchState === 'opened') {
     feedback = { tone: 'success', messageKey: 'update.openedStatus' };
@@ -202,6 +239,12 @@ export function buildUpdateDialogViewModel(input: UpdateDialogViewInput): Update
     isChecking,
     hasUpdate,
     isLaunching: input.launchState === 'opening',
+    isInstallActive,
+    showInAppUpdateButton,
+    showRestartButton,
+    showRetryUpdateButton,
+    capabilityNoteKey,
+    progress,
     heroTitleKey,
     heroSubtitleKey,
     heroVersionParam: latestFormatted ?? installedTag,
@@ -209,7 +252,8 @@ export function buildUpdateDialogViewModel(input: UpdateDialogViewInput): Update
     specRows,
     recommendedAssetName,
     autoCheckEnabled: input.autoCheckEnabled,
-    canSkipVersion: hasUpdate && !input.isSkipped && Boolean(latestFormatted),
+    canSkipVersion:
+      hasUpdate && !input.isSkipped && !isInstallActive && !showRestartButton && Boolean(latestFormatted),
     feedback,
   };
 }

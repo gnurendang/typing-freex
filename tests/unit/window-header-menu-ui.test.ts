@@ -91,6 +91,8 @@ describe('Window Header Menu Anti-AI-Slop, Lazy Import & Token Parity Contracts'
       '--tt-update-control-bg',
       '--tt-update-control-hover',
       '--tt-update-text-muted',
+      '--tt-update-progress-track',
+      '--tt-update-progress-fill',
       '--tt-menu-bg',
       '--tt-menu-border',
       '--tt-menu-hover',

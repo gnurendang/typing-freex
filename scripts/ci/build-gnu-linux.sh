@@ -48,8 +48,17 @@ if [[ "${CI_PREBUILT_DIST:-}" != "1" || ! -f "${ROOT_DIR}/dist/index.html" ]]; t
   pnpm build
 fi
 
+SIGN_ENABLED=false
+TAURI_BUILD_CONFIG='{"build":{"beforeBuildCommand":""}}'
+if [[ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]]; then
+  SIGN_ENABLED=true
+else
+  echo "Notice: TAURI_SIGNING_PRIVATE_KEY is unset; building unsigned GNU/Linux bundles without .sig artifacts."
+  TAURI_BUILD_CONFIG='{"build":{"beforeBuildCommand":""},"bundle":{"createUpdaterArtifacts":false}}'
+fi
+
 bash "${SCRIPT_DIR}/retry.sh" --attempts 3 --delay 5 -- \
-  pnpm tauri build --bundles "$BUNDLES" --config '{"build":{"beforeBuildCommand":""}}' -- --locked
+  pnpm tauri build --bundles "$BUNDLES" --config "$TAURI_BUILD_CONFIG" -- --locked
 
 mkdir -p "$OUTPUT_DIR"
 
@@ -60,7 +69,7 @@ if [[ -d src-tauri/target/release/bundle/appimage ]]; then
 fi
 
 if [[ -d src-tauri/target/release/bundle/deb ]]; then
-  find src-tauri/target/release/bundle/deb -type f -name "*.deb" -exec cp -p {} "${OUTPUT_DIR}/" \;
+  find src-tauri/target/release/bundle/deb -type f \( -name "*.deb" -o -name "*.deb.sig" \) -exec cp -p {} "${OUTPUT_DIR}/" \;
 fi
 
 if [[ "$BUNDLES" == *"appimage"* ]]; then
@@ -69,8 +78,14 @@ if [[ "$BUNDLES" == *"appimage"* ]]; then
     echo "ERROR: Expected .AppImage artifact was not produced in ${OUTPUT_DIR}." >&2
     exit 1
   fi
+  # Always sanitize & repack BEFORE signing so the final Minisign signature matches exact bytes.
+  rm -f "${OUTPUT_DIR}/"*.AppImage.sig
   bash "${SCRIPT_DIR}/sanitize-appimage.sh" "$APPIMAGE_OUT"
   bash "${SCRIPT_DIR}/verify-package.sh" gnu-linux-appimage "$APPIMAGE_OUT"
+  if [[ "$SIGN_ENABLED" == "true" ]]; then
+    SIGN_VERSION="${RELEASE_VERSION:-$(node -p "require('./package.json').version")}"
+    pnpm tauri signer sign --app-version "$SIGN_VERSION" "$APPIMAGE_OUT"
+  fi
 fi
 
 if [[ "$BUNDLES" == *"deb"* ]]; then

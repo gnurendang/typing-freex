@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { invoke } from '@tauri-apps/api/core';
+import { Channel, invoke } from '@tauri-apps/api/core';
 import type {
   BackupExportResult,
   CustomTextDetail,
@@ -56,6 +56,9 @@ import type {
   WindowChromeInfoDto,
   RuntimeDistributionDto,
   UpdateCheckResponseDto,
+  InAppUpdateCapabilityDto,
+  UpdateProgressEventDto,
+  UpdateInstallResultDto,
 } from './contracts';
 import { resolveAllowedExternalUrl } from '../external/external-url-policy';
 import { handleMockIpc } from './mock';
@@ -327,13 +330,38 @@ export const externalApi = {
 };
 
 export const updateApi = {
-  getDistributionInfo: (): Promise<RuntimeDistributionDto | null> => {
-    if (!isTauriEnvironment()) {
-      return ipcInvoke<RuntimeDistributionDto>('update_get_distribution');
-    }
-    return ipcInvoke<RuntimeDistributionDto>('update_get_distribution');
-  },
+  getDistributionInfo: (): Promise<RuntimeDistributionDto | null> =>
+    ipcInvoke<RuntimeDistributionDto>('update_get_distribution'),
   checkLatest: (etag?: string | null): Promise<UpdateCheckResponseDto> =>
     ipcInvoke<UpdateCheckResponseDto>('update_check_latest', { etag: etag ?? null }),
+  getCapability: (): Promise<InAppUpdateCapabilityDto> =>
+    ipcInvoke<InAppUpdateCapabilityDto>('update_get_capability'),
+  downloadAndInstall: async (
+    expectedVersion: string | null,
+    onProgress: (event: UpdateProgressEventDto) => void,
+  ): Promise<UpdateInstallResultDto> => {
+    if (!isTauriEnvironment()) {
+      return handleMockIpc<UpdateInstallResultDto>('update_download_and_install', {
+        expectedVersion,
+        onProgress,
+      });
+    }
+    const channel = new Channel<UpdateProgressEventDto>();
+    channel.onmessage = (event) => {
+      onProgress(event);
+    };
+    try {
+      return await invoke<UpdateInstallResultDto>('update_download_and_install', {
+        expectedVersion,
+        onProgress: channel,
+      });
+    } catch (err: unknown) {
+      const normalized = normalizeIpcError(err);
+      console.error('[IPC Error] update_download_and_install:', normalized.message, err);
+      throw normalized;
+    }
+  },
+  cancelInstall: (): Promise<boolean> => ipcInvoke<boolean>('update_cancel_install'),
+  restartApp: (): Promise<void> => ipcInvoke<void>('update_restart_app'),
 };
 

@@ -24,6 +24,15 @@ Sebelum menjalankan rilis pertama kali, pastikan pengaturan berikut aktif di rep
    - Tambahkan `GPG_PRIVATE_KEY` (berisi ASCII-armored private key dari `gpg --armor --export-secret-keys <KEY_ID>`).
    - Tambahkan `GPG_PASSPHRASE` (jika private key memakai passphrase).
    - Publikasikan public key Anda (`gpg --armor --export <KEY_ID>`) agar pengguna bisa memverifikasi `SHA256SUMS.txt.asc` dan `SHA512SUMS.txt.asc`.
+3. **In-App Updater Minisign Keypair (`tauri-plugin-updater` `2.14.1`)**:
+   - Buat keypair sekali saja secara lokal (jangan commit private key!):
+     ```bash
+     pnpm tauri signer generate -w ~/.tauri/typing-freex.key
+     ```
+   - Salin **public key** (`.pub`) ke `src-tauri/tauri.conf.json` pada `plugins.updater.pubkey` (aman di-commit ke Git).
+   - Simpan **private key** ke GitHub Actions Secrets sebagai `TAURI_SIGNING_PRIVATE_KEY` (dan opsional `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`).
+   - Selama private key belum disetel, pipeline tetap lulus bersih tanpa menulis `latest.json` palsu, dan aplikasi menyembunyikan tombol update in-app secara aman.
+   - **Perilaku Windows**: Pass 1 (`*-setup.exe`, `embedBootstrapper`, ~11 MB) dan `.msi` ditandatangani serta masuk `latest.json`. Pass 2 (`*-offline-setup.exe`, ~295–300 MB) **tidak** ditandatangani dan **tidak** masuk `latest.json`, sehingga pengguna offline installer tetap hanya mengunduh ~11 MB saat update (WebView2 dan data `%APPDATA%`/`%LOCALAPPDATA%` tetap utuh).
 
 ---
 
@@ -163,8 +172,10 @@ Secara default, `gh workflow run release.yml` membuat **Draft Release** agar And
    - `TypingFreeX-{VERSION}-gnu-linux-x86_64.AppImage`
    - `TypingFreeX-{VERSION}-gnu-linux-x86_64.deb`
    - `TypingFreeX-{VERSION}-gnu-linux-x86_64.flatpak`
-   - `TypingFreeX-{VERSION}-windows-x86_64-setup.exe`
-   - `TypingFreeX-{VERSION}-windows-x86_64.msi`
+   - `TypingFreeX-{VERSION}-windows-x86_64-setup.exe` (+ `.sig` bila signing aktif)
+   - `TypingFreeX-{VERSION}-windows-x86_64-offline-setup.exe` *(tanpa `.sig` dan tidak pernah dimasukkan ke `latest.json`)*
+   - `TypingFreeX-{VERSION}-windows-x86_64.msi` (+ `.sig` bila signing aktif)
+   - `latest.json` *(bila `TAURI_SIGNING_PRIVATE_KEY` disetel)*
    - `TypingFreeX-{VERSION}-macos-arm64.dmg`
    - `TypingFreeX-{VERSION}-macos-x86_64.dmg`
    - `SHA256SUMS.txt` & `SHA512SUMS.txt` (+ `.asc` bila GPG aktif)

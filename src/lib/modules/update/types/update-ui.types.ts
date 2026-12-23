@@ -21,7 +21,13 @@
  * Zero Svelte, DOM, store, or Tauri dependencies.
  */
 
-import type { ReleaseAssetDto, RuntimeDistributionDto } from '@/core/ipc/contracts';
+import type {
+  InAppUpdateCapabilityDto,
+  ReleaseAssetDto,
+  RuntimeDistributionDto,
+  UpdateErrorCode,
+  UpdateInstallPhase,
+} from '@/core/ipc/contracts';
 
 export type UpdateUiStatus =
   | 'idle'
@@ -45,6 +51,13 @@ export interface UpdateDialogViewInput {
   readonly lastCheckedAtMs: number;
   readonly launchState: UpdateLaunchState;
   readonly errorMessage: string | null;
+  readonly capability?: InAppUpdateCapabilityDto | null;
+  readonly installPhase?: UpdateInstallPhase;
+  readonly downloadedBytes?: number;
+  readonly totalBytes?: number | null;
+  readonly installErrorCode?: UpdateErrorCode | string | null;
+  readonly installErrorMessage?: string | null;
+  readonly isTypingBlocked?: boolean;
 }
 
 export interface UpdateSpecRow {
@@ -54,11 +67,32 @@ export interface UpdateSpecRow {
   readonly tabular?: boolean;
 }
 
+export interface UpdateProgressViewModel {
+  readonly visible: boolean;
+  readonly phase: UpdateInstallPhase;
+  readonly statusLabelKey: string;
+  readonly statusTone: 'primary' | 'success' | 'neutral' | 'error';
+  readonly percent: number | null;
+  readonly percentText: string | null;
+  readonly scaleX: number;
+  readonly isIndeterminate: boolean;
+  readonly sizeText: string | null;
+  readonly canCancel: boolean;
+  readonly errorMessageKey: string | null;
+  readonly errorDetail: string | null;
+}
+
 export interface UpdateDialogViewModel {
   readonly status: UpdateUiStatus;
   readonly isChecking: boolean;
   readonly hasUpdate: boolean;
   readonly isLaunching: boolean;
+  readonly isInstallActive: boolean;
+  readonly showInAppUpdateButton: boolean;
+  readonly showRestartButton: boolean;
+  readonly showRetryUpdateButton: boolean;
+  readonly capabilityNoteKey: string | null;
+  readonly progress: UpdateProgressViewModel;
   readonly heroTitleKey: string;
   readonly heroSubtitleKey: string;
   readonly heroVersionParam: string;

@@ -78,6 +78,8 @@ describe('Global Zero Blue-Box Focus Policy', () => {
       'src/lib/modules/about/components/AboutDetailsView.svelte',
       'src/lib/modules/about/components/AboutLegalView.svelte',
       'src/lib/modules/about/components/AboutCreditsView.svelte',
+      'src/lib/modules/update/components/UpdateCheckDialog.svelte',
+      'src/lib/modules/update/components/UpdateProgressSection.svelte',
       'src/lib/modules/custom-text/components/DiffInspector.svelte',
       'src/lib/modules/custom-text/components/diff/DiffToolbar.svelte',
       'src/lib/modules/custom-text/components/diff/DiffUnifiedView.svelte',

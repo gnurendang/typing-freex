@@ -71,6 +71,7 @@ pub fn run() {
 
     builder
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_window_state::Builder::default()
                 .with_state_flags(
@@ -113,6 +114,8 @@ pub fn run() {
 
             let audio_engine = audio::AudioEngine::new();
             app.manage(audio_engine);
+
+            app.manage(platform::updater_service::UpdaterState::default());
 
             platform::window_chrome::apply_initial_window_chrome(app.handle());
             platform::window_icon::apply_runtime_window_icon(app.handle());
@@ -202,9 +205,13 @@ pub fn run() {
             window_get_chrome_info,
             // External allowlisted URL commands
             external_open_url,
-            // Update checker & runtime distribution commands
+            // Update checker, capability & Rust-only official updater commands
             update_get_distribution,
             update_check_latest,
+            update_get_capability,
+            update_download_and_install,
+            update_cancel_install,
+            update_restart_app,
             // Achievement, Advancement, State & Trophy commands
             achievement_list,
             achievement_batch_upsert,

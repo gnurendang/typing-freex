@@ -112,6 +112,9 @@ jobs:
       version: ${{ needs.resolve-release.outputs.version }}
       build_appimage_deb: true
       build_flatpak: true
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
 
   windows-release:
     name: Stage 2b — Windows Release Build
@@ -121,6 +124,9 @@ jobs:
     with:
       ref: ${{ needs.resolve-release.outputs.commit_sha }}
       version: ${{ needs.resolve-release.outputs.version }}
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
 
   macos-release:
     name: Stage 2c — macOS Release Build
@@ -184,6 +190,12 @@ jobs:
           if [[ -n "$SBOM_SRC" ]]; then
             cp -p "$SBOM_SRC" release-assets/SBOM-rust.txt
           fi
+
+      - name: Generate Tauri v2 updater manifest (latest.json)
+        shell: bash
+        run: |
+          bash scripts/ci/extract-changelog.sh "${RELEASE_VERSION}" CHANGELOG.md > RELEASE_CHANGELOG.md
+          node scripts/ci/generate-updater-manifest.mjs "${RELEASE_VERSION}" release-assets RELEASE_CHANGELOG.md release-assets/latest.json
 
       - name: Generate and verify SHA256 and SHA512 checksums
         shell: bash

@@ -48,29 +48,37 @@ fi
 
 mkdir -p "$OUTPUT_DIR"
 
-# Pass 1: Standard lightweight Windows installers (embedBootstrapper)
+# Pass 1: Standard lightweight Windows installers (embedBootstrapper, signed for updater when key is set)
+WIN_PASS1_CONFIG='{"build":{"beforeBuildCommand":""}}'
+if [[ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ]]; then
+  echo "Notice: TAURI_SIGNING_PRIVATE_KEY is unset; building unsigned Windows lightweight installers."
+  WIN_PASS1_CONFIG='{"build":{"beforeBuildCommand":""},"bundle":{"createUpdaterArtifacts":false}}'
+fi
+
 bash "${SCRIPT_DIR}/retry.sh" --attempts 3 --delay 5 -- \
-  pnpm tauri build --bundles nsis,msi --config '{"build":{"beforeBuildCommand":""}}' -- --locked
+  pnpm tauri build --bundles nsis,msi --config "$WIN_PASS1_CONFIG" -- --locked
 
 if [[ -d src-tauri/target/release/bundle/nsis ]]; then
-  find src-tauri/target/release/bundle/nsis -type f -name "*-setup.exe" -exec cp -p {} "${OUTPUT_DIR}/" \;
+  find src-tauri/target/release/bundle/nsis -type f \( -name "*-setup.exe" -o -name "*-setup.exe.sig" \) -exec cp -p {} "${OUTPUT_DIR}/" \;
 fi
 
 if [[ -d src-tauri/target/release/bundle/msi ]]; then
-  find src-tauri/target/release/bundle/msi -type f -name "*.msi" -exec cp -p {} "${OUTPUT_DIR}/" \;
+  find src-tauri/target/release/bundle/msi -type f \( -name "*.msi" -o -name "*.msi.sig" \) -exec cp -p {} "${OUTPUT_DIR}/" \;
 fi
 
-# Pass 2: Standalone zero-internet offline NSIS installer (bundles full WebView2 offlineInstaller)
+# Pass 2: Standalone zero-internet offline NSIS installer (bundles full WebView2 offlineInstaller).
+# MUST set createUpdaterArtifacts=false so the ~295 MB offline bundle is never signed or used for updates.
 if [[ "$WINDOWS_INCLUDE_OFFLINE" == "1" ]]; then
-  rm -f src-tauri/target/release/bundle/nsis/*-setup.exe 2>/dev/null || true
+  rm -f src-tauri/target/release/bundle/nsis/*-setup.exe src-tauri/target/release/bundle/nsis/*-setup.exe.sig 2>/dev/null || true
   bash "${SCRIPT_DIR}/retry.sh" --attempts 3 --delay 5 -- \
-    pnpm tauri build --bundles nsis --config '{"build":{"beforeBuildCommand":""},"bundle":{"windows":{"webviewInstallMode":{"type":"offlineInstaller"}}}}' -- --locked
+    pnpm tauri build --bundles nsis --config '{"build":{"beforeBuildCommand":""},"bundle":{"createUpdaterArtifacts":false,"windows":{"webviewInstallMode":{"type":"offlineInstaller"}}}}' -- --locked
   OFFLINE_EXE="$(find src-tauri/target/release/bundle/nsis -type f -name '*-setup.exe' | head -n 1 || true)"
   if [[ -z "$OFFLINE_EXE" ]]; then
     echo "ERROR: Expected standalone offline NSIS installer was not produced." >&2
     exit 1
   fi
   cp -p "$OFFLINE_EXE" "${OUTPUT_DIR}/TypingFreeX-offline-setup.exe"
+  rm -f "${OUTPUT_DIR}/"*-offline-setup.exe.sig
 fi
 
 bash "${SCRIPT_DIR}/verify-package.sh" windows "$OUTPUT_DIR"

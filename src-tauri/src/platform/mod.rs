@@ -20,5 +20,7 @@
 pub mod linux_webview;
 pub mod external_url;
 pub mod update_checker;
+pub mod updater_policy;
+pub mod updater_service;
 pub mod window_chrome;
 pub mod window_icon;

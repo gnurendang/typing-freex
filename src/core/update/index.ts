@@ -18,3 +18,4 @@
 
 export * from './update-config';
 export * from './update-policy';
+export * from './updater-capability';

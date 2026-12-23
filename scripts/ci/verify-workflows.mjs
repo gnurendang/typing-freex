@@ -81,6 +81,7 @@ const requiredScripts = [
   'scripts/ci/check-license.sh',
   'scripts/ci/rename-artifacts.sh',
   'scripts/ci/generate-checksums.sh',
+  'scripts/ci/generate-updater-manifest.mjs',
   'scripts/ci/sign-checksums.sh',
   'scripts/ci/generate-release-notes.sh',
   'scripts/ci/extract-changelog.sh',
@@ -567,6 +568,56 @@ check(
   !('compression' in (tauriConf?.bundle?.linux?.deb ?? {})),
   'src-tauri/tauri.conf.json keeps bundle.linux.deb free of unsupported compression field',
   'src-tauri/tauri.conf.json must NOT set bundle.linux.deb.compression (unsupported by tauri-utils DebConfig deny_unknown_fields)',
+);
+check(
+  tauriConf?.bundle?.createUpdaterArtifacts === true,
+  'src-tauri/tauri.conf.json enables bundle.createUpdaterArtifacts for Tauri v2 updater',
+  'src-tauri/tauri.conf.json must set bundle.createUpdaterArtifacts = true',
+);
+check(
+  tauriConf?.plugins?.updater?.requireSignedVersion === true,
+  'src-tauri/tauri.conf.json enables plugins.updater.requireSignedVersion (CVE-2026-95625 guard)',
+  'src-tauri/tauri.conf.json must set plugins.updater.requireSignedVersion = true',
+);
+check(
+  !/strip\s*=\s*true/.test(cargoToml),
+  'src-tauri/Cargo.toml preserves __TAURI_BUNDLE_TYPE (strip = false)',
+  'src-tauri/Cargo.toml must NOT set strip = true (breaks __TAURI_BUNDLE_TYPE multi-format updater patching)',
+);
+check(
+  cargoToml.includes('tauri-plugin-updater'),
+  'src-tauri/Cargo.toml declares official tauri-plugin-updater crate',
+  'src-tauri/Cargo.toml must declare tauri-plugin-updater dependency',
+);
+const defaultCap = JSON.parse(readText('src-tauri/capabilities/default.json'));
+const capPerms = Array.isArray(defaultCap?.permissions) ? defaultCap.permissions : [];
+check(
+  !capPerms.some((p) => typeof p === 'string' && p.startsWith('updater:')),
+  'src-tauri/capabilities/default.json grants zero WebView updater:* permissions (Rust-only boundary)',
+  'src-tauri/capabilities/default.json must NOT grant updater:* permissions to WebView (use Rust commands)',
+);
+check(
+  buildWindowsSh.includes('"createUpdaterArtifacts":false') &&
+    buildWindowsSh.includes('offlineInstaller'),
+  'scripts/ci/build-windows.sh excludes offlineInstaller (~295 MB) from updater signing',
+  'scripts/ci/build-windows.sh must set createUpdaterArtifacts:false on Pass 2 offlineInstaller build',
+);
+const gnuLinuxBuildSh = readText('scripts/ci/build-gnu-linux.sh');
+const sanIdx = gnuLinuxBuildSh.indexOf('sanitize-appimage.sh');
+const resignIdx = gnuLinuxBuildSh.indexOf('tauri signer sign');
+check(
+  sanIdx > 0 && resignIdx > sanIdx,
+  'scripts/ci/build-gnu-linux.sh re-signs AppImage AFTER sanitize-appimage.sh repack',
+  'scripts/ci/build-gnu-linux.sh must run sanitize-appimage.sh BEFORE tauri signer sign',
+);
+check(
+  renameArtifactsSh.includes('*-offline-setup.exe.sig') &&
+    renameArtifactsSh.includes('*.AppImage.sig') &&
+    renameArtifactsSh.includes('*.deb.sig') &&
+    renameArtifactsSh.includes('*-setup.exe.sig') &&
+    renameArtifactsSh.includes('*.msi.sig'),
+  'scripts/ci/rename-artifacts.sh preserves updater .sig artifacts and skips offline-setup .sig',
+  'scripts/ci/rename-artifacts.sh must normalize .AppImage.sig/.deb.sig/-setup.exe.sig/.msi.sig and ignore *-offline-setup.exe.sig',
 );
 
 // 4. Verify Forgejo workflows parity & constraints
