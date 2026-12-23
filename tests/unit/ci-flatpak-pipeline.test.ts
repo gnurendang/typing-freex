@@ -25,6 +25,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const PREFLIGHT_SCRIPT = path.join(ROOT, 'scripts/ci/verify-flatpak-preflight.sh');
 const INSTALL_DEPS_SCRIPT = path.join(ROOT, 'scripts/ci/install-gnu-linux-deps.sh');
+const VERIFY_PACKAGE_SCRIPT = path.join(ROOT, 'scripts/ci/verify-package.sh');
 
 const REQUIRED_ICONS = [
   '32x32.png',
@@ -113,7 +114,7 @@ function createFakeBinDir(tools: Record<string, number>): string {
 
 function buildIsolatedPath(binDir: string): string {
   const nodeDir = path.dirname(process.execPath);
-  for (const util of ['dirname', 'bash', 'env']) {
+  for (const util of ['dirname', 'bash', 'env', 'basename', 'mktemp', 'rm', 'wc', 'tr', 'grep', 'head', 'cat']) {
     const dest = path.join(binDir, util);
     if (!fs.existsSync(dest)) {
       const candidate = [`/usr/bin/${util}`, `/bin/${util}`].find((p) => fs.existsSync(p));
@@ -123,6 +124,82 @@ function buildIsolatedPath(binDir: string): string {
     }
   }
   return [...new Set([binDir, nodeDir])].join(':');
+}
+
+function writeFakeBundleVerifierBins(
+  binDir: string,
+  options?: {
+    importExitCode?: number;
+    importStderr?: string;
+    refsOutput?: string;
+    metadataOutput?: string;
+    binListingOutput?: string;
+  },
+): void {
+  const importExitCode = options?.importExitCode ?? 0;
+  const importStderr = options?.importStderr ?? '';
+  const refsOutput = options?.refsOutput ?? 'app/com.typing_freex.app/x86_64/master\n';
+  const metadataOutput =
+    options?.metadataOutput ??
+    '[Application]\nname=com.typing_freex.app\nruntime=org.gnome.Platform/x86_64/51\ncommand=typing_freex\n';
+  const binListingOutput = options?.binListingOutput ?? '-00755 0 0 2048000 /files/bin/typing_freex\n';
+
+  fs.writeFileSync(
+    path.join(binDir, 'flatpak'),
+    `#!/usr/bin/env bash
+if [[ "$1" == "info" ]]; then
+  echo "ERROR: flatpak info must never be called on .flatpak bundles" >&2
+  exit 99
+fi
+if [[ "$1" == "build-import-bundle" ]]; then
+  if [[ -n ${JSON.stringify(importStderr)} ]]; then
+    printf '%s\n' ${JSON.stringify(importStderr)} >&2
+  fi
+  exit ${importExitCode}
+fi
+exit 1
+`,
+    { mode: 0o755 },
+  );
+
+  const refsFile = path.join(binDir, 'refs.txt');
+  const metaFile = path.join(binDir, 'metadata.ini');
+  const lsFile = path.join(binDir, 'bin-ls.txt');
+  fs.writeFileSync(refsFile, refsOutput);
+  fs.writeFileSync(metaFile, metadataOutput);
+  fs.writeFileSync(lsFile, binListingOutput);
+
+  fs.writeFileSync(
+    path.join(binDir, 'ostree'),
+    `#!/usr/bin/env bash
+shift # --repo=...
+case "$1" in
+  init)
+    exit 0
+    ;;
+  refs)
+    cat ${JSON.stringify(refsFile)}
+    exit 0
+    ;;
+  cat)
+    cat ${JSON.stringify(metaFile)}
+    exit 0
+    ;;
+  ls)
+    cat ${JSON.stringify(lsFile)}
+    exit 0
+    ;;
+esac
+exit 1
+`,
+    { mode: 0o755 },
+  );
+}
+
+function createDummyBundleFile(dir: string): string {
+  const bundlePath = path.join(dir, 'TypingFreeX-0.1.6-gnu-linux-x86_64.flatpak');
+  fs.writeFileSync(bundlePath, Buffer.alloc(1048576 + 16, 0));
+  return bundlePath;
 }
 
 afterEach(() => {
@@ -255,11 +332,41 @@ describe('verify-flatpak-preflight.sh', () => {
     expect(res.stderr).toContain('WEBKIT_DISABLE_DMABUF_RENDERER=0');
   });
 
+  it('fails fast under --tools-only when ostree is missing', () => {
+    const fixture = createFixture();
+    const binDir = createFakeBinDir({
+      flatpak: 0,
+      'flatpak-builder': 0,
+      'eu-strip': 0,
+      'eu-elfcompress': 0,
+    });
+    const res = spawnSync(
+      'bash',
+      [
+        PREFLIGHT_SCRIPT,
+        '--tools-only',
+        '--flatpak-dir',
+        fixture.flatpakDir,
+        '--icons-dir',
+        fixture.iconsDir,
+        '--package-json',
+        fixture.pkgPath,
+      ],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, PATH: buildIsolatedPath(binDir) },
+      },
+    );
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('ostree');
+  });
+
   it('fails fast under --tools-only when eu-strip is missing (Release #29 regression)', () => {
     const fixture = createFixture();
     const binDir = createFakeBinDir({
       flatpak: 0,
       'flatpak-builder': 0,
+      ostree: 0,
       'eu-elfcompress': 0,
     });
     const res = spawnSync(
@@ -289,6 +396,7 @@ describe('verify-flatpak-preflight.sh', () => {
     const binDir = createFakeBinDir({
       flatpak: 0,
       'flatpak-builder': 0,
+      ostree: 0,
       'eu-strip': 0,
     });
     const res = spawnSync(
@@ -322,6 +430,7 @@ describe('verify-flatpak-preflight.sh', () => {
     const binDir = createFakeBinDir({
       flatpak: 0,
       'flatpak-builder': 0,
+      ostree: 0,
     });
     const res = spawnSync(
       'bash',
@@ -347,6 +456,7 @@ describe('verify-flatpak-preflight.sh', () => {
       appstreamcli: 1,
       flatpak: 0,
       'flatpak-builder': 0,
+      ostree: 0,
       'eu-strip': 0,
       'eu-elfcompress': 0,
     });
@@ -368,12 +478,13 @@ describe('verify-flatpak-preflight.sh', () => {
     expect(res.stderr).toContain('appstreamcli validation failed');
   });
 
-  it('passes --all with complete stubbed Flatpak + elfutils + appstreamcli toolchain', () => {
+  it('passes --all with complete stubbed Flatpak + ostree + elfutils + appstreamcli toolchain', () => {
     const fixture = createFixture();
     const binDir = createFakeBinDir({
       appstreamcli: 0,
       flatpak: 0,
       'flatpak-builder': 0,
+      ostree: 0,
       'eu-strip': 0,
       'eu-elfcompress': 0,
     });
@@ -398,10 +509,100 @@ describe('verify-flatpak-preflight.sh', () => {
 });
 
 describe('install-gnu-linux-deps.sh Flatpak contract', () => {
-  it('checks eu-strip/eu-elfcompress and installs elfutils under --flatpak', () => {
+  it('checks ostree/eu-strip/eu-elfcompress and installs ostree + elfutils under --flatpak', () => {
     const script = fs.readFileSync(INSTALL_DEPS_SCRIPT, 'utf8');
+    expect(script).toContain('command -v ostree');
     expect(script).toContain('command -v eu-strip');
     expect(script).toContain('command -v eu-elfcompress');
-    expect(script).toContain('PACKAGES+=(flatpak flatpak-builder elfutils)');
+    expect(script).toContain('PACKAGES+=(flatpak flatpak-builder ostree elfutils)');
+  });
+});
+
+describe('verify-package.sh gnu-linux-flatpak contract', () => {
+  it('never invokes flatpak info on uninstalled .flatpak bundles', () => {
+    const script = fs.readFileSync(VERIFY_PACKAGE_SCRIPT, 'utf8');
+    expect(script).not.toMatch(/\bflatpak\s+info\b/);
+    expect(script).toContain('flatpak build-import-bundle --no-update-summary');
+    expect(script).toContain('ostree --repo=');
+  });
+
+  it('passes with valid imported bundle ref, metadata, and binary listing', () => {
+    const dir = makeTempDir();
+    const binDir = path.join(dir, 'bin');
+    fs.mkdirSync(binDir, { recursive: true });
+    writeFakeBundleVerifierBins(binDir);
+    const bundlePath = createDummyBundleFile(dir);
+
+    const res = spawnSync('bash', [VERIFY_PACKAGE_SCRIPT, 'gnu-linux-flatpak', bundlePath], {
+      encoding: 'utf8',
+      env: { ...process.env, PATH: buildIsolatedPath(binDir) },
+    });
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain('OK: Verified Flatpak bundle & manifest integrity');
+  });
+
+  it('fails cleanly when expected app ref is missing', () => {
+    const dir = makeTempDir();
+    const binDir = path.join(dir, 'bin');
+    fs.mkdirSync(binDir, { recursive: true });
+    writeFakeBundleVerifierBins(binDir, { refsOutput: 'app/com.other.app/x86_64/master\n' });
+    const bundlePath = createDummyBundleFile(dir);
+
+    const res = spawnSync('bash', [VERIFY_PACKAGE_SCRIPT, 'gnu-linux-flatpak', bundlePath], {
+      encoding: 'utf8',
+      env: { ...process.env, PATH: buildIsolatedPath(binDir) },
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('missing expected app ref');
+  });
+
+  it('fails cleanly when metadata misses command=typing_freex or GNOME 51 runtime', () => {
+    const dir = makeTempDir();
+    const binDir = path.join(dir, 'bin');
+    fs.mkdirSync(binDir, { recursive: true });
+    writeFakeBundleVerifierBins(binDir, {
+      metadataOutput: '[Application]\nname=com.typing_freex.app\nruntime=org.gnome.Platform/x86_64/47\n',
+    });
+    const bundlePath = createDummyBundleFile(dir);
+
+    const res = spawnSync('bash', [VERIFY_PACKAGE_SCRIPT, 'gnu-linux-flatpak', bundlePath], {
+      encoding: 'utf8',
+      env: { ...process.env, PATH: buildIsolatedPath(binDir) },
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('command=typing_freex');
+  });
+
+  it('fails cleanly when /files/bin misses typing_freex', () => {
+    const dir = makeTempDir();
+    const binDir = path.join(dir, 'bin');
+    fs.mkdirSync(binDir, { recursive: true });
+    writeFakeBundleVerifierBins(binDir, { binListingOutput: '-00755 0 0 1234 /files/bin/other_bin\n' });
+    const bundlePath = createDummyBundleFile(dir);
+
+    const res = spawnSync('bash', [VERIFY_PACKAGE_SCRIPT, 'gnu-linux-flatpak', bundlePath], {
+      encoding: 'utf8',
+      env: { ...process.env, PATH: buildIsolatedPath(binDir) },
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('/files/bin/typing_freex');
+  });
+
+  it('preserves stderr when flatpak build-import-bundle fails (run 51303033447 regression)', () => {
+    const dir = makeTempDir();
+    const binDir = path.join(dir, 'bin');
+    fs.mkdirSync(binDir, { recursive: true });
+    writeFakeBundleVerifierBins(binDir, {
+      importExitCode: 1,
+      importStderr: 'error: Corrupted static delta fixture',
+    });
+    const bundlePath = createDummyBundleFile(dir);
+
+    const res = spawnSync('bash', [VERIFY_PACKAGE_SCRIPT, 'gnu-linux-flatpak', bundlePath], {
+      encoding: 'utf8',
+      env: { ...process.env, PATH: buildIsolatedPath(binDir) },
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('Corrupted static delta fixture');
   });
 });

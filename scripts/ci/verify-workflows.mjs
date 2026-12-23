@@ -549,9 +549,20 @@ check(
   'scripts/ci/install-gnu-linux-deps.sh must check and install squashfs-tools (mksquashfs)',
 );
 check(
-  installDepsSh.includes('elfutils') && installDepsSh.includes('eu-strip') && installDepsSh.includes('eu-elfcompress'),
-  'scripts/ci/install-gnu-linux-deps.sh provisions & verifies elfutils (eu-strip, eu-elfcompress for Flatpak)',
-  'scripts/ci/install-gnu-linux-deps.sh must check eu-strip/eu-elfcompress and install elfutils under --flatpak',
+  installDepsSh.includes('elfutils') &&
+    installDepsSh.includes('eu-strip') &&
+    installDepsSh.includes('eu-elfcompress') &&
+    installDepsSh.includes('ostree'),
+  'scripts/ci/install-gnu-linux-deps.sh provisions & verifies ostree and elfutils (eu-strip, eu-elfcompress for Flatpak)',
+  'scripts/ci/install-gnu-linux-deps.sh must check ostree/eu-strip/eu-elfcompress and install ostree + elfutils under --flatpak',
+);
+const verifyPackageSh = readText('scripts/ci/verify-package.sh');
+check(
+  !/\bflatpak\s+info\b/.test(verifyPackageSh) &&
+    verifyPackageSh.includes('flatpak build-import-bundle') &&
+    verifyPackageSh.includes('ostree --repo='),
+  'scripts/ci/verify-package.sh verifies .flatpak bundles via isolated ostree + build-import-bundle (no invalid flatpak info)',
+  'scripts/ci/verify-package.sh must use ostree --repo= + flatpak build-import-bundle and must NOT invoke flatpak info on .flatpak files',
 );
 
 const buildEnvSh = readText('scripts/ci/configure-build-env.sh');

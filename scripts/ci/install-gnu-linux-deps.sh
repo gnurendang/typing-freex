@@ -78,6 +78,7 @@ has_all_deps() {
   if [[ "$WITH_FLATPAK" == "true" ]]; then
     command -v flatpak >/dev/null 2>&1 || return 1
     command -v flatpak-builder >/dev/null 2>&1 || return 1
+    command -v ostree >/dev/null 2>&1 || return 1
     command -v eu-strip >/dev/null 2>&1 || return 1
     command -v eu-elfcompress >/dev/null 2>&1 || return 1
   fi
@@ -133,7 +134,7 @@ if [[ "$WITH_BASE_TOOLS" == "true" ]]; then
 fi
 
 if [[ "$WITH_FLATPAK" == "true" ]]; then
-  PACKAGES+=(flatpak flatpak-builder elfutils)
+  PACKAGES+=(flatpak flatpak-builder ostree elfutils)
 fi
 
 APT_PREFIX=()

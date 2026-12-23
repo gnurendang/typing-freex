@@ -223,6 +223,11 @@ check_tools() {
     echo "ERROR: Missing 'flatpak-builder' command in PATH. Install package 'flatpak-builder'." >&2
     exit 1
   fi
+  if ! command -v ostree >/dev/null 2>&1; then
+    echo "ERROR: Missing 'ostree' command in PATH (required to verify exported .flatpak bundles)." >&2
+    echo "Install package 'ostree' (e.g. sudo apt-get install -y ostree)." >&2
+    exit 1
+  fi
 
   if ! manifest_skips_debuginfo; then
     if ! command -v eu-strip >/dev/null 2>&1; then
@@ -237,7 +242,7 @@ check_tools() {
     fi
   fi
 
-  echo "OK: Verified Flatpak host toolchain (flatpak, flatpak-builder, elfutils)."
+  echo "OK: Verified Flatpak host toolchain (flatpak, flatpak-builder, ostree, elfutils)."
 }
 
 case "$MODE" in

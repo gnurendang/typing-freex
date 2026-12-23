@@ -132,11 +132,52 @@ verify_flatpak() {
     --icons-dir "${ROOT_DIR}/src-tauri/icons" \
     --package-json "${ROOT_DIR}/package.json"
 
-  if command -v flatpak >/dev/null 2>&1; then
-    if ! flatpak info --show-metadata "$file" >/dev/null 2>&1; then
-      echo "ERROR: Exported Flatpak bundle failed metadata inspection: ${file}" >&2
+  if ! command -v flatpak >/dev/null 2>&1 || ! command -v ostree >/dev/null 2>&1; then
+    echo "ERROR: 'flatpak' and 'ostree' are required to verify exported Flatpak bundle: ${file}" >&2
+    echo "Install packages 'flatpak' and 'ostree' (e.g. sudo apt-get install -y flatpak ostree)." >&2
+    exit 1
+  fi
+
+  local tmp_repo
+  tmp_repo="$(mktemp -d)"
+  trap 'rm -rf "$tmp_repo"' RETURN
+
+  local abs_file
+  abs_file="$(cd "$(dirname "$file")" && pwd)/$(basename "$file")"
+
+  ostree --repo="$tmp_repo" init --mode=archive
+  flatpak build-import-bundle --no-update-summary "$tmp_repo" "$abs_file"
+
+  local app_ref
+  app_ref="$(ostree --repo="$tmp_repo" refs | grep '^app/com\.typing_freex\.app/' | head -n 1 || true)"
+  if [[ -z "$app_ref" ]]; then
+    echo "ERROR: Exported Flatpak bundle missing expected app ref 'app/com.typing_freex.app/*' in ${file}" >&2
+    ostree --repo="$tmp_repo" refs >&2 || true
+    exit 1
+  fi
+
+  local meta
+  meta="$(ostree --repo="$tmp_repo" cat "$app_ref" /metadata)"
+  local required_line
+  for required_line in '[Application]' 'name=com.typing_freex.app' 'command=typing_freex'; do
+    if ! grep -Fqx "$required_line" <<<"$meta"; then
+      echo "ERROR: Exported Flatpak metadata missing '${required_line}' in ${file}" >&2
+      printf '%s\n' "$meta" >&2
       exit 1
     fi
+  done
+  if ! grep -Eq '^runtime=org\.gnome\.Platform/[^/]+/51$' <<<"$meta"; then
+    echo "ERROR: Exported Flatpak metadata missing expected GNOME 51 runtime in ${file}" >&2
+    printf '%s\n' "$meta" >&2
+    exit 1
+  fi
+
+  local bin_listing
+  bin_listing="$(ostree --repo="$tmp_repo" ls "$app_ref" /files/bin)"
+  if ! grep -Eq '(^|[[:space:]/])typing_freex$' <<<"$bin_listing"; then
+    echo "ERROR: Exported Flatpak bundle missing /files/bin/typing_freex in ${file}" >&2
+    printf '%s\n' "$bin_listing" >&2
+    exit 1
   fi
 
   echo "OK: Verified Flatpak bundle & manifest integrity -> ${file}"
