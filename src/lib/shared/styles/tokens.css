@@ -208,36 +208,47 @@
   --tt-lhand-tip-rim: rgba(255, 255, 255, 0.94);
   --tt-lhand-tip-contrast: rgba(15, 23, 42, 0.55);
 
-  /* Learning Mode Tiered Certificate Tokens (Light — Archival Paper, WCAG 2.2 AA) */
-  --tt-cert-silver-paper: #FCFDFF;
-  --tt-cert-silver-panel: #F4F6F9;
-  --tt-cert-silver-frame: #64748B;
-  --tt-cert-silver-rule: #94A3B8;
-  --tt-cert-silver-accent: #334155;
-  --tt-cert-silver-seal-bg: #E2E8F0;
+  /* Learning Mode Tiered Certificate Tokens (Light & Print — Archival Cotton Paper, WCAG 2.2 AA) */
+  --tt-cert-paper-star-empty: #6E7681;
+
+  --tt-cert-silver-paper: #FAFBFD;
+  --tt-cert-silver-paper-print: #FAFBFD;
+  --tt-cert-silver-panel: transparent;
+  --tt-cert-silver-ink: #141923;
+  --tt-cert-silver-ink-muted: #4A5568;
+  --tt-cert-silver-frame: #4A5568;
+  --tt-cert-silver-rule: #64748B;
+  --tt-cert-silver-accent: #2D3A4B;
+  --tt-cert-silver-seal-bg: #DCE3EC;
   --tt-cert-silver-seal-fg: #1E293B;
-  --tt-cert-silver-ribbon: #475569;
-  --tt-cert-silver-star: #475569;
+  --tt-cert-silver-ribbon: #3B4A5E;
+  --tt-cert-silver-star: #3B4A5E;
 
-  --tt-cert-gold-paper: #FFFCF4;
-  --tt-cert-gold-panel: #FBF5E4;
-  --tt-cert-gold-frame: #A16207;
-  --tt-cert-gold-rule: #CA8A04;
-  --tt-cert-gold-accent: #713F12;
-  --tt-cert-gold-seal-bg: #FEF08A;
-  --tt-cert-gold-seal-fg: #713F12;
-  --tt-cert-gold-ribbon: #B45309;
-  --tt-cert-gold-star: #A16207;
+  --tt-cert-gold-paper: #FCF9F2;
+  --tt-cert-gold-paper-print: #FCF9F2;
+  --tt-cert-gold-panel: transparent;
+  --tt-cert-gold-ink: #1E1912;
+  --tt-cert-gold-ink-muted: #5C5140;
+  --tt-cert-gold-frame: #7E5C1B;
+  --tt-cert-gold-rule: #856422;
+  --tt-cert-gold-accent: #6B4C11;
+  --tt-cert-gold-seal-bg: #EDE0BE;
+  --tt-cert-gold-seal-fg: #4A3409;
+  --tt-cert-gold-ribbon: #7A5714;
+  --tt-cert-gold-star: #7A5714;
 
-  --tt-cert-distinction-paper: #F9FDFA;
-  --tt-cert-distinction-panel: #EFF8F2;
-  --tt-cert-distinction-frame: #047857;
-  --tt-cert-distinction-rule: #B45309;
-  --tt-cert-distinction-accent: #064E3B;
-  --tt-cert-distinction-seal-bg: #065F46;
-  --tt-cert-distinction-seal-fg: #FEF3C7;
-  --tt-cert-distinction-ribbon: #047857;
-  --tt-cert-distinction-star: #047857;
+  --tt-cert-distinction-paper: #F6FAF7;
+  --tt-cert-distinction-paper-print: #F6FAF7;
+  --tt-cert-distinction-panel: transparent;
+  --tt-cert-distinction-ink: #121E18;
+  --tt-cert-distinction-ink-muted: #3E5649;
+  --tt-cert-distinction-frame: #1B5E42;
+  --tt-cert-distinction-rule: #7A5D24;
+  --tt-cert-distinction-accent: #144D36;
+  --tt-cert-distinction-seal-bg: #144D36;
+  --tt-cert-distinction-seal-fg: #F4E7C3;
+  --tt-cert-distinction-ribbon: #1B5E42;
+  --tt-cert-distinction-star: #1B5E42;
 
   /* Learning Mode Result 3-Star Showcase & Final Mastery Check Stepper (Light — WCAG 2.2 AA) */
   --tt-star-gold-top: #FDE047;
@@ -582,36 +593,44 @@
   --tt-lhand-tip-rim: rgba(255, 255, 255, 0.94);
   --tt-lhand-tip-contrast: rgba(11, 15, 23, 0.65);
 
-  /* Learning Mode Tiered Certificate Tokens (Dark — Archival Obsidian, WCAG 2.2 AA) */
-  --tt-cert-silver-paper: #16191F;
-  --tt-cert-silver-panel: #1D212A;
-  --tt-cert-silver-frame: #94A3B8;
-  --tt-cert-silver-rule: #64748B;
-  --tt-cert-silver-accent: #E2E8F0;
-  --tt-cert-silver-seal-bg: #2A313D;
-  --tt-cert-silver-seal-fg: #F8FAFC;
-  --tt-cert-silver-ribbon: #64748B;
-  --tt-cert-silver-star: #CBD5E1;
+  /* Learning Mode Tiered Certificate Tokens (Dark — Soft Eye-Safe Archival Linen, WCAG 2.2 AA) */
+  --tt-cert-paper-star-empty: #5F6773;
 
-  --tt-cert-gold-paper: #1A1711;
-  --tt-cert-gold-panel: #231E15;
-  --tt-cert-gold-frame: #D97706;
-  --tt-cert-gold-rule: #B45309;
-  --tt-cert-gold-accent: #FDE68A;
-  --tt-cert-gold-seal-bg: #3B270B;
-  --tt-cert-gold-seal-fg: #FEF3C7;
-  --tt-cert-gold-ribbon: #B45309;
-  --tt-cert-gold-star: #FBBF24;
+  --tt-cert-silver-paper: #EEF1F5;
+  --tt-cert-silver-panel: transparent;
+  --tt-cert-silver-ink: #141923;
+  --tt-cert-silver-ink-muted: #434E5E;
+  --tt-cert-silver-frame: #475569;
+  --tt-cert-silver-rule: #57657A;
+  --tt-cert-silver-accent: #273444;
+  --tt-cert-silver-seal-bg: #D5DDE7;
+  --tt-cert-silver-seal-fg: #1A2433;
+  --tt-cert-silver-ribbon: #374659;
+  --tt-cert-silver-star: #374659;
 
-  --tt-cert-distinction-paper: #101B17;
-  --tt-cert-distinction-panel: #15251F;
-  --tt-cert-distinction-frame: #10B981;
-  --tt-cert-distinction-rule: #D97706;
-  --tt-cert-distinction-accent: #D1FAE5;
-  --tt-cert-distinction-seal-bg: #065F46;
-  --tt-cert-distinction-seal-fg: #FEF3C7;
-  --tt-cert-distinction-ribbon: #059669;
-  --tt-cert-distinction-star: #34D399;
+  --tt-cert-gold-paper: #F3EEE2;
+  --tt-cert-gold-panel: transparent;
+  --tt-cert-gold-ink: #1E1912;
+  --tt-cert-gold-ink-muted: #524736;
+  --tt-cert-gold-frame: #755517;
+  --tt-cert-gold-rule: #7A5A1B;
+  --tt-cert-gold-accent: #63460E;
+  --tt-cert-gold-seal-bg: #E8D9B4;
+  --tt-cert-gold-seal-fg: #422E07;
+  --tt-cert-gold-ribbon: #6F4E11;
+  --tt-cert-gold-star: #6F4E11;
+
+  --tt-cert-distinction-paper: #EAF0EC;
+  --tt-cert-distinction-panel: transparent;
+  --tt-cert-distinction-ink: #121E18;
+  --tt-cert-distinction-ink-muted: #354C40;
+  --tt-cert-distinction-frame: #17543A;
+  --tt-cert-distinction-rule: #6E531E;
+  --tt-cert-distinction-accent: #11442F;
+  --tt-cert-distinction-seal-bg: #144D36;
+  --tt-cert-distinction-seal-fg: #F4E7C3;
+  --tt-cert-distinction-ribbon: #17543A;
+  --tt-cert-distinction-star: #17543A;
 
   /* Learning Mode Result 3-Star Showcase & Final Mastery Check Stepper (Dark — WCAG 2.2 AA) */
   --tt-star-gold-top: #FEF08A;

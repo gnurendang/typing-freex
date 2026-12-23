@@ -1,0 +1,101 @@
+/**
+ * Typing FreeX — Offline Typing Test Engine
+ * Copyright (C) 2026 Typing FreeX Contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/* ============================================================================
+ * Single Source of Truth Certificate CSS Token Scope (`.tf-cert-scope`)
+ * Binds semantic `--tt-cert-{tier}-*` tokens from `tokens.css` once so leaf
+ * components never duplicate inline `style:--cert-*` properties.
+ * ============================================================================ */
+
+.tf-cert-scope,
+.tf-cert-sheet,
+.tf-cert-mini-card {
+  --cert-paper: var(--tt-cert-silver-paper);
+  --cert-panel: var(--tt-cert-silver-panel);
+  --cert-ink: var(--tt-cert-silver-ink);
+  --cert-ink-muted: var(--tt-cert-silver-ink-muted);
+  --cert-frame: var(--tt-cert-silver-frame);
+  --cert-rule: var(--tt-cert-silver-rule);
+  --cert-accent: var(--tt-cert-silver-accent);
+  --cert-seal-bg: var(--tt-cert-silver-seal-bg);
+  --cert-seal-fg: var(--tt-cert-silver-seal-fg);
+  --cert-ribbon: var(--tt-cert-silver-ribbon);
+  --cert-star: var(--tt-cert-silver-star);
+  --cert-star-empty: var(--tt-cert-star-empty);
+}
+
+.tf-cert-sheet,
+.tf-cert-mini-card {
+  --cert-star-empty: var(--tt-cert-paper-star-empty);
+}
+
+.tf-cert-scope[data-cert-tier='gold'],
+.tf-cert-sheet[data-cert-tier='gold'],
+.tf-cert-mini-card[data-cert-tier='gold'] {
+  --cert-paper: var(--tt-cert-gold-paper);
+  --cert-panel: var(--tt-cert-gold-panel);
+  --cert-ink: var(--tt-cert-gold-ink);
+  --cert-ink-muted: var(--tt-cert-gold-ink-muted);
+  --cert-frame: var(--tt-cert-gold-frame);
+  --cert-rule: var(--tt-cert-gold-rule);
+  --cert-accent: var(--tt-cert-gold-accent);
+  --cert-seal-bg: var(--tt-cert-gold-seal-bg);
+  --cert-seal-fg: var(--tt-cert-gold-seal-fg);
+  --cert-ribbon: var(--tt-cert-gold-ribbon);
+  --cert-star: var(--tt-cert-gold-star);
+}
+
+.tf-cert-scope[data-cert-tier='distinction'],
+.tf-cert-sheet[data-cert-tier='distinction'],
+.tf-cert-mini-card[data-cert-tier='distinction'] {
+  --cert-paper: var(--tt-cert-distinction-paper);
+  --cert-panel: var(--tt-cert-distinction-panel);
+  --cert-ink: var(--tt-cert-distinction-ink);
+  --cert-ink-muted: var(--tt-cert-distinction-ink-muted);
+  --cert-frame: var(--tt-cert-distinction-frame);
+  --cert-rule: var(--tt-cert-distinction-rule);
+  --cert-accent: var(--tt-cert-distinction-accent);
+  --cert-seal-bg: var(--tt-cert-distinction-seal-bg);
+  --cert-seal-fg: var(--tt-cert-distinction-seal-fg);
+  --cert-ribbon: var(--tt-cert-distinction-ribbon);
+  --cert-star: var(--tt-cert-distinction-star);
+}
+
+.tf-cert-ink {
+  color: var(--cert-ink);
+}
+
+.tf-cert-ink-muted {
+  color: var(--cert-ink-muted);
+}
+
+.tf-cert-accent {
+  color: var(--cert-accent);
+}
+
+.tf-cert-star {
+  color: var(--cert-star);
+}
+
+.tf-cert-star-empty {
+  color: var(--cert-star-empty);
+}
+
+.tf-cert-rule-line {
+  background-color: var(--cert-rule);
+}

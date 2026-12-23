@@ -19,7 +19,7 @@
 <script lang="ts">
   /**
    * Grouped Chapter Certificate Section (Active Highest Tier + Preserved Tier I/II History).
-   * Pure `$props()` component with flat `divide-y` progress history list.
+   * Pure `$props()` component with proper ARIA `listitem` ownership and flat `divide-y` history.
    */
   import type { LearningCertificateDto } from '@/core/ipc/contracts';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
@@ -49,6 +49,7 @@
 </script>
 
 <section
+  role="listitem"
   class="flex flex-col gap-3.5 [contain:layout_style]"
   aria-label={chapterTitle}
 >
@@ -75,18 +76,13 @@
         {#each group.historyItems as item, idx (item.certificateId)}
           {@const histCert = group.historyCertificates[idx]}
           <li
-            class="py-2.5 first:pt-1 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            class="tf-cert-scope py-2.5 first:pt-1 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             data-cert-tier={item.tier}
-            style:--cert-frame={`var(--tt-cert-${item.tier}-frame)`}
-            style:--cert-rule={`var(--tt-cert-${item.tier}-rule)`}
-            style:--cert-seal-bg={`var(--tt-cert-${item.tier}-seal-bg)`}
-            style:--cert-seal-fg={`var(--tt-cert-${item.tier}-seal-fg)`}
-            style:--cert-ribbon={`var(--tt-cert-${item.tier}-ribbon)`}
-            style:--cert-star={`var(--tt-cert-${item.tier}-star)`}
           >
             <div class="flex items-start gap-3 min-w-0 flex-1">
               <CertificateTierSeal
                 tier={item.tier}
+                size="compact"
                 class="w-7 h-8 mt-0.5 shrink-0"
                 ariaLabel={t(item.sealSubtitleKey)}
               />
@@ -115,18 +111,23 @@
                   </span>
                 </div>
 
-                <div class="text-[0.8125rem] font-mono tabular-nums text-tt-text-secondary flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <div class="text-[0.8125rem] tabular-nums text-tt-text-secondary flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span class="font-semibold text-tt-text">{item.speedValue} {speedUnitLabel}</span>
                   <span aria-hidden="true">·</span>
                   <span>{item.accuracyRounded}%</span>
                   {#if item.maxStars !== null && item.earnedStars !== null}
                     <span aria-hidden="true">·</span>
-                    <span>{item.earnedStars}/{item.maxStars}★</span>
+                    <span>
+                      {t('learning.certificates.starsFraction', {
+                        earned: item.earnedStars,
+                        max: item.maxStars,
+                      })}
+                    </span>
                   {/if}
                   <span aria-hidden="true">·</span>
                   <span>{item.issuedDateText}</span>
                   <span aria-hidden="true">·</span>
-                  <span>{item.serial}</span>
+                  <span class="font-mono">{item.serial}</span>
                 </div>
               </div>
             </div>

@@ -159,6 +159,36 @@ export type CertificateUpgradeKind =
   | 'upgrade_distinction'
   | 'criteria_fallback';
 
+export type CertificateDocumentKind = 'chapter' | 'chapter_historical';
+
+export type CertificateRecipientScale = 'normal' | 'medium' | 'long';
+
+export interface CertificateStarSnapshot {
+  readonly earned: number;
+  readonly max: number;
+}
+
+export interface CertificateDocumentViewModel {
+  readonly documentKind: CertificateDocumentKind;
+  readonly tier: CertificateTier;
+  readonly romanRank: 'I' | 'II' | 'III';
+  readonly filledStars: 1 | 2 | 3;
+  readonly titleKey: string;
+  readonly sealSubtitleKey: string;
+  readonly chapterOrder: number | null;
+  readonly serialCode: string;
+  readonly issuedDateText: string;
+  readonly speedValue: number;
+  readonly accuracyRounded: number;
+  readonly consistencyRounded: number | null;
+  readonly snapshotStars: CertificateStarSnapshot | null;
+  readonly ledgerColumnCount: 3 | 4;
+  readonly recipientScale: CertificateRecipientScale;
+  readonly isHistorical: boolean;
+  readonly supersededRank: 'I' | 'II' | 'III' | null;
+  readonly supersededTitleKey: string | null;
+}
+
 export interface CertificateUpgradeGuidance {
   readonly kind: CertificateUpgradeKind;
   readonly starsNeeded: number;

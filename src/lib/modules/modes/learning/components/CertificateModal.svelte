@@ -106,18 +106,20 @@
   {onclose}
 >
   {#if certificate}
-    <div class="flex flex-col gap-3.5">
-      <CertificateDocument
-        {certificate}
-        chapter={matchedChapter}
-        {chapterTitle}
-        {profileName}
-        {languageLabel}
-        {speedUnit}
-        {chapterEval}
-        {isHistorical}
-        {supersededByTier}
-      />
+    <div class="flex flex-col gap-3">
+      <div class="tf-cert-modal-frame">
+        <CertificateDocument
+          {certificate}
+          chapter={matchedChapter}
+          {chapterTitle}
+          {profileName}
+          {languageLabel}
+          {speedUnit}
+          {chapterEval}
+          {isHistorical}
+          {supersededByTier}
+        />
+      </div>
 
       <!-- Flat Left-Accented Tier Progression or Historical Record Notice -->
       {#if isHistorical && supersededTheme}
@@ -158,18 +160,18 @@
         variant="tonal"
         inline={true}
         class="min-h-[44px]"
-        onclick={handlePrint}
+        onclick={onclose}
       >
-        <Printer class="w-4 h-4 shrink-0" aria-hidden="true" />
-        <span>{t('learning.certificates.printButton')}</span>
+        {t('common.close')}
       </AppButton>
       <AppButton
         variant="primary"
         inline={true}
         class="min-h-[44px]"
-        onclick={onclose}
+        onclick={handlePrint}
       >
-        {t('common.close')}
+        <Printer class="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>{t('learning.certificates.printButton')}</span>
       </AppButton>
     </div>
   {/snippet}

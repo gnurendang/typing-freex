@@ -60,7 +60,8 @@
     oninspectcertificate,
   }: Props = $props();
 
-  const { t } = useI18n();
+  const i18n = useI18n();
+  const { t } = i18n;
 
   const galleryStats = $derived(buildCertificateGalleryStats(certificates));
   const legendItems = $derived(buildCertificateLegendViewModels(certificates));
@@ -69,6 +70,7 @@
       certificates,
       chapters,
       speedUnit,
+      locale: i18n.locale,
       resolveChapterEvaluation,
     }),
   );

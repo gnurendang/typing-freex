@@ -419,7 +419,7 @@
       "statusResetDone": "Pengaturan Mode Belajar dikembalikan ke bawaan."
     },
     "certificates": {
-      "modalTitle": "Sertifikat Resmi Bab",
+      "modalTitle": "Sertifikat Bab",
       "academyHeading": "Akademi Typing FreeX",
       "documentTitle": "Sertifikat Kemahiran Mengetik",
       "documentAria": "Sertifikat kemahiran {tier} untuk {chapter}",
@@ -430,13 +430,16 @@
       "completedLead": "telah menuntaskan seluruh pelajaran dan tahap pada",
       "statement": "Atas keberhasilan menuntaskan seluruh pelajaran dan tahap pada {chapter} dengan kecepatan serta akurasi terverifikasi.",
       "starsAchievedShort": "{earned}/{max}★",
-      "issuedLabel": "Diterbitkan",
-      "authorizedBy": "Rekam Lokal Typing FreeX",
-      "verifiedOffline": "Terverifikasi luring lokal",
+      "starsFraction": "{earned} / {max}",
+      "masteryLabel": "Bintang Bab",
+      "notAvailable": "N/A",
+      "issuedLabel": "Tanggal Terbit",
+      "authorizedBy": "Rekam Luring Lokal",
+      "verifiedOffline": "Rekam Luring Lokal",
       "verificationIdLabel": "ID Sertifikat",
       "serialLabel": "ID Sertifikat: {id}",
       "emptyTitle": "Belum Ada Sertifikat",
-      "emptyDescription": "Selesaikan 100% pelajaran dan tahap pada bab mana pun untuk memperoleh sertifikat resmi bab bertingkat.",
+      "emptyDescription": "Selesaikan 100% pelajaran dan tahap pada bab mana pun untuk memperoleh sertifikat bab bertingkat.",
       "goToCurriculum": "Jelajahi Kurikulum",
       "viewButton": "Lihat",
       "printButton": "Cetak / Simpan PDF",
@@ -463,14 +466,14 @@
         "distinction": "Predikat Istimewa"
       },
       "tierTaglines": {
-        "silver": "Penyelesaian Bab Terverifikasi",
-        "gold": "Kehormatan Kemahiran Tinggi",
-        "distinction": "Penguasaan Sempurna 3 Bintang"
+        "silver": "Penyelesaian Bab",
+        "gold": "Kehormatan Kemahiran",
+        "distinction": "Penguasaan 3 Bintang"
       },
       "sealSubtitles": {
         "silver": "Segel Tingkat I",
         "gold": "Segel Tingkat II",
-        "distinction": "Segel Master"
+        "distinction": "Segel Tingkat III"
       },
       "tierCriteriaShort": {
         "silver": "100% tahap lulus (minimal 1★ semua)",

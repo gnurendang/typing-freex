@@ -43,14 +43,13 @@
 </script>
 
 <div
-  role="listitem"
   class="flex flex-col gap-2.5 [contain:layout_style_paint]"
   style="content-visibility: auto; contain-intrinsic-size: auto 320px;"
 >
-  <!-- Clickable 16:9 Formal Miniature Diploma -->
+  <!-- Clickable 16:9 Archival Miniature Certificate -->
   <button
     type="button"
-    class="tf-cert-mini-card text-left text-tt-text cursor-pointer"
+    class="tf-cert-mini-card text-left cursor-pointer"
     data-cert-tier={vm.tier}
     aria-label={t('learning.certificates.documentAria', {
       tier: t(vm.titleKey),
@@ -59,25 +58,8 @@
     onclick={oninspect}
   >
     <div class="tf-cert-mini-inner">
-      <!-- Corner Ornaments -->
-      {#each ['tl', 'tr', 'bl', 'br'] as pos (pos)}
-        <svg
-          class={`tf-cert-corner tf-cert-corner-${pos}`}
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M2 18V2H18"
-            stroke="currentColor"
-            stroke-width="1.75"
-            stroke-linecap="square"
-          />
-        </svg>
-      {/each}
-
       <!-- Mini Top Masthead -->
-      <div class="w-full flex items-center justify-between gap-2 px-1">
+      <div class="w-full flex items-center justify-between gap-2">
         <span class="tf-cert-mini-kicker tf-cert-accent font-semibold">
           {t('learning.certificates.academyHeading')}
         </span>
@@ -105,43 +87,49 @@
       </div>
 
       <!-- Mini Center Formal Title & Chapter -->
-      <div class="w-full flex flex-col items-center text-center gap-1 px-3 my-auto">
-        <span class="tf-cert-mini-doclabel text-tt-text-secondary font-medium">
+      <div class="w-full flex flex-col items-center text-center gap-1 px-2 my-auto">
+        <span class="tf-cert-mini-doclabel tf-cert-ink-muted font-medium">
           {t('learning.certificates.documentTitle')}
         </span>
-        <div class="w-24 h-px tf-cert-rule-line" aria-hidden="true"></div>
-        <h2 class="tf-cert-mini-chapter font-bold text-tt-text leading-snug mt-0.5 break-words">
+        <div class="w-16 h-px tf-cert-rule-line" aria-hidden="true"></div>
+        <h2 class="tf-cert-mini-chapter tf-cert-ink font-bold leading-snug mt-0.5 break-words">
           {#if vm.chapterOrder !== null}
             <span class="tf-cert-accent">{t('learning.sidebar.chapterPrefix', { order: vm.chapterOrder })}: </span>
           {/if}
           <span>{chapterTitle}</span>
         </h2>
-        <div class="tf-cert-mini-meta font-mono text-tt-text-secondary flex flex-wrap items-center justify-center gap-x-1.5">
+        <div class="tf-cert-mini-meta tf-cert-ink-muted flex flex-wrap items-center justify-center gap-x-1.5">
           <span>{languageLabel}</span>
           {#if vm.maxStars !== null && vm.earnedStars !== null}
             <span aria-hidden="true">·</span>
             <span class="font-semibold tf-cert-accent tabular-nums">
-              {vm.earnedStars}/{vm.maxStars}★
+              {t('learning.certificates.starsFraction', {
+                earned: vm.earnedStars,
+                max: vm.maxStars,
+              })}
             </span>
           {/if}
         </div>
       </div>
 
-      <!-- Mini Footer: Metrics + Official Ribbon Seal -->
-      <div class="w-full flex items-end justify-between gap-3 px-1 pt-2 border-t border-tt-separator/30">
+      <!-- Mini Footer: Metrics + Compact Archival Seal -->
+      <div class="tf-cert-mini-footer w-full flex items-end justify-between gap-3 pt-2">
         <div class="flex flex-col gap-0.5 min-w-0">
-          <div class="tf-cert-mini-metrics font-mono font-bold text-tt-text tabular-nums flex flex-wrap items-center gap-x-2">
+          <div class="tf-cert-mini-metrics tf-cert-ink font-semibold tabular-nums flex flex-wrap items-center gap-x-2">
             <span>{vm.speedValue} {speedUnitLabel}</span>
-            <span class="text-tt-text-secondary font-normal" aria-hidden="true">·</span>
+            <span class="tf-cert-ink-muted font-normal" aria-hidden="true">·</span>
             <span>{vm.accuracyRounded}%</span>
           </div>
-          <div class="tf-cert-mini-meta font-mono text-tt-text-secondary tabular-nums">
-            {vm.issuedDateText} · {vm.serial}
+          <div class="tf-cert-mini-meta tf-cert-ink-muted tabular-nums flex flex-wrap items-center gap-x-1.5">
+            <span>{vm.issuedDateText}</span>
+            <span aria-hidden="true">·</span>
+            <span class="font-mono">{vm.serial}</span>
           </div>
         </div>
 
         <CertificateTierSeal
           tier={vm.tier}
+          size="compact"
           class="w-10 h-11"
           ariaLabel={t(vm.sealSubtitleKey)}
         />

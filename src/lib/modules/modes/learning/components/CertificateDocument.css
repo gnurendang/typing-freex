@@ -17,195 +17,159 @@
  */
 
 /* ============================================================================
- * Authentic 16:9 Formal Landscape Diploma Sheet
- * Zero AI slop: no SaaS KPI cards, no stacked pills, no blur/rainbow gimmicks.
- * Uses CSS Container Queries (cqi) for exact 1:1 proportional typography scaling.
+ * Authentic 16:9 Archival Landscape Certificate Layout
+ * Clean 2-border framing (zero HUD corner brackets, zero SaaS KPI cards).
+ * Editorial Serif (Title + Recipient) paired with clean Sans (`tabular-nums`).
+ * Monospace is reserved strictly for the machine Certificate ID (`TFX-XXXX-XXXX`).
  * ============================================================================ */
+
+@import './certificates/certificate-tokens.css';
+@import './certificates/certificate-print.css';
+
+/* Viewport-safe wrapper inside CertificateModal to fit 16:9 sheet without scrolling */
+.tf-cert-modal-frame {
+  width: 100%;
+  max-width: min(100%, calc((100dvh - 15rem) * 16 / 9));
+  margin-inline: auto;
+}
 
 .tf-cert-sheet,
 .tf-cert-mini-card {
-  --cert-paper: var(--tt-cert-silver-paper);
-  --cert-panel: var(--tt-cert-silver-panel);
-  --cert-frame: var(--tt-cert-silver-frame);
-  --cert-rule: var(--tt-cert-silver-rule);
-  --cert-accent: var(--tt-cert-silver-accent);
-  --cert-seal-bg: var(--tt-cert-silver-seal-bg);
-  --cert-seal-fg: var(--tt-cert-silver-seal-fg);
-  --cert-ribbon: var(--tt-cert-silver-ribbon);
-  --cert-star: var(--tt-cert-silver-star);
-
   position: relative;
   width: 100%;
   background-color: var(--cert-paper);
+  color: var(--cert-ink);
   border: 2px solid var(--cert-frame);
-  border-radius: 4px;
+  border-radius: 3px;
   contain: layout style;
-}
-
-.tf-cert-sheet[data-cert-tier='gold'],
-.tf-cert-mini-card[data-cert-tier='gold'] {
-  --cert-paper: var(--tt-cert-gold-paper);
-  --cert-panel: var(--tt-cert-gold-panel);
-  --cert-frame: var(--tt-cert-gold-frame);
-  --cert-rule: var(--tt-cert-gold-rule);
-  --cert-accent: var(--tt-cert-gold-accent);
-  --cert-seal-bg: var(--tt-cert-gold-seal-bg);
-  --cert-seal-fg: var(--tt-cert-gold-seal-fg);
-  --cert-ribbon: var(--tt-cert-gold-ribbon);
-  --cert-star: var(--tt-cert-gold-star);
-}
-
-.tf-cert-sheet[data-cert-tier='distinction'],
-.tf-cert-mini-card[data-cert-tier='distinction'] {
-  --cert-paper: var(--tt-cert-distinction-paper);
-  --cert-panel: var(--tt-cert-distinction-panel);
-  --cert-frame: var(--tt-cert-distinction-frame);
-  --cert-rule: var(--tt-cert-distinction-rule);
-  --cert-accent: var(--tt-cert-distinction-accent);
-  --cert-seal-bg: var(--tt-cert-distinction-seal-bg);
-  --cert-seal-fg: var(--tt-cert-distinction-seal-fg);
-  --cert-ribbon: var(--tt-cert-distinction-ribbon);
-  --cert-star: var(--tt-cert-distinction-star);
 }
 
 /* Full Inspection Diploma: Strict 16:9 Landscape Aspect Ratio */
 .tf-cert-sheet {
-  padding: 0.625rem;
+  padding: clamp(0.6rem, 1.5cqi, 1rem);
   container-type: inline-size;
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--cert-ink) 12%, transparent);
 }
 
 @media (min-width: 560px) {
   .tf-cert-sheet {
     aspect-ratio: 16 / 9;
-    padding: clamp(0.55rem, 1.35cqi, 0.9rem);
   }
 }
 
+/* Clean 2-Border Archival Mat (outer 2px frame + quiet 1px inner hairline) */
 .tf-cert-mat {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border: 1.5px solid var(--cert-frame);
-  border-radius: 2px;
-  padding: 4px;
-}
-
-.tf-cert-inner {
   position: relative;
   width: 100%;
   height: 100%;
   border: 1px solid var(--cert-rule);
   border-radius: 1px;
-  padding: clamp(0.85rem, 2.4cqi, 1.65rem) clamp(1.25rem, 4.5cqi, 3rem);
+  padding: clamp(0.95rem, 2.7cqi, 2rem) clamp(1.25rem, 4.6cqi, 3.25rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
   text-align: center;
-  gap: clamp(0.4rem, 1.2cqi, 0.85rem);
+  gap: clamp(0.5rem, 1.3cqi, 1rem);
 }
 
-/* Tier I Silver uses clean single inner hairline; Gold & Distinction keep full double mat */
-.tf-cert-sheet[data-cert-tier='silver'] .tf-cert-mat {
-  border-width: 1px;
-  padding: 3px;
+/* Gold & Distinction add a refined outer hairline via outline (zero nested wrapper divs) */
+.tf-cert-sheet[data-cert-tier='gold'] .tf-cert-mat,
+.tf-cert-sheet[data-cert-tier='distinction'] .tf-cert-mat {
+  outline: 1px solid var(--cert-frame);
+  outline-offset: 3px;
 }
 
-.tf-cert-corner {
-  position: absolute;
-  width: clamp(16px, 2.4cqi, 24px);
-  height: clamp(16px, 2.4cqi, 24px);
-  color: var(--cert-frame);
-  pointer-events: none;
-}
-
-.tf-cert-corner-tl {
-  top: 6px;
-  left: 6px;
-}
-
-.tf-cert-corner-tr {
-  top: 6px;
-  right: 6px;
-  transform: scaleX(-1);
-}
-
-.tf-cert-corner-bl {
-  bottom: 6px;
-  left: 6px;
-  transform: scaleY(-1);
-}
-
-.tf-cert-corner-br {
-  bottom: 6px;
-  right: 6px;
-  transform: scale(-1, -1);
-}
-
-/* Proportional Container-Query Typography inside 16:9 Sheet */
+/* Typography Hierarchy (Editorial Serif + Clean UI Sans) */
 .tf-cert-academy {
-  font-size: clamp(0.8125rem, 1.3cqi, 0.875rem);
-  letter-spacing: 0.06em;
-  font-weight: 700;
+  font-size: clamp(0.8125rem, 1.25cqi, 0.875rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
   color: var(--cert-accent);
 }
 
 .tf-cert-tier-crest {
-  font-size: clamp(0.8125rem, 1.25cqi, 0.875rem);
-  letter-spacing: 0.04em;
-  font-weight: 700;
+  font-size: clamp(0.8125rem, 1.2cqi, 0.875rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--cert-accent);
 }
 
 .tf-cert-title {
-  font-family: Georgia, 'Times New Roman', ui-serif, serif;
-  font-size: clamp(1.25rem, 2.85cqi, 1.85rem);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.15;
+  font-family: Georgia, 'Liberation Serif', 'DejaVu Serif', ui-serif, serif;
+  font-size: clamp(1.1875rem, 2.4cqi, 1.625rem);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  color: var(--cert-ink);
 }
 
 .tf-cert-lead {
-  font-size: clamp(0.8125rem, 1.3cqi, 0.875rem);
-  letter-spacing: 0.02em;
+  font-size: clamp(0.8125rem, 1.25cqi, 0.875rem);
+  font-weight: 400;
+  color: var(--cert-ink-muted);
 }
 
+/* Focal Recipient Name (1.75x - 1.95x visual height over title) */
 .tf-cert-recipient {
-  font-family: Georgia, 'Times New Roman', ui-serif, serif;
-  font-size: clamp(1.375rem, 3.9cqi, 2.55rem);
+  font-family: Georgia, 'Liberation Serif', 'DejaVu Serif', ui-serif, serif;
+  font-size: clamp(1.625rem, 4.3cqi, 2.85rem);
   font-weight: 700;
   line-height: 1.12;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
+  color: var(--cert-ink);
+}
+
+.tf-cert-recipient[data-recipient-scale='medium'] {
+  font-size: clamp(1.375rem, 3.45cqi, 2.3rem);
+}
+
+.tf-cert-recipient[data-recipient-scale='long'] {
+  font-size: clamp(1.1875rem, 2.65cqi, 1.8rem);
+  line-height: 1.18;
 }
 
 .tf-cert-citation {
-  font-size: clamp(0.8125rem, 1.4cqi, 0.9375rem);
+  font-size: clamp(0.8125rem, 1.3cqi, 0.9375rem);
   line-height: 1.4;
+  color: var(--cert-ink-muted);
 }
 
 .tf-cert-chapter-line {
-  font-size: clamp(0.8125rem, 1.65cqi, 1.0625rem);
-  font-weight: 700;
+  font-size: clamp(0.875rem, 1.6cqi, 1.0625rem);
+  font-weight: 600;
   line-height: 1.3;
+  color: var(--cert-ink);
 }
 
-/* Formal Ledger Metrics Bar (Single Horizontal Row, Dividers Instead of KPI Cards) */
+.tf-cert-meta-line {
+  font-size: clamp(0.8125rem, 1.2cqi, 0.875rem);
+  line-height: 1.35;
+  color: var(--cert-ink-muted);
+}
+
+/* Open-Paper Performance Ledger (Zero Box Fill, Delicate Hairlines) */
 .tf-cert-ledger {
   width: 100%;
-  max-width: 84%;
+  max-width: 82%;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--cert-rule);
-  border-bottom: 1px solid var(--cert-rule);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid color-mix(in srgb, var(--cert-rule) 65%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--cert-rule) 65%, transparent);
   padding: clamp(0.5rem, 1.15cqi, 0.75rem) 0;
   background-color: var(--cert-panel);
 }
 
+.tf-cert-ledger[data-ledger-cols='4'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 @media (max-width: 559px) {
-  .tf-cert-ledger {
+  .tf-cert-ledger,
+  .tf-cert-ledger[data-ledger-cols='4'] {
     max-width: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 0.5rem;
+    row-gap: 0.625rem;
   }
 }
 
@@ -228,55 +192,37 @@
 }
 
 .tf-cert-ledger-value {
-  font-size: clamp(1.0625rem, 2.2cqi, 1.375rem);
-  font-weight: 700;
+  font-size: clamp(1rem, 2.05cqi, 1.375rem);
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.015em;
+  color: var(--cert-ink);
 }
 
 .tf-cert-ledger-label {
-  font-size: clamp(0.8125rem, 1.2cqi, 0.875rem);
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  margin-top: 0.25rem;
-}
-
-.tf-cert-meta-line {
-  font-size: clamp(0.8125rem, 1.35cqi, 0.875rem);
-  line-height: 1.35;
+  font-size: clamp(0.8125rem, 1.15cqi, 0.875rem);
+  font-weight: 500;
+  color: var(--cert-ink-muted);
+  margin-top: 0.2rem;
 }
 
 .tf-cert-footer-label {
-  font-size: clamp(0.8125rem, 1.3cqi, 0.875rem);
+  font-size: clamp(0.8125rem, 1.15cqi, 0.875rem);
   font-weight: 500;
   line-height: 1.25;
+  color: var(--cert-ink-muted);
 }
 
-.tf-cert-seal-caption {
-  font-size: clamp(0.8125rem, 1.25cqi, 0.875rem);
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-.tf-cert-accent {
-  color: var(--cert-accent);
-}
-
-.tf-cert-star {
-  color: var(--cert-star);
-}
-
-.tf-cert-star-empty {
-  color: var(--tt-cert-star-empty);
-}
-
-.tf-cert-rule-line {
-  background-color: var(--cert-rule);
+.tf-cert-footer-value {
+  font-size: clamp(0.8125rem, 1.35cqi, 0.9375rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--cert-ink);
 }
 
 .tf-cert-seal-sizing {
-  width: clamp(44px, 7.6cqi, 68px);
-  height: clamp(50px, 8.8cqi, 78px);
+  width: clamp(48px, 7.8cqi, 70px);
+  height: clamp(55px, 9cqi, 80px);
 }
 
 /* ============================================================================
@@ -300,106 +246,39 @@
   width: 100%;
   height: 100%;
   border: 1px solid var(--cert-rule);
-  border-radius: 2px;
-  padding: clamp(0.65rem, 3.2cqi, 1.15rem) clamp(0.8rem, 4cqi, 1.35rem);
+  border-radius: 1px;
+  padding: clamp(0.7rem, 3.2cqi, 1.2rem) clamp(0.85rem, 4cqi, 1.4rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
 .tf-cert-mini-kicker {
-  font-size: clamp(0.8125rem, 2.35cqi, 0.875rem);
+  font-size: clamp(0.8125rem, 2.3cqi, 0.875rem);
   line-height: 1.2;
 }
 
 .tf-cert-mini-doclabel {
-  font-size: clamp(0.8125rem, 2.5cqi, 0.9375rem);
+  font-size: clamp(0.8125rem, 2.4cqi, 0.9375rem);
   line-height: 1.25;
 }
 
 .tf-cert-mini-chapter {
-  font-size: clamp(0.95rem, 3.6cqi, 1.25rem);
+  font-family: Georgia, 'Liberation Serif', 'DejaVu Serif', ui-serif, serif;
+  font-size: clamp(0.95rem, 3.5cqi, 1.25rem);
   line-height: 1.25;
 }
 
 .tf-cert-mini-meta {
-  font-size: clamp(0.8125rem, 2.3cqi, 0.875rem);
+  font-size: clamp(0.8125rem, 2.25cqi, 0.875rem);
   line-height: 1.3;
 }
 
 .tf-cert-mini-metrics {
-  font-size: clamp(0.8125rem, 2.65cqi, 0.9375rem);
+  font-size: clamp(0.8125rem, 2.6cqi, 0.9375rem);
   line-height: 1.25;
 }
 
-@media print {
-  @page {
-    size: landscape;
-    margin: 12mm;
-  }
-
-  :global(body) {
-    background: #FFFFFF !important;
-    color: #111827 !important;
-  }
-
-  :global(body *) {
-    visibility: hidden;
-  }
-
-  .tf-cert-sheet,
-  .tf-cert-sheet * {
-    visibility: visible;
-  }
-
-  .tf-cert-sheet {
-    position: fixed;
-    inset: 0;
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-    margin: 0 !important;
-    aspect-ratio: 16 / 9;
-    break-inside: avoid;
-    box-shadow: none !important;
-    color: #111827 !important;
-    --tt-text: #111827;
-    --tt-text-secondary: #48484A;
-    --tt-cert-star-empty: #64748B;
-    --cert-paper: #FCFDFF !important;
-    --cert-panel: #F4F6F9 !important;
-    --cert-frame: #64748B !important;
-    --cert-rule: #94A3B8 !important;
-    --cert-accent: #1E293B !important;
-    --cert-seal-bg: #E2E8F0 !important;
-    --cert-seal-fg: #1E293B !important;
-    --cert-ribbon: #475569 !important;
-    --cert-star: #475569 !important;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  .tf-cert-sheet[data-cert-tier='gold'] {
-    --cert-paper: #FFFCF4 !important;
-    --cert-panel: #FBF5E4 !important;
-    --cert-frame: #A16207 !important;
-    --cert-rule: #CA8A04 !important;
-    --cert-accent: #713F12 !important;
-    --cert-seal-bg: #FEF08A !important;
-    --cert-seal-fg: #713F12 !important;
-    --cert-ribbon: #B45309 !important;
-    --cert-star: #A16207 !important;
-  }
-
-  .tf-cert-sheet[data-cert-tier='distinction'] {
-    --cert-paper: #F9FDFA !important;
-    --cert-panel: #EFF8F2 !important;
-    --cert-frame: #047857 !important;
-    --cert-rule: #B45309 !important;
-    --cert-accent: #064E3B !important;
-    --cert-seal-bg: #065F46 !important;
-    --cert-seal-fg: #FEF3C7 !important;
-    --cert-ribbon: #047857 !important;
-    --cert-star: #047857 !important;
-  }
+.tf-cert-mini-footer {
+  border-top: 1px solid color-mix(in srgb, var(--cert-rule) 55%, transparent);
 }

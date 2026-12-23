@@ -419,7 +419,7 @@
       "statusResetDone": "Learning preferences restored to defaults."
     },
     "certificates": {
-      "modalTitle": "Official Chapter Certificate",
+      "modalTitle": "Chapter Certificate",
       "academyHeading": "Typing FreeX Academy",
       "documentTitle": "Certificate of Proficiency",
       "documentAria": "{tier} proficiency certificate for {chapter}",
@@ -430,13 +430,16 @@
       "completedLead": "has successfully completed all lessons and stages of",
       "statement": "For successfully completing every lesson and stage of {chapter} with verified touch-typing speed and accuracy.",
       "starsAchievedShort": "{earned}/{max}★",
-      "issuedLabel": "Issued",
-      "authorizedBy": "Typing FreeX Local Record",
-      "verifiedOffline": "Verified locally offline",
+      "starsFraction": "{earned} / {max}",
+      "masteryLabel": "Chapter Stars",
+      "notAvailable": "N/A",
+      "issuedLabel": "Date Issued",
+      "authorizedBy": "Local Offline Record",
+      "verifiedOffline": "Local Offline Record",
       "verificationIdLabel": "Certificate ID",
       "serialLabel": "Certificate ID: {id}",
       "emptyTitle": "No Certificates Yet",
-      "emptyDescription": "Complete 100% of lessons and stages in any chapter to earn your official tiered chapter certificate.",
+      "emptyDescription": "Complete 100% of lessons and stages in any chapter to earn a tiered chapter certificate.",
       "goToCurriculum": "Browse Curriculum",
       "viewButton": "Inspect",
       "printButton": "Print / Save PDF",
@@ -463,14 +466,14 @@
         "distinction": "Distinction"
       },
       "tierTaglines": {
-        "silver": "Verified Chapter Completion",
-        "gold": "High-Proficiency Chapter Honors",
-        "distinction": "Flawless 3-Star Chapter Mastery"
+        "silver": "Chapter Completion",
+        "gold": "Proficiency Honors",
+        "distinction": "3-Star Mastery"
       },
       "sealSubtitles": {
         "silver": "Tier I Seal",
         "gold": "Tier II Seal",
-        "distinction": "Master Seal"
+        "distinction": "Tier III Seal"
       },
       "tierCriteriaShort": {
         "silver": "100% stages passed (1★+ all)",

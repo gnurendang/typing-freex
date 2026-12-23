@@ -1,0 +1,88 @@
+/**
+ * Typing FreeX — Offline Typing Test Engine
+ * Copyright (C) 2026 Typing FreeX Contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/* ============================================================================
+ * Archival Landscape Print Stylesheet (Zero Hardcoded Hex — SSOT `tokens.css`)
+ * Resets dialog transform/overflow clipping so the 16:9 diploma prints crisply
+ * on a single landscape sheet across WebKitGTK, WKWebView, and WebView2.
+ * ============================================================================ */
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+
+  :global(html),
+  :global(body) {
+    background: var(--tt-cert-silver-paper-print) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  :global(body *) {
+    visibility: hidden;
+  }
+
+  :global(.app-dialog-portal-root > div),
+  :global([role='dialog']) {
+    position: static !important;
+    transform: none !important;
+    animation: none !important;
+    overflow: visible !important;
+    max-width: none !important;
+    max-height: none !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .tf-cert-sheet,
+  .tf-cert-sheet * {
+    visibility: visible;
+  }
+
+  .tf-cert-sheet {
+    position: fixed;
+    inset: 0;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: auto !important;
+    aspect-ratio: 16 / 9;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    --cert-paper: var(--tt-cert-silver-paper-print);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .tf-cert-sheet[data-cert-tier='gold'] {
+    --cert-paper: var(--tt-cert-gold-paper-print);
+  }
+
+  .tf-cert-sheet[data-cert-tier='distinction'] {
+    --cert-paper: var(--tt-cert-distinction-paper-print);
+  }
+}

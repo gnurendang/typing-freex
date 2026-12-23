@@ -25,8 +25,8 @@
 const activityFormatterCache = new Map<string, Intl.DateTimeFormat>();
 const shortActivityFormatterCache = new Map<string, Intl.DateTimeFormat>();
 const shortMonthFormatterCache = new Map<string, Intl.DateTimeFormat>();
+const shortCalendarFormatterCache = new Map<string, Intl.DateTimeFormat>();
 let historyFormatter: Intl.DateTimeFormat | null = null;
-let shortCalendarFormatter: Intl.DateTimeFormat | null = null;
 
 function resolveLocaleTag(locale?: string): { key: string; tag: string | undefined } {
   if (!locale) return { key: 'default', tag: undefined };
@@ -91,13 +91,18 @@ function getHistoryFormatter(): Intl.DateTimeFormat {
   return historyFormatter;
 }
 
-function getShortCalendarFormatter(): Intl.DateTimeFormat {
-  shortCalendarFormatter ??= new Intl.DateTimeFormat(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-  return shortCalendarFormatter;
+function getShortCalendarFormatter(locale?: string): Intl.DateTimeFormat {
+  const { key, tag } = resolveLocaleTag(locale);
+  let fmt = shortCalendarFormatterCache.get(key);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(tag, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    shortCalendarFormatterCache.set(key, fmt);
+  }
+  return fmt;
 }
 
 export function formatActivityDate(
@@ -136,12 +141,12 @@ export function formatHistoryTimestamp(isoString: string): string {
   }
 }
 
-export function formatShortCalendarDate(isoString?: string | null): string {
+export function formatShortCalendarDate(isoString?: string | null, locale?: string): string {
   if (!isoString) return '';
   try {
     const date = new Date(isoString);
     if (Number.isNaN(date.getTime())) return '';
-    return getShortCalendarFormatter().format(date);
+    return getShortCalendarFormatter(locale).format(date);
   } catch {
     return '';
   }

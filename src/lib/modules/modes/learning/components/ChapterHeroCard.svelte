@@ -30,9 +30,11 @@
     AppSelect,
     type SelectOption,
   } from '#lib/shared/ui/index.js';
-  import { Certificate, Globe, Play, Star, Target } from 'phosphor-svelte';
+  import './certificates/certificate-tokens.css';
+  import { Globe, Play, Star, Target } from 'phosphor-svelte';
   import { buildChapterHeroViewModel } from '../logic/chapter-hero-presenter.js';
   import { resolveCertificateTierTheme } from '../logic/certificate-presenter.js';
+  import CertificateTierSeal from './CertificateTierSeal.svelte';
 
   interface Props {
     chapter: LearningChapterDef;
@@ -168,18 +170,26 @@
         {/if}
 
         {#if !freeExploreEnabled && chapterCertificate && certTheme}
-          <AppButton
-            variant="tonal"
-            inline={true}
-            class="min-h-[44px] whitespace-nowrap"
-            onclick={() => onopencertificate(chapterCertificate)}
-          >
-            <Certificate class="w-4 h-4 text-tt-primary shrink-0" weight="fill" aria-hidden="true" />
-            <span>{t(certTheme.titleKey)}</span>
-            <span class="font-mono tabular-nums" aria-hidden="true">
-              {'★'.repeat(certTheme.filledStars)}{'☆'.repeat(3 - certTheme.filledStars)}
-            </span>
-          </AppButton>
+          <div class="tf-cert-scope" data-cert-tier={chapterCertificate.tier}>
+            <AppButton
+              variant="tonal"
+              inline={true}
+              class="min-h-[44px] whitespace-nowrap"
+              onclick={() => onopencertificate(chapterCertificate)}
+            >
+              <CertificateTierSeal
+                tier={chapterCertificate.tier}
+                size="compact"
+                class="w-5 h-[22px]"
+              />
+              <span>
+                {t('learning.certificates.tierRankBadge', {
+                  rank: certTheme.romanRank,
+                  tier: t(certTheme.titleKey),
+                })}
+              </span>
+            </AppButton>
+          </div>
         {/if}
 
         {#if heroVm.supportsLanguage}

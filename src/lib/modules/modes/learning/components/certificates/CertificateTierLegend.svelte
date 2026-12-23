@@ -67,16 +67,10 @@
     <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-tt-separator/35 border-t border-tt-separator/35 pt-3.5">
       {#each items as item (item.tier)}
         <div
-          class="flex items-start gap-3 py-2.5 md:py-0 md:px-4 first:pt-0 md:first:pl-0 last:pb-0 md:last:pr-0"
+          class="tf-cert-scope flex items-start gap-3 py-2.5 md:py-0 md:px-4 first:pt-0 md:first:pl-0 last:pb-0 md:last:pr-0"
           data-cert-tier={item.tier}
-          style:--cert-frame={`var(--tt-cert-${item.tier}-frame)`}
-          style:--cert-rule={`var(--tt-cert-${item.tier}-rule)`}
-          style:--cert-seal-bg={`var(--tt-cert-${item.tier}-seal-bg)`}
-          style:--cert-seal-fg={`var(--tt-cert-${item.tier}-seal-fg)`}
-          style:--cert-ribbon={`var(--tt-cert-${item.tier}-ribbon)`}
-          style:--cert-star={`var(--tt-cert-${item.tier}-star)`}
         >
-          <CertificateTierSeal tier={item.tier} class="w-9 h-10 mt-0.5" />
+          <CertificateTierSeal tier={item.tier} size="compact" class="w-9 h-10 mt-0.5" />
           <div class="flex flex-col gap-1 min-w-0 flex-1">
             <div class="flex items-baseline justify-between gap-2">
               <span class="text-sm font-bold text-tt-text leading-snug">

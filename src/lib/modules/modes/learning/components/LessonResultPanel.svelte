@@ -27,12 +27,13 @@
   } from '@/core/learning';
   import { useI18n } from '#lib/shared/stores/i18n.svelte.js';
   import { AppButton, AppCard } from '#lib/shared/ui/index.js';
+  import './certificates/certificate-tokens.css';
   import {
     ArrowRight,
     ArrowsClockwise,
-    Certificate,
     ListBullets,
   } from 'phosphor-svelte';
+  import CertificateTierSeal from './CertificateTierSeal.svelte';
   import { classifyLessonResultKey } from '../logic/lesson-result-keyboard.js';
   import { buildLessonResultViewModel } from '../logic/lesson-result-presenter.js';
   import LessonStarShowcase from './LessonStarShowcase.svelte';
@@ -174,21 +175,22 @@
           {/if}
 
           {#if issuedCertificate && vm.certificateCallout}
-            <div class="pt-1">
+            <div class="tf-cert-scope pt-1" data-cert-tier={issuedCertificate.tier}>
               <AppButton
                 variant="tonal"
                 inline={true}
                 class="min-h-[44px]"
                 onclick={() => onviewcertificate(issuedCertificate)}
               >
-                <Certificate class="w-4 h-4 text-status-green shrink-0" weight="fill" aria-hidden="true" />
+                <CertificateTierSeal
+                  tier={issuedCertificate.tier}
+                  size="compact"
+                  class="w-5 h-[22px]"
+                />
                 <span>
                   {t('learning.result.certificateEarnedWithTier', {
                     tier: t(vm.certificateCallout.titleKey),
                   })}
-                </span>
-                <span class="font-mono text-[0.8125rem] tabular-nums" aria-hidden="true">
-                  {'★'.repeat(vm.certificateCallout.filledStars)}{'☆'.repeat(3 - vm.certificateCallout.filledStars)}
                 </span>
               </AppButton>
             </div>
