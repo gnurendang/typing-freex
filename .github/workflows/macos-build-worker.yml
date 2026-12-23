@@ -1,0 +1,90 @@
+# Typing FreeX — Offline Typing Test Engine
+# Copyright (C) 2026 Typing FreeX Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# Isolated Single-Pool macOS Build Worker (workflow_dispatch ONLY).
+# Dispatched by macos-release.yml via scripts/ci/run-macos-pool-fallback.sh so that
+# transient GitHub-hosted macOS runner acquisition cancellations remain isolated
+# in their own run and NEVER poison the parent Release workflow conclusion.
+
+name: macOS Build Worker
+run-name: "macOS Build Worker [${{ inputs.attempt_id }}] (${{ inputs.runner_label }})"
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Exact Git commit SHA or ref to build'
+        required: true
+        type: string
+      version:
+        description: 'Expected SemVer version (validated against package.json)'
+        required: false
+        type: string
+        default: ''
+      runner_label:
+        description: 'Target macOS runner pool label (e.g. macos-15-intel, macos-26-intel)'
+        required: true
+        type: string
+      cache_prefix:
+        description: 'Cargo cache prefix isolated per runner pool'
+        required: true
+        type: string
+      build_arm64:
+        description: 'Build Apple Silicon (arm64) DMG'
+        required: false
+        type: boolean
+        default: true
+      build_x86_64:
+        description: 'Build Intel (x86_64) DMG'
+        required: false
+        type: boolean
+        default: true
+      attempt_id:
+        description: 'Unique correlation token for race-free run discovery'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-worker-${{ inputs.attempt_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: macOS Worker (Dual-Target)
+    runs-on: ${{ inputs.runner_label }}
+    timeout-minutes: 75
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 1
+
+      - name: Build macOS dual-target DMGs
+        uses: ./.github/actions/build-macos-dual
+        with:
+          cache_prefix: ${{ inputs.cache_prefix }}
+          expected_version: ${{ inputs.version }}
+          build_arm64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
+          build_x86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}

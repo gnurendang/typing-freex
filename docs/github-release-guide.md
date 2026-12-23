@@ -142,9 +142,9 @@ gh workflow run release.yml -f prerelease=true
      - Membangun `.AppImage` & `.deb` di dalam container `ubuntu:22.04` pada runner `ubuntu-24.04` (bootstrap `ca-certificates git` → checkout → `install-gnu-linux-deps.sh --base-tools`, `glibc 2.35+`, `bundleMediaFramework: false`), serta menghasilkan `SBOM-rust.txt` (`cargo tree --locked`).
      - Membangun `.flatpak` GNOME 51 di runner `ubuntu-24.04` (`--ci-flatpak-userns`) via `scripts/ci/build-flatpak.sh`.
    - **[`windows-release.yml`](../.github/workflows/windows-release.yml)**:
-     - Membangun NSIS `-setup.exe` (`lzma` + WebView2 `offlineInstaller`) dan `.msi` di runner `windows-2025`.
+     - Membangun NSIS `-setup.exe` ringan (`lzma` + WebView2 `embedBootstrapper`), varian opsional standalone offline NSIS (`-offline-setup.exe` ber-`offlineInstaller`), dan `.msi` di runner `windows-2025`.
    - **[`macos-release.yml`](../.github/workflows/macos-release.yml)**:
-     - Membangun `.dmg` `aarch64-apple-darwin` & `x86_64-apple-darwin` pada 1 akuisisi runner per percobaan via `.github/actions/build-macos-dual` dengan rantai fallback otomatis `macos-15-intel` → `macos-15` → `macos-26`, `SDKROOT` export, Spotlight/DMG lock guard, dan *ad-hoc signing* (`"-"`).
+     - Orkestrator tipis di `ubuntu-24.04` (`actions: write` khusus job `macos-release`) yang men-dispatch worker terisolasi [`macos-build-worker.yml`](../.github/workflows/macos-build-worker.yml) (`.github/actions/build-macos-dual`, `arm64` + `x86_64`) lewat `scripts/ci/run-macos-pool-fallback.sh` & `scripts/ci/classify-macos-worker.sh` dengan rantai fallback `macos-15-intel` → `macos-26-intel` → `macos-15` → `macos-26` (+ `custom_fallback_runner` opsional), sehingga pembatalan akuisisi broker GitHub tidak pernah membuat status `Release` menjadi merah.
 4. **Stage 3 (`publish-release`)**:
    - Menormalisasi seluruh nama berkas menjadi `TypingFreeX-{VERSION}-{os}-{arch}.{ext}` melalui `scripts/ci/rename-artifacts.sh`.
    - Menghasilkan `SHA256SUMS.txt` dan `SHA512SUMS.txt` terurut secara deterministik (`scripts/ci/generate-checksums.sh`).

@@ -126,6 +126,9 @@ jobs:
     name: Stage 2c — macOS Release Build
     if: ${{ inputs.build_macos }}
     needs: [resolve-release, quality-gate]
+    permissions:
+      contents: read
+      actions: write
     uses: ./.github/workflows/macos-release.yml
     with:
       ref: ${{ needs.resolve-release.outputs.commit_sha }}

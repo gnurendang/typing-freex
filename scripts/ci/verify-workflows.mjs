@@ -75,6 +75,8 @@ const requiredScripts = [
   'scripts/ci/build-windows.sh',
   'scripts/ci/build-macos.sh',
   'scripts/ci/compile-macos-icon.sh',
+  'scripts/ci/classify-macos-worker.sh',
+  'scripts/ci/run-macos-pool-fallback.sh',
   'scripts/ci/build-flatpak.sh',
   'scripts/ci/check-license.sh',
   'scripts/ci/rename-artifacts.sh',
@@ -213,21 +215,80 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
     );
   }
 
-  // Enforce public-repo guard on actions/attest@v4 in release.yml
+  // Enforce public-repo guard on actions/attest@v4 & least-privilege actions: write in release.yml
   if (wf === '.github/workflows/release.yml') {
     check(
       content.includes('github.event.repository.private == false'),
       `${wf}: actions/attest@v4 guarded for public repositories`,
       `${wf}: actions/attest@v4 must be guarded with github.event.repository.private == false`,
     );
+    const macosJobStart = content.indexOf('  macos-release:');
+    const publishJobStart = content.indexOf('  publish-release:');
+    const macosJobBlock =
+      macosJobStart > 0 && publishJobStart > macosJobStart
+        ? content.slice(macosJobStart, publishJobStart)
+        : '';
+    const topLevelPermsBlock = content.slice(0, content.indexOf('concurrency:'));
+    check(
+      macosJobBlock.includes('actions: write') && !topLevelPermsBlock.includes('actions: write'),
+      `${wf}: actions: write scoped strictly to macos-release job`,
+      `${wf}: actions: write MUST be scoped strictly to macos-release job (not top-level permissions)`,
+    );
   }
 
-  // Enforce resilient multi-pool fallback contract in macos-release.yml
+  // Enforce isolated single-pool worker contract in macos-build-worker.yml
+  if (wf === '.github/workflows/macos-build-worker.yml') {
+    check(
+      content.includes('workflow_dispatch:') && !/^\s*workflow_call\s*:/m.test(content),
+      `${wf}: manual/API workflow_dispatch-only trigger`,
+      `${wf}: must only declare workflow_dispatch trigger`,
+    );
+    check(
+      content.includes('build-macos-dual') && content.includes('attempt_id'),
+      `${wf}: uses build-macos-dual and embeds attempt_id correlation token`,
+      `${wf}: must use ./.github/actions/build-macos-dual and embed attempt_id in run-name`,
+    );
+    check(
+      !/\bmacos-14\b/.test(content),
+      `${wf}: free of retired macos-14 runner label`,
+      `${wf}: must NOT reference retired macos-14 runner label`,
+    );
+  }
+
+  // Enforce isolated worker orchestrator fallback contract in macos-release.yml
   if (wf === '.github/workflows/macos-release.yml') {
     check(
-      content.includes('macos_built:') && content.includes('build-macos-dual'),
-      `${wf}: exposes macos_built output and uses build-macos-dual composite action`,
-      `${wf}: must expose macos_built output and use ./.github/actions/build-macos-dual`,
+      content.includes('macos_built:') && content.includes('scripts/ci/run-macos-pool-fallback.sh'),
+      `${wf}: exposes macos_built output and delegates fallback to scripts/ci/run-macos-pool-fallback.sh`,
+      `${wf}: must expose macos_built output and invoke scripts/ci/run-macos-pool-fallback.sh`,
+    );
+    check(
+      content.includes('actions: write') && content.includes('macos-build-worker.yml'),
+      `${wf}: declares actions: write and targets isolated macos-build-worker.yml`,
+      `${wf}: must declare actions: write and dispatch macos-build-worker.yml`,
+    );
+    check(
+      !/build-macos-(primary|fallback-)/.test(content),
+      `${wf}: free of inline fallback jobs that poison parent Release conclusion`,
+      `${wf}: must NOT inline build-macos-primary or build-macos-fallback-* jobs (use isolated macos-build-worker.yml)`,
+    );
+    check(
+      !content.includes('"abandoned"') && !content.includes("'abandoned'"),
+      `${wf}: free of dead 'abandoned' job result check`,
+      `${wf}: must NOT check nonexistent 'abandoned' result (GitHub returns success|failure|cancelled|skipped)`,
+    );
+    check(
+      content.includes('actions/download-artifact@v8') &&
+        content.includes('run-id:') &&
+        content.includes('actions/upload-artifact@v7') &&
+        content.includes('overwrite: true'),
+      `${wf}: downloads worker artifact by run-id and re-uploads with overwrite: true`,
+      `${wf}: must download winning worker artifact via run-id and re-upload with overwrite: true`,
+    );
+    check(
+      content.includes('if: cancelled()') && content.includes('gh run cancel'),
+      `${wf}: cleans up orphaned macOS worker on orchestrator cancellation`,
+      `${wf}: must cancel active worker run inside an if: cancelled() cleanup step`,
     );
     const hasAll4Pools =
       content.includes('macos-15-intel') &&

@@ -1,12 +1,15 @@
 # Typing FreeX — Offline Typing Test Engine
 # Copyright (C) 2026 Typing FreeX Contributors
 #
-# Modular macOS Release Pipeline (UNIX single-responsibility module).
+# Modular macOS Release Orchestrator (UNIX single-responsibility module).
 # Supports both reusable `workflow_call` (from release.yml) and standalone `workflow_dispatch`.
-# Consolidates arm64 & x86_64 DMG builds onto a single runner allocation per attempt
-# with automatic 4-pool fallback (macos-15-intel -> macos-26-intel -> macos-15 -> macos-26)
-# plus an optional custom/self-hosted fallback pool, prioritizing Intel x64 pools
-# ahead of capacity-constrained Apple Silicon arm64 pools.
+# Dispatches each runner pool into an isolated `macos-build-worker.yml` run via
+# `scripts/ci/run-macos-pool-fallback.sh` so transient GitHub-hosted runner broker
+# cancellations (`The job was not acquired by Runner of type hosted`) NEVER poison
+# the parent Release workflow run to red `failure`.
+#
+# Pool priority order:
+#   macos-15-intel -> macos-26-intel -> macos-15 -> macos-26 (+ optional custom_fallback_runner)
 
 name: macOS Release
 
@@ -61,7 +64,13 @@ on:
     outputs:
       macos_built:
         description: 'Whether macOS artifacts were built by primary or any fallback pool'
-        value: ${{ jobs.resolve-macos.outputs.built }}
+        value: ${{ jobs.resolve-and-build-macos.outputs.built }}
+      macos_worker_run_id:
+        description: 'Workflow run ID of the winning isolated macOS worker run'
+        value: ${{ jobs.resolve-and-build-macos.outputs.worker_run_id }}
+      macos_runner:
+        description: 'Runner pool label that succeeded in building macOS DMGs'
+        value: ${{ jobs.resolve-and-build-macos.outputs.winning_runner }}
 
   workflow_dispatch:
     inputs:
@@ -108,187 +117,119 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: macos-release-${{ inputs.ref || github.ref }}
   cancel-in-progress: false
 
 jobs:
-  build-macos-primary:
-    name: macOS (Primary — Dual-Target)
-    runs-on: ${{ inputs.primary_runner }}
-    timeout-minutes: 75
-    env:
-      CARGO_INCREMENTAL: "0"
-      CARGO_TERM_COLOR: always
-      MACOSX_DEPLOYMENT_TARGET: "11.0"
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
-          fetch-depth: 1
-
-      - name: Build macOS dual-target DMGs
-        uses: ./.github/actions/build-macos-dual
-        with:
-          cache_prefix: 'macos-pool-${{ inputs.primary_runner }}'
-          expected_version: ${{ inputs.version }}
-          build_arm64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
-          build_x86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
-
-  build-macos-fallback-secondary:
-    name: macOS (Fallback Pool 2)
-    needs: [build-macos-primary]
-    if: ${{ always() && needs.build-macos-primary.result != 'success' }}
-    runs-on: ${{ inputs.secondary_fallback_runner }}
-    timeout-minutes: 60
-    env:
-      CARGO_INCREMENTAL: "0"
-      CARGO_TERM_COLOR: always
-      MACOSX_DEPLOYMENT_TARGET: "11.0"
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
-          fetch-depth: 1
-
-      - name: Build macOS dual-target DMGs
-        uses: ./.github/actions/build-macos-dual
-        with:
-          cache_prefix: 'macos-pool-${{ inputs.secondary_fallback_runner }}'
-          expected_version: ${{ inputs.version }}
-          build_arm64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
-          build_x86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
-
-  build-macos-fallback-tertiary:
-    name: macOS (Fallback Pool 3)
-    needs: [build-macos-primary, build-macos-fallback-secondary]
-    if: ${{ always() && needs.build-macos-primary.result != 'success' && needs.build-macos-fallback-secondary.result != 'success' }}
-    runs-on: ${{ inputs.tertiary_fallback_runner }}
-    timeout-minutes: 60
-    env:
-      CARGO_INCREMENTAL: "0"
-      CARGO_TERM_COLOR: always
-      MACOSX_DEPLOYMENT_TARGET: "11.0"
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
-          fetch-depth: 1
-
-      - name: Build macOS dual-target DMGs
-        uses: ./.github/actions/build-macos-dual
-        with:
-          cache_prefix: 'macos-pool-${{ inputs.tertiary_fallback_runner }}'
-          expected_version: ${{ inputs.version }}
-          build_arm64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
-          build_x86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
-
-  build-macos-fallback-quaternary:
-    name: macOS (Fallback Pool 4)
-    needs: [build-macos-primary, build-macos-fallback-secondary, build-macos-fallback-tertiary]
-    if: ${{ always() && needs.build-macos-primary.result != 'success' && needs.build-macos-fallback-secondary.result != 'success' && needs.build-macos-fallback-tertiary.result != 'success' }}
-    runs-on: ${{ inputs.quaternary_fallback_runner }}
-    timeout-minutes: 60
-    env:
-      CARGO_INCREMENTAL: "0"
-      CARGO_TERM_COLOR: always
-      MACOSX_DEPLOYMENT_TARGET: "11.0"
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
-          fetch-depth: 1
-
-      - name: Build macOS dual-target DMGs
-        uses: ./.github/actions/build-macos-dual
-        with:
-          cache_prefix: 'macos-pool-${{ inputs.quaternary_fallback_runner }}'
-          expected_version: ${{ inputs.version }}
-          build_arm64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
-          build_x86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
-
-  build-macos-fallback-custom:
-    name: macOS (Fallback Pool 5 — Custom)
-    needs: [build-macos-primary, build-macos-fallback-secondary, build-macos-fallback-tertiary, build-macos-fallback-quaternary]
-    if: ${{ always() && inputs.custom_fallback_runner != '' && needs.build-macos-primary.result != 'success' && needs.build-macos-fallback-secondary.result != 'success' && needs.build-macos-fallback-tertiary.result != 'success' && needs.build-macos-fallback-quaternary.result != 'success' }}
-    runs-on: ${{ inputs.custom_fallback_runner || 'macos-26' }}
-    timeout-minutes: 60
-    env:
-      CARGO_INCREMENTAL: "0"
-      CARGO_TERM_COLOR: always
-      MACOSX_DEPLOYMENT_TARGET: "11.0"
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
-          fetch-depth: 1
-
-      - name: Build macOS dual-target DMGs
-        uses: ./.github/actions/build-macos-dual
-        with:
-          cache_prefix: 'macos-pool-custom'
-          expected_version: ${{ inputs.version }}
-          build_arm64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
-          build_x86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
-
-  resolve-macos:
-    name: Resolve macOS Build Status
-    needs: [build-macos-primary, build-macos-fallback-secondary, build-macos-fallback-tertiary, build-macos-fallback-quaternary, build-macos-fallback-custom]
-    if: always()
+  resolve-and-build-macos:
+    name: macOS Isolated Pool Orchestrator
     runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      actions: write
     outputs:
-      built: ${{ steps.status.outputs.built }}
+      built: ${{ steps.macos_pool.outputs.built }}
+      worker_run_id: ${{ steps.macos_pool.outputs.worker_run_id }}
+      winning_runner: ${{ steps.macos_pool.outputs.winning_runner }}
 
     steps:
-      - name: Evaluate primary and fallback macOS pool results
-        id: status
+      - name: Checkout orchestrator scripts
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 1
+
+      - name: Dispatch isolated macOS build worker with automatic pool fallback
+        id: macos_pool
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
+          if [[ -z "$DEFAULT_BRANCH" ]]; then
+            DEFAULT_BRANCH="main"
+          fi
+          TARGET_REF="${{ inputs.ref }}"
+          if [[ -z "$TARGET_REF" ]]; then
+            TARGET_REF="${GITHUB_SHA}"
+          fi
+          POOLS_CSV="${{ inputs.primary_runner }},${{ inputs.secondary_fallback_runner }},${{ inputs.tertiary_fallback_runner }},${{ inputs.quaternary_fallback_runner }},${{ inputs.custom_fallback_runner }}"
+          bash scripts/ci/run-macos-pool-fallback.sh \
+            --repo "${GITHUB_REPOSITORY}" \
+            --dispatch-ref "${DEFAULT_BRANCH}" \
+            --target-ref "${TARGET_REF}" \
+            --version "${{ inputs.version }}" \
+            --build-arm64 "${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}" \
+            --build-x86_64 "${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}" \
+            --pools "${POOLS_CSV}" \
+            --worker-workflow "macos-build-worker.yml" \
+            --active-run-file ".macos-worker-active-run-id" \
+            --github-output
+
+      - name: Cancel active macOS worker on orchestrator cancellation
+        if: cancelled()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ -f ".macos-worker-active-run-id" ]]; then
+            ACTIVE_ID="$(cat .macos-worker-active-run-id | tr -d '[:space:]')"
+            if [[ -n "$ACTIVE_ID" ]]; then
+              echo "Cancelling orphaned macOS worker run ${ACTIVE_ID}..."
+              gh run cancel "$ACTIVE_ID" --repo "${GITHUB_REPOSITORY}" || true
+            fi
+          fi
+
+      - name: Download macOS arm64 artifact from winning worker run
+        if: ${{ steps.macos_pool.outputs.built == 'true' && inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: raw-artifacts-macos-arm64
+          run-id: ${{ steps.macos_pool.outputs.worker_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: worker-artifacts/arm64
+
+      - name: Download macOS x86_64 artifact from winning worker run
+        if: ${{ steps.macos_pool.outputs.built == 'true' && inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: raw-artifacts-macos-x86_64
+          run-id: ${{ steps.macos_pool.outputs.worker_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: worker-artifacts/x86_64
+
+      - name: Verify downloaded macOS DMG artifacts
+        if: ${{ steps.macos_pool.outputs.built == 'true' }}
         shell: bash
         run: |
-          R1="${{ needs.build-macos-primary.result }}"
-          R2="${{ needs.build-macos-fallback-secondary.result }}"
-          R3="${{ needs.build-macos-fallback-tertiary.result }}"
-          R4="${{ needs.build-macos-fallback-quaternary.result }}"
-          R5="${{ needs.build-macos-fallback-custom.result }}"
-
-          {
-            echo "### macOS Runner Pool Acquisition Summary"
-            echo "| Pool | Runner Label | Result |"
-            echo "| :--- | :--- | :--- |"
-            echo "| Primary | \`${{ inputs.primary_runner }}\` | \`${R1}\` |"
-            echo "| Fallback 2 | \`${{ inputs.secondary_fallback_runner }}\` | \`${R2}\` |"
-            echo "| Fallback 3 | \`${{ inputs.tertiary_fallback_runner }}\` | \`${R3}\` |"
-            echo "| Fallback 4 | \`${{ inputs.quaternary_fallback_runner }}\` | \`${R4}\` |"
-            if [[ -n "${{ inputs.custom_fallback_runner }}" ]]; then
-              echo "| Fallback 5 (Custom) | \`${{ inputs.custom_fallback_runner }}\` | \`${R5}\` |"
-            else
-              echo "| Fallback 5 (Custom) | _(not configured)_ | \`${R5}\` |"
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
-
-          if [[ "$R1" == "success" ]] || \
-             [[ "$R2" == "success" ]] || \
-             [[ "$R3" == "success" ]] || \
-             [[ "$R4" == "success" ]] || \
-             [[ "$R5" == "success" ]]; then
-            echo "built=true" >> "$GITHUB_OUTPUT"
-            echo "macOS DMGs built successfully."
-          else
-            echo "built=false" >> "$GITHUB_OUTPUT"
-            if [[ "$R1" == "abandoned" && "$R2" == "abandoned" && "$R3" == "abandoned" && "$R4" == "abandoned" ]]; then
-              echo "::error::All 4 standard GitHub-hosted macOS runner pools (${{ inputs.primary_runner }}, ${{ inputs.secondary_fallback_runner }}, ${{ inputs.tertiary_fallback_runner }}, ${{ inputs.quaternary_fallback_runner }}) were abandoned by GitHub before runner acquisition (hosted capacity/broker outage). Re-run once GitHub macOS runner capacity recovers or pass custom_fallback_runner (e.g. self-hosted)."
-            else
-              echo "::error::All macOS runner pools failed to complete the build (results: ${R1}, ${R2}, ${R3}, ${R4}, ${R5})."
-            fi
-            exit 1
+          if [[ "${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}" == "true" ]]; then
+            test -n "$(find worker-artifacts/arm64 -maxdepth 1 -type f -name '*.dmg' | head -n 1)"
           fi
+          if [[ "${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}" == "true" ]]; then
+            test -n "$(find worker-artifacts/x86_64 -maxdepth 1 -type f -name '*.dmg' | head -n 1)"
+          fi
+          echo "Verified macOS DMG artifacts from worker run ${{ steps.macos_pool.outputs.worker_run_id }} (${{ steps.macos_pool.outputs.winning_runner }})."
+
+      - name: Re-upload macOS arm64 artifact to current run
+        if: ${{ steps.macos_pool.outputs.built == 'true' && inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: raw-artifacts-macos-arm64
+          path: worker-artifacts/arm64/
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Re-upload macOS x86_64 artifact to current run
+        if: ${{ steps.macos_pool.outputs.built == 'true' && inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: raw-artifacts-macos-x86_64
+          path: worker-artifacts/x86_64/
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
