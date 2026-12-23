@@ -149,7 +149,7 @@ gh workflow run release.yml -f prerelease=true
 3. **Stage 2 (Per-OS Modular Builders via `workflow_call`)**: Berjalan paralel sesuai modul OS masing-masing:
    - **[`gnu-linux-release.yml`](../.github/workflows/gnu-linux-release.yml)**:
      - Membangun `.AppImage` & `.deb` di dalam container `ubuntu:22.04` pada runner `ubuntu-24.04` (bootstrap `ca-certificates git` → checkout → `install-gnu-linux-deps.sh --base-tools`, `glibc 2.35+`, `bundleMediaFramework: false`), serta menghasilkan `SBOM-rust.txt` (`cargo tree --locked`).
-     - Membangun `.flatpak` GNOME 51 di runner `ubuntu-24.04` (`--ci-flatpak-userns`) via `scripts/ci/build-flatpak.sh`.
+     - Membangun `.flatpak` GNOME 51 di runner `ubuntu-24.04` (`--ci-flatpak-userns`, memasang & memverifikasi `elfutils` [`eu-strip`, `eu-elfcompress`]) dengan preflight fail-fast `scripts/ci/verify-flatpak-preflight.sh --all` **sebelum** kompilasi Rust (`<url type="homepage">` wajib di `flatpak/com.typing_freex.app.metainfo.xml`, tanpa `|| true` pada `appstreamcli validate`), lalu dikemas via `scripts/ci/build-flatpak.sh`.
    - **[`windows-release.yml`](../.github/workflows/windows-release.yml)**:
      - Membangun NSIS `-setup.exe` ringan (`lzma` + WebView2 `embedBootstrapper`), varian opsional standalone offline NSIS (`-offline-setup.exe` ber-`offlineInstaller`), dan `.msi` di runner `windows-2025`.
    - **[`macos-release.yml`](../.github/workflows/macos-release.yml)**:

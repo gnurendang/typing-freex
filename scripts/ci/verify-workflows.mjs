@@ -79,6 +79,7 @@ const requiredScripts = [
   'scripts/ci/classify-macos-worker.sh',
   'scripts/ci/run-macos-pool-fallback.sh',
   'scripts/ci/build-flatpak.sh',
+  'scripts/ci/verify-flatpak-preflight.sh',
   'scripts/ci/check-license.sh',
   'scripts/ci/rename-artifacts.sh',
   'scripts/ci/generate-checksums.sh',
@@ -214,6 +215,14 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       containerJob.includes('NO_STRIP: "1"'),
       `${wf}: AppImage container job sets NO_STRIP: "1"`,
       `${wf}: AppImage container job must set NO_STRIP: "1" to avoid linuxdeploy strip crashes`,
+    );
+    const flatpakJob = containerBlockEnd > 0 ? content.slice(containerBlockEnd) : '';
+    const preflightIdx = flatpakJob.indexOf('scripts/ci/verify-flatpak-preflight.sh');
+    const tauriBuildIdx = flatpakJob.indexOf('pnpm tauri build --no-bundle');
+    check(
+      preflightIdx > 0 && tauriBuildIdx > preflightIdx,
+      `${wf}: Flatpak job runs verify-flatpak-preflight.sh before Tauri release build`,
+      `${wf}: Flatpak job MUST run scripts/ci/verify-flatpak-preflight.sh BEFORE pnpm tauri build --no-bundle`,
     );
   }
 
@@ -499,12 +508,31 @@ for (const wf of githubWorkflows) {
   }
 }
 
-// 3b. Verify Flatpak manifest & app.html anti-regression runtime contracts
+// 3b. Verify Flatpak manifest, metainfo & app.html anti-regression runtime contracts
 const flatpakManifest = readText('flatpak/com.typing_freex.app.yml');
 check(
   !flatpakManifest.includes('WEBKIT_DISABLE_DMABUF_RENDERER=0'),
   'flatpak/com.typing_freex.app.yml lets linux_webview.rs manage NVIDIA/Wayland DMA-BUF policy',
   'flatpak/com.typing_freex.app.yml must NOT hardcode WEBKIT_DISABLE_DMABUF_RENDERER=0',
+);
+check(
+  flatpakManifest.includes('--share=network'),
+  'flatpak/com.typing_freex.app.yml retains --share=network for update checker',
+  'flatpak/com.typing_freex.app.yml must retain --share=network for update checker support',
+);
+
+const flatpakMetainfo = readText('flatpak/com.typing_freex.app.metainfo.xml');
+check(
+  /<url\s+type="homepage">\s*https:\/\/[^<\s]+\s*<\/url>/.test(flatpakMetainfo) && !/<urls[\s>]/.test(flatpakMetainfo),
+  'flatpak/com.typing_freex.app.metainfo.xml declares direct <url type="homepage"> (AppStream compliant)',
+  'flatpak/com.typing_freex.app.metainfo.xml must declare direct-child <url type="homepage">https://...</url> without <urls> wrapper',
+);
+
+const buildFlatpakSh = readText('scripts/ci/build-flatpak.sh');
+check(
+  buildFlatpakSh.includes('verify-flatpak-preflight.sh') && !/appstreamcli\s+validate[^\n]*\|\|\s*true/.test(buildFlatpakSh),
+  'scripts/ci/build-flatpak.sh enforces fail-fast verify-flatpak-preflight.sh (no swallowed appstreamcli)',
+  'scripts/ci/build-flatpak.sh must call verify-flatpak-preflight.sh and must NOT swallow appstreamcli validate with || true',
 );
 
 const appHtml = readText('src/app.html');
@@ -519,6 +547,11 @@ check(
   installDepsSh.includes('squashfs-tools') && installDepsSh.includes('mksquashfs'),
   'scripts/ci/install-gnu-linux-deps.sh provisions squashfs-tools (mksquashfs for AppImage)',
   'scripts/ci/install-gnu-linux-deps.sh must check and install squashfs-tools (mksquashfs)',
+);
+check(
+  installDepsSh.includes('elfutils') && installDepsSh.includes('eu-strip') && installDepsSh.includes('eu-elfcompress'),
+  'scripts/ci/install-gnu-linux-deps.sh provisions & verifies elfutils (eu-strip, eu-elfcompress for Flatpak)',
+  'scripts/ci/install-gnu-linux-deps.sh must check eu-strip/eu-elfcompress and install elfutils under --flatpak',
 );
 
 const buildEnvSh = readText('scripts/ci/configure-build-env.sh');
@@ -682,6 +715,15 @@ for (const wf of forgejoWorkflows) {
       setupNodeIdx > 0 && (verifyVerIdx === -1 || verifyVerIdx > setupNodeIdx),
       `${wf}: container setup-node precedes verify-release-version.sh (Node available)`,
       `${wf}: setup-node MUST run BEFORE verify-release-version.sh inside container job (node required)`,
+    );
+    const flatpakJobStart = content.indexOf('  build-flatpak:');
+    const flatpakJob = flatpakJobStart > 0 ? content.slice(flatpakJobStart) : '';
+    const preflightIdx = flatpakJob.indexOf('scripts/ci/verify-flatpak-preflight.sh');
+    const tauriBuildIdx = flatpakJob.indexOf('pnpm tauri build --no-bundle');
+    check(
+      preflightIdx > 0 && tauriBuildIdx > preflightIdx,
+      `${wf}: Flatpak job runs verify-flatpak-preflight.sh before Tauri release build`,
+      `${wf}: Flatpak job MUST run scripts/ci/verify-flatpak-preflight.sh BEFORE pnpm tauri build --no-bundle`,
     );
   }
 

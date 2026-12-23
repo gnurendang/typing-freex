@@ -34,6 +34,10 @@
   <developer id="com.typing_freex">
     <name>Typing FreeX Contributors</name>
   </developer>
+  <url type="homepage">https://typing-freex.unix.my.id/</url>
+  <url type="vcs-browser">https://github.com/gnurendang/typing-freex</url>
+  <url type="bugtracker">https://github.com/gnurendang/typing-freex/issues</url>
+  <url type="donation">https://trakteer.id/gnurendang</url>
   <releases>
     <release version="0.1.6" date="2026-09-30">
       <description>

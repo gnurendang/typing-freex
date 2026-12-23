@@ -83,8 +83,8 @@ Seluruh workflow memakai URL action resmi Forgejo/GitHub secara eksplisit (`http
    sudo apt-get install -y --no-install-recommends \
      build-essential pkg-config libssl-dev \
      libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
-     libgtk-3-dev libxdo-dev libasound2-dev libpulse-dev \
-     flatpak flatpak-builder curl wget file git gnupg
+     libgtk-3-dev libxdo-dev libasound2-dev libpulse-dev squashfs-tools \
+     flatpak flatpak-builder elfutils curl wget file git gnupg
 
    # Pasang GNOME 51 runtime untuk paket Flatpak
    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

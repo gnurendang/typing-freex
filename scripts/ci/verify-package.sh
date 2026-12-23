@@ -127,10 +127,16 @@ verify_flatpak() {
   local file="$1"
   require_min_bytes "$file" 1048576
 
-  local manifest="${ROOT_DIR}/flatpak/com.typing_freex.app.yml"
-  if grep -q 'WEBKIT_DISABLE_DMABUF_RENDERER=0' "$manifest"; then
-    echo "ERROR: Flatpak manifest must not override WEBKIT_DISABLE_DMABUF_RENDERER=0" >&2
-    exit 1
+  bash "${SCRIPT_DIR}/verify-flatpak-preflight.sh" --metadata-only \
+    --flatpak-dir "${ROOT_DIR}/flatpak" \
+    --icons-dir "${ROOT_DIR}/src-tauri/icons" \
+    --package-json "${ROOT_DIR}/package.json"
+
+  if command -v flatpak >/dev/null 2>&1; then
+    if ! flatpak info --show-metadata "$file" >/dev/null 2>&1; then
+      echo "ERROR: Exported Flatpak bundle failed metadata inspection: ${file}" >&2
+      exit 1
+    fi
   fi
 
   echo "OK: Verified Flatpak bundle & manifest integrity -> ${file}"

@@ -43,46 +43,49 @@ if [[ ! -f "$BINARY_PATH" ]]; then
   exit 1
 fi
 
-if ! command -v flatpak-builder >/dev/null 2>&1 || ! command -v flatpak >/dev/null 2>&1; then
-  echo "ERROR: flatpak and flatpak-builder must be installed." >&2
-  exit 1
-fi
+bash "${SCRIPT_DIR}/verify-flatpak-preflight.sh" --all \
+  --flatpak-dir "$FLATPAK_DIR" \
+  --icons-dir "${ROOT_DIR}/src-tauri/icons" \
+  --package-json "${ROOT_DIR}/package.json"
 
 mkdir -p "$OUTPUT_DIR"
 ABS_OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 OUT_BUNDLE="${ABS_OUTPUT_DIR}/TypingFreeX-${VERSION}-gnu-linux-${ARCH}.flatpak"
 
+ICON_PAIRS=(
+  "32x32.png:icon-32.png"
+  "48x48.png:icon-48.png"
+  "64x64.png:icon-64.png"
+  "128x128.png:icon-128.png"
+  "128x128@2x.png:icon-256.png"
+  "icon.png:icon-512.png"
+  "icon.svg:icon.svg"
+)
+
 cleanup() {
   rm -rf \
     "${FLATPAK_DIR}/typing_freex" \
-    "${FLATPAK_DIR}/icon-32.png" \
-    "${FLATPAK_DIR}/icon-48.png" \
-    "${FLATPAK_DIR}/icon-64.png" \
-    "${FLATPAK_DIR}/icon-128.png" \
-    "${FLATPAK_DIR}/icon-256.png" \
-    "${FLATPAK_DIR}/icon-512.png" \
-    "${FLATPAK_DIR}/icon.svg" \
     "${FLATPAK_DIR}/repo" \
     "${FLATPAK_DIR}/build-dir" \
     "${FLATPAK_DIR}/.flatpak-builder"
+  local pair staged
+  for pair in "${ICON_PAIRS[@]}"; do
+    staged="${pair#*:}"
+    rm -f "${FLATPAK_DIR}/${staged}"
+  done
 }
 trap cleanup EXIT
 
 cp "$BINARY_PATH" "${FLATPAK_DIR}/typing_freex"
 chmod +x "${FLATPAK_DIR}/typing_freex"
-cp "${ROOT_DIR}/src-tauri/icons/32x32.png" "${FLATPAK_DIR}/icon-32.png"
-cp "${ROOT_DIR}/src-tauri/icons/48x48.png" "${FLATPAK_DIR}/icon-48.png"
-cp "${ROOT_DIR}/src-tauri/icons/64x64.png" "${FLATPAK_DIR}/icon-64.png"
-cp "${ROOT_DIR}/src-tauri/icons/128x128.png" "${FLATPAK_DIR}/icon-128.png"
-cp "${ROOT_DIR}/src-tauri/icons/128x128@2x.png" "${FLATPAK_DIR}/icon-256.png"
-cp "${ROOT_DIR}/src-tauri/icons/icon.png" "${FLATPAK_DIR}/icon-512.png"
-cp "${ROOT_DIR}/src-tauri/icons/icon.svg" "${FLATPAK_DIR}/icon.svg"
+for pair in "${ICON_PAIRS[@]}"; do
+  src="${pair%%:*}"
+  staged="${pair#*:}"
+  cp "${ROOT_DIR}/src-tauri/icons/${src}" "${FLATPAK_DIR}/${staged}"
+done
 
 (
   cd "$FLATPAK_DIR"
-  if command -v appstreamcli >/dev/null 2>&1; then
-    appstreamcli validate --no-net com.typing_freex.app.metainfo.xml || true
-  fi
   flatpak-builder --user --force-clean --disable-rofiles-fuse --repo=repo build-dir com.typing_freex.app.yml
   flatpak build-bundle \
     --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \

@@ -43,7 +43,7 @@ Manual Trigger (`gh workflow run release.yml` / Web UI / Forgejo API)
 │  ├─► gnu-linux-release.yml (GNU/Linux x86_64):                       │
 │  │     • AppImage + DEB di container `ubuntu:22.04` atas             │
 │  │       `ubuntu-24.04` (bootstrap `git`, `glibc 2.35+`, SBOM)       │
-│  │     • Flatpak GNOME 51 di `ubuntu-24.04` (`--ci-flatpak-userns`)  │
+│  │     • Flatpak GNOME 51 di `ubuntu-24.04` (`elfutils` + preflight) │
 │  ├─► windows-release.yml (Windows x86_64, `windows-2025`):           │
 │  │     • NSIS Ringan (`embedBootstrapper`) + MSI + Opsional Offline    │
 │  └─► macos-release.yml (orkestrator tipis di `ubuntu-24.04`):        │

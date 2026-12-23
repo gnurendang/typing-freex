@@ -83,6 +83,7 @@ run_meta_stage() {
 
   bash scripts/sync-version.sh --check
   node scripts/ci/verify-workflows.mjs
+  bash scripts/ci/verify-flatpak-preflight.sh --metadata-only
   pnpm run check:icons
 
   if [[ "$SKIP_LICENSE" != "true" ]]; then
