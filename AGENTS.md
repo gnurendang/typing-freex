@@ -91,7 +91,7 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm run check:i18n && pnpm build &&
 ```
 
 Atau jalankan satu gerbang terpadu di host (termasuk check versi, workflow contract, lisensi, dan Rust): `bash scripts/ci/run-quality-gate.sh --stage all` (hanya pakai `./scripts/podman-dev.sh gate` bila pengguna meminta pengujian Podman secara eksplisit).
-Bila hanya menjalankan sebagian tahap: sertakan `pnpm run check:version && pnpm run license:check` serta `cargo clippy --manifest-path src-tauri/Cargo.toml --locked -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml --locked` sesuai cakupan perubahan.
+Bila hanya menjalankan sebagian tahap: sertakan `pnpm run check:version && pnpm run license:check` serta `cargo clippy --manifest-path src-tauri/Cargo.toml --locked -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml --locked` sesuai cakupan perubahan. Bila `Cargo.lock` perlu diperbarui di jaringan sparse HTTP lambat/`curl [28]`, wajib gunakan `bash scripts/ci/resolve-rust-deps.sh --verify` (fail-fast `CARGO_HTTP_MULTIPLEXING=false`, `CARGO_HTTP_LOW_SPEED_LIMIT=0`, `CARGO_HTTP_TIMEOUT=120`, `CARGO_NET_RETRY=5`; retry khusus `cargo fetch`, `cargo check --locked` fail-fast; **dilarang** menaruh `low-speed-limit = 0` di `.cargo/config.toml` global atau menjalankan `--locked` setelah `cargo check` gagal; `UpdaterExt::updater_builder()` di `tauri-plugin-updater` 2.14.1 mengembalikan `UpdaterBuilder` langsung, bukan `Result`).
 - **0 error, 0 warning** wajib. Maks 3 siklus perbaikan kode; kegagalan environment → STOP (§1.2).
 - **Dilarang** mengklaim lulus tanpa menjalankan perintah setelah edit terakhir.
 

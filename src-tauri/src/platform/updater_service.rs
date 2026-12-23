@@ -200,16 +200,14 @@ async fn run_update_pipeline(
 
     let updater = match app
         .updater_builder()
-        .and_then(|builder| {
-            builder
-                .target(target_key)
-                .timeout(Duration::from_secs(UPDATER_DOWNLOAD_TIMEOUT_SECS))
-                .on_before_exit(move || {
-                    db_for_exit.checkpoint_all_for_exit();
-                    app_for_exit.cleanup_before_exit();
-                })
-                .build()
-        }) {
+        .target(target_key)
+        .timeout(Duration::from_secs(UPDATER_DOWNLOAD_TIMEOUT_SECS))
+        .on_before_exit(move || {
+            db_for_exit.checkpoint_all_for_exit();
+            app_for_exit.cleanup_before_exit();
+        })
+        .build()
+    {
         Ok(u) => u,
         Err(err) => {
             let msg = err.to_string();

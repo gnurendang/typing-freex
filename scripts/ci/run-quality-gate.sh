@@ -95,6 +95,7 @@ run_frontend_stage() {
 }
 
 run_rust_stage() {
+  bash "${SCRIPT_DIR}/resolve-rust-deps.sh" --check-lock
   cargo check --manifest-path src-tauri/Cargo.toml --locked
   cargo clippy --manifest-path src-tauri/Cargo.toml --locked -- -D warnings
   cargo test --manifest-path src-tauri/Cargo.toml --locked

@@ -70,6 +70,7 @@ const requiredScripts = [
   'scripts/ci/sanitize-appimage.sh',
   'scripts/ci/verify-package.sh',
   'scripts/ci/verify-dist.mjs',
+  'scripts/ci/resolve-rust-deps.sh',
   'scripts/ci/run-quality-gate.sh',
   'scripts/ci/build-gnu-linux.sh',
   'scripts/ci/build-windows.sh',
@@ -618,6 +619,21 @@ check(
     renameArtifactsSh.includes('*.msi.sig'),
   'scripts/ci/rename-artifacts.sh preserves updater .sig artifacts and skips offline-setup .sig',
   'scripts/ci/rename-artifacts.sh must normalize .AppImage.sig/.deb.sig/-setup.exe.sig/.msi.sig and ignore *-offline-setup.exe.sig',
+);
+const resolveRustDepsSh = readText('scripts/ci/resolve-rust-deps.sh');
+check(
+  resolveRustDepsSh.includes('CARGO_HTTP_MULTIPLEXING="false"') &&
+    resolveRustDepsSh.includes('CARGO_HTTP_LOW_SPEED_LIMIT="0"') &&
+    resolveRustDepsSh.includes('CARGO_HTTP_TIMEOUT="120"') &&
+    resolveRustDepsSh.includes('CARGO_NET_RETRY="5"') &&
+    resolveRustDepsSh.includes('retry.sh') &&
+    resolveRustDepsSh.includes('cargo fetch --manifest-path "$MANIFEST_PATH"') &&
+    resolveRustDepsSh.includes('cargo check --manifest-path "$MANIFEST_PATH" --locked') &&
+    resolveRustDepsSh.includes('--check-lock') &&
+    resolveRustDepsSh.includes('--resolve') &&
+    resolveRustDepsSh.includes('--verify'),
+  'scripts/ci/resolve-rust-deps.sh enforces resilient HTTP/1.1 sparse flags, retry reuse, and fail-fast modes',
+  'scripts/ci/resolve-rust-deps.sh must preserve HTTP/1.1 multiplexing=false, low-speed-limit=0, timeout=120, retry=5, retry.sh reuse, and --check-lock/--resolve/--verify modes',
 );
 
 // 4. Verify Forgejo workflows parity & constraints

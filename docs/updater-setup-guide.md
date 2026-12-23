@@ -41,28 +41,38 @@ Sebelum rilis produksi dapat menawarkan tombol update dalam aplikasi, Anda perlu
 
 ### Langkah 1: Verifikasi & Resolusi Dependensi Rust Lokal
 
-Karena `tauri-plugin-updater = "2.14.1"` baru ditambahkan ke [`src-tauri/Cargo.toml`](../src-tauri/Cargo.toml), jalankan perintah berikut di terminal host Anda untuk memperbarui `src-tauri/Cargo.lock`, memastikan tidak ada warning Clippy, dan menjalankan seluruh unit test Rust:
+Karena `tauri-plugin-updater = "2.14.1"` baru ditambahkan ke [`src-tauri/Cargo.toml`](../src-tauri/Cargo.toml), Cargo harus memperbarui `src-tauri/Cargo.lock` untuk seluruh target lintas OS — termasuk metadata `system-configuration-sys` (ditarik secara kondisional macOS oleh `reqwest 0.13.5` -> `hyper-util 0.1.21` -> `system-configuration 0.7.0`).
+
+Gunakan helper modular fail-fast [`scripts/ci/resolve-rust-deps.sh`](../scripts/ci/resolve-rust-deps.sh) yang mematikan multiplexing HTTP/2 (`CARGO_HTTP_MULTIPLEXING=false`) dan batas low-speed curl (`CARGO_HTTP_LOW_SPEED_LIMIT=0`) dengan timeout terbatas `120s`, memisahkan `cargo fetch` (retry jaringan) dari `cargo check --locked` (fail-fast kompilasi), sehingga tidak macet `curl [28]`, tidak mengulang error compiler, dan **tidak pernah** menjalankan `--locked` bila tahap resolusi gagal:
 
 ```bash
-# 1. Unduh crate tauri-plugin-updater 2.14.1 dan perbarui src-tauri/Cargo.lock
-cargo check --manifest-path src-tauri/Cargo.toml
+# Rekomendasi 1 perintah (fail-fast: resolve && clippy --locked && test --locked)
+bash scripts/ci/resolve-rust-deps.sh --verify
+```
 
-# 2. Pastikan 0 error & 0 warning dengan lockfile terkunci (--locked)
-cargo clippy --manifest-path src-tauri/Cargo.toml --locked -- -D warnings
+Perintah manual setara (bila ingin menjalankan sendiri dengan `&&`):
 
-# 3. Jalankan seluruh unit test Rust (termasuk updater_policy.rs)
+```bash
+CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse \
+CARGO_HTTP_MULTIPLEXING=false \
+CARGO_HTTP_LOW_SPEED_LIMIT=0 \
+CARGO_HTTP_TIMEOUT=120 \
+CARGO_NET_RETRY=5 \
+  cargo check --manifest-path src-tauri/Cargo.toml && \
+cargo clippy --manifest-path src-tauri/Cargo.toml --locked -- -D warnings && \
 cargo test --manifest-path src-tauri/Cargo.toml --locked
 ```
 
-#### Jika `cargo check` macet di `Updating crates.io index`
+#### Jika jaringan tetap memblokir indeks HTTP sparse (`index.crates.io`)
 
-Tunggu hingga unduhan sparse index selesai, atau periksa koneksi/proxy terlebih dahulu:
+Gunakan opsi **fallback opt-in** `--git-index` (baru memakai `CARGO_NET_GIT_FETCH_WITH_CLI=true`, karena flag ini hanya berlaku untuk indeks Git, **bukan** HTTP sparse):
 
 ```bash
-# Gunakan protokol sparse HTTP/2 terbaru dan tampilkan progres detail
-CARGO_NET_GIT_FETCH_WITH_CLI=true CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse \
-  cargo check --manifest-path src-tauri/Cargo.toml -v
+bash scripts/ci/resolve-rust-deps.sh --verify --git-index
 ```
+
+> [!WARNING]
+> Jangan menjalankan `cargo clippy --locked` atau `cargo test --locked` secara terpisah bila `cargo check` sebelumnya gagal — `Cargo.lock` belum terbarukan sehingga `--locked` pasti menolak berjalan (`cannot update the lock file ... because --locked was passed`).
 
 > [!TIP]
 > Jika muncul error compiler atau Clippy pada berkas Rust baru (`updater_policy.rs`, `updater_service.rs`, `commands/update.rs`, `db/manager.rs`, atau `lib.rs`), salin pesan error lengkapnya dari terminal agar bisa diperbaiki secara tepat sasaran tanpa mengubah logika lain.
@@ -227,7 +237,8 @@ Gunakan rilis uji `vX.Y.Z` -> `vX.Y.Z+1` untuk memverifikasi perilaku nyata:
 
 | Masalah | Penyebab Umum & Solusi |
 | :--- | :--- |
-| `cargo check` macet di `Updating crates.io index` | Gunakan protokol sparse (`CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse`) atau cek koneksi/firewall/VPN ke `crates.io`. |
+| `curl [28]` / `download of sy/st/system-configuration-sys failed` | Stall HTTP/2 / batas low-speed 10 B/dtk pada sparse index (`index.crates.io`). Jalankan `bash scripts/ci/resolve-rust-deps.sh --verify` (memakai `CARGO_HTTP_MULTIPLEXING=false`, `CARGO_HTTP_LOW_SPEED_LIMIT=0`, `CARGO_HTTP_TIMEOUT=120`, `CARGO_NET_RETRY=5`). Jika masih terblokir, coba `--git-index`. |
+| `cannot update the lock file ... because --locked was passed` | Terjadi bila `cargo clippy --locked` / `cargo test --locked` dijalankan setelah `cargo check` gagal. Selalu gunakan `--verify` atau rantai `&&`. |
 | `latest.json` tidak muncul di Draft Release | `TAURI_SIGNING_PRIVATE_KEY` belum disetel di GitHub Secrets, atau salah nama secret (pastikan huruf besar persis). |
 | Error `Signed version mismatch` saat generate manifest | Versi di `--app-version` saat `tauri signer sign` tidak sama dengan `package.json`. Pastikan `pnpm run check:version` lulus. |
 | Error `Invalid signature format` di aplikasi | `pubkey` di `src-tauri/tauri.conf.json` tidak cocok dengan private key di GitHub Secrets, atau file `.AppImage` diubah sesudah penandatanganan. |
@@ -265,27 +276,38 @@ Before production releases can offer in-app updates, complete these 4 one-time s
 
 ### Step 1: Run Local Rust Resolution & Verification
 
-Because `tauri-plugin-updater = "2.14.1"` was added to [`src-tauri/Cargo.toml`](../src-tauri/Cargo.toml), run these commands on your host terminal to update `src-tauri/Cargo.lock` and verify zero compiler/Clippy warnings and passing Rust tests:
+Because `tauri-plugin-updater = "2.14.1"` was added to [`src-tauri/Cargo.toml`](../src-tauri/Cargo.toml), Cargo must update `src-tauri/Cargo.lock` across all OS targets — including metadata for `system-configuration-sys` (pulled conditionally for macOS by `reqwest 0.13.5` -> `hyper-util 0.1.21` -> `system-configuration 0.7.0`).
+
+Use the modular fail-fast helper [`scripts/ci/resolve-rust-deps.sh`](../scripts/ci/resolve-rust-deps.sh), which disables HTTP/2 multiplexing (`CARGO_HTTP_MULTIPLEXING=false`) and libcurl's 10 B/s low-speed abort (`CARGO_HTTP_LOW_SPEED_LIMIT=0`) with a finite `120s` timeout and separates retryable `cargo fetch` from fail-fast `cargo check --locked`, so `curl [28]` does not abort sparse fetches, compiler errors fail immediately without retries, and `--locked` stages never run after a failed resolution:
 
 ```bash
-# 1. Fetch tauri-plugin-updater 2.14.1 and update src-tauri/Cargo.lock
-cargo check --manifest-path src-tauri/Cargo.toml
+# Recommended one-command fail-fast pipeline (resolve && clippy --locked && test --locked)
+bash scripts/ci/resolve-rust-deps.sh --verify
+```
 
-# 2. Enforce 0 errors & 0 warnings against the locked dependency graph
-cargo clippy --manifest-path src-tauri/Cargo.toml --locked -- -D warnings
+Equivalent explicit command (chained with `&&`):
 
-# 3. Run all Rust unit tests (including updater_policy.rs)
+```bash
+CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse \
+CARGO_HTTP_MULTIPLEXING=false \
+CARGO_HTTP_LOW_SPEED_LIMIT=0 \
+CARGO_HTTP_TIMEOUT=120 \
+CARGO_NET_RETRY=5 \
+  cargo check --manifest-path src-tauri/Cargo.toml && \
+cargo clippy --manifest-path src-tauri/Cargo.toml --locked -- -D warnings && \
 cargo test --manifest-path src-tauri/Cargo.toml --locked
 ```
 
-#### If `cargo check` stalls on `Updating crates.io index`
+#### If your network blocks sparse HTTP (`index.crates.io`) completely
 
-Try sparse HTTP index mode with verbose output to diagnose network or proxy latency:
+Use the explicit **opt-in** `--git-index` fallback (only the Git index honors `CARGO_NET_GIT_FETCH_WITH_CLI=true`, **not** sparse HTTP):
 
 ```bash
-CARGO_NET_GIT_FETCH_WITH_CLI=true CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse \
-  cargo check --manifest-path src-tauri/Cargo.toml -v
+bash scripts/ci/resolve-rust-deps.sh --verify --git-index
 ```
+
+> [!WARNING]
+> Do not run `cargo clippy --locked` or `cargo test --locked` unconditionally after a failed `cargo check` — `Cargo.lock` has not been updated yet, so `--locked` will always abort (`cannot update the lock file ... because --locked was passed`).
 
 > [!TIP]
 > If any compiler or Clippy error appears in the new Rust files (`updater_policy.rs`, `updater_service.rs`, `commands/update.rs`, `db/manager.rs`, or `lib.rs`), share the exact terminal output so it can be fixed cleanly without touching unrelated modules.
@@ -447,7 +469,8 @@ Test upgrading from a published release `vX.Y.Z` to `vX.Y.Z+1`:
 
 | Issue | Likely Cause & Fix |
 | :--- | :--- |
-| `cargo check` hangs on `Updating crates.io index` | Retry with `CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse` or verify network/firewall/VPN access to `crates.io`. |
+| `curl [28]` / `download of sy/st/system-configuration-sys failed` | HTTP/2 stall or 10 B/s low-speed timeout on sparse index (`index.crates.io`). Run `bash scripts/ci/resolve-rust-deps.sh --verify` (sets `CARGO_HTTP_MULTIPLEXING=false`, `CARGO_HTTP_LOW_SPEED_LIMIT=0`, `CARGO_HTTP_TIMEOUT=120`, `CARGO_NET_RETRY=5`). Use `--git-index` only if HTTP sparse stays blocked. |
+| `cannot update the lock file ... because --locked was passed` | Caused by running `cargo clippy --locked` / `cargo test --locked` after a failed `cargo check`. Always use `--verify` or `&&` chaining. |
 | `latest.json` missing from Draft Release | `TAURI_SIGNING_PRIVATE_KEY` is unset or misspelled in GitHub Secrets. |
 | `Signed version mismatch` during manifest generation | Version passed to `tauri signer sign --app-version` differs from `package.json`. Run `pnpm run check:version`. |
 | `Invalid signature format` inside the app | `plugins.updater.pubkey` does not match `TAURI_SIGNING_PRIVATE_KEY`, or the `.AppImage` was modified after signing. |
