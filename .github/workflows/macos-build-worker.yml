@@ -56,9 +56,15 @@ on:
         description: 'Unique correlation token for race-free run discovery'
         required: true
         type: string
+      parent_run_id:
+        description: 'Optional parent Release run ID containing prebuilt-frontend-dist artifact'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: macos-worker-${{ inputs.attempt_id }}
@@ -68,10 +74,13 @@ jobs:
   build:
     name: macOS Worker (Dual-Target)
     runs-on: ${{ inputs.runner_label }}
-    timeout-minutes: 75
+    timeout-minutes: 45
     env:
       CARGO_INCREMENTAL: "0"
       CARGO_TERM_COLOR: always
+      # Parallel ThinLTO on macOS cuts single-threaded Fat LTO link time dramatically
+      # while keeping opt-level = "s" and strip = false intact.
+      CARGO_PROFILE_RELEASE_LTO: "thin"
       MACOSX_DEPLOYMENT_TARGET: "11.0"
 
     steps:
@@ -80,6 +89,16 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           fetch-depth: 1
+
+      - name: Reuse Stage 1 prebuilt frontend dist (optional)
+        if: ${{ inputs.parent_run_id != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: prebuilt-frontend-dist
+          run-id: ${{ inputs.parent_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: dist
 
       - name: Build macOS dual-target DMGs
         uses: ./.github/actions/build-macos-dual

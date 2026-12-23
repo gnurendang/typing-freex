@@ -101,6 +101,7 @@ jobs:
       ref: ${{ needs.resolve-release.outputs.commit_sha }}
       runner: ubuntu-24.04
       run_license_check: ${{ inputs.run_license_check }}
+      upload_dist: true
 
   gnu-linux-release:
     name: Stage 2a — GNU/Linux Release Build
@@ -140,6 +141,7 @@ jobs:
       ref: ${{ needs.resolve-release.outputs.commit_sha }}
       version: ${{ needs.resolve-release.outputs.version }}
       custom_fallback_runner: ${{ inputs.macos_custom_runner }}
+      parent_run_id: ${{ github.run_id }}
 
   publish-release:
     name: Stage 3 — Checksums, Provenance & Publish Release

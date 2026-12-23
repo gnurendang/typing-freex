@@ -187,10 +187,19 @@ describe('classify-macos-worker.sh (pure classifier)', () => {
   });
 });
 
-function writeMockGh(dir: string, scenario: 'failover_success' | 'build_fail_fast' | 'all_unavailable'): string {
+function writeMockGh(
+  dir: string,
+  scenario:
+    | 'failover_success'
+    | 'build_fail_fast'
+    | 'all_unavailable'
+    | 'hedged_first_acquired'
+    | 'hedged_three_down_one_wins'
+    | 'hedged_build_fail_cancels_all',
+): string {
   const ghPath = path.join(dir, 'mock-gh');
   const stateFile = path.join(dir, 'state.json');
-  fs.writeFileSync(stateFile, JSON.stringify({ dispatches: [] }));
+  fs.writeFileSync(stateFile, JSON.stringify({ dispatches: [], cancels: [], polls: 0 }));
 
   const script = `#!/usr/bin/env node
 const fs = require('node:fs');
@@ -210,7 +219,7 @@ if (args[0] === 'workflow' && args[1] === 'run') {
     }
   }
   const runId = 900000 + state.dispatches.length + 1;
-  state.dispatches.push({ runId, runner, attemptId });
+  state.dispatches.push({ runId, runner, attemptId, views: 0 });
   fs.writeFileSync(statePath, JSON.stringify(state));
   process.exit(0);
 }
@@ -219,8 +228,8 @@ if (args[0] === 'run' && args[1] === 'list') {
   const list = state.dispatches.map((d) => ({
     databaseId: d.runId,
     displayTitle: \`macOS Build Worker [\${d.attemptId}] (\${d.runner})\`,
-    status: 'completed',
-    conclusion: 'completed',
+    status: 'queued',
+    conclusion: '',
     url: \`https://example.test/runs/\${d.runId}\`,
   }));
   process.stdout.write(JSON.stringify(list));
@@ -231,6 +240,75 @@ if (args[0] === 'run' && args[1] === 'view') {
   const runId = Number(args[2]);
   const dispatch = state.dispatches.find((d) => d.runId === runId);
   const idx = state.dispatches.indexOf(dispatch);
+  dispatch.views = (dispatch.views || 0) + 1;
+  fs.writeFileSync(statePath, JSON.stringify(state));
+
+  if (scenario === 'hedged_first_acquired') {
+    if (idx === 1 && dispatch.views === 1) {
+      process.stdout.write(JSON.stringify({
+        status: 'in_progress',
+        conclusion: '',
+        url: \`https://example.test/runs/\${runId}\`,
+        jobs: [{ databaseId: runId * 10, conclusion: '', runner_name: 'MacCloud-26-intel', steps: [{ name: 'Checkout', conclusion: 'success' }] }],
+      }));
+      process.exit(0);
+    }
+    if (idx === 1 && dispatch.views >= 2) {
+      process.stdout.write(JSON.stringify({
+        status: 'completed',
+        conclusion: 'success',
+        url: \`https://example.test/runs/\${runId}\`,
+        jobs: [{ databaseId: runId * 10, conclusion: 'success', runner_name: 'MacCloud-26-intel', steps: [{ name: 'Build macOS dual-target DMGs', conclusion: 'success' }] }],
+      }));
+      process.exit(0);
+    }
+    process.stdout.write(JSON.stringify({
+      status: 'queued',
+      conclusion: '',
+      url: \`https://example.test/runs/\${runId}\`,
+      jobs: [{ databaseId: runId * 10, conclusion: '', runner_name: '', steps: [] }],
+    }));
+    process.exit(0);
+  }
+
+  if (scenario === 'hedged_three_down_one_wins') {
+    if (idx === 3) {
+      process.stdout.write(JSON.stringify({
+        status: 'completed',
+        conclusion: 'success',
+        url: \`https://example.test/runs/\${runId}\`,
+        jobs: [{ databaseId: runId * 10, conclusion: 'success', runner_name: 'AppleSilicon-26', steps: [{ name: 'Build macOS dual-target DMGs', conclusion: 'success' }] }],
+      }));
+      process.exit(0);
+    }
+    process.stdout.write(JSON.stringify({
+      status: 'completed',
+      conclusion: 'cancelled',
+      url: \`https://example.test/runs/\${runId}\`,
+      jobs: [{ databaseId: runId * 10, conclusion: 'cancelled', runner_name: '', steps: [] }],
+    }));
+    process.exit(0);
+  }
+
+  if (scenario === 'hedged_build_fail_cancels_all') {
+    if (idx === 0) {
+      process.stdout.write(JSON.stringify({
+        status: 'completed',
+        conclusion: 'failure',
+        url: \`https://example.test/runs/\${runId}\`,
+        jobs: [{ databaseId: runId * 10, conclusion: 'failure', runner_name: 'Intel-15', steps: [{ name: 'Build macOS dual-target DMGs', conclusion: 'failure' }] }],
+      }));
+      process.exit(0);
+    }
+    process.stdout.write(JSON.stringify({
+      status: 'queued',
+      conclusion: '',
+      url: \`https://example.test/runs/\${runId}\`,
+      jobs: [{ databaseId: runId * 10, conclusion: '', runner_name: '', steps: [] }],
+    }));
+    process.exit(0);
+  }
+
   let conclusion = 'cancelled';
   let runnerName = '';
   let steps = [];
@@ -260,7 +338,7 @@ if (args[0] === 'api') {
     process.stdout.write(JSON.stringify([
       { annotation_level: 'failure', message: 'The job was not acquired by Runner of type hosted even after multiple attempts' },
     ]));
-  } else if (scenario === 'all_unavailable') {
+  } else if (scenario === 'all_unavailable' || (scenario === 'hedged_three_down_one_wins' && !url.includes('9000040'))) {
     process.stdout.write(JSON.stringify([
       { annotation_level: 'failure', message: 'The job was not acquired by Runner of type hosted even after multiple attempts' },
     ]));
@@ -271,6 +349,8 @@ if (args[0] === 'api') {
 }
 
 if (args[0] === 'run' && args[1] === 'cancel') {
+  state.cancels.push(Number(args[2]));
+  fs.writeFileSync(statePath, JSON.stringify(state));
   process.exit(0);
 }
 
@@ -300,12 +380,157 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
     );
     const kv = parseKv(out);
     expect(kv.DRY_RUN).toBe('true');
+    expect(kv.STRATEGY).toBe('hedged');
+    expect(kv.MAX_PARALLEL).toBe('4');
+    expect(kv.CACHE_PREFIX).toBe('macos-pool-shared');
     expect(kv.POOL_COUNT).toBe('4');
     expect(kv.POOL_1).toBe('macos-15-intel');
     expect(kv.POOL_4).toBe('macos-26');
   });
 
-  it('fails over from broker-cancelled Pool 1 to Pool 2 and exits 0 with warning only', () => {
+  it('hedged mode races pools, locks first acquired runner, cancels losers, and exits 0', () => {
+    const dir = makeTempDir();
+    const ghBin = writeMockGh(dir, 'hedged_first_acquired');
+    const stateFile = path.join(dir, 'state.json');
+    const outputFile = path.join(dir, 'github_output.txt');
+    const activeFile = path.join(dir, 'active.ids');
+
+    const res = spawnSync(
+      'bash',
+      [
+        FALLBACK_SCRIPT,
+        '--repo',
+        'gnurendang/typing-freex',
+        '--dispatch-ref',
+        'main',
+        '--target-ref',
+        'f204f1d',
+        '--pools',
+        'macos-15-intel,macos-26-intel,macos-15,macos-26',
+        '--strategy',
+        'hedged',
+        '--max-parallel',
+        '4',
+        '--stagger-seconds',
+        '0',
+        '--poll-interval-seconds',
+        '0',
+        '--discovery-timeout-seconds',
+        '5',
+        '--pool-timeout-seconds',
+        '5',
+        '--active-run-file',
+        activeFile,
+        '--github-output',
+      ],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '801', GITHUB_RUN_ATTEMPT: '1' },
+      },
+    );
+
+    expect(res.status).toBe(0);
+    const outputs = parseKv(fs.readFileSync(outputFile, 'utf8'));
+    expect(outputs.built).toBe('true');
+    expect(outputs.winning_runner).toBe('macos-26-intel');
+    expect(outputs.worker_run_id).toBe('900002');
+    expect(fs.existsSync(activeFile)).toBe(false);
+
+    const state = JSON.parse(fs.readFileSync(stateFile, 'utf8')) as {
+      dispatches: unknown[];
+      cancels: number[];
+    };
+    expect(state.dispatches).toHaveLength(4);
+    expect(state.cancels.sort()).toEqual([900001, 900003, 900004]);
+  });
+
+  it('hedged mode survives 3 broker-unavailable pools when the 4th succeeds', () => {
+    const dir = makeTempDir();
+    const ghBin = writeMockGh(dir, 'hedged_three_down_one_wins');
+    const outputFile = path.join(dir, 'github_output.txt');
+
+    const res = spawnSync(
+      'bash',
+      [
+        FALLBACK_SCRIPT,
+        '--repo',
+        'gnurendang/typing-freex',
+        '--dispatch-ref',
+        'main',
+        '--target-ref',
+        'f204f1d',
+        '--pools',
+        'macos-15-intel,macos-26-intel,macos-15,macos-26',
+        '--strategy',
+        'hedged',
+        '--max-parallel',
+        '4',
+        '--stagger-seconds',
+        '0',
+        '--poll-interval-seconds',
+        '0',
+        '--discovery-timeout-seconds',
+        '5',
+        '--pool-timeout-seconds',
+        '5',
+        '--github-output',
+      ],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '802', GITHUB_RUN_ATTEMPT: '1' },
+      },
+    );
+
+    expect(res.status).toBe(0);
+    const outputs = parseKv(fs.readFileSync(outputFile, 'utf8'));
+    expect(outputs.built).toBe('true');
+    expect(outputs.winning_runner).toBe('macos-26');
+    expect(outputs.worker_run_id).toBe('900004');
+  });
+
+  it('hedged mode fails fast on real build_failure and cancels all other active pools', () => {
+    const dir = makeTempDir();
+    const ghBin = writeMockGh(dir, 'hedged_build_fail_cancels_all');
+    const stateFile = path.join(dir, 'state.json');
+
+    const res = spawnSync(
+      'bash',
+      [
+        FALLBACK_SCRIPT,
+        '--repo',
+        'gnurendang/typing-freex',
+        '--dispatch-ref',
+        'main',
+        '--target-ref',
+        'f204f1d',
+        '--pools',
+        'macos-15-intel,macos-26-intel,macos-15,macos-26',
+        '--strategy',
+        'hedged',
+        '--max-parallel',
+        '4',
+        '--stagger-seconds',
+        '0',
+        '--poll-interval-seconds',
+        '0',
+        '--discovery-timeout-seconds',
+        '5',
+        '--pool-timeout-seconds',
+        '5',
+      ],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, GH_BIN: ghBin, GITHUB_RUN_ID: '803', GITHUB_RUN_ATTEMPT: '1' },
+      },
+    );
+
+    expect(res.status).toBe(1);
+    expect(res.stdout).toContain('::error::');
+    const state = JSON.parse(fs.readFileSync(stateFile, 'utf8')) as { cancels: number[] };
+    expect(state.cancels.sort()).toEqual([900002, 900003, 900004]);
+  });
+
+  it('fails over from broker-cancelled Pool 1 to Pool 2 in sequential mode and exits 0 with warning only', () => {
     const dir = makeTempDir();
     const ghBin = writeMockGh(dir, 'failover_success');
     const summaryFile = path.join(dir, 'summary.md');
@@ -325,6 +550,10 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
         '0.1.5',
         '--pools',
         'macos-15-intel,macos-26-intel,macos-15,macos-26,',
+        '--strategy',
+        'sequential',
+        '--stagger-seconds',
+        '0',
         '--poll-interval-seconds',
         '0',
         '--discovery-timeout-seconds',
@@ -373,6 +602,10 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
         'f204f1d',
         '--pools',
         'macos-15-intel,macos-26-intel,macos-15,macos-26',
+        '--strategy',
+        'sequential',
+        '--stagger-seconds',
+        '0',
         '--poll-interval-seconds',
         '0',
         '--discovery-timeout-seconds',
@@ -409,6 +642,10 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
         'f204f1d',
         '--pools',
         'macos-15-intel,macos-26-intel',
+        '--strategy',
+        'sequential',
+        '--stagger-seconds',
+        '0',
         '--poll-interval-seconds',
         '0',
         '--discovery-timeout-seconds',

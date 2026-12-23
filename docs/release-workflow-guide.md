@@ -46,12 +46,13 @@ Manual Trigger (`gh workflow run release.yml` / Web UI / Forgejo API)
 │  │     • Flatpak GNOME 51 di `ubuntu-24.04` (`elfutils` + preflight) │
 │  ├─► windows-release.yml (Windows x86_64, `windows-2025`):           │
 │  │     • NSIS Ringan (`embedBootstrapper`) + MSI + Opsional Offline    │
+│  │     • Fail-fast Stage 2 Base64 Minisign check (`verify-updater-sig`)│
 │  └─► macos-release.yml (orkestrator tipis di `ubuntu-24.04`):        │
-│        • `run-macos-pool-fallback.sh` + `classify-macos-worker.sh`   │
-│        • Dispatch worker terisolasi `macos-build-worker.yml`         │
-│          (`build-macos-dual`: arm64 + x86_64) per pool               │
-│        • Rantai: `macos-15-intel` -> `macos-26-intel` -> `macos-15` -> `macos-26`│
-│        • Broker `cancelled` terisolasi -> `Release` tetap 100% hijau │
+│        • `run-macos-pool-fallback.sh` (`--strategy hedged`)          │
+│        • Races `macos-15-intel`, `macos-26-intel`, `macos-15`, `macos-26`│
+│        • Cache bersama per arsitektur (`macos-pool-shared`)          │
+│        • `CARGO_TARGET_*_RUSTFLAGS` + ThinLTO macOS + dist reuse     │
+│        • Cancel pool kalah otomatis saat 1 runner acquired           │
 └──────────────────────────────────────────────────────────────────────┘
         │
         ▼
@@ -83,10 +84,10 @@ Manual Trigger (`gh workflow run release.yml` / Web UI / Forgejo API)
 | [`.github/workflows/release.yml`](../.github/workflows/release.yml) | `workflow_dispatch` | Orkestrator rilis 4-tahap lintas OS (Resolve + Gate + Per-OS Builders + Publish Draft Release). |
 | [`.github/workflows/gnu-linux-release.yml`](../.github/workflows/gnu-linux-release.yml) | `workflow_call` + `workflow_dispatch` | Build GNU/Linux x86_64 (`.AppImage` & `.deb` di container `ubuntu:22.04` + `.flatpak` GNOME 51). |
 | [`.github/workflows/windows-release.yml`](../.github/workflows/windows-release.yml) | `workflow_call` + `workflow_dispatch` | Build Windows x86_64 (`windows-2025`) NSIS ringan (`embedBootstrapper`), opsional standalone offline NSIS, & MSI. |
-| [`.github/workflows/macos-release.yml`](../.github/workflows/macos-release.yml) | `workflow_call` + `workflow_dispatch` | Orkestrator tipis macOS (`ubuntu-24.04`, `actions: write`) yang men-dispatch worker terisolasi per pool via `run-macos-pool-fallback.sh` + `classify-macos-worker.sh` agar outage broker tidak meracuni `Release`. |
-| [`.github/workflows/macos-build-worker.yml`](../.github/workflows/macos-build-worker.yml) | `workflow_dispatch` (API) | Worker tunggal terisolasi yang menjalankan `build-macos-dual` (`arm64` + `x86_64` `.dmg`) dengan korelasi unik `attempt_id`. |
+| [`.github/workflows/macos-release.yml`](../.github/workflows/macos-release.yml) | `workflow_call` + `workflow_dispatch` | Orkestrator tipis macOS (`ubuntu-24.04`, `actions: write`) yang men-dispatch worker terisolasi secara **hedged parallel race** (`--strategy hedged`, maks 4 concurrent) via `run-macos-pool-fallback.sh` + `classify-macos-worker.sh` dengan cleanup plural `.macos-worker-active-run-ids`. |
+| [`.github/workflows/macos-build-worker.yml`](../.github/workflows/macos-build-worker.yml) | `workflow_dispatch` (API) | Worker tunggal terisolasi (`CARGO_PROFILE_RELEASE_LTO=thin`, `timeout-minutes: 45`, reuse `prebuilt-frontend-dist` opsional) yang menjalankan `build-macos-dual` (`arm64` + `x86_64` `.dmg`). |
 | [`.github/actions/setup-toolchain/action.yml`](../.github/actions/setup-toolchain/action.yml) | Composite Action | Instalasi terpadu PNPM, Node.js, Rust, Cargo cache, deps frontend, & `pnpm run sync`. |
-| [`.github/actions/build-macos-dual/action.yml`](../.github/actions/build-macos-dual/action.yml) | Composite Action | Build sekuensial `arm64` + `x86_64` DMG dalam 1 akuisisi runner macOS. |
+| [`.github/actions/build-macos-dual/action.yml`](../.github/actions/build-macos-dual/action.yml) | Composite Action | Build sekuensial `arm64` + `x86_64` DMG (`cache_tauri: 'false'`, target-scoped `CARGO_TARGET_*_RUSTFLAGS`, skip `vite build` saat `dist/` sudah ada). |
 | [`.github/workflows/quality-gate.yml`](../.github/workflows/quality-gate.yml) | `workflow_call` | Gerbang kualitas reusable (dipanggil oleh `ci.yml` dan `release.yml`). |
 | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | `workflow_dispatch` | Menjalankan quality gate GNU/Linux (+ Windows & macOS opsional). |
 | [`.github/workflows/license-check.yml`](../.github/workflows/license-check.yml) | `workflow_dispatch` | Audit header lisensi AGPL-3.0 via `scripts/ci/check-license.sh`. |

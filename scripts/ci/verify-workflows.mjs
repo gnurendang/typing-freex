@@ -83,6 +83,8 @@ const requiredScripts = [
   'scripts/ci/check-license.sh',
   'scripts/ci/rename-artifacts.sh',
   'scripts/ci/generate-checksums.sh',
+  'scripts/ci/lib/minisign-sig.mjs',
+  'scripts/ci/verify-updater-sig.mjs',
   'scripts/ci/generate-updater-manifest.mjs',
   'scripts/ci/sign-checksums.sh',
   'scripts/ci/generate-release-notes.sh',
@@ -301,6 +303,11 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       `${wf}: cleans up orphaned macOS worker on orchestrator cancellation`,
       `${wf}: must cancel active worker run inside an if: cancelled() cleanup step`,
     );
+    check(
+      content.includes('--strategy') && content.includes('hedged') && content.includes('.macos-worker-active-run-ids'),
+      `${wf}: uses hedged parallel pool racing with plural active-run-ids cleanup`,
+      `${wf}: must pass --strategy hedged and clean up all IDs from .macos-worker-active-run-ids`,
+    );
     const hasAll4Pools =
       content.includes('macos-15-intel') &&
       content.includes('macos-26-intel') &&
@@ -330,6 +337,11 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       content.includes('overwrite: true'),
       `${wf}: upload-artifact sets overwrite: true for fallback safety`,
       `${wf}: upload-artifact@v7 must set overwrite: true so fallback pools do not hit 409 conflict`,
+    );
+    check(
+      content.includes("cache_tauri: 'false'"),
+      `${wf}: disables unused cache_tauri lookup on macOS DMG builds`,
+      `${wf}: must set cache_tauri: 'false' (macOS DMG builds have no ~/.cache/tauri)`,
     );
   }
 
@@ -572,6 +584,12 @@ check(
   'scripts/ci/configure-build-env.sh keeps CC/CXX/CARGO_TARGET_*_LINKER free of inline flags/spaces',
   'scripts/ci/configure-build-env.sh must NOT embed spaces/flags inside CC_*, CXX_*, or CARGO_TARGET_*_LINKER (put flags in CFLAGS_*/CXXFLAGS_*)',
 );
+check(
+  buildEnvSh.includes('CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS=') &&
+    buildEnvSh.includes('CARGO_TARGET_X86_64_APPLE_DARWIN_RUSTFLAGS='),
+  'scripts/ci/configure-build-env.sh scopes macOS RUSTFLAGS per target to share host build scripts/proc-macros',
+  'scripts/ci/configure-build-env.sh must emit CARGO_TARGET_{AARCH64,X86_64}_APPLE_DARWIN_RUSTFLAGS instead of overwriting global RUSTFLAGS',
+);
 
 const sanitizeAppImageSh = readText('scripts/ci/sanitize-appimage.sh');
 check(
@@ -647,6 +665,13 @@ check(
   'scripts/ci/build-windows.sh excludes offlineInstaller (~295 MB) from updater signing',
   'scripts/ci/build-windows.sh must set createUpdaterArtifacts:false on Pass 2 offlineInstaller build',
 );
+const winSigVerifyIdx = buildWindowsSh.indexOf('verify-updater-sig.mjs');
+const winPass2Idx = buildWindowsSh.indexOf('offlineInstaller');
+check(
+  winSigVerifyIdx > 0 && winPass2Idx > winSigVerifyIdx,
+  'scripts/ci/build-windows.sh validates Pass 1 Base64 Minisign .sig files before Pass 2 offline build',
+  'scripts/ci/build-windows.sh must invoke verify-updater-sig.mjs BEFORE Pass 2 offlineInstaller build',
+);
 const gnuLinuxBuildSh = readText('scripts/ci/build-gnu-linux.sh');
 const sanIdx = gnuLinuxBuildSh.indexOf('sanitize-appimage.sh');
 const resignIdx = gnuLinuxBuildSh.indexOf('tauri signer sign');
@@ -654,6 +679,18 @@ check(
   sanIdx > 0 && resignIdx > sanIdx,
   'scripts/ci/build-gnu-linux.sh re-signs AppImage AFTER sanitize-appimage.sh repack',
   'scripts/ci/build-gnu-linux.sh must run sanitize-appimage.sh BEFORE tauri signer sign',
+);
+check(
+  gnuLinuxBuildSh.includes('verify-updater-sig.mjs'),
+  'scripts/ci/build-gnu-linux.sh validates GNU/Linux Base64 Minisign .sig files fail-fast in Stage 2',
+  'scripts/ci/build-gnu-linux.sh must invoke verify-updater-sig.mjs when signing is enabled',
+);
+const manifestGenMjs = readText('scripts/ci/generate-updater-manifest.mjs');
+check(
+  manifestGenMjs.includes('./lib/minisign-sig.mjs') &&
+    !manifestGenMjs.includes("lines[0].startsWith('untrusted comment:')"),
+  'scripts/ci/generate-updater-manifest.mjs delegates Base64 Minisign validation to lib/minisign-sig.mjs',
+  'scripts/ci/generate-updater-manifest.mjs must import ./lib/minisign-sig.mjs and must NOT validate undecoded plaintext headers',
 );
 check(
   renameArtifactsSh.includes('*-offline-setup.exe.sig') &&

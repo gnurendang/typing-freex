@@ -24,6 +24,11 @@ on:
         required: false
         type: boolean
         default: true
+      upload_dist:
+        description: 'Upload OS-independent dist/ bundle for reuse by downstream release builders'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -143,3 +148,13 @@ jobs:
       - name: Production dist integrity & safety audit
         shell: bash
         run: node scripts/ci/verify-dist.mjs
+
+      - name: Upload prebuilt frontend dist for downstream builders
+        if: ${{ inputs.upload_dist }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: prebuilt-frontend-dist
+          path: dist/
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 1

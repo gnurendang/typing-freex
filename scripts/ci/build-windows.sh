@@ -66,6 +66,17 @@ if [[ -d src-tauri/target/release/bundle/msi ]]; then
   find src-tauri/target/release/bundle/msi -type f \( -name "*.msi" -o -name "*.msi.sig" \) -exec cp -p {} "${OUTPUT_DIR}/" \;
 fi
 
+# Fail fast in Stage 2: validate Pass 1 Base64 Minisign signatures before spending time on Pass 2.
+if [[ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]]; then
+  SIGN_VERSION="${RELEASE_VERSION:-$(node -p "require('./package.json').version")}"
+  mapfile -t WIN_SIGS < <(find "$OUTPUT_DIR" -maxdepth 1 -type f \( -name '*-setup.exe.sig' -o -name '*.msi.sig' \) ! -name '*-offline-setup.exe.sig' | sort)
+  if [[ "${#WIN_SIGS[@]}" -eq 0 ]]; then
+    echo "ERROR: TAURI_SIGNING_PRIVATE_KEY is set, but Pass 1 produced no Windows .sig files." >&2
+    exit 1
+  fi
+  node "${SCRIPT_DIR}/verify-updater-sig.mjs" "$SIGN_VERSION" "${WIN_SIGS[@]}"
+fi
+
 # Pass 2: Standalone zero-internet offline NSIS installer (bundles full WebView2 offlineInstaller).
 # MUST set createUpdaterArtifacts=false so the ~295 MB offline bundle is never signed or used for updates.
 if [[ "$WINDOWS_INCLUDE_OFFLINE" == "1" ]]; then

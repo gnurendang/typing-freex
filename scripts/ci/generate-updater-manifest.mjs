@@ -35,33 +35,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { parseAndValidateTauriSignature } from './lib/minisign-sig.mjs';
 
 const DEFAULT_BASE_URL = 'https://github.com/gnurendang/typing-freex/releases/download';
-
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function validateSignatureText(sigText, fileName, version, requireSignedVersion) {
-  const trimmed = sigText.trim();
-  const lines = trimmed.split(/\r?\n/);
-  if (lines.length < 2 || !lines[0].startsWith('untrusted comment:')) {
-    throw new Error(`Invalid Minisign signature header in ${fileName}`);
-  }
-  if (requireSignedVersion) {
-    const trustedLine = lines.find((line) => line.startsWith('trusted comment:'));
-    if (!trustedLine) {
-      throw new Error(`Missing 'trusted comment:' line in ${fileName} (required for requireSignedVersion)`);
-    }
-    const verPattern = new RegExp(`(?:^|[^0-9A-Za-z.-])v?${escapeRegex(version)}(?:$|[^0-9A-Za-z.-])`);
-    if (!verPattern.test(trustedLine)) {
-      throw new Error(
-        `Signed version mismatch in ${fileName}: expected version '${version}' inside trusted comment`,
-      );
-    }
-  }
-  return trimmed;
-}
 
 export function buildUpdaterManifest({
   version,
@@ -111,7 +87,12 @@ export function buildUpdaterManifest({
       continue;
     }
     const rawSig = fs.readFileSync(sigPath, 'utf8');
-    const signature = validateSignatureText(rawSig, `${spec.filename}.sig`, cleanVersion, requireSignedVersion);
+    const { base64Signature: signature } = parseAndValidateTauriSignature({
+      sigText: rawSig,
+      fileName: `${spec.filename}.sig`,
+      expectedVersion: cleanVersion,
+      requireSignedVersion,
+    });
     const url = `${releasePrefix}/${spec.filename}`;
 
     for (const key of spec.keys) {

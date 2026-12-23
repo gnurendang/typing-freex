@@ -59,11 +59,16 @@ else
 fi
 
 RUSTFLAGS_VAL="${CPU_FLAG} --remap-path-prefix=${WS_NORM}=/workspace --remap-path-prefix=${CARGO_NORM}=/cargo"
+USE_GLOBAL_RUSTFLAGS="true"
 
 EXTRA_ENV_LINES=()
 case "$TARGET_TRIPLE" in
   aarch64-apple-darwin)
+    # Use target-scoped RUSTFLAGS so switching between arm64 and x86_64 never
+    # invalidates shared host proc-macro & build-script artifacts in target/release.
+    USE_GLOBAL_RUSTFLAGS="false"
     EXTRA_ENV_LINES+=(
+      "CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS=${RUSTFLAGS_VAL}"
       "CC_aarch64_apple_darwin=clang"
       "CXX_aarch64_apple_darwin=clang++"
       "CFLAGS_aarch64_apple_darwin=-arch arm64"
@@ -72,7 +77,9 @@ case "$TARGET_TRIPLE" in
     )
     ;;
   x86_64-apple-darwin)
+    USE_GLOBAL_RUSTFLAGS="false"
     EXTRA_ENV_LINES+=(
+      "CARGO_TARGET_X86_64_APPLE_DARWIN_RUSTFLAGS=${RUSTFLAGS_VAL}"
       "CC_x86_64_apple_darwin=clang"
       "CXX_x86_64_apple_darwin=clang++"
       "CFLAGS_x86_64_apple_darwin=-arch x86_64"
@@ -85,14 +92,19 @@ esac
 if [[ "$WRITE_GH_ENV" == "--github-env" && -n "${GITHUB_ENV:-}" ]]; then
   {
     echo "SOURCE_DATE_EPOCH=${COMMIT_EPOCH}"
-    echo "RUSTFLAGS=${RUSTFLAGS_VAL}"
+    if [[ "$USE_GLOBAL_RUSTFLAGS" == "true" ]]; then
+      echo "RUSTFLAGS=${RUSTFLAGS_VAL}"
+    fi
     for line in "${EXTRA_ENV_LINES[@]}"; do
       echo "$line"
     done
   } >> "$GITHUB_ENV"
 fi
 
-printf 'SOURCE_DATE_EPOCH=%s\nRUSTFLAGS=%s\n' "$COMMIT_EPOCH" "$RUSTFLAGS_VAL"
+printf 'SOURCE_DATE_EPOCH=%s\n' "$COMMIT_EPOCH"
+if [[ "$USE_GLOBAL_RUSTFLAGS" == "true" ]]; then
+  printf 'RUSTFLAGS=%s\n' "$RUSTFLAGS_VAL"
+fi
 for line in "${EXTRA_ENV_LINES[@]}"; do
   printf '%s\n' "$line"
 done

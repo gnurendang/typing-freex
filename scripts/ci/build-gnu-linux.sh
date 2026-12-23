@@ -97,4 +97,15 @@ if [[ "$BUNDLES" == *"deb"* ]]; then
   bash "${SCRIPT_DIR}/verify-package.sh" gnu-linux-deb "$DEB_OUT"
 fi
 
+# Fail fast in Stage 2: validate Base64 Minisign signatures produced for GNU/Linux bundles.
+if [[ "$SIGN_ENABLED" == "true" ]]; then
+  SIGN_VERSION="${RELEASE_VERSION:-$(node -p "require('./package.json').version")}"
+  mapfile -t LINUX_SIGS < <(find "$OUTPUT_DIR" -maxdepth 1 -type f \( -name '*.AppImage.sig' -o -name '*.deb.sig' \) | sort)
+  if [[ "${#LINUX_SIGS[@]}" -eq 0 ]]; then
+    echo "ERROR: TAURI_SIGNING_PRIVATE_KEY is set, but no GNU/Linux .sig files were produced." >&2
+    exit 1
+  fi
+  node "${SCRIPT_DIR}/verify-updater-sig.mjs" "$SIGN_VERSION" "${LINUX_SIGS[@]}"
+fi
+
 bash "${SCRIPT_DIR}/collect-build-meta.sh" gnu-linux "$OUTPUT_DIR"
