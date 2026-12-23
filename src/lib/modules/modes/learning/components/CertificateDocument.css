@@ -24,7 +24,6 @@
  * ============================================================================ */
 
 @import './certificates/certificate-tokens.css';
-@import './certificates/certificate-print.css';
 
 /* Viewport-safe wrapper inside CertificateModal to fit 16:9 sheet without scrolling */
 .tf-cert-modal-frame {

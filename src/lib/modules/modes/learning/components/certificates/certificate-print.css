@@ -18,18 +18,19 @@
 
 /* ============================================================================
  * Archival Landscape Print Stylesheet (Zero Hardcoded Hex — SSOT `tokens.css`)
- * Resets dialog transform/overflow clipping so the 16:9 diploma prints crisply
- * on a single landscape sheet across WebKitGTK, WKWebView, and WebView2.
+ * Plain CSS (not Svelte-scoped): never use `:global(...)` here.
+ * `@page` must stay top-level per W3C CSS Paged Media Level 3.
+ * `:has(.tf-cert-sheet)` isolates print overrides strictly to active diplomas.
  * ============================================================================ */
 
-@media print {
-  @page {
-    size: landscape;
-    margin: 10mm;
-  }
+@page {
+  size: landscape;
+  margin: 10mm;
+}
 
-  :global(html),
-  :global(body) {
+@media print {
+  html:has(.tf-cert-sheet),
+  body:has(.tf-cert-sheet) {
     background: var(--tt-cert-silver-paper-print) !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -37,12 +38,23 @@
     overflow: visible !important;
   }
 
-  :global(body *) {
+  html:has(.tf-cert-sheet[data-cert-tier='gold']),
+  body:has(.tf-cert-sheet[data-cert-tier='gold']) {
+    background: var(--tt-cert-gold-paper-print) !important;
+  }
+
+  html:has(.tf-cert-sheet[data-cert-tier='distinction']),
+  body:has(.tf-cert-sheet[data-cert-tier='distinction']) {
+    background: var(--tt-cert-distinction-paper-print) !important;
+  }
+
+  /* Zero-specificity wrapper so `.tf-cert-sheet` (0,1,0) always overrides. */
+  :where(body:has(.tf-cert-sheet)) * {
     visibility: hidden;
   }
 
-  :global(.app-dialog-portal-root > div),
-  :global([role='dialog']) {
+  .app-dialog-portal-root:has(.tf-cert-sheet) > div,
+  [role='dialog']:has(.tf-cert-sheet) {
     position: static !important;
     transform: none !important;
     animation: none !important;
@@ -53,6 +65,11 @@
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .tf-cert-modal-frame {
+    max-width: none !important;
     margin: 0 !important;
   }
 

@@ -327,8 +327,19 @@ describe('Learning Certificate 7-Stage UNIX Pipeline', () => {
     const printCss = readRepoFile(
       'src/lib/modules/modes/learning/components/certificates/certificate-print.css',
     );
-    expect(printCss).not.toMatch(/#[0-9a-fA-F]{6}\b/);
-    expect(printCss).toContain('print-color-adjust: exact');
-    expect(printCss).toContain('var(--tt-cert-silver-paper-print)');
+    const printCssNoComments = printCss.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(printCssNoComments).not.toMatch(/#[0-9a-fA-F]{6}\b/);
+    expect(printCssNoComments).not.toContain(':global(');
+    expect(printCssNoComments).toContain(':where(body:has(.tf-cert-sheet)) *');
+    expect(printCssNoComments).toContain('.app-dialog-portal-root:has(.tf-cert-sheet) > div');
+    expect(printCssNoComments).toContain("[role='dialog']:has(.tf-cert-sheet)");
+    expect(printCssNoComments.indexOf('@page')).toBeGreaterThanOrEqual(0);
+    expect(printCssNoComments.indexOf('@page')).toBeLessThan(
+      printCssNoComments.indexOf('@media print'),
+    );
+    expect(printCssNoComments).toContain('print-color-adjust: exact');
+    expect(printCssNoComments).toContain('var(--tt-cert-silver-paper-print)');
+    expect(printCssNoComments).toContain('var(--tt-cert-gold-paper-print)');
+    expect(printCssNoComments).toContain('var(--tt-cert-distinction-paper-print)');
   });
 });

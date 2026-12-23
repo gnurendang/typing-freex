@@ -143,18 +143,54 @@ check(
   `Built JS chunks missing dynamic app version ${appVersion} from package.json`,
 );
 
+function hasNestedAtPageInMedia(css) {
+  const mediaDepthStack = [];
+  let pendingMedia = false;
+
+  for (let i = 0; i < css.length; i++) {
+    const ch = css[i];
+    if (ch === '@' && css.slice(i, i + 6).toLowerCase() === '@media') {
+      const next = css[i + 6];
+      if (!next || /[\s(]/.test(next)) pendingMedia = true;
+    } else if (ch === '@' && css.slice(i, i + 5).toLowerCase() === '@page') {
+      const next = css[i + 5];
+      if ((!next || /[\s{:]/.test(next)) && mediaDepthStack.includes(true)) {
+        return true;
+      }
+    } else if (ch === '{') {
+      mediaDepthStack.push(pendingMedia);
+      pendingMedia = false;
+    } else if (ch === '}') {
+      mediaDepthStack.pop();
+      pendingMedia = false;
+    }
+  }
+  return false;
+}
+
 const cssFiles = collectFiles(path.join(DIST_DIR, '_app/immutable'), ['.css']);
 let foundAppRule = false;
 let foundWindowFrameContainLayoutTrap = false;
 
 for (const cssFile of cssFiles) {
   const css = fs.readFileSync(cssFile, 'utf8');
+  const rel = path.relative(ROOT, cssFile);
   if (css.includes('#app{')) {
     foundAppRule = true;
   }
   if (/\.tf-window-frame[^{]*\{[^}]*contain:\s*layout/.test(css)) {
     foundWindowFrameContainLayoutTrap = true;
   }
+  check(
+    !/:global\s*[({]/.test(css),
+    `Zero leaked Svelte :global syntax in ${rel}`,
+    `Leaked Svelte :global syntax found in built CSS ${rel}`,
+  );
+  check(
+    !hasNestedAtPageInMedia(css),
+    `Zero @page nested inside @media in ${rel}`,
+    `Invalid @page rule nested inside @media in built CSS ${rel}`,
+  );
 }
 
 check(foundAppRule, 'Built CSS includes #app layout container rules', 'Built CSS missing #app rule');

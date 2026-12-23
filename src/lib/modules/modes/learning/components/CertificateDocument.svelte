@@ -18,6 +18,7 @@
 
 <script lang="ts">
   import './CertificateDocument.css';
+  import './certificates/certificate-print.css';
   import type { SpeedUnit } from '@/core/typing-engine';
   import type { LearningCertificateDto } from '@/core/ipc/contracts';
   import type {
