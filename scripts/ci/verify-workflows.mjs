@@ -29,6 +29,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findWorkflowCallContractViolations } from './lib/workflow-call-contracts.mjs';
 import {
   findReusablePermissionEscalations,
   getPermissionRank,
@@ -83,6 +84,7 @@ const requiredScripts = [
   'scripts/ci/compile-macos-icon.sh',
   'scripts/ci/classify-macos-worker.sh',
   'scripts/ci/lib/macos-worker-json.mjs',
+  'scripts/ci/lib/workflow-call-contracts.mjs',
   'scripts/ci/lib/workflow-permissions.mjs',
   'scripts/ci/run-macos-pool-fallback.sh',
   'scripts/ci/attach-release-assets.sh',
@@ -354,6 +356,14 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       `${wf}: static job names (no raw \${{ inputs.* }} on skipped jobs)`,
       `${wf}: avoid \${{ inputs.* }} in job name: fields (renders raw text when skipped)`,
     );
+    check(
+      content.includes('INPUT_MAX_PARALLEL:') &&
+        content.includes('INPUT_MAX_WAVES:') &&
+        content.includes('INPUT_WAVE_COOLDOWN_SECONDS:') &&
+        !content.includes('inputs.wave_cooldown_seconds ||'),
+      `${wf}: passes numeric inputs via env: to preserve 0 (no falsy 0 || 60 override)`,
+      `${wf}: must pass INPUT_MAX_PARALLEL/INPUT_MAX_WAVES/INPUT_WAVE_COOLDOWN_SECONDS via env: instead of raw \${{ inputs.wave_cooldown_seconds || ... }}`,
+    );
   }
 
   if (wf === '.github/actions/build-macos-dual/action.yml') {
@@ -394,6 +404,14 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
       `${wf}: isolates contents: write strictly to attach-macos-assets and keeps build-macos least-privilege`,
       `${wf}: must keep top-level & build-macos free of contents: write, call macos-release.yml with actions: write, and scope contents: write strictly to attach-macos-assets`,
     );
+    check(
+      content.includes("max_parallel: ${{ fromJSON(format('{0}', inputs.max_parallel) || '4') }}") &&
+        content.includes("max_waves: ${{ fromJSON(format('{0}', inputs.max_waves) || '3') }}") &&
+        content.includes("wave_cooldown_seconds: ${{ fromJSON(format('{0}', inputs.wave_cooldown_seconds) || '60') }}") &&
+        content.includes('INPUT_ATTACH_TO_TAG: ${{ inputs.attach_to_tag }}'),
+      `${wf}: coerces workflow_dispatch numeric inputs with fromJSON(format(...)) and passes attach_to_tag via env:`,
+      `${wf}: must coerce max_parallel/max_waves/wave_cooldown_seconds via fromJSON(format('{0}', inputs.<key>) || '<default>') and pass INPUT_ATTACH_TO_TAG via env:`,
+    );
   }
 
   if (wf === '.github/workflows/windows-release.yml') {
@@ -407,174 +425,21 @@ for (const wf of [...githubWorkflows, ...existingCompositeActions]) {
   }
 }
 
-// 3a. Validate reusable workflow_call caller `with:` keys against callee `on.workflow_call.inputs:`
-function parseWorkflowCallInputs(yamlText) {
-  const lines = yamlText.split(/\r?\n/);
-  const inputs = new Set();
-  let inOn = false;
-  let onIndent = -1;
-  let inWorkflowCall = false;
-  let wcIndent = -1;
-  let inInputs = false;
-  let inputsIndent = -1;
-  let keyIndent = -1;
-
-  for (const rawLine of lines) {
-    if (!rawLine.trim() || rawLine.trim().startsWith('#')) continue;
-    const indent = rawLine.match(/^(\s*)/)[1].length;
-    const trimmed = rawLine.trim();
-
-    if (!inOn) {
-      if (trimmed === 'on:') {
-        inOn = true;
-        onIndent = indent;
-      }
-      continue;
-    }
-
-    if (indent <= onIndent) break;
-
-    if (!inWorkflowCall) {
-      if (trimmed === 'workflow_call:') {
-        inWorkflowCall = true;
-        wcIndent = indent;
-      }
-      continue;
-    }
-
-    if (indent <= wcIndent) break;
-
-    if (!inInputs) {
-      if (trimmed === 'inputs:') {
-        inInputs = true;
-        inputsIndent = indent;
-      }
-      continue;
-    }
-
-    if (indent <= inputsIndent) break;
-
-    if (keyIndent === -1) keyIndent = indent;
-    if (indent === keyIndent) {
-      const m = trimmed.match(/^([A-Za-z0-9_-]+)\s*:/);
-      if (m) inputs.add(m[1]);
-    }
-  }
-  return inputs;
-}
-
-function parseReusableWorkflowCalls(yamlText) {
-  const lines = yamlText.split(/\r?\n/);
-  const calls = [];
-  let inJobs = false;
-  let jobsIndent = -1;
-  let jobIndent = -1;
-  let currentJob = null;
-  let inWith = false;
-  let withIndent = -1;
-  let keyIndent = -1;
-
-  const flushJob = () => {
-    if (currentJob && currentJob.usesPath) {
-      calls.push(currentJob);
-    }
-    currentJob = null;
-    inWith = false;
-    withIndent = -1;
-    keyIndent = -1;
-  };
-
-  for (const rawLine of lines) {
-    if (!rawLine.trim() || rawLine.trim().startsWith('#')) continue;
-    const indent = rawLine.match(/^(\s*)/)[1].length;
-    const trimmed = rawLine.trim();
-
-    if (!inJobs) {
-      if (trimmed === 'jobs:') {
-        inJobs = true;
-        jobsIndent = indent;
-      }
-      continue;
-    }
-
-    if (indent <= jobsIndent) {
-      flushJob();
-      break;
-    }
-
-    if (jobIndent === -1 || indent === jobIndent) {
-      jobIndent = indent;
-      flushJob();
-      const jm = trimmed.match(/^([A-Za-z0-9_-]+)\s*:/);
-      if (jm) {
-        currentJob = { jobId: jm[1], usesPath: null, withKeys: [] };
-      }
-      continue;
-    }
-
-    if (!currentJob) continue;
-
-    if (inWith) {
-      if (indent <= withIndent) {
-        inWith = false;
-        withIndent = -1;
-        keyIndent = -1;
-      } else {
-        if (keyIndent === -1) keyIndent = indent;
-        if (indent === keyIndent) {
-          const km = trimmed.match(/^([A-Za-z0-9_-]+)\s*:/);
-          if (km) currentJob.withKeys.push(km[1]);
-        }
-        continue;
-      }
-    }
-
-    const usesMatch = trimmed.match(/^uses:\s*\.\/(\.github\/workflows\/[^\s#]+\.ya?ml)\b/);
-    if (usesMatch) {
-      currentJob.usesPath = usesMatch[1];
-      continue;
-    }
-
-    if (trimmed === 'with:') {
-      inWith = true;
-      withIndent = indent;
-      keyIndent = -1;
-    }
-  }
-  flushJob();
-  return calls;
-}
-
-const workflowCallInputsByPath = new Map();
-for (const wf of githubWorkflows) {
-  workflowCallInputsByPath.set(wf, parseWorkflowCallInputs(readText(wf)));
-}
-
-for (const wf of githubWorkflows) {
-  const calls = parseReusableWorkflowCalls(readText(wf));
-  for (const call of calls) {
-    const allowedInputs = workflowCallInputsByPath.get(call.usesPath);
-    check(
-      Boolean(allowedInputs),
-      `${wf} (${call.jobId}): referenced reusable workflow exists (${call.usesPath})`,
-      `${wf} (${call.jobId}): references missing reusable workflow ${call.usesPath}`,
-    );
-    if (allowedInputs) {
-      for (const key of call.withKeys) {
-        check(
-          allowedInputs.has(key),
-          `${wf} (${call.jobId}): input '${key}' defined in ${call.usesPath}`,
-          `${wf} (${call.jobId}): invalid workflow_call input '${key}' is NOT defined in ${call.usesPath}`,
-        );
-      }
-    }
-  }
-}
-
+// 3a. Validate reusable workflow_call input types, required bindings & static permissions
 const workflowTextByPath = new Map();
 for (const wf of githubWorkflows) {
   workflowTextByPath.set(wf, readText(wf));
 }
+
+const workflowCallViolations = findWorkflowCallContractViolations(workflowTextByPath);
+check(
+  workflowCallViolations.length === 0,
+  `All reusable workflow_call input contracts & types verified (${githubWorkflows.length} workflows checked)`,
+  workflowCallViolations
+    .map((v) => `${v.callerPath} (${v.callerJobId}${v.line ? `:${v.line}` : ''}) -> ${v.calleePath} [${v.code}]: ${v.message}`)
+    .join('\n  [FAIL] '),
+);
+
 const permissionEscalations = findReusablePermissionEscalations(workflowTextByPath);
 check(
   permissionEscalations.length === 0,

@@ -150,6 +150,11 @@ if [[ ! "$MAX_WAVES" =~ ^[0-9]+$ || "$MAX_WAVES" -lt 1 ]]; then
   exit 1
 fi
 
+if [[ ! "$WAVE_COOLDOWN_SECONDS" =~ ^[0-9]+$ ]]; then
+  echo "ERROR: --wave-cooldown-seconds must be an integer >= 0 (got '${WAVE_COOLDOWN_SECONDS}')." >&2
+  exit 1
+fi
+
 if [[ ! -f "$CLASSIFIER" ]]; then
   echo "ERROR: Missing classifier script at ${CLASSIFIER}." >&2
   exit 1
@@ -191,6 +196,7 @@ if [[ "$DRY_RUN" == "true" ]]; then
   echo "STRATEGY=${STRATEGY}"
   echo "MAX_PARALLEL=${EFFECTIVE_MAX_PARALLEL}"
   echo "MAX_WAVES=${MAX_WAVES}"
+  echo "WAVE_COOLDOWN_SECONDS=${WAVE_COOLDOWN_SECONDS}"
   echo "ALLOW_UNAVAILABLE=${ALLOW_UNAVAILABLE}"
   echo "CACHE_PREFIX=${CACHE_PREFIX_SHARED}"
   echo "POOLS_DISPLAY=${POOLS_DISPLAY}"

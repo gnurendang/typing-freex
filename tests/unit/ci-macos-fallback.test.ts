@@ -418,6 +418,52 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
     expect(kv.POOL_4).toBe('macos-26');
   });
 
+  it('accepts --wave-cooldown-seconds 0 and rejects negative or non-numeric values fail-fast', () => {
+    const okRes = spawnSync(
+      'bash',
+      [
+        FALLBACK_SCRIPT,
+        '--repo',
+        'gnurendang/typing-freex',
+        '--dispatch-ref',
+        'main',
+        '--target-ref',
+        'abc123',
+        '--pools',
+        'macos-15-intel',
+        '--wave-cooldown-seconds',
+        '0',
+        '--dry-run',
+      ],
+      { encoding: 'utf8' },
+    );
+    expect(okRes.status).toBe(0);
+    expect(parseKv(okRes.stdout).WAVE_COOLDOWN_SECONDS).toBe('0');
+
+    for (const badValue of ['-1', 'abc']) {
+      const badRes = spawnSync(
+        'bash',
+        [
+          FALLBACK_SCRIPT,
+          '--repo',
+          'gnurendang/typing-freex',
+          '--dispatch-ref',
+          'main',
+          '--target-ref',
+          'abc123',
+          '--pools',
+          'macos-15-intel',
+          '--wave-cooldown-seconds',
+          badValue,
+          '--dry-run',
+        ],
+        { encoding: 'utf8' },
+      );
+      expect(badRes.status).toBe(1);
+      expect(badRes.stderr).toContain('--wave-cooldown-seconds must be an integer >= 0');
+    }
+  });
+
   it('hedged mode races pools, locks first acquired runner, cancels losers, and exits 0', () => {
     const dir = makeTempDir();
     const ghBin = writeMockGh(dir, 'hedged_first_acquired');

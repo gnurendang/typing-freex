@@ -101,9 +101,12 @@ jobs:
       build_arm64: ${{ inputs.build_arm64 }}
       build_x86_64: ${{ inputs.build_x86_64 }}
       strategy: ${{ inputs.strategy }}
-      max_parallel: ${{ inputs.max_parallel }}
-      max_waves: ${{ inputs.max_waves }}
-      wave_cooldown_seconds: ${{ inputs.wave_cooldown_seconds }}
+      # GitHub Actions delivers workflow_dispatch `type: number` inputs as strings in `inputs.*`.
+      # format('{0}', ...) ensures string input to fromJSON() even if GitHub emits native numbers
+      # (and preserves numeric/string 0 for wave_cooldown_seconds); `|| '<default>'` guards empty values.
+      max_parallel: ${{ fromJSON(format('{0}', inputs.max_parallel) || '4') }}
+      max_waves: ${{ fromJSON(format('{0}', inputs.max_waves) || '3') }}
+      wave_cooldown_seconds: ${{ fromJSON(format('{0}', inputs.wave_cooldown_seconds) || '60') }}
       allow_unavailable: false
 
   attach-macos-assets:
@@ -130,8 +133,9 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_ATTACH_TO_TAG: ${{ inputs.attach_to_tag }}
         run: |
-          TAG_NAME="${{ inputs.attach_to_tag }}"
+          TAG_NAME="${INPUT_ATTACH_TO_TAG}"
           VERSION="${TAG_NAME#v}"
           bash scripts/ci/attach-release-assets.sh \
             --repo "${GITHUB_REPOSITORY}" \
