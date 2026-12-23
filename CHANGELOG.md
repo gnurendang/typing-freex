@@ -185,7 +185,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed `focus-visible:outline-2` blue-box focus policy violations across Diff Inspector, Profile/Trophy, TypingMeter, Certificate, and Learning navigation components, and added all affected files to `tests/unit/focus-outline-policy.test.ts`.
 - Fixed the `isEligible` fixture typo (`eligible`) in `tests/unit/learning-curriculum-meter-cert-ui.test.ts`.
 
-## [0.1.6] - 2026-12-23
+## [0.1.6] - 2026-12-24
 
 ### Added
 - **Official Tauri v2 In-App Updater (`tauri-plugin-updater` `2.14.1`, Rust-Only)**:
