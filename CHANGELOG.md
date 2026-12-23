@@ -138,4 +138,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fix UI/UX**:
   - Optimized the UI/UX design for better performance
   - Clean and minimalist design style
-  
+
+## [0.1.5] - 2026-12-23
+
+### Added
+- **Certificate Tier History Persistence (SQLite Profile Schema v4 → v5)**:
+  - Added migration `src-tauri/migrations/profile/0005_learning_certificate_tier_history.sql` reconstructing `learning_certificate` with `UNIQUE (language, chapter_id, tier)` and nullable snapshot columns `earned_stars` and `max_stars`.
+  - Preserved Tier I (`silver`) and Tier II (`gold`) certificates with their original `issued_at`, `wpm`, `accuracy`, `consistency`, and star snapshots after earning Tier III (`distinction`).
+  - Added `CertificateChapterGroup.svelte` and `buildCertificateChapterGroups()` in `certificate-presenter.ts` to display the highest earned tier prominently alongside a flat **Progress History** list for earlier milestones.
+  - Added `certifiedChapterCount` to `learning.store.svelte.ts` so `LearningBrowseToolbar` and `LearningMobileTabbar` count unique certified chapters while the gallery legend shows both certified chapters and total milestones.
+  - Added migration and repository tests (`test_migration_0005_preserves_certificate_tier_history`, `preserves_silver_and_gold_after_earning_distinction`) and IPC/UI tests covering tier coexistence and historical snapshot isolation.
+- **WCAG 2.2 AA Semantic Contrast Tokens**:
+  - Added `--tt-text-accent`, `--tt-primary-btn-bg`, `--tt-primary-btn-fg`, and `--tt-cert-star-empty` in `src/lib/shared/styles/tokens.css` and registered the accent/button utilities in `src/app.css`.
+  - Added optional `id` and `ariaLabelledBy` props on `AppSelect.svelte` to support explicit `<label for>` associations.
+- **Modular UI & Presenter Extraction**:
+  - Extracted `DiffInlineSegments.svelte` and `DiffHunkToggle.svelte` under `src/lib/modules/custom-text/components/diff/`.
+  - Extracted `tier-ladder-presenter.ts`, `trophy-rank-frame-presenter.ts`, and `TrophyRequirementsList.svelte` under `src/lib/modules/profile/`.
+  - Extracted `TypingMeterKeyInspector.svelte` under `src/lib/modules/modes/learning/components/typing-meter/`.
+
+### Changed
+- **Custom Text Revision Diff Inspector**:
+  - Rendered inline edits using semantic `<del>` (strikethrough) and `<ins>` (underline) elements with `sr-only` non-color line prefixes across `DiffUnifiedView.svelte` and `DiffSplitView.svelte`.
+  - Raised all diff text to `>= 0.8125rem` (`13px`), enlarged Unified/Split controls to `min-h-[44px]`, changed active Wrap Lines to `--tt-primary-btn-bg`/`--tt-primary-btn-fg`, raised Swap disabled opacity to `55%`, and added a backward-comparison notice (`base > target`).
+  - Expanded the toolbar legend to include both deleted and inserted word samples, labeled empty baseline revision `0` as `#0 (Empty)`, aligned horizontal scrolling (`w-max min-w-full` in Unified and `min-w-[680px]` in Split), and replaced silent clipboard failures with a `role="alert"` notice.
+- **Profiles, Achievements, Advancements & Trophy Gallery**:
+  - Replaced ornate overlays in `TrophyRankEffects.svelte` and `AdvancementTrophySvg.svelte` with lightweight geometric crest frames and `scale(0.01)` `dy="0.35em"` SVG plaques while preserving all 36 core trophy silhouettes.
+  - Reserved fixed header action slots and `nextTierLabel` lines in `TrophyCard.svelte`, shared `<TrophyRequirementsList>` with a consistent Rules row, reserved the `Reset filters` slot in `TrophyFilterToolbar.svelte` to stop horizontal counter shifts, and calibrated `contain-intrinsic-size` to `auto 320px`.
+  - Flattened `TierLadderDialog.svelte` into a `divide-y` list with single status indicators, consolidated 5 duplicated button branches in `ShowcasePinSlotModal.svelte` into an `ACTION_META` table, and switched `ProfileHubNav.svelte` from `<Sparkle>` to `<SquaresFour>`.
+  - Removed card-wide `opacity-80` and `line-clamp-2` clipping on `LazyTrophyCard.svelte`, allowed narrow-screen wrapping in `TrophyShowcase.svelte`, removed `truncate` on `ProfileIdentityCard.svelte`, and updated `AchievementToast.svelte` to use a deterministic ID counter and `role="status" aria-live="polite"`.
+- **Learning TypingMeter Diagnostics**:
+  - Replaced `text-xs`, `opacity-35` filter dimming, `focus-visible:ring-2`, and borrowed `analytics.*`/`learning.arena.*` i18n keys with dedicated `learning.typingMeter.*` keys and high-contrast dimmed keycaps.
+  - Added per-key `aria-label` descriptions, a `role="status"` Shift preview indicator, a mastery threshold note (`>= 82`), WCAG 1.4.1 icon markers in the tier legend, a mobile horizontal scroll hint, and an empty state when `testedCount === 0`.
+- **Learning Certificates & Navigation**:
+  - Removed the fake calligraphic SVG signature and rotated diamond ornament from `CertificateDocument.svelte`, replacing them with a local offline verification footer.
+  - Raised diploma typography in `CertificateDocument.css`, softened uppercase tracking, replaced `issued_at.slice(0, 10)` with `formatShortCalendarDate()`, replaced `text-tt-text-secondary/30` empty stars with `--tt-cert-star-empty`, and added `@media print` rules forcing archival light colors while hiding app chrome.
+  - Cleaned sub-`13px` tags and blue focus outlines from `LearningBrowseToolbar.svelte`, `LearningMobileTabbar.svelte`, and `CertificateMiniCard.svelte`.
+- **Documentation & Governance**:
+  - Synced `AGENTS.md`, `.agent/rules/{03-ui-ux-design,07-database-schema,09-learning-pipeline,10-gamification-pipeline}.md`, and `docs/database-schema.md` to reflect schema v5, anti-slop contracts, and expanded focus-policy guards.
+
+### Fixed
+- Fixed `AchievementsPageView.svelte` calculating the top progress banner from filtered items instead of all `achievementItems`.
+- Fixed `resolveEffectiveCertificateMap()` in `src/core/learning/learning-evaluator.ts` to always select the highest earned tier rank when multiple tier rows exist for the same chapter.
+- Fixed `learning_repo.rs`, `learning-system.mock.ts`, and `learning.store.svelte.ts` overwriting earlier certificate tiers instead of merging by `(language, chapter_id, tier)`.
+- Fixed historical Tier I/II certificates displaying live Tier III star counts or misleading upgrade hints in `CertificateDocument.svelte`, `CertificateMiniCard.svelte`, and `CertificateModal.svelte`.
+- Fixed `typing-meter-heatmap.ts` emitting ASCII `'-'` instead of `'—'` and `typing-meter-presenter.ts` rendering a `0.04` fake bar height for untested fingers.
+- Fixed `focus-visible:outline-2` blue-box focus policy violations across Diff Inspector, Profile/Trophy, TypingMeter, Certificate, and Learning navigation components, and added all affected files to `tests/unit/focus-outline-policy.test.ts`.
+- Fixed the `isEligible` fixture typo (`eligible`) in `tests/unit/learning-curriculum-meter-cert-ui.test.ts`.
