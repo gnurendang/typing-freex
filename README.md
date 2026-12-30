@@ -5,22 +5,22 @@
 [![Framework: Svelte 5 + SvelteKit 3](https://img.shields.io/badge/Svelte%205-SvelteKit%203-ff3e00.svg)](https://svelte.dev)
 [![Desktop: Tauri v2](https://img.shields.io/badge/Tauri%20v2-Rust%202024-24c8db.svg)](https://v2.tauri.app)
 
-Typing FreeX is a desktop typing test and touch-typing trainer built with **Tauri v2**, **Rust (Edition 2024)**, **SvelteKit 3**, and **Svelte 5** (static SPA). Core typing, audio, content packs, analytics, and SQLite storage work 100% offline with zero telemetry and a locked WebView CSP (`connect-src 'self'`).
+Typing FreeX is a desktop typing test and touch-typing trainer built with **Tauri v2**, **Rust (Edition 2024)**, **SvelteKit 3**, and **Svelte 5** (static SPA). Core typing, audio, content packs, analytics, and SQLite storage work offline with zero telemetry and a WebView CSP restricted to local IPC (`connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost`). Optional update checks and downloads run strictly in Rust and are manual by default.
 
-UI components use **Skeleton UI `5.0.1`**, **Tailwind CSS v4**, and **Phosphor Icons** (`phosphor-svelte`) over a 3-tier layout model (canvas, solid content surfaces, and floating chrome).
+UI components use **Skeleton UI `5.0.1`**, **Tailwind CSS v4**, and **Phosphor Icons** (`phosphor-svelte`) over a 3-tier surface model (canvas, solid content surfaces, and floating chrome).
 
 ---
 
 ## Features
 
-- **Classic Typing Modes**: Time, Words, Quote (17 languages), Tech (`INFRA` and `CODE`), Zen, and Custom Text with line-delta revision history and unified word diffing. Includes Card and Cardless arena surfaces, normal multi-line scrolling and Tape Mode, smooth GPU caret (`off` / `slow` / `medium` / `fast`), and additive word refill in Time Mode.
-- **Learning Mode**: Data-driven touch-typing curriculum (16 chapters, 116 levels) sourced from `content-packs/learning/`, with sequential sub-levels, a 2× HD poised sprite hand guide, 3-tier archival 16:9 chapter certificates, and TypingMeter biomechanics diagnostics.
-- **Metrics, Results & Analytics**: Net WPM, Raw WPM, Accuracy, and Consistency, post-session result screen with trailing partial-second error flush, configurable history save filter, and a 53-week local activity heatmap.
-- **Gamification**: 173 missions (41 progressive Achievements from Bronze to Grandmaster `5★ +N` endless overflow and 132 one-shot Advancements) plus a 7-slot profile Trophy Showcase.
-- **Native Audio Engine**: 9-stage Rust CPAL pipeline (`src-tauri/src/audio/`) with a 64-voice lock-free mixer, `[0.0, 2.0]` (0–200%) volume range with soft-clip limiting, `-85 dBFS` TPDF keep-alive dither (3s startup warmup, 30s post-keystroke window), 35s deep-idle stream pause, OS-specific buffer policy (WASAPI Default, PipeWire/PulseAudio 512, ALSA 1024), and a Web Audio fallback for browser/headless tests.
+- **Classic Typing Modes**: Time, Words, Quote, Tech (`INFRA` and `CODE`), Zen, and Custom Text with line-delta revision history and unified word diffing. Supports Card and Cardless arena surfaces, normal multi-line scrolling and Tape Mode, smooth GPU caret (`off` / `slow` / `medium` / `fast`), and additive word refill in Time Mode.
+- **Learning Mode**: Data-driven touch-typing curriculum sourced from `content-packs/learning/`, with sequential sub-levels, a poised sprite hand guide, tiered archival 16:9 chapter certificates, and TypingMeter biomechanics diagnostics.
+- **Metrics, Results & Analytics**: Net WPM, Raw WPM, Accuracy, and Consistency, post-session result screen with trailing partial-second error flush, configurable history save filter, and a rolling local activity heatmap.
+- **Gamification**: Progressive Achievements (Bronze through Grandmaster endless overflow), one-shot Advancements, and a configurable profile Trophy Showcase.
+- **Native Audio Engine**: Rust CPAL pipeline (`src-tauri/src/audio/`) with a lock-free `64`-voice mixer, `[0.0, 2.0]` (0–200%) volume range with soft-clip limiting, sub-audible TPDF keep-alive dither (`3s` boot warmup, `30s` post-keystroke window), idle stream pause (`5s` boot / `35s` post-keystroke), OS-specific buffer policy (WASAPI `Default`, PipeWire/PulseAudio `512`/`1024`, ALSA `1024`/`2048`), and a Web Audio fallback for browser/headless tests.
 - **Visual Assists**: Orthogonal `static`, `react`, and `next` modes for both the interactive keymap and the Classic ASCII hand guide, using imperative DOM pulse feedback without blocking the typing hot path.
 - **Dual-Database SQLite Storage**: Global registry (`registry.db`) and isolated per-profile databases (`profiles/<uuid>/typing_freex.db`) with modular migrations, `VACUUM INTO` backups with SHA-256 sidecars, and a read-only quarantine import validator.
-- **Desktop Chrome & Optional Updates**: Custom cross-OS titlebar with a 2-item global header menu (**Check for Updates** and **About Typing FreeX**), allowlisted external links (`src/core/external/external-url-policy.ts`), English/Indonesian localization, and a manual-by-default Rust-only updater (`tauri-plugin-updater` `2.14.1`, `DEFAULT_AUTO_CHECK_ENABLED = false`, ETag `304` checks, no WebView `updater:*` permissions).
+- **Desktop Chrome & Optional Updates**: Custom cross-OS titlebar with a global header menu (**Check for Updates** and **About Typing FreeX**), compile-time allowlisted external links (`src/core/external/external-url-policy.ts`), English/Indonesian localization, and a manual-by-default Rust-only updater (`tauri-plugin-updater` `2.14.1`, `DEFAULT_AUTO_CHECK_ENABLED = false`, ETag `304` checks, no WebView `updater:*` permissions).
 
 ---
 
@@ -38,9 +38,9 @@ Prebuilt desktop installers are published on the [official download page](https:
 
 ## Quick Start
 
-### Option A: Rootless Podman (Recommended for a Clean Host)
+### Option A: Rootless Podman (Clean Host)
 
-Rootless Podman keeps `node_modules/`, `src-tauri/target/`, pnpm store, and Cargo caches inside named volumes rather than on your host OS. See [docs/podman-dev-guide.md](docs/podman-dev-guide.md) for full details.
+Rootless Podman keeps `node_modules/`, `src-tauri/target/`, the pnpm store, and Cargo caches inside named volumes rather than on your host OS. See [docs/podman-dev-guide.md](docs/podman-dev-guide.md) for setup and Distrobox routing details.
 
 Bare `pnpm` and `cargo` commands use your host `PATH` unless you prefix them with `./scripts/podman-dev.sh`, enter `./scripts/podman-dev.sh shell`, or load the session shim (`source scripts/podman-env.sh`).
 
@@ -85,21 +85,21 @@ This repository requires **pnpm** only (enforced by [`scripts/enforce-pnpm.mjs`]
 | :--- | :--- |
 | `pnpm dev` | Start Vite web dev server (`http://localhost:1420`). |
 | `pnpm tauri dev` | Run Tauri v2 desktop app in debug mode. |
-| `pnpm tauri dev --release` | Run Tauri v2 desktop app with optimized Rust release profile. |
-| `pnpm tauri:mcp` | Run desktop app with dev-only AI MCP inspection bridge (`127.0.0.1:9223`). |
-| `pnpm run sync` | Run `svelte-kit sync` (also triggered automatically by `prepare` and `typecheck`). |
+| `pnpm tauri dev --release` | Run Tauri v2 desktop app with the Rust release profile. |
+| `pnpm tauri:mcp` | Run desktop app with the dev-only AI MCP inspection bridge (`127.0.0.1:9223`). |
+| `pnpm run sync` | Run `svelte-kit sync` (also triggered by `prepare` and `typecheck`). |
 | `pnpm typecheck` | Run `svelte-kit sync && svelte-check --tsconfig ./tsconfig.json`. |
-| `pnpm lint` | Run ESLint including module boundary rules (`eslint-plugin-boundaries`). |
+| `pnpm lint` | Run ESLint including module boundary checks (`eslint-plugin-boundaries`). |
 | `pnpm test` | Run Vitest unit, property-based, and conformance suites. |
 | `pnpm test:coverage` | Run Vitest with v8 coverage reporting. |
-| `pnpm run check:i18n` | Verify 100% key parity between `src/locales/en/` and `src/locales/id/`. |
+| `pnpm run check:i18n` | Verify key and placeholder parity across `src/locales/en/` and `src/locales/id/`. |
 | `pnpm run check:icons` | Validate PNG/ICO/ICNS binaries, Apple `.icon`, `.desktop`, and Flatpak icons. |
 | `pnpm run brand:icons` | Regenerate cross-OS icons from `assets/brand/`. |
 | `pnpm build` | Build static SPA bundle to `dist/`. |
 | `pnpm run check:budget` | Validate bundle and static media size budgets (`:ci` requires `dist/`). |
 | `pnpm run gate:frontend` | Run `lint`, `typecheck`, `check:i18n`, `test`, `build`, `check:budget:ci`, and `verify-dist.mjs`. |
 | `pnpm run check:version` | Verify version parity across manifests (`pnpm run sync:version` updates them). |
-| `pnpm run license:check` | Check AGPL-3.0-only headers (`pnpm run license:add` inserts missing headers). |
+| `pnpm run license:check` | Check `AGPL-3.0-only` headers (`pnpm run license:add` inserts missing headers). |
 | `pnpm run audit:footprint` | Measure asset, `dist/`, and release bundle sizes. |
 | `pnpm run tool:replay` | Run deterministic typing session replay tool. |
 | `bash scripts/ci/run-quality-gate.sh --stage all` | Run the full host gate (`meta` → `frontend` → `rust`). Supports `--stage meta\|frontend\|rust\|all`. |
@@ -116,14 +116,14 @@ TYPING_FREEX/
 ├── .devcontainer/         # Rootless Podman devcontainer config
 ├── assets/brand/          # Canonical SVG icon masters
 ├── content-packs/         # Bundled offline quotes, tech, wordlists, learning, keyboard layouts
-├── docs/                  # Architecture, database schema, Podman, Git, and release guides
+├── docs/                  # Architecture, database schema, Podman, Git, updater, and release guides
 ├── flatpak/               # Flatpak manifest and AppStream metadata
 ├── scripts/               # Build, CI, Podman, brand icon, budget, license, and version scripts
 ├── src/
 │   ├── app.css            # Tailwind CSS v4 entry point and Skeleton imports
 │   ├── core/              # Pure headless TypeScript (zero Svelte/DOM/store imports)
 │   │   ├── achievements/  # Mission registry, evaluators, overflow tier system
-│   │   ├── analytics/     # 53-week activity heatmap core
+│   │   ├── analytics/     # Activity heatmap core
 │   │   ├── app/           # Version metadata, About info, single-version changelog parser
 │   │   ├── audio/         # Web Audio idle/preload power policy
 │   │   ├── caret/         # Smooth caret timing and snap policy
@@ -132,7 +132,7 @@ TYPING_FREEX/
 │   │   ├── external/      # Compile-time external URL allowlist
 │   │   ├── hand-guide/    # Classic ASCII hand geometry and sprite compiler
 │   │   ├── ipc/           # Tauri IPC contracts and domain-modular mock handlers
-│   │   ├── keymap/        # 7-layout geometry, shift preview, reactive pulse evaluation
+│   │   ├── keymap/        # Physical layout geometry, shift preview, reactive pulse evaluation
 │   │   ├── learning/      # Curriculum loader, drill synthesizer, evaluator, sprite hand guide, TypingMeter
 │   │   ├── text-tools/    # Sanitizer, tokenizer, wordlist/quote loaders, text analyzer
 │   │   ├── typing-engine/ # State machine, WPM/accuracy/consistency math, TextBuffer, PRNG
@@ -150,10 +150,10 @@ TYPING_FREEX/
 │   └── routes/            # SvelteKit static SPA router (ssr: false, csr: true)
 ├── src-tauri/             # Rust backend (Tauri v2, rusqlite, CPAL, updater)
 │   ├── linux/             # Freedesktop .desktop template
-│   ├── migrations/        # Canonical baseline SQL (profile/ and registry/)
+│   ├── migrations/        # Canonical SQL migrations (profile/ and registry/)
 │   ├── resources/         # Apple Icon Composer bundle (TypingFreeX.icon/)
 │   └── src/
-│       ├── audio/         # CPAL device supervisor, 64-voice mixer, SPSC queue, power/buffer policy
+│       ├── audio/         # CPAL device supervisor, mixer, SPSC queue, power/buffer policy
 │       ├── commands/      # Thin async IPC adapters (spawn_blocking_task)
 │       ├── content_pack_codec.rs # Shared JSON/pack codec for build.rs and commands/content.rs
 │       ├── db/            # Dual-DB manager, migrations, *_repo.rs, backup, validator
@@ -168,8 +168,8 @@ TYPING_FREEX/
 ## Architecture Highlights & Bundle Budgets
 
 - **Strict module separation**: `src/core/**` and `src/lib/**/logic/**` contain zero Svelte, DOM, or store imports (enforced via `eslint-plugin-boundaries`). Mode domains (`classic`, `learning`, `games`) never cross-import.
-- **Unidirectional pipelines**: Critical subsystems (Tape Mode, 9-stage CPAL audio, Dual-DB migrations, Classic and Learning shortcuts, Result Screen, Learning Mode 20-stage curriculum, 173-mission gamification, and Rust-only updater) isolate pure policy/presenter code from UI and platform I/O.
-- **Offline content single source**: `dist/` ships wordlists and quotes once; Rust embeds only a small language capability manifest rather than duplicating full bundles.
+- **Unidirectional pipelines**: Major subsystems (Tape Mode, CPAL audio, Dual-DB migrations, Classic and Learning shortcuts, Result Screen, Learning curriculum, gamification, and Rust-only updater) isolate pure policy/presenter code from UI and platform I/O.
+- **Offline content single source**: `dist/` ships wordlists and quotes once; Rust embeds only a compact language capability manifest rather than duplicating full bundles.
 - **Security boundary**: `tauri-plugin-updater` runs in Rust only with `requireSignedVersion: true` and no `@tauri-apps/plugin-updater` JS package or WebView `updater:*` permissions. External URL opening is restricted to a compile-time allowlist.
 
 ### Enforced Bundle Budgets
@@ -191,12 +191,12 @@ Checked via `pnpm run check:budget:ci` ([`scripts/check-bundle-budget.mjs`](scri
 
 ## Offline Content Packs
 
-All typing material lives under `content-packs/` and works offline:
+All typing material lives under `content-packs/` and works offline without external fetches. Available packs evolve over time — inspect the manifest files for the current catalog:
 
-- **Quotes (`content-packs/quotes/_list.json`)**: 17 languages — English, Indonesian, Spanish, French, German, Italian, Portuguese, Dutch, Russian, Japanese (Romaji), Polish, Turkish, Vietnamese, Latin, Chinese (Pinyin), Korean (Romaja), and Afrikaans.
-- **Learning (`content-packs/learning/_manifest.json`)**: 16 chapters (116 levels) covering home row through speed, symbols, keypad, coding essentials, and mastery checks.
-- **Tech (`content-packs/tech/`)**: `INFRA/` (18 packs covering containers, web servers, CLI, Git, SQL, and foundational language idioms) and `CODE/` (28 packs covering algorithmic 1k sets, modern/systems/functional languages, markup, configs, and editor scripting).
-- **Wordlists & Keyboard Layouts**: Multi-language wordlists (`content-packs/wordlists/`) and layout definitions (`content-packs/keyboard-layouts/`).
+- **Quotes** ([`content-packs/quotes/_list.json`](content-packs/quotes/_list.json)): Multi-language literary, historical, and philosophical quote collections.
+- **Learning** ([`content-packs/learning/_manifest.json`](content-packs/learning/_manifest.json)): Structured touch-typing curriculum covering home row through speed, symbols, keypad, coding essentials, and mastery checks.
+- **Tech** (`content-packs/tech/`): `INFRA/` (infrastructure, containers, web servers, CLI, Git, SQL, and foundational idioms) and `CODE/` (programming languages, algorithmic practice sets, markup, configs, and editor scripting).
+- **Wordlists & Keyboard Layouts**: Multi-language wordlists (`content-packs/wordlists/`) and physical keyboard layout definitions (`content-packs/keyboard-layouts/`).
 
 ---
 
@@ -207,11 +207,13 @@ Contributions are welcome — read [CONTRIBUTING.md](CONTRIBUTING.md) before ope
 | Document | Topic |
 | :--- | :--- |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, coding rules, workflows, quality gate, and PR checklist |
-| [AGENTS.md](AGENTS.md) | Repository governance and anti-regression rules (also see [`.agent/rules/`](.agent/rules/)) |
+| [AGENTS.md](AGENTS.md) | Repository governance and anti-regression rules (see also [`.agent/rules/`](.agent/rules/)) |
 | [CHANGELOG.md](CHANGELOG.md) | Release and unreleased change history |
+| [SECURITY.md](SECURITY.md) | Security boundaries and vulnerability disclosure policy |
 | [docs/podman-dev-guide.md](docs/podman-dev-guide.md) | Rootless Podman setup, Distrobox routing, and troubleshooting |
 | [docs/database-schema.md](docs/database-schema.md) | Dual-DB SQLite schema, ER diagrams, and import validator |
 | [docs/git-workflow-guide.md](docs/git-workflow-guide.md) | Git, SSH/tokens, `gh`, versioning, and license header workflow |
+| [docs/updater-setup-guide.md](docs/updater-setup-guide.md) | Minisign keypair setup and Rust-only in-app updater guide |
 | [docs/release-workflow-guide.md](docs/release-workflow-guide.md) | Modular per-OS CI/CD architecture and artifact verification |
 | [docs/github-release-guide.md](docs/github-release-guide.md) | Publishing releases on GitHub |
 | [docs/codeberg-guide.md](docs/codeberg-guide.md) | Mirroring, Forgejo Actions, and Codeberg releases |
