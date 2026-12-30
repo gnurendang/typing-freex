@@ -7,6 +7,73 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-31
+
+### Added
+- **Updater Signature Verification & Version Guard**:
+  - Added native Node.js Ed25519 + BLAKE2b-512 Minisign artifact verification (`parseTauriMinisignPubkey()`, `verifyTauriArtifactSignature()`) in `scripts/ci/lib/minisign-sig.mjs`, with `--require-crypto` and `--pubkey=` flags in `scripts/ci/verify-updater-sig.mjs` (enabled in `scripts/ci/build-gnu-linux.sh` and `scripts/ci/build-windows.sh`).
+  - Added `matches_expected_version()` in `src-tauri/src/platform/updater_policy/capability.rs` (re-exported via `updater_policy.rs`) to validate update versions with optional `v` prefix normalization.
+- **Audio & Engine Primitives**:
+  - Added `SampleRegisterHandle` and `AudioEngine::register_handle()` in `src-tauri/src/audio/engine.rs` for off-thread WAV sample registration.
+  - Added optional `code` field on `CHARACTER_INPUT` events and `latencySamples` on `KeyStat` in `src/core/typing-engine/types.ts` (backward-compatible with SQLite profile schema v5).
+- **Database Migration Compatibility**:
+  - Added prior `AGPL-3.0-or-later` SQL header checksum reconciliation in `src-tauri/src/db/migrate/runner.rs` (covered by `test_reconciles_prior_agpl_or_later_header_checksum`) so existing v0.1.6 databases upgrade cleanly.
+- **Tests & Typecheck Configuration**:
+  - Added `src/core/typing-engine/recorder.test.ts`, `tsconfig.test.json`, and ephemeral Ed25519 Minisign verification tests in `tests/unit/updater-manifest.test.ts`.
+
+### Changed
+- **Default Smooth Caret**:
+  - Changed `DEFAULT_CLASSIC_SMOOTH_CARET` in `src/core/caret/smooth-caret-policy.ts` from `medium` to `slow` (150 ms) for new installs, new profiles, and setting resets in both Classic and Learning modes; existing saved preferences and legacy boolean mappings (`true` → `medium`, `false` → `off`) remain unchanged.
+- **Audio & Database Refactoring**:
+  - Converted `audio_register_bundled_sample`, `audio_register_sample_raw`, and `audio_register_sample` in `src-tauri/src/commands/audio.rs` to `pub async fn` using `tauri::async_runtime::spawn_blocking`.
+  - Extracted `mix_next_frame()` in `src-tauri/src/audio/mixer.rs` for shared `f32`/`i16` rendering and removed redundant post-stream resampling in `src-tauri/src/audio/device.rs`.
+  - Aligned `DatabaseManager::drop` in `src-tauri/src/db/manager.rs` to `checkpoint_all_for_exit()` for canonical lock ordering (`registry_conn` → `active_profile`).
+- **Frontend Boundaries, IPC & Coverage**:
+  - Removed payload-doubling `dual()` and `toSnakeCase()` helpers from `src/core/ipc/client.ts` to use canonical camelCase keys directly.
+  - Removed three `@typescript-eslint/no-explicit-any` suppressions from `src/core/event-bus/index.ts`.
+  - Replaced the catch-all `"lib"` element in `eslint.config.js` with explicit module boundaries for `src/lib/modules/*`.
+  - Updated `vitest.config.ts` to exclude only pure re-export barrels so `src/core/typing-engine/index.ts` and `src/core/event-bus/index.ts` are measured in coverage.
+- **Production Diagnostics**:
+  - Set `drop_console: false` and limited Terser `pure_funcs` to `console.log`, `console.debug`, and `console.info` in `vite.config.ts` so `console.warn`/`console.error` (`[IPC Error]`) remain active in production builds.
+- **License, Packaging, Sound Registry & Docs**:
+  - Standardized source headers and `.addlicense.yml` on `AGPL-3.0-only` (keeping `LICENSE` untouched).
+  - Updated `flatpak/README.md` (`com.typing_freex.app`, GNOME 51) and `flatpak/com.typing_freex.app.metainfo.xml` wording to accurately describe offline-first, zero-telemetry, manual GitHub Releases update checks.
+  - Updated `osu` (`click6`) and `hitmarker` (`click7`) variant counts from `3` to `1` in `src/lib/modules/typing-sound/logic/sound-pack-registry.ts`.
+  - Set executable permissions (`chmod +x`) on 10 standalone `.sh` scripts under `scripts/brand/` and `scripts/ci/`.
+  - Updated `SECURITY.md`, `THIRD_PARTY_NOTICES.md`, `docs/metrics-spec.md` (`μ ≤ 0` and `< 3` interval guards), `scripts/sync-version.sh` wording (`all five files`), `README.md`, `CONTRIBUTING.md`, and `AGENTS.md`.
+
+### Removed
+- Removed orphan legacy Flatpak manifests `flatpak/com.typing_freex.i18n.{yml,metainfo.xml,desktop}` and checked-in `flatpak/icon-128.png` (staged at build time by `scripts/ci/build-flatpak.sh`; added `flatpak/icon-*.png` and `flatpak/icon.svg` to `.gitignore`).
+- Removed unused `bundle.linux.rpm` configuration from `src-tauri/tauri.conf.json` along with matching assertions in `scripts/brand/verify-icons.mjs` and references in `README.md` and `SECURITY.md`.
+- Removed unused `public/tauri.svg`, `public/vite.svg`, `static/sounds/fart-reverb.wav`, and duplicate audio files `static/sounds/click6/{2,3}.wav` and `static/sounds/click7/{2,3}.wav`, adding `public/{vite,tauri}.svg` absence guards to `scripts/brand/verify-icons.mjs`.
+
+### Security
+- Moved `${{ inputs.* }}` interpolations (and dynamic outputs) out of `run:` blocks into step `env:` variables in `.github/workflows/{release,macos-release,gnu-linux-release,windows-release}.yml` and `.github/actions/build-macos-dual/action.yml`.
+- Added `'actions'` workflow scanning to `.github/workflows/codeql.yml`.
+- Enforced `MAX_WAV_BYTES` (16 MiB) before allocation in `src-tauri/src/audio/wav.rs` and `src-tauri/src/commands/audio.rs`.
+- Replaced unbounded file reads with `reader.take(MAX_TEXT_FILE_BYTES + 1)` in `src-tauri/src/text_import/reader.rs` to eliminate TOCTOU size checks.
+- Rejected unreadable, empty, non-64-hex, or mismatched `.sha256` sidecar files in `src-tauri/src/db/validate.rs`.
+- Enforced `expected_version` matching against `update.version` in `src-tauri/src/platform/updater_service.rs`.
+
+### Fixed
+- **Typing Engine (`src/core/typing-engine/`)**:
+  - Extracted `generateTestUuid()` (preferring `crypto.randomUUID()`) and regenerated `testUuid` in the constructor, `loadText()`, and `RESTART`.
+  - Guarded Master mode failures on ignored keystrokes (`!result.isIgnored && !result.isCorrect` for characters; `result.advanced && !result.isCorrect` for space/enter).
+  - Ignored `Tab` with `ctrlKey`/`altKey`/`metaKey`/`shiftKey` modifiers, replaced truthy `tabPressedTimestamp` checks with `!== null`, and forwarded `event.code` in `input-processor.ts`.
+  - Used monotonic `performance.now()` on `FOCUS_LOST_SUSPEND` in `state-machine.ts`.
+  - Derived Zen-mode backspace `target` from `newChars` in `text-buffer.ts` to prevent UTF-16 desync on non-BMP characters.
+  - Excluded the first keystroke and pauses `> 2000 ms` from latency averages and capped recorded events (`MAX_RECORDED_EVENTS = 10_000`) in `recorder.ts`.
+- **Learning Session Concurrency**:
+  - Guarded async `issuedCertificate` assignment and `isSavingResult = false` with `capturedRevision === sessionRevision` in `src/lib/modules/modes/learning/controllers/learning-session.controller.svelte.ts`.
+- **Audio Numerical Safety**:
+  - Sanitized non-finite IEEE float32 WAV samples (`NaN`/`Inf` → `0.0`) in `src-tauri/src/audio/wav.rs` and non-finite volume values in `src-tauri/src/audio/mixer.rs`.
+- **Rendering, Focus & Event Cleanup**:
+  - Tracked and cancelled nested double-`requestAnimationFrame` handles in `src/lib/modules/typing-shared/components/WordStream.svelte`.
+  - Merged duplicate focus `$effect` blocks, moved form-control guards before `Tab` handling, and stopped intercepting `Shift+Tab` and external controls in `src/lib/modules/modes/classic/components/TypingArena.svelte`.
+  - Added named listeners, `dispose()` cleanup, and focus-time CapsLock refresh in `src/lib/shared/actions/{capslock,reduced-motion}.svelte.ts`.
+- **Contracts**:
+  - Updated `tests/unit/footprint-optimization-contracts.test.ts` to match the `pub async fn` audio registration command signatures.
+
 ## [0.1.6] - 2026-12-24
 
 ### Added
