@@ -40,7 +40,7 @@
   <url type="bugtracker">https://github.com/gnurendang/typing-freex/issues</url>
   <url type="donation">https://trakteer.id/gnurendang</url>
   <releases>
-    <release version="0.1.6" date="2026-12-24">
+    <release version="0.1.7" date="2026-12-24">
       <description>
         <p>Adds optional manual Rust-only in-app updater (tauri-plugin-updater 2.14.1), SQLite WAL safety checkpoints, distribution-aware update gating, and signing/manifest verification hardening.</p>
       </description>
