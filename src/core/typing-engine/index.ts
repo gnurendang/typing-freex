@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -47,6 +46,13 @@ export * from './state-machine';
 export * from './recorder';
 export * from './metrics';
 export * from './generators';
+
+function generateTestUuid(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `test-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
+}
 
 export class TypingEngine {
   private config: EngineConfig;
@@ -96,7 +102,7 @@ export class TypingEngine {
     this.buffer = new TextBuffer('', this.config.mode === 'zen', this.config.mode === 'quote' || this.config.mode === 'tech' || this.config.mode === 'custom');
     this.recorder = new KeystrokeRecorder();
     this.inputProcessor = new InputProcessor();
-    this.testUuid = `test-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
+    this.testUuid = generateTestUuid();
 
     if (initialText || this.config.mode === 'zen') {
       this.loadText(initialText);
@@ -104,6 +110,7 @@ export class TypingEngine {
   }
 
   loadText(text: string, timestamp?: number): void {
+    this.testUuid = generateTestUuid();
     this.failedByDifficulty = false;
     this.stateMachine.transition('LOAD_TEST');
     const preserveNewlines = this.config.mode === 'quote' || this.config.mode === 'tech' || this.config.mode === 'custom';
@@ -189,7 +196,7 @@ export class TypingEngine {
       }
 
       case 'CHARACTER_INPUT':
-        this.handleCharInput(event.char, event.timestamp);
+        this.handleCharInput(event.char, event.timestamp, event.code);
         break;
 
       case 'SPACE':
@@ -258,6 +265,7 @@ export class TypingEngine {
         break;
 
       case 'RESTART':
+        this.testUuid = generateTestUuid();
         this.failedByDifficulty = false;
         this.timer.reset();
         this.recorder.clear();
@@ -292,7 +300,7 @@ export class TypingEngine {
     this.finishTest(timestamp);
   }
 
-  private handleCharInput(char: string, timestamp: number): void {
+  private handleCharInput(char: string, timestamp: number, code?: string): void {
     let state = this.stateMachine.getState();
 
     // Start running on first keystroke from Ready state
@@ -315,15 +323,20 @@ export class TypingEngine {
       }
       this.recorder.recordKeystroke(
         char,
-        `Key${char.toUpperCase()}`,
+        code ?? `Key${char.toUpperCase()}`,
         result.isCorrect,
         timestamp,
         expectedChar ?? undefined
       );
     }
 
-    // Master mode: test fails immediately on a single incorrect key
-    if (this.config.mode !== 'zen' && this.config.difficulty === 'master' && !result.isCorrect) {
+    // Master mode: test fails immediately on a single accepted incorrect key
+    if (
+      this.config.mode !== 'zen' &&
+      this.config.difficulty === 'master' &&
+      !result.isIgnored &&
+      !result.isCorrect
+    ) {
       this.bufferRevision++;
       this.failTest(timestamp);
       return;
@@ -368,7 +381,7 @@ export class TypingEngine {
     // - Master fails on any incorrect key (including invalid space)
     // - Expert fails if user submits an incorrect word
     if (this.config.mode !== 'zen') {
-      if (this.config.difficulty === 'master' && !result.isCorrect) {
+      if (this.config.difficulty === 'master' && result.advanced && !result.isCorrect) {
         this.bufferRevision++;
         this.failTest(timestamp);
         return;
@@ -422,7 +435,7 @@ export class TypingEngine {
     // - Master fails on any incorrect key (including invalid enter)
     // - Expert fails if user submits an incorrect word
     if (this.config.mode !== 'zen') {
-      if (this.config.difficulty === 'master' && !result.isCorrect) {
+      if (this.config.difficulty === 'master' && result.advanced && !result.isCorrect) {
         this.bufferRevision++;
         this.failTest(timestamp);
         return;
@@ -477,7 +490,8 @@ export class TypingEngine {
 
     const activeSeconds = this.timer.getActiveElapsedSeconds(timestamp);
 
-    // Timeline sampling per full second
+    // Timeline sampling per full second (do NOT fabricate synthetic points for skipped ticks,
+    // because historical keystroke counts are unavailable and would corrupt consistency & golden traces).
     const currentSecond = Math.floor(activeSeconds);
     if (currentSecond > this.lastSampledSecond) {
       const counts = this.buffer.getCharCounts();

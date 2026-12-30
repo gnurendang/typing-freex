@@ -64,7 +64,9 @@ jobs:
 
       - name: Validate manifest version parity
         shell: bash
-        run: bash scripts/ci/verify-release-version.sh --expected "${{ inputs.version }}" --github-env
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: bash scripts/ci/verify-release-version.sh --expected "$INPUT_VERSION" --github-env
 
       - name: Configure deterministic reproducible build environment
         shell: bash

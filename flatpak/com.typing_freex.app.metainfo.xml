@@ -7,9 +7,10 @@
   <summary>Strictly offline, zero-latency desktop typing test engine</summary>
   <description>
     <p>
-      Typing FreeX is a modern, high-performance, strictly offline desktop typing
-      application built with Tauri v2, Rust, and Svelte 5. It runs completely locally
-      with zero telemetry and zero external network dependencies.
+      Typing FreeX is a modern, high-performance, offline-first desktop typing
+      application built with Tauri v2, Rust, and Svelte 5. Core typing, audio,
+      analytics, and SQLite storage run locally with zero telemetry, alongside an
+      optional manual GitHub Releases update check.
     </p>
     <ul>
       <li>Multi-mode typing practice: Time, Words, Quote, Tech, Code, Zen, Learning, and Custom Text</li>
@@ -39,9 +40,9 @@
   <url type="bugtracker">https://github.com/gnurendang/typing-freex/issues</url>
   <url type="donation">https://trakteer.id/gnurendang</url>
   <releases>
-    <release version="0.1.6" date="2026-09-30">
+    <release version="0.1.6" date="2026-12-24">
       <description>
-        <p>Initial release of Typing FreeX offline desktop typing engine.</p>
+        <p>Adds optional manual Rust-only in-app updater (tauri-plugin-updater 2.14.1), SQLite WAL safety checkpoints, distribution-aware update gating, and signing/manifest verification hardening.</p>
       </description>
     </release>
   </releases>

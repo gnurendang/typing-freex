@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -33,8 +32,8 @@ export const CLICK_PACKS: readonly SoundPackDef[] = [
   { id: 'typewriter', label: 'settings.sound.packTypewriter', category: 'click', sourceType: 'sample', variants: 6, basePath: '/sounds/click5' },
 
   // Row 2 (Monkeytype IDs 6..11)
-  { id: 'osu', label: 'settings.sound.packOsu', category: 'click', sourceType: 'sample', variants: 3, basePath: '/sounds/click6' },
-  { id: 'hitmarker', label: 'settings.sound.packHitmarker', category: 'click', sourceType: 'sample', variants: 3, basePath: '/sounds/click7' },
+  { id: 'osu', label: 'settings.sound.packOsu', category: 'click', sourceType: 'sample', variants: 1, basePath: '/sounds/click6' },
+  { id: 'hitmarker', label: 'settings.sound.packHitmarker', category: 'click', sourceType: 'sample', variants: 1, basePath: '/sounds/click7' },
   { id: 'sine', label: 'settings.sound.packSine', category: 'click', sourceType: 'synthesized', variants: 8 },
   { id: 'sawtooth', label: 'settings.sound.packSawtooth', category: 'click', sourceType: 'synthesized', variants: 8 },
   { id: 'square', label: 'settings.sound.packSquare', category: 'click', sourceType: 'synthesized', variants: 8 },

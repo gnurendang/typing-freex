@@ -3,8 +3,7 @@
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
+// the Free Software Foundation, version 3 of the License.
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -164,15 +163,30 @@ pub fn stage_and_validate_import(
     };
 
     if let Some(sidecar) = sidecar_path {
-        if let Ok(content) = fs::read_to_string(&sidecar) {
-            let expected_hash = content.split_whitespace().next().unwrap_or("").to_lowercase();
-            if !expected_hash.is_empty() && expected_hash != computed_hash.to_lowercase() {
-                let _ = fs::remove_file(&quarantine_path);
-                return Err(AppError::Validation(format!(
-                    "SHA-256 sidecar checksum mismatch! File may be corrupted or tampered (expected {}, computed {})",
-                    expected_hash, computed_hash
-                )));
-            }
+        let content = fs::read_to_string(&sidecar).map_err(|e| {
+            let _ = fs::remove_file(&quarantine_path);
+            AppError::Validation(format!(
+                "SHA-256 sidecar file '{}' could not be read: {}",
+                sidecar.display(),
+                e
+            ))
+        })?;
+        let expected_hash = content.split_whitespace().next().unwrap_or("").to_lowercase();
+        let is_valid_sha256_hex =
+            expected_hash.len() == 64 && expected_hash.bytes().all(|b| b.is_ascii_hexdigit());
+        if !is_valid_sha256_hex {
+            let _ = fs::remove_file(&quarantine_path);
+            return Err(AppError::Validation(format!(
+                "SHA-256 sidecar file '{}' is empty or malformed (expected 64 hex characters).",
+                sidecar.display()
+            )));
+        }
+        if expected_hash != computed_hash.to_lowercase() {
+            let _ = fs::remove_file(&quarantine_path);
+            return Err(AppError::Validation(format!(
+                "SHA-256 sidecar checksum mismatch! File may be corrupted or tampered (expected {}, computed {})",
+                expected_hash, computed_hash
+            )));
         }
     } else {
         warnings.push("No .sha256 sidecar file found. Checksum could not be pre-verified.".to_string());
@@ -661,5 +675,28 @@ mod tests {
         }
         let err3 = stage_and_validate_import(&dest_mgr, &trigger_file);
         assert!(err3.is_err());
+    }
+
+    #[test]
+    fn test_invalid_sha256_sidecar_rejected() {
+        let src_app_dir = temp_test_dir("src_bad_sidecar");
+        let dest_app_dir = temp_test_dir("dest_bad_sidecar");
+        let export_dir = temp_test_dir("export_bad_sidecar");
+
+        let src_mgr = DatabaseManager::new(src_app_dir).unwrap();
+        src_mgr.create_profile("Sidecar User", "sidecar-user").unwrap();
+        let backup = export_active_profile_backup(&src_mgr, &export_dir).unwrap();
+        let backup_path = export_dir.join(&backup.file_name);
+        let sidecar_path = PathBuf::from(format!("{}.sha256", backup_path.to_string_lossy()));
+
+        let dest_mgr = DatabaseManager::new(dest_app_dir).unwrap();
+
+        // Empty sidecar must fail validation
+        fs::write(&sidecar_path, "").unwrap();
+        assert!(stage_and_validate_import(&dest_mgr, &backup_path).is_err());
+
+        // Non-hex / malformed digest must fail validation
+        fs::write(&sidecar_path, "not-a-valid-sha256-hash backup.db\n").unwrap();
+        assert!(stage_and_validate_import(&dest_mgr, &backup_path).is_err());
     }
 }

@@ -3,8 +3,7 @@
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
+// the Free Software Foundation, version 3 of the License.
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -241,6 +240,48 @@ mod tests {
 
         // Subsequent runs hit exact fast-path
         run_registry_migrations(&mut conn).unwrap();
+    }
+
+    #[test]
+    fn test_reconciles_prior_agpl_or_later_header_checksum() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        run_registry_migrations(&mut conn).unwrap();
+
+        let canonical_checksum: String = conn
+            .query_row(
+                "SELECT checksum FROM schema_migration WHERE version = 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+
+        let legacy_header_sql = REGISTRY_MIGRATIONS[0]
+            .sql
+            .replace("\r\n", "\n")
+            .replacen(
+                "-- the Free Software Foundation, version 3 of the License.\n",
+                "-- the Free Software Foundation, either version 3 of the License, or\n-- (at your option) any later version.\n",
+                1,
+            );
+        let legacy_checksum = sha256_hex(&legacy_header_sql);
+        assert_ne!(legacy_checksum, canonical_checksum);
+
+        conn.execute(
+            "UPDATE schema_migration SET checksum = ?1 WHERE version = 1",
+            [&legacy_checksum],
+        )
+        .unwrap();
+
+        run_registry_migrations(&mut conn).unwrap();
+
+        let reconciled_checksum: String = conn
+            .query_row(
+                "SELECT checksum FROM schema_migration WHERE version = 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(reconciled_checksum, canonical_checksum);
     }
 
     #[test]

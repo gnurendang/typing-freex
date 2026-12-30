@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -55,7 +54,25 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "json", "html"],
       include: ["src/core/**"],
-      exclude: ["src/core/**/index.ts", "src/core/**/types.ts", "src/core/ipc/**"],
+      exclude: [
+        "src/core/achievements/index.ts",
+        "src/core/caret/index.ts",
+        "src/core/classic/index.ts",
+        "src/core/donate/index.ts",
+        "src/core/external/index.ts",
+        "src/core/hand-guide/index.ts",
+        "src/core/keymap/index.ts",
+        "src/core/learning/hand-guide/index.ts",
+        "src/core/learning/index.ts",
+        "src/core/learning/typing-meter/index.ts",
+        "src/core/text-tools/index.ts",
+        "src/core/typing-engine/generators/index.ts",
+        "src/core/typing-engine/metrics/index.ts",
+        "src/core/update/index.ts",
+        "src/core/window/index.ts",
+        "src/core/**/types.ts",
+        "src/core/ipc/**",
+      ],
       thresholds: {
         lines: 85,
         functions: 85,

@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -116,5 +115,18 @@ describe('EngineStateMachine (§5.6)', () => {
 
     expect(sm.transition('END_ZEN')).toBe(true);
     expect(sm.getState()).toBe('Finishing');
+  });
+
+  it('uses monotonic performance.now() when FOCUS_LOST_SUSPEND omits timestamp', () => {
+    const sm = new EngineStateMachine(10000);
+    sm.transition('LOAD_TEST');
+    sm.transition('TEXT_READY');
+    sm.transition('FIRST_KEYSTROKE');
+
+    const start = performance.now();
+    expect(sm.transition('FOCUS_LOST_SUSPEND')).toBe(true);
+    expect(sm.checkSuspendTimeout(start + 5000)).toBe(false);
+    expect(sm.checkSuspendTimeout(start + 10050)).toBe(true);
+    expect(sm.getState()).toBe('Aborted');
   });
 });

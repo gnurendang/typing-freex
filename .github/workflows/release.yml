@@ -86,9 +86,11 @@ jobs:
       - name: Resolve release version, tag, and commit SHA
         id: resolve
         shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          if [[ -n "${{ inputs.tag }}" ]]; then
-            bash scripts/ci/resolve-release.sh --tag "${{ inputs.tag }}" --github-output
+          if [[ -n "$INPUT_TAG" ]]; then
+            bash scripts/ci/resolve-release.sh --tag "$INPUT_TAG" --github-output
           else
             bash scripts/ci/resolve-release.sh --github-output
           fi
@@ -186,10 +188,11 @@ jobs:
 
       - name: Normalize artifact filenames and collect SBOM
         shell: bash
+        env:
+          RELEASE_VERSION: ${{ needs.resolve-release.outputs.version }}
         run: |
-          VERSION="${{ needs.resolve-release.outputs.version }}"
-          echo "RELEASE_VERSION=${VERSION}" >> "$GITHUB_ENV"
-          bash scripts/ci/rename-artifacts.sh "${VERSION}" incoming-artifacts release-assets
+          echo "RELEASE_VERSION=${RELEASE_VERSION}" >> "$GITHUB_ENV"
+          bash scripts/ci/rename-artifacts.sh "${RELEASE_VERSION}" incoming-artifacts release-assets
 
           SBOM_SRC="$(find incoming-artifacts -type f -name 'SBOM-rust.txt' | head -n 1 || true)"
           if [[ -n "$SBOM_SRC" ]]; then
@@ -223,16 +226,24 @@ jobs:
 
       - name: Assemble FOSS-grade Release Notes
         shell: bash
+        env:
+          INPUT_BUILD_GNU_LINUX: ${{ inputs.build_gnu_linux }}
+          INPUT_BUILD_WINDOWS: ${{ inputs.build_windows }}
+          INPUT_BUILD_MACOS: ${{ inputs.build_macos }}
+          GNU_LINUX_RESULT: ${{ needs.gnu-linux-release.result }}
+          WINDOWS_RESULT: ${{ needs.windows-release.result }}
+          MACOS_RESULT: ${{ needs.macos-release.result }}
+          MACOS_BUILT: ${{ needs.macos-release.outputs.macos_built }}
         run: |
           bash scripts/ci/generate-release-notes.sh "${RELEASE_VERSION}" release-assets incoming-artifacts RELEASE_BODY.md
           MISSING_TARGETS=""
-          if [[ "${{ inputs.build_gnu_linux }}" == "true" && "${{ needs.gnu-linux-release.result }}" != "success" ]]; then
+          if [[ "$INPUT_BUILD_GNU_LINUX" == "true" && "$GNU_LINUX_RESULT" != "success" ]]; then
             MISSING_TARGETS="${MISSING_TARGETS} GNU/Linux"
           fi
-          if [[ "${{ inputs.build_windows }}" == "true" && "${{ needs.windows-release.result }}" != "success" ]]; then
+          if [[ "$INPUT_BUILD_WINDOWS" == "true" && "$WINDOWS_RESULT" != "success" ]]; then
             MISSING_TARGETS="${MISSING_TARGETS} Windows"
           fi
-          if [[ "${{ inputs.build_macos }}" == "true" && "${{ needs.macos-release.result }}" != "success" && "${{ needs.macos-release.outputs.macos_built }}" != "true" ]]; then
+          if [[ "$INPUT_BUILD_MACOS" == "true" && "$MACOS_RESULT" != "success" && "$MACOS_BUILT" != "true" ]]; then
             MISSING_TARGETS="${MISSING_TARGETS} macOS"
           fi
           if [[ -n "$MISSING_TARGETS" ]]; then

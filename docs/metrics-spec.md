@@ -22,6 +22,6 @@ If no characters have been typed, accuracy defaults to 100.0%.
 Calculated from the series of instantaneous WPM values sampled at 1-second intervals:
 $$\mu = \frac{1}{N}\sum_{i=1}^N \text{WPM}_i$$
 $$\sigma = \sqrt{\frac{1}{N}\sum_{i=1}^N (\text{WPM}_i - \mu)^2}$$
-$$\text{CV} = \frac{\sigma}{\mu}$$
-$$\text{Consistency} = \max(0, \min(100, (1 - \text{CV}) \times 100\%))$$
-When fewer than 2 intervals exist, consistency is 100.0%.
+$$\text{CV} = \begin{cases} 0 & \text{if } \mu \le 0 \\ \frac{\sigma}{\mu} & \text{if } \mu > 0 \end{cases}$$
+$$\text{Consistency} = \max\left(0, \min\left(100, \left(1 - \tanh\left(\text{CV} + \frac{\text{CV}^3}{3} + \frac{\text{CV}^5}{5}\right)\right) \times 100\%\right)\right)$$
+When fewer than 3 full-second intervals exist, consistency is `null`. If $\mu \le 0$, consistency defaults to `100.0%` (matching `src/core/typing-engine/metrics/consistency.ts`).

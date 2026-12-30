@@ -1,6 +1,6 @@
 # Contributing to Typing FreeX
 
-Thank you for contributing to Typing FreeX. Read [README.md](README.md) for the project overview and [AGENTS.md](AGENTS.md) (plus [`.agent/rules/`](.agent/rules/)) for repository governance before making changes.
+Thank you for contributing to Typing FreeX. Read [README.md](README.md) for the project overview and [AGENTS.md](AGENTS.md) (paired with local-only `.agent/rules/`) for repository governance before making changes.
 
 ---
 

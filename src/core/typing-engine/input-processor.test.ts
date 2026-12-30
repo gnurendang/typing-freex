@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -31,6 +30,7 @@ describe('InputProcessor (§5.5)', () => {
     expect(ev).toEqual({
       type: 'CHARACTER_INPUT',
       char: 'a',
+      code: 'KeyA',
       timestamp: 1000,
     });
   });
@@ -176,6 +176,7 @@ describe('InputProcessor (§5.5)', () => {
     ).toEqual({
       type: 'CHARACTER_INPUT',
       char: '@',
+      code: 'Digit2',
       timestamp: 1900,
     });
 
@@ -191,6 +192,7 @@ describe('InputProcessor (§5.5)', () => {
     ).toEqual({
       type: 'CHARACTER_INPUT',
       char: '€',
+      code: 'KeyE',
       timestamp: 1910,
     });
 
@@ -215,5 +217,28 @@ describe('InputProcessor (§5.5)', () => {
         timestamp: 1930,
       })
     ).toBeNull();
+  });
+
+  it('ignores modified Tab (Alt+Tab, Ctrl+Tab, Meta+Tab, Shift+Tab) for quick-restart arming', () => {
+    for (const mods of [
+      { altKey: true },
+      { ctrlKey: true },
+      { metaKey: true },
+      { shiftKey: true },
+    ]) {
+      const p = new InputProcessor();
+      expect(p.processKey({ key: 'Tab', code: 'Tab', timestamp: 1000, ...mods })).toBeNull();
+      const enter = p.processKey({ key: 'Enter', code: 'Enter', timestamp: 1200 });
+      expect(enter).toEqual({ type: 'ENTER', timestamp: 1200 });
+    }
+  });
+
+  it('supports Tab -> Enter quick-restart when Tab timestamp is 0', () => {
+    const p = new InputProcessor();
+    expect(p.processKey({ key: 'Tab', code: 'Tab', timestamp: 0 })).toBeNull();
+    expect(p.processKey({ key: 'Enter', code: 'Enter', timestamp: 500 })).toEqual({
+      type: 'RESTART',
+      timestamp: 500,
+    });
   });
 });

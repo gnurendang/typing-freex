@@ -3,8 +3,7 @@
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
+// the Free Software Foundation, version 3 of the License.
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -99,6 +98,17 @@ fn matches_non_semantic_equivalent(sql_lf: &str, existing_checksum: &str) -> boo
 
     if matches_lf_or_crlf(sql_lf) {
         return true;
+    }
+
+    // Reconcile databases recorded before the AGPL-3.0-or-later -> AGPL-3.0-only header sync.
+    const ONLY_CLAUSE: &str = "-- the Free Software Foundation, version 3 of the License.\n";
+    const OR_LATER_CLAUSE: &str =
+        "-- the Free Software Foundation, either version 3 of the License, or\n-- (at your option) any later version.\n";
+    if sql_lf.contains(ONLY_CLAUSE) {
+        let legacy_header_sql = sql_lf.replacen(ONLY_CLAUSE, OR_LATER_CLAUSE, 1);
+        if matches_lf_or_crlf(&legacy_header_sql) {
+            return true;
+        }
     }
 
     if let Some(body) = strip_leading_license_header(sql_lf) {

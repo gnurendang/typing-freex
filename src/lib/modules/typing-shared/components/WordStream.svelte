@@ -4,8 +4,7 @@
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU Affero General Public License as published by
-  the Free Software Foundation, either version 3 of the License, or
-  (at your option) any later version.
+  the Free Software Foundation, version 3 of the License.
 
   This program is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -231,6 +230,35 @@
     caret?.place(caretX, caretY, caretW, caretH, immediate);
   }
 
+  let transitionRaf1: number | null = null;
+  let transitionRaf2: number | null = null;
+
+  function cancelTransitionRestore() {
+    if (typeof cancelAnimationFrame === "function") {
+      if (transitionRaf1 !== null) cancelAnimationFrame(transitionRaf1);
+      if (transitionRaf2 !== null) cancelAnimationFrame(transitionRaf2);
+    }
+    transitionRaf1 = null;
+    transitionRaf2 = null;
+  }
+
+  function suppressTransitionForWindowSlide() {
+    if (!track) return;
+    track.style.transition = "none";
+    cancelTransitionRestore();
+    if (typeof requestAnimationFrame !== "function") {
+      track.style.transition = "";
+      return;
+    }
+    transitionRaf1 = requestAnimationFrame(() => {
+      transitionRaf1 = null;
+      transitionRaf2 = requestAnimationFrame(() => {
+        transitionRaf2 = null;
+        if (track) track.style.transition = "";
+      });
+    });
+  }
+
   function syncNormal(forceImmediate = false) {
     if (!viewport || !track || !stream) return;
 
@@ -259,12 +287,7 @@
       metrics = null;
       needsCacheRebuild = true;
       prevWindowStart = windowStart;
-      track.style.transition = "none";
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          if (track) track.style.transition = "";
-        });
-      });
+      suppressTransitionForWindowSlide();
     }
 
     prevWordsRef = words;
@@ -378,12 +401,7 @@
       prevWindowStart = windowStart;
       appliedScrollX = -1;
       appliedScrollY = -1;
-      track.style.transition = "none";
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          if (track) track.style.transition = "";
-        });
-      });
+      suppressTransitionForWindowSlide();
     }
 
     const word = stream.querySelector(
@@ -538,6 +556,7 @@
     return () => {
       destroyed = true;
       ro.disconnect();
+      cancelTransitionRestore();
       if (relayoutRafId !== null && typeof cancelAnimationFrame === "function") {
         cancelAnimationFrame(relayoutRafId);
         relayoutRafId = null;

@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -626,6 +625,73 @@ describe('Headless Typing Engine Integration (§5.4)', () => {
       expect(snap.metrics.accuracy).toBe(100);
       // rawWpm = (4 / 5) / (0.6 / 60) = 80 WPM -> 400 CPM; must not include blocked Enter/Spaces
       expect(snap.metrics.rawWpm).toBe(80);
+    });
+  });
+
+  describe('Phase 1A Regression Guards', () => {
+    it('regenerates testUuid on LOAD_TEST and RESTART', () => {
+      const engine = createEngine({ mode: 'words', wordLimit: 2 }, 'hi cat');
+      const initialUuid = engine.finalize(1000).uuid;
+
+      engine.dispatch({ type: 'RESTART', timestamp: 1100 });
+      const restartedUuid = engine.finalize(1200).uuid;
+      expect(restartedUuid).not.toBe(initialUuid);
+
+      engine.dispatch({
+        type: 'LOAD_TEST',
+        config: { mode: 'words', wordLimit: 2 },
+        targetText: 'go run',
+      });
+      const loadedUuid = engine.finalize(1300).uuid;
+      expect(loadedUuid).not.toBe(restartedUuid);
+      expect(loadedUuid).not.toBe(initialUuid);
+    });
+
+    it('does not false-fail Master mode on ignored char input or blocked Space/Enter', () => {
+      // Blocked strictSpace and non-newline Enter must not fail Master mode
+      const strictEngine = createEngine(
+        { mode: 'words', difficulty: 'master', strictSpace: true },
+        'cat dog'
+      );
+      strictEngine.dispatch({ type: 'CHARACTER_INPUT', char: 'c', timestamp: 1000 });
+      strictEngine.dispatch({ type: 'SPACE', timestamp: 1050 });
+      expect(strictEngine.getSnapshot(1050).state).toBe('Running');
+      expect(strictEngine.getSnapshot(1050).failedByDifficulty).toBe(false);
+
+      strictEngine.dispatch({ type: 'ENTER', timestamp: 1100 });
+      expect(strictEngine.getSnapshot(1100).state).toBe('Running');
+      expect(strictEngine.getSnapshot(1100).failedByDifficulty).toBe(false);
+
+      // Ignored char on newline sentinel must not fail Master mode
+      const quoteEngine = createEngine({ mode: 'quote', difficulty: 'master' }, 'a\nb');
+      quoteEngine.dispatch({ type: 'CHARACTER_INPUT', char: 'a', timestamp: 1000 });
+      quoteEngine.dispatch({ type: 'SPACE', timestamp: 1100 }); // now on '\n' sentinel
+      quoteEngine.dispatch({ type: 'CHARACTER_INPUT', char: 'x', timestamp: 1200 }); // ignored
+      expect(quoteEngine.getSnapshot(1200).state).toBe('Running');
+      expect(quoteEngine.getSnapshot(1200).failedByDifficulty).toBe(false);
+    });
+
+    it('records real DOM key codes from KEY_DOWN events instead of bogus Key1/Key.', () => {
+      const engine = createEngine({ mode: 'words', wordLimit: 1 }, '1.');
+      engine.dispatch({ type: 'KEY_DOWN', key: '1', code: 'Digit1', timestamp: 1000 });
+      engine.dispatch({ type: 'KEY_DOWN', key: '.', code: 'Period', timestamp: 1100 });
+
+      const events = engine.finalize(1100).rawEvents;
+      expect(events[0]?.code).toBe('Digit1');
+      expect(events[1]?.code).toBe('Period');
+    });
+
+    it('preserves truthful sparse tick sampling without fabricating fake WPM spikes on jumps', () => {
+      const engine = createEngine({ mode: 'time', timeLimit: 30 }, 'hello world test words');
+      engine.dispatch({ type: 'CHARACTER_INPUT', char: 'h', timestamp: 1000 });
+      engine.dispatch({ type: 'TICK', timestamp: 2000 }); // second 1
+      engine.dispatch({ type: 'CHARACTER_INPUT', char: 'x', timestamp: 4500 }); // error during jump
+      engine.dispatch({ type: 'TICK', timestamp: 6000 }); // jumps to second 5
+
+      const timeline = engine.finalize(6000).timeline;
+      expect(timeline.map((p) => p.second)).toEqual([1, 5]);
+      // Total recorded errors across timeline must equal the 1 mistake made
+      expect(timeline.reduce((acc, p) => acc + p.errors, 0)).toBe(1);
     });
   });
 });

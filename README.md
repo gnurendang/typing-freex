@@ -30,7 +30,7 @@ Prebuilt desktop installers are published on the [official download page](https:
 
 | Platform | Formats | Notes |
 | :--- | :--- | :--- |
-| **GNU/Linux** | AppImage, DEB, RPM, Flatpak | `x86_64`; Wayland/X11 and PipeWire/PulseAudio/ALSA support. |
+| **GNU/Linux** | AppImage, DEB, Flatpak | `x86_64`; Wayland/X11 and PipeWire/PulseAudio/ALSA support. |
 | **Windows** | NSIS installer (`*-setup.exe`, optional `*-offline-setup.exe`) | Uses WebView2 `embedBootstrapper` by default; offline installer embeds WebView2. |
 | **macOS** | DMG (`arm64`, `x86_64`) | Minimum macOS `11.0`; ad-hoc signed in default CI builds. |
 
@@ -207,7 +207,7 @@ Contributions are welcome — read [CONTRIBUTING.md](CONTRIBUTING.md) before ope
 | Document | Topic |
 | :--- | :--- |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, coding rules, workflows, quality gate, and PR checklist |
-| [AGENTS.md](AGENTS.md) | Repository governance and anti-regression rules (see also [`.agent/rules/`](.agent/rules/)) |
+| [AGENTS.md](AGENTS.md) | Repository governance and anti-regression rules (paired with local-only `.agent/rules/`) |
 | [CHANGELOG.md](CHANGELOG.md) | Release and unreleased change history |
 | [SECURITY.md](SECURITY.md) | Security boundaries and vulnerability disclosure policy |
 | [docs/podman-dev-guide.md](docs/podman-dev-guide.md) | Rootless Podman setup, Distrobox routing, and troubleshooting |

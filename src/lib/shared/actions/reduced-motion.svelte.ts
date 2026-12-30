@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -17,13 +16,22 @@
  */
 
 let prefersReducedMotion = $state(false);
+let mediaQuery: MediaQueryList | null = null;
+const handleReducedMotionChange = (e: MediaQueryListEvent) => {
+  prefersReducedMotion = e.matches;
+};
 
 if (typeof window !== 'undefined' && 'matchMedia' in window) {
-  const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   prefersReducedMotion = mediaQuery.matches;
-  mediaQuery.addEventListener('change', (e) => {
-    prefersReducedMotion = e.matches;
-  });
+  mediaQuery.addEventListener('change', handleReducedMotionChange);
+}
+
+export function disposeReducedMotion() {
+  if (mediaQuery) {
+    mediaQuery.removeEventListener('change', handleReducedMotionChange);
+    mediaQuery = null;
+  }
 }
 
 export function useReducedMotion() {
@@ -31,5 +39,6 @@ export function useReducedMotion() {
     get prefersReducedMotion() {
       return prefersReducedMotion;
     },
+    dispose: disposeReducedMotion,
   };
 }

@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -78,8 +77,8 @@ describe('Footprint, Zero-Lag Runtime, & UNIX Modularity Anti-Regression Contrac
     const audioDevice = readRepoFile('src-tauri/src/audio/device.rs');
     const nativeEngine = readRepoFile('src/lib/shared/audio/native-sound-engine.ts');
 
-    expect(audioCmds).toContain('pub fn audio_register_bundled_sample');
-    expect(audioCmds).toContain('pub fn audio_register_sample_raw');
+    expect(audioCmds).toContain('pub async fn audio_register_bundled_sample');
+    expect(audioCmds).toContain('pub async fn audio_register_sample_raw');
     expect(audioEngine).toContain('RwLock<HashMap<String, Arc<SampleData>>>');
     expect(audioDevice).toContain('fn build_typed_output_stream');
     expect(audioDevice).toContain('fn render_stereo_f32_mapped');

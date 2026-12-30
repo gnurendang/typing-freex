@@ -3,8 +3,7 @@
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
+// the Free Software Foundation, version 3 of the License.
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -276,6 +275,22 @@ impl AudioStatusHandle {
     }
 }
 
+#[derive(Clone)]
+pub struct SampleRegisterHandle {
+    sample_store: Arc<SharedSampleStore>,
+    target_sample_rate: Arc<AtomicU32>,
+}
+
+impl SampleRegisterHandle {
+    /// Pipeline: decode_wav -> condition_stereo_samples -> resample_stereo -> CoW snapshot publish.
+    pub fn register_wav(&self, id: &str, wav_bytes: &[u8]) -> Result<(), AudioError> {
+        let decoded = decode_wav(wav_bytes)?;
+        let conditioned = condition_stereo_samples(decoded);
+        let current_target_rate = self.target_sample_rate.load(Ordering::Acquire);
+        self.sample_store.insert_conditioned(id, conditioned, current_target_rate)
+    }
+}
+
 pub struct AudioEngine {
     sample_store: Arc<SharedSampleStore>,
     cmd_tx: Mutex<SpscProducer<AudioCommand, COMMAND_QUEUE_CAPACITY>>,
@@ -355,13 +370,17 @@ impl AudioEngine {
         }
     }
 
+    pub fn register_handle(&self) -> SampleRegisterHandle {
+        SampleRegisterHandle {
+            sample_store: Arc::clone(&self.sample_store),
+            target_sample_rate: Arc::clone(&self.target_sample_rate),
+        }
+    }
+
     /// Register a raw WAV byte payload into memory.
     /// Pipeline: decode_wav -> condition_stereo_samples -> resample_stereo -> CoW snapshot publish.
     pub fn register_wav(&self, id: &str, wav_bytes: &[u8]) -> Result<(), AudioError> {
-        let decoded = decode_wav(wav_bytes)?;
-        let conditioned = condition_stereo_samples(decoded);
-        let current_target_rate = self.target_sample_rate.load(Ordering::Acquire);
-        self.sample_store.insert_conditioned(id, conditioned, current_target_rate)
+        self.register_handle().register_wav(id, wav_bytes)
     }
 
     /// Trigger stream rebuild check to sync with newly connected OS audio devices (Bluetooth A2DP / USB DAC).

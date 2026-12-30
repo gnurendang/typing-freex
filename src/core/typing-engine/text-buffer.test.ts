@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -493,6 +492,22 @@ describe('TextBuffer (§5.3)', () => {
       expect(zenBuffer.appendWords('two three')).toBe(0);
       expect(zenBuffer.getWordCount()).toBe(0);
     });
+  });
+
+  it('handles Zen-mode backspace cleanly for non-BMP Unicode characters', () => {
+    const buffer = new TextBuffer('', true);
+    buffer.inputChar('a', 100);
+    buffer.inputChar('😀', 200);
+    buffer.inputChar('𠮷', 300);
+
+    expect(buffer.getCurrentWord()?.target).toBe('a😀𠮷');
+    buffer.handleBackspace(false);
+    expect(buffer.getCurrentWord()?.target).toBe('a😀');
+    expect(buffer.getCurrentWord()?.chars.length).toBe(2);
+
+    buffer.handleBackspace(false);
+    expect(buffer.getCurrentWord()?.target).toBe('a');
+    expect(buffer.getCurrentWord()?.chars.length).toBe(1);
   });
 });
 

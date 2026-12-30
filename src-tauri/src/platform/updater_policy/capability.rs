@@ -3,8 +3,7 @@
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
+// the Free Software Foundation, version 3 of the License.
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -41,6 +40,20 @@ pub struct UpdaterCapabilityInput<'a> {
     pub has_polkit_or_gui_sudo: bool,
     pub appimage_writable: bool,
     pub macos_updater_enabled: bool,
+}
+
+/// Verifies an optional expected version tag/semver matches the offered manifest version.
+/// Normalizes whitespace and an optional leading `'v'`/`'V'`.
+pub fn matches_expected_version(expected_version: Option<&str>, actual_version: &str) -> bool {
+    let Some(raw_expected) = expected_version else {
+        return true;
+    };
+    let norm_expected = raw_expected.trim().trim_start_matches(['v', 'V']);
+    if norm_expected.is_empty() {
+        return true;
+    }
+    let norm_actual = actual_version.trim().trim_start_matches(['v', 'V']);
+    norm_expected == norm_actual
 }
 
 /// Validates that a Minisign public key string is non-empty and not a placeholder.
@@ -258,5 +271,16 @@ mod tests {
         assert!(!is_valid_pubkey_string("placeholder_minisign_public_key_1234567890"));
         assert!(!is_valid_pubkey_string("todo_replace_with_real_minisign_key_123456"));
         assert!(is_valid_pubkey_string("dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk="));
+    }
+
+    #[test]
+    fn test_matches_expected_version_normalizes_leading_v() {
+        assert!(matches_expected_version(None, "0.2.0"));
+        assert!(matches_expected_version(Some("   "), "0.2.0"));
+        assert!(matches_expected_version(Some("0.2.0"), "0.2.0"));
+        assert!(matches_expected_version(Some("v0.2.0"), "0.2.0"));
+        assert!(matches_expected_version(Some("V0.2.0"), "v0.2.0"));
+        assert!(!matches_expected_version(Some("0.2.0"), "0.2.1"));
+        assert!(!matches_expected_version(Some("v0.1.9"), "0.2.0"));
     }
 }

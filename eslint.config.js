@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -79,9 +78,16 @@ export default tseslint.config(
         { type: "result-ui", pattern: "src/lib/modules/result/components/**", partialMatch: false },
         { type: "result", pattern: "src/lib/modules/result/**", partialMatch: false },
         { type: "settings-store", pattern: "src/lib/modules/settings/stores/**", partialMatch: false },
+        { type: "settings", pattern: "src/lib/modules/settings/**", partialMatch: false },
+        { type: "analytics", pattern: "src/lib/modules/analytics/**", partialMatch: false },
+        { type: "custom-text", pattern: "src/lib/modules/custom-text/**", partialMatch: false },
+        { type: "database", pattern: "src/lib/modules/database/**", partialMatch: false },
+        { type: "history", pattern: "src/lib/modules/history/**", partialMatch: false },
+        { type: "main-menu", pattern: "src/lib/modules/main-menu/**", partialMatch: false },
+        { type: "typing-sound", pattern: "src/lib/modules/typing-sound/**", partialMatch: false },
+        { type: "welcome", pattern: "src/lib/modules/welcome/**", partialMatch: false },
         { type: "shared", pattern: "src/lib/shared/**", partialMatch: false },
         { type: "shell", pattern: "src/lib/shell/**", partialMatch: false },
-        { type: "lib", pattern: "src/lib/**", partialMatch: false },
         { type: "routes", pattern: "src/routes/**", partialMatch: false },
       ],
     },
@@ -108,7 +114,9 @@ export default tseslint.config(
                 { to: { element: { type: "profile" } } },
                 { to: { element: { type: "profile-logic" } } },
                 { to: { element: { type: "profile-ui" } } },
-                { to: { element: { type: "lib" } } },
+                { to: { element: { type: "custom-text" } } },
+                { to: { element: { type: "typing-sound" } } },
+                { to: { element: { type: "analytics" } } },
               ],
             },
             {
@@ -119,7 +127,8 @@ export default tseslint.config(
                 { to: { element: { type: "mode-shared" } } },
                 { to: { element: { type: "shared" } } },
                 { to: { element: { type: "settings-store" } } },
-                { to: { element: { type: "lib" } } },
+                { to: { element: { type: "typing-sound" } } },
+                { to: { element: { type: "profile" } } },
               ],
             },
             {
@@ -129,7 +138,8 @@ export default tseslint.config(
                 { to: { element: { type: "mode-shared" } } },
                 { to: { element: { type: "shared" } } },
                 { to: { element: { type: "settings-store" } } },
-                { to: { element: { type: "lib" } } },
+                { to: { element: { type: "settings" } } },
+                { to: { element: { type: "mode-classic" } } },
               ],
             },
             {
@@ -139,7 +149,6 @@ export default tseslint.config(
                 { to: { element: { type: "games" } } },
                 { to: { element: { type: "mode-shared" } } },
                 { to: { element: { type: "shared" } } },
-                { to: { element: { type: "lib" } } },
               ],
             },
             {
@@ -206,7 +215,7 @@ export default tseslint.config(
                 { to: { element: { type: "result" } } },
                 { to: { element: { type: "settings-store" } } },
                 { to: { element: { type: "mode-learning" } } },
-                { to: { element: { type: "lib" } } },
+                { to: { element: { type: "analytics" } } },
               ],
             },
             {
@@ -244,7 +253,85 @@ export default tseslint.config(
                 { to: { element: { type: "core" } } },
                 { to: { element: { type: "shared" } } },
                 { to: { element: { type: "settings-store" } } },
-                { to: { element: { type: "lib" } } },
+                { to: { element: { type: "settings" } } },
+              ],
+            },
+            {
+              from: { element: { type: "settings" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "shared" } } },
+                { to: { element: { type: "settings-store" } } },
+                { to: { element: { type: "settings" } } },
+                { to: { element: { type: "database" } } },
+                { to: { element: { type: "typing-sound" } } },
+                { to: { element: { type: "mode-shared" } } },
+                { to: { element: { type: "mode-classic" } } },
+              ],
+            },
+            {
+              from: { element: { type: "analytics" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "shared" } } },
+                { to: { element: { type: "settings-store" } } },
+                { to: { element: { type: "analytics" } } },
+              ],
+            },
+            {
+              from: { element: { type: "custom-text" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "shared" } } },
+                { to: { element: { type: "custom-text" } } },
+                { to: { element: { type: "mode-classic" } } },
+              ],
+            },
+            {
+              from: { element: { type: "database" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "shared" } } },
+                { to: { element: { type: "database" } } },
+                { to: { element: { type: "profile" } } },
+              ],
+            },
+            {
+              from: { element: { type: "history" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "shared" } } },
+                { to: { element: { type: "settings-store" } } },
+                { to: { element: { type: "history" } } },
+                { to: { element: { type: "analytics" } } },
+              ],
+            },
+            {
+              from: { element: { type: "main-menu" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "shared" } } },
+                { to: { element: { type: "main-menu" } } },
+                { to: { element: { type: "profile" } } },
+                { to: { element: { type: "database" } } },
+              ],
+            },
+            {
+              from: { element: { type: "typing-sound" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "shared" } } },
+                { to: { element: { type: "settings-store" } } },
+                { to: { element: { type: "typing-sound" } } },
+              ],
+            },
+            {
+              from: { element: { type: "welcome" } },
+              allow: [
+                { to: { element: { type: "core" } } },
+                { to: { element: { type: "shared" } } },
+                { to: { element: { type: "welcome" } } },
+                { to: { element: { type: "profile" } } },
               ],
             },
             {
@@ -253,7 +340,6 @@ export default tseslint.config(
                 { to: { element: { type: "core" } } },
                 { to: { element: { type: "shared" } } },
                 { to: { element: { type: "settings-store" } } },
-                { to: { element: { type: "lib" } } },
               ],
             },
             {
@@ -273,29 +359,8 @@ export default tseslint.config(
                 { to: { element: { type: "result-ui" } } },
                 { to: { element: { type: "result" } } },
                 { to: { element: { type: "settings-store" } } },
-                { to: { element: { type: "lib" } } },
-                { to: { element: { type: "mode-shared" } } },
-                { to: { element: { type: "mode-classic" } } },
-              ],
-            },
-            {
-              from: { element: { type: "lib" } },
-              allow: [
-                { to: { element: { type: "core" } } },
-                { to: { element: { type: "shared" } } },
-                { to: { element: { type: "shell" } } },
-                { to: { element: { type: "donate" } } },
-                { to: { element: { type: "update" } } },
-                { to: { element: { type: "about" } } },
-                { to: { element: { type: "mode-select" } } },
-                { to: { element: { type: "profile" } } },
-                { to: { element: { type: "profile-logic" } } },
-                { to: { element: { type: "profile-ui" } } },
-                { to: { element: { type: "result-logic" } } },
-                { to: { element: { type: "result-ui" } } },
-                { to: { element: { type: "result" } } },
-                { to: { element: { type: "settings-store" } } },
-                { to: { element: { type: "lib" } } },
+                { to: { element: { type: "settings" } } },
+                { to: { element: { type: "typing-sound" } } },
                 { to: { element: { type: "mode-shared" } } },
                 { to: { element: { type: "mode-classic" } } },
               ],
@@ -317,7 +382,14 @@ export default tseslint.config(
                 { to: { element: { type: "result-ui" } } },
                 { to: { element: { type: "result" } } },
                 { to: { element: { type: "settings-store" } } },
-                { to: { element: { type: "lib" } } },
+                { to: { element: { type: "settings" } } },
+                { to: { element: { type: "analytics" } } },
+                { to: { element: { type: "custom-text" } } },
+                { to: { element: { type: "database" } } },
+                { to: { element: { type: "history" } } },
+                { to: { element: { type: "main-menu" } } },
+                { to: { element: { type: "typing-sound" } } },
+                { to: { element: { type: "welcome" } } },
                 { to: { element: { type: "mode-shared" } } },
                 { to: { element: { type: "mode-classic" } } },
                 { to: { element: { type: "mode-learning" } } },

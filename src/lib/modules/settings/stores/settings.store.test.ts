@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -144,7 +143,7 @@ describe('settings.store (Svelte 5 Runes)', () => {
     expect(store.fontSizePreset).toBe('md');
     expect(store.visibleLines).toBe(3);
     expect(store.arenaWidth).toBe('lg');
-    expect(store.smoothCaret).toBe('medium');
+    expect(store.smoothCaret).toBe('slow');
     expect(store.highlightActiveWord).toBe(false);
     expect(store.showLiveStats).toBe(true);
 
@@ -191,7 +190,7 @@ describe('settings.store (Svelte 5 Runes)', () => {
     expect(store.fontSizePreset).toBe('md');
     expect(store.visibleLines).toBe(3);
     expect(store.arenaWidth).toBe('lg');
-    expect(store.smoothCaret).toBe('medium');
+    expect(store.smoothCaret).toBe('slow');
     expect(store.highlightActiveWord).toBe(false);
     expect(store.showLiveStats).toBe(true);
   });

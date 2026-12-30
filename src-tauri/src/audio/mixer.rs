@@ -3,8 +3,7 @@
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
+// the Free Software Foundation, version 3 of the License.
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -94,6 +93,9 @@ impl AudioMixer {
 
     /// Trigger a new voice. If all voices are busy, steals the voice closest to finishing.
     pub fn trigger_voice(&mut self, sample_idx: usize, volume: f32) {
+        if !volume.is_finite() {
+            return;
+        }
         let clamped_vol = volume.clamp(0.0, 2.0);
         if clamped_vol <= 0.0 {
             return;
@@ -140,119 +142,70 @@ impl AudioMixer {
         self.render_stereo_f32(output, samples_table);
     }
 
-    /// Renders interleaved stereo frames directly into f32 hardware output without heap allocation.
-    pub fn render_stereo_f32(&mut self, output: &mut [f32], samples_table: &[Option<Arc<SampleData>>]) {
-        let total_frames = output.len() / 2;
-        if total_frames == 0 {
-            return;
-        }
+    /// Mixes a single stereo frame across all active voices (or emits sub-audible TPDF keep-alive dither).
+    #[inline(always)]
+    fn mix_next_frame(&mut self, samples_table: &[Option<Arc<SampleData>>]) -> [f32; 2] {
+        let mut sum_l = 0.0f32;
+        let mut sum_r = 0.0f32;
+        let mut active_count = 0usize;
 
-        for frame_idx in 0..total_frames {
-            let out_idx = frame_idx * 2;
-            let mut sum_l = 0.0f32;
-            let mut sum_r = 0.0f32;
-            let mut active_count = 0usize;
+        for voice in self.voices.iter_mut() {
+            if !voice.active {
+                continue;
+            }
 
-            for voice in self.voices.iter_mut() {
-                if !voice.active {
-                    continue;
-                }
-
-                if let Some(Some(sample)) = samples_table.get(voice.sample_idx) {
-                    let s_len = sample.samples.len();
-                    if voice.cursor + 1 < s_len {
-                        let sample_l = sample.samples[voice.cursor];
-                        let sample_r = sample.samples[voice.cursor + 1];
-                        sum_l += sample_l * voice.volume;
-                        sum_r += sample_r * voice.volume;
-                        voice.cursor += 2;
-                        active_count += 1;
-                    } else {
-                        voice.active = false;
-                    }
+            if let Some(Some(sample)) = samples_table.get(voice.sample_idx) {
+                let s_len = sample.samples.len();
+                if voice.cursor + 1 < s_len {
+                    let sample_l = sample.samples[voice.cursor];
+                    let sample_r = sample.samples[voice.cursor + 1];
+                    sum_l += sample_l * voice.volume;
+                    sum_r += sample_r * voice.volume;
+                    voice.cursor += 2;
+                    active_count += 1;
                 } else {
                     voice.active = false;
                 }
-            }
-
-            if active_count > 0 {
-                // Polyphonic equal-power scaling prevents clipping during high-speed typing bursts
-                let poly_scale = 1.0 / (1.0 + (active_count.saturating_sub(1) as f32) * 0.45).sqrt();
-                let effective_master = self.master_volume * poly_scale;
-
-                let mixed_l = sum_l * effective_master;
-                let mixed_r = sum_r * effective_master;
-
-                // Rational soft-limiter: x / (1.0 + |x|) gives clean tube-like saturation without digital clipping
-                output[out_idx] = soft_clip(mixed_l);
-                output[out_idx + 1] = soft_clip(mixed_r);
-            } else if self.keep_alive_frames_remaining > 0 {
-                self.keep_alive_frames_remaining = self.keep_alive_frames_remaining.saturating_sub(1);
-                let dither_l = self.next_tpdf_dither();
-                let dither_r = self.next_tpdf_dither();
-                output[out_idx] = dither_l;
-                output[out_idx + 1] = dither_r;
             } else {
-                output[out_idx] = 0.0;
-                output[out_idx + 1] = 0.0;
+                voice.active = false;
             }
+        }
+
+        if active_count > 0 {
+            // Polyphonic equal-power scaling prevents clipping during high-speed typing bursts
+            let poly_scale = 1.0 / (1.0 + (active_count.saturating_sub(1) as f32) * 0.45).sqrt();
+            let effective_master = self.master_volume * poly_scale;
+            [
+                soft_clip(sum_l * effective_master),
+                soft_clip(sum_r * effective_master),
+            ]
+        } else if self.keep_alive_frames_remaining > 0 {
+            self.keep_alive_frames_remaining = self.keep_alive_frames_remaining.saturating_sub(1);
+            [self.next_tpdf_dither(), self.next_tpdf_dither()]
+        } else {
+            [0.0, 0.0]
+        }
+    }
+
+    /// Renders interleaved stereo frames directly into f32 hardware output without heap allocation.
+    pub fn render_stereo_f32(&mut self, output: &mut [f32], samples_table: &[Option<Arc<SampleData>>]) {
+        let total_frames = output.len() / 2;
+        for frame_idx in 0..total_frames {
+            let out_idx = frame_idx * 2;
+            let [l, r] = self.mix_next_frame(samples_table);
+            output[out_idx] = l;
+            output[out_idx + 1] = r;
         }
     }
 
     /// Renders interleaved stereo frames directly into i16 hardware output without heap allocation.
     pub fn render_stereo_i16(&mut self, output: &mut [i16], samples_table: &[Option<Arc<SampleData>>]) {
         let total_frames = output.len() / 2;
-        if total_frames == 0 {
-            return;
-        }
-
         for frame_idx in 0..total_frames {
             let out_idx = frame_idx * 2;
-            let mut sum_l = 0.0f32;
-            let mut sum_r = 0.0f32;
-            let mut active_count = 0usize;
-
-            for voice in self.voices.iter_mut() {
-                if !voice.active {
-                    continue;
-                }
-
-                if let Some(Some(sample)) = samples_table.get(voice.sample_idx) {
-                    let s_len = sample.samples.len();
-                    if voice.cursor + 1 < s_len {
-                        let sample_l = sample.samples[voice.cursor];
-                        let sample_r = sample.samples[voice.cursor + 1];
-                        sum_l += sample_l * voice.volume;
-                        sum_r += sample_r * voice.volume;
-                        voice.cursor += 2;
-                        active_count += 1;
-                    } else {
-                        voice.active = false;
-                    }
-                } else {
-                    voice.active = false;
-                }
-            }
-
-            if active_count > 0 {
-                let poly_scale = 1.0 / (1.0 + (active_count.saturating_sub(1) as f32) * 0.45).sqrt();
-                let effective_master = self.master_volume * poly_scale;
-
-                let mixed_l = sum_l * effective_master;
-                let mixed_r = sum_r * effective_master;
-
-                output[out_idx] = (soft_clip(mixed_l) * 32767.0).round().clamp(-32768.0, 32767.0) as i16;
-                output[out_idx + 1] = (soft_clip(mixed_r) * 32767.0).round().clamp(-32768.0, 32767.0) as i16;
-            } else if self.keep_alive_frames_remaining > 0 {
-                self.keep_alive_frames_remaining = self.keep_alive_frames_remaining.saturating_sub(1);
-                let dither_l = self.next_tpdf_dither();
-                let dither_r = self.next_tpdf_dither();
-                output[out_idx] = (dither_l * 32767.0).round().clamp(-32768.0, 32767.0) as i16;
-                output[out_idx + 1] = (dither_r * 32767.0).round().clamp(-32768.0, 32767.0) as i16;
-            } else {
-                output[out_idx] = 0;
-                output[out_idx + 1] = 0;
-            }
+            let [l, r] = self.mix_next_frame(samples_table);
+            output[out_idx] = (l * 32767.0).round().clamp(-32768.0, 32767.0) as i16;
+            output[out_idx + 1] = (r * 32767.0).round().clamp(-32768.0, 32767.0) as i16;
         }
     }
 
@@ -276,7 +229,11 @@ impl AudioMixer {
     }
 
     pub fn set_master_volume(&mut self, volume: f32) {
-        self.master_volume = volume.clamp(0.0, 2.0);
+        self.master_volume = if volume.is_finite() {
+            volume.clamp(0.0, 2.0)
+        } else {
+            1.0
+        };
     }
 
     pub fn stop_all(&mut self) {
@@ -469,5 +426,31 @@ mod tests {
             output.len()
         );
         assert!(max_abs <= 4, "TPDF dither must stay sub-audible (max_abs={max_abs})");
+    }
+
+    #[test]
+    fn test_mixer_ignores_non_finite_voice_and_master_volume() {
+        let mut mixer = AudioMixer::new();
+        let sample = Arc::new(SampleData {
+            sample_rate: 48000,
+            channels: 2,
+            samples: vec![0.5, -0.5],
+        });
+        let table = vec![Some(sample)];
+
+        mixer.set_master_volume(f32::NAN);
+        assert_eq!(mixer.master_volume, 1.0);
+        mixer.set_master_volume(f32::INFINITY);
+        assert_eq!(mixer.master_volume, 1.0);
+
+        mixer.stop_all();
+        mixer.trigger_voice(0, f32::NAN);
+        mixer.trigger_voice(0, f32::INFINITY);
+        assert!(!mixer.has_active_work());
+
+        let mut output = [0.0f32; 2];
+        mixer.render_stereo_f32(&mut output, &table);
+        assert!(output[0].is_finite() && output[1].is_finite());
+        assert_eq!(output, [0.0, 0.0]);
     }
 }

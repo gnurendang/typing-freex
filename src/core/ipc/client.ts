@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -125,22 +124,6 @@ function isTauriEnvironment(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 }
 
-const toSnakeCase = (key: string): string => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
-
-/**
- * Sends every argument under both its camelCase and snake_case key, so the
- * call works regardless of the Rust command's `rename_all` setting.
- */
-function dual(args: IpcArgs): IpcArgs {
-  const out: IpcArgs = {};
-  for (const [key, value] of Object.entries(args)) {
-    out[key] = value;
-    const snake = toSnakeCase(key);
-    if (snake !== key) out[snake] = value;
-  }
-  return out;
-}
-
 export async function ipcInvoke<T>(command: string, args?: IpcArgs): Promise<T> {
   if (!isTauriEnvironment()) {
     // Browser fallback for unit testing / development
@@ -189,11 +172,11 @@ export const statsApi = {
 
 export const backupApi = {
   export: (destinationPath?: string) =>
-    ipcInvoke<BackupExportResult>('db_backup_export', dual({ destinationPath })),
+    ipcInvoke<BackupExportResult>('db_backup_export', { destinationPath }),
   importPick: (filePath: string) =>
-    ipcInvoke<ImportPickSummary>('db_import_pick', dual({ filePath })),
+    ipcInvoke<ImportPickSummary>('db_import_pick', { filePath }),
   importCommit: (stagingToken: string, displayName?: string) =>
-    ipcInvoke<ProfileDto>('db_import_commit', dual({ stagingToken, displayName })),
+    ipcInvoke<ProfileDto>('db_import_commit', { stagingToken, displayName }),
   integrityCheck: () => ipcInvoke<IntegrityCheckReport>('db_integrity_check'),
 };
 
@@ -204,32 +187,32 @@ export const customTextApi = {
   create: (title: string, body: string, language?: string, source?: string) =>
     ipcInvoke<CustomTextDetail>('custom_text_create', { title, body, language, source }),
   update: (id: string, title: string, body: string, baseRevision: number) =>
-    ipcInvoke<CustomTextDetail>('custom_text_update', dual({ id, title, body, baseRevision })),
+    ipcInvoke<CustomTextDetail>('custom_text_update', { id, title, body, baseRevision }),
   delete: (id: string) => ipcInvoke<void>('custom_text_delete', { id }),
   duplicate: (id: string) => ipcInvoke<CustomTextDetail>('custom_text_duplicate', { id }),
   revisions: (id: string) => ipcInvoke<TextRevision[]>('custom_text_revisions', { id }),
   revisionDiff: (id: string, targetRevision: number, baseRevision?: number) =>
     ipcInvoke<RevisionDiffResult>(
       'custom_text_revision_diff',
-      dual({ id, targetRevision, baseRevision: baseRevision ?? null }),
+      { id, targetRevision, baseRevision: baseRevision ?? null },
     ),
   restore: (id: string, revisionNumber: number) =>
-    ipcInvoke<CustomTextDetail>('custom_text_restore', dual({ id, revisionNumber })),
+    ipcInvoke<CustomTextDetail>('custom_text_restore', { id, revisionNumber }),
   markUsed: (id: string) => ipcInvoke<void>('custom_text_mark_used', { id }),
   importPick: (filePath: string) =>
-    ipcInvoke<TextImportPickResult | null>('custom_text_import_pick', dual({ filePath })),
+    ipcInvoke<TextImportPickResult | null>('custom_text_import_pick', { filePath }),
   importReencode: (stagingId: string, encoding: string) =>
-    ipcInvoke<TextImportPickResult>('custom_text_import_reencode', dual({ stagingId, encoding })),
+    ipcInvoke<TextImportPickResult>('custom_text_import_reencode', { stagingId, encoding }),
   importCommit: (stagingId: string, title?: string, language?: string, splitStrategy?: string) =>
     ipcInvoke<CustomTextDetail[]>(
       'custom_text_import_commit',
-      dual({ stagingId, title, language, splitStrategy }),
+      { stagingId, title, language, splitStrategy },
     ),
   importCancel: (stagingId: string) =>
-    ipcInvoke<void>('custom_text_import_cancel', dual({ stagingId })),
+    ipcInvoke<void>('custom_text_import_cancel', { stagingId }),
   export: (id: string) => ipcInvoke<string>('custom_text_export', { id }),
   exportToFile: (id: string, destinationPath: string) =>
-    ipcInvoke<ExportFileResult>('custom_text_export_to_file', dual({ id, destinationPath })),
+    ipcInvoke<ExportFileResult>('custom_text_export_to_file', { id, destinationPath }),
 };
 
 export const settingsApi = {
@@ -273,7 +256,7 @@ export const trackingStateApi = {
 export const trophyShowcaseApi = {
   get: () => ipcInvoke<TrophyShowcaseDto[]>('trophy_showcase_get'),
   set: (slot: number, itemId: string | null, itemType: 'achievement' | 'advancement' | null) =>
-    ipcInvoke<void>('trophy_showcase_set', dual({ slot, itemId, itemType })),
+    ipcInvoke<void>('trophy_showcase_set', { slot, itemId, itemType }),
 };
 
 export const learningApi = {

@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -62,8 +61,12 @@ export class InputProcessor {
       return { type: 'ABORT', timestamp: input.timestamp };
     }
 
-    // Tab -> Enter sequence for quick restart
+    // Tab -> Enter sequence for quick restart (ignore modified Tab such as Alt+Tab / Shift+Tab)
     if (input.key === 'Tab') {
+      if (input.ctrlKey || input.altKey || input.metaKey || input.shiftKey) {
+        this.tabPressedTimestamp = null;
+        return null;
+      }
       this.tabPressedTimestamp = input.timestamp;
       return null;
     }
@@ -75,7 +78,7 @@ export class InputProcessor {
         this.tabPressedTimestamp = null;
         return { type: 'END_ZEN', timestamp: input.timestamp };
       }
-      if (this.tabPressedTimestamp && input.timestamp - this.tabPressedTimestamp < 1500) {
+      if (this.tabPressedTimestamp !== null && input.timestamp - this.tabPressedTimestamp < 1500) {
         this.tabPressedTimestamp = null;
         return { type: 'RESTART', timestamp: input.timestamp };
       }
@@ -114,6 +117,7 @@ export class InputProcessor {
       return {
         type: 'CHARACTER_INPUT',
         char: input.key,
+        code: input.code,
         timestamp: input.timestamp,
       };
     }

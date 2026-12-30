@@ -3,8 +3,7 @@
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
+// the Free Software Foundation, version 3 of the License.
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -24,8 +23,8 @@ use crate::error::{AppError, AppResult};
 use crate::platform::update_checker::current_runtime_distribution;
 use crate::platform::updater_policy::{
     InAppUpdateCapabilityInfo, classify_updater_error, compute_progress_percent,
-    is_strictly_newer_semver, is_valid_pubkey_string, probe_updater_capability,
-    should_emit_progress,
+    is_strictly_newer_semver, is_valid_pubkey_string, matches_expected_version,
+    probe_updater_capability, should_emit_progress,
 };
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -307,6 +306,26 @@ async fn run_update_pipeline(
             });
         }
     };
+
+    if !matches_expected_version(expected_version.as_deref(), &update.version) {
+        let wanted = expected_version.as_deref().unwrap_or_default();
+        let msg = format!(
+            "Update version mismatch: expected '{}', manifest offered '{}'.",
+            wanted, update.version
+        );
+        emit_event(
+            &on_progress,
+            UpdateProgressEvent {
+                phase: "error".to_string(),
+                downloaded_bytes: 0,
+                total_bytes: None,
+                percent: None,
+                error_code: Some("version_mismatch".to_string()),
+                error_message: Some(msg.clone()),
+            },
+        );
+        return Ok(make_error_result("version_mismatch", msg));
+    }
 
     if !is_strictly_newer_semver(&update.version, env!("CARGO_PKG_VERSION")) {
         let msg = format!(

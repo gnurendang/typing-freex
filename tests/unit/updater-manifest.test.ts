@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -17,12 +16,16 @@
  */
 
 import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildUpdaterManifest } from '../../scripts/ci/generate-updater-manifest.mjs';
-import { parseAndValidateTauriSignature } from '../../scripts/ci/lib/minisign-sig.mjs';
+import {
+  parseAndValidateTauriSignature,
+  verifyTauriArtifactSignature,
+} from '../../scripts/ci/lib/minisign-sig.mjs';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const VERIFY_SIG_CLI = join(ROOT, 'scripts/ci/verify-updater-sig.mjs');
@@ -214,5 +217,130 @@ describe('Stage 2 CLI verifier (verify-updater-sig.mjs)', () => {
     });
     expect(failRes.status).toBe(1);
     expect(failRes.stderr).toContain('ERROR:');
+  });
+});
+
+describe('Cryptographic Ed25519 Minisign verification (jedisct1/minisign)', () => {
+  function generateMinisignFixture(options?: {
+    algo?: 'ED' | 'Ed';
+    version?: string;
+    artifact?: Buffer;
+    overrideTrustedComment?: string;
+    overrideKeyId?: Buffer;
+  }) {
+    const algo = options?.algo ?? 'ED';
+    const version = options?.version ?? '0.1.6';
+    const artifact = options?.artifact ?? Buffer.from('typing-freex-release-binary-bytes');
+    const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+    const spkiDer = publicKey.export({ type: 'spki', format: 'der' });
+    const rawPub = spkiDer.subarray(spkiDer.length - 32);
+    const keyId = Buffer.from([1, 2, 3, 4, 5, 6, 7, 8]);
+    const pubPayload = Buffer.concat([Buffer.from('Ed', 'ascii'), keyId, rawPub]);
+    const pubEnvelope = `untrusted comment: minisign public key: test\n${pubPayload.toString('base64')}\n`;
+    const publicKeyBase64 = Buffer.from(pubEnvelope, 'utf8').toString('base64');
+
+    const msg =
+      algo === 'ED' ? crypto.createHash('blake2b512').update(artifact).digest() : artifact;
+    const rawSig = crypto.sign(null, msg, privateKey);
+    const sigKeyId = options?.overrideKeyId ?? keyId;
+    const sigBlock = Buffer.concat([Buffer.from(algo, 'ascii'), sigKeyId, rawSig]).toString(
+      'base64',
+    );
+    const trustedBody = `timestamp:1798032630\tfile:TypingFreeX.bin\tversion:${version}`;
+    const globalSig = crypto
+      .sign(null, Buffer.concat([rawSig, Buffer.from(trustedBody, 'utf8')]), privateKey)
+      .toString('base64');
+    const finalTrusted = options?.overrideTrustedComment ?? trustedBody;
+    const rawDoc = [
+      'untrusted comment: signature from test secret key',
+      sigBlock,
+      `trusted comment: ${finalTrusted}`,
+      globalSig,
+      '',
+    ].join('\n');
+    return {
+      artifact,
+      publicKeyBase64,
+      sigBase64: Buffer.from(rawDoc, 'utf8').toString('base64'),
+    };
+  }
+
+  it('accepts valid ED (BLAKE2b-512 prehash) and Ed (pure) Ed25519 signatures', () => {
+    for (const algo of ['ED', 'Ed'] as const) {
+      const f = generateMinisignFixture({ algo });
+      const parsed = verifyTauriArtifactSignature({
+        sigText: f.sigBase64,
+        fileName: 'app.sig',
+        artifactBytes: f.artifact,
+        publicKeyBase64: f.publicKeyBase64,
+        expectedVersion: '0.1.6',
+      });
+      expect(parsed.base64Signature).toBe(f.sigBase64);
+    }
+  });
+
+  it('rejects tampered artifact bytes, wrong key ID, and tampered trusted comment', () => {
+    const f = generateMinisignFixture({ algo: 'ED' });
+    expect(() =>
+      verifyTauriArtifactSignature({
+        sigText: f.sigBase64,
+        fileName: 'app.sig',
+        artifactBytes: Buffer.from('tampered-binary-bytes'),
+        publicKeyBase64: f.publicKeyBase64,
+        expectedVersion: '0.1.6',
+      }),
+    ).toThrow(/Ed25519 artifact signature verification failed/);
+
+    const wrongKey = generateMinisignFixture({
+      overrideKeyId: Buffer.from([9, 9, 9, 9, 9, 9, 9, 9]),
+    });
+    expect(() =>
+      verifyTauriArtifactSignature({
+        sigText: wrongKey.sigBase64,
+        fileName: 'app.sig',
+        artifactBytes: wrongKey.artifact,
+        publicKeyBase64: wrongKey.publicKeyBase64,
+        expectedVersion: '0.1.6',
+      }),
+    ).toThrow(/key ID mismatch/);
+
+    const tamperedComment = generateMinisignFixture({
+      overrideTrustedComment: 'timestamp:1798032630\tfile:evil.bin\tversion:0.1.6',
+    });
+    expect(() =>
+      verifyTauriArtifactSignature({
+        sigText: tamperedComment.sigBase64,
+        fileName: 'app.sig',
+        artifactBytes: tamperedComment.artifact,
+        publicKeyBase64: tamperedComment.publicKeyBase64,
+        expectedVersion: '0.1.6',
+      }),
+    ).toThrow(/global signature verification failed/);
+  });
+
+  it('verifies CLI --require-crypto against sibling artifact and --pubkey', () => {
+    const dir = createFixtureDir();
+    const f = generateMinisignFixture({ algo: 'ED', version: '0.1.6' });
+    const artifactPath = join(dir, 'TypingFreeX-0.1.6.AppImage');
+    const sigPath = `${artifactPath}.sig`;
+    writeFileSync(artifactPath, f.artifact);
+    writeFileSync(sigPath, f.sigBase64);
+
+    const ok = spawnSync(
+      process.execPath,
+      [VERIFY_SIG_CLI, '--require-crypto', `--pubkey=${f.publicKeyBase64}`, '0.1.6', sigPath],
+      { encoding: 'utf8' },
+    );
+    expect(ok.status).toBe(0);
+    expect(ok.stdout).toContain('Cryptographically verified Ed25519 Minisign signature');
+
+    writeFileSync(artifactPath, Buffer.from('corrupted-artifact'));
+    const fail = spawnSync(
+      process.execPath,
+      [VERIFY_SIG_CLI, '--require-crypto', `--pubkey=${f.publicKeyBase64}`, '0.1.6', sigPath],
+      { encoding: 'utf8' },
+    );
+    expect(fail.status).toBe(1);
+    expect(fail.stderr).toContain('Ed25519 artifact signature verification failed');
   });
 });

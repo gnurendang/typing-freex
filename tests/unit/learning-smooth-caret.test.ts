@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -100,9 +99,9 @@ describe('Learning Smooth Caret Codec, Store & Cross-Mode Isolation', () => {
     await useLearningSettingsStore().resetLearningSettingsToDefault();
   });
 
-  it('defaults Learning smoothCaret to medium (1:1 Monkeytype) and migrates legacy booleans', async () => {
+  it('defaults Learning smoothCaret to slow and migrates legacy booleans', async () => {
     expect(DEFAULT_LEARNING_SETTINGS.smoothCaret).toBe(DEFAULT_CLASSIC_SMOOTH_CARET);
-    expect(DEFAULT_LEARNING_SETTINGS.smoothCaret).toBe('medium');
+    expect(DEFAULT_LEARNING_SETTINGS.smoothCaret).toBe('slow');
 
     expect(parseLearningSmoothCaretSpeed('off')).toBe('off');
     expect(parseLearningSmoothCaretSpeed('slow')).toBe('slow');
@@ -131,7 +130,7 @@ describe('Learning Smooth Caret Codec, Store & Cross-Mode Isolation', () => {
     localStorage.clear();
     getSpy.mockResolvedValueOnce({});
     await learningStore.loadLearningSettings(true);
-    expect(learningStore.smoothCaret).toBe('medium');
+    expect(learningStore.smoothCaret).toBe('slow');
 
     getSpy.mockRestore();
   });
@@ -143,23 +142,23 @@ describe('Learning Smooth Caret Codec, Store & Cross-Mode Isolation', () => {
     classicStore.resetSettingsState();
     await learningStore.resetLearningSettingsToDefault();
 
-    expect(learningStore.smoothCaret).toBe('medium');
-    expect(classicStore.smoothCaret).toBe('medium');
-
-    await learningStore.setSmoothCaret('slow');
     expect(learningStore.smoothCaret).toBe('slow');
-    expect(classicStore.smoothCaret).toBe('medium');
+    expect(classicStore.smoothCaret).toBe('slow');
+
+    await learningStore.setSmoothCaret('medium');
+    expect(learningStore.smoothCaret).toBe('medium');
+    expect(classicStore.smoothCaret).toBe('slow');
 
     classicStore.smoothCaret = 'off';
     expect(classicStore.smoothCaret).toBe('off');
-    expect(learningStore.smoothCaret).toBe('slow');
-
-    await learningStore.cycleSmoothCaret();
     expect(learningStore.smoothCaret).toBe('medium');
+
     await learningStore.cycleSmoothCaret();
     expect(learningStore.smoothCaret).toBe('fast');
     await learningStore.cycleSmoothCaret();
     expect(learningStore.smoothCaret).toBe('off');
+    await learningStore.cycleSmoothCaret();
+    expect(learningStore.smoothCaret).toBe('slow');
   });
 });
 

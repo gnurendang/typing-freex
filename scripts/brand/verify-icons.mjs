@@ -5,8 +5,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -206,6 +205,12 @@ check(
   'Legacy static/vite.svg absent',
   'Legacy static/vite.svg must be removed',
 );
+check(
+  !fs.existsSync(path.join(ROOT, 'public/vite.svg')) &&
+    !fs.existsSync(path.join(ROOT, 'public/tauri.svg')),
+  'Legacy public/{vite,tauri}.svg absent',
+  'Legacy public/vite.svg and public/tauri.svg must be removed',
+);
 
 // 3. Tauri Config, Linux Desktop Templates & Flatpak Parity
 const tauriConf = JSON.parse(readRel('src-tauri/tauri.conf.json').toString('utf8'));
@@ -233,16 +238,14 @@ for (const reqIcon of [
   );
 }
 check(
-  tauriConf?.bundle?.linux?.deb?.desktopTemplate === 'linux/typing-freex.desktop' &&
-    tauriConf?.bundle?.linux?.rpm?.desktopTemplate === 'linux/typing-freex.desktop',
-  'tauri.conf.json wires linux.{deb,rpm}.desktopTemplate',
-  'tauri.conf.json missing linux.{deb,rpm}.desktopTemplate = "linux/typing-freex.desktop"',
+  tauriConf?.bundle?.linux?.deb?.desktopTemplate === 'linux/typing-freex.desktop',
+  'tauri.conf.json wires linux.deb.desktopTemplate',
+  'tauri.conf.json missing linux.deb.desktopTemplate = "linux/typing-freex.desktop"',
 );
 check(
-  Boolean(tauriConf?.bundle?.linux?.deb?.files?.['/usr/share/icons/hicolor/scalable/apps/typing_freex.svg']) &&
-    Boolean(tauriConf?.bundle?.linux?.rpm?.files?.['/usr/share/icons/hicolor/scalable/apps/typing_freex.svg']),
-  'tauri.conf.json installs scalable SVG icon for DEB & RPM',
-  'tauri.conf.json missing scalable hicolor SVG mapping in linux.{deb,rpm}.files',
+  Boolean(tauriConf?.bundle?.linux?.deb?.files?.['/usr/share/icons/hicolor/scalable/apps/typing_freex.svg']),
+  'tauri.conf.json installs scalable SVG icon for DEB',
+  'tauri.conf.json missing scalable hicolor SVG mapping in linux.deb.files',
 );
 check(
   tauriConf?.bundle?.windows?.nsis?.installerIcon === 'icons/icon.ico',

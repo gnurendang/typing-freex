@@ -4,8 +4,7 @@
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU Affero General Public License as published by
-  the Free Software Foundation, either version 3 of the License, or
-  (at your option) any later version.
+  the Free Software Foundation, version 3 of the License.
 
   This program is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -164,7 +163,7 @@
   $effect(() => {
     if (inputElement) {
       controller.setInputRef(inputElement);
-      if (!(store.mode === "custom" && isSelectingCustomText)) {
+      if (!isModeBarModalOpen && !isSelectingCustomText) {
         controller.focusInput();
       }
     }
@@ -194,22 +193,29 @@
       return;
     }
 
-    // Tab must always be captured for the Tab -> Enter quick-restart sequence
-    // instead of shifting focus onto ModeBar or shell buttons
-    if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      e.preventDefault();
-      lastTabTimestamp = typeof performance !== "undefined" ? performance.now() : Date.now();
-      controller.focusInput();
-      controller.handleKeyDown(e);
-      return;
-    }
-
     if (
       e.target instanceof HTMLInputElement ||
       e.target instanceof HTMLTextAreaElement ||
       e.target instanceof HTMLSelectElement
     ) {
       return;
+    }
+
+    // Tab captures the Tab -> Enter quick-restart sequence only when navigating from
+    // the arena input / non-interactive background and never traps Shift+Tab or controls.
+    if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+      const targetEl = e.target instanceof Element ? e.target : null;
+      const isExternalControl =
+        targetEl !== null &&
+        targetEl !== inputElement &&
+        targetEl.closest('button, a[href], [contenteditable="true"], [tabindex]:not([tabindex="-1"])') !== null;
+      if (!isExternalControl) {
+        e.preventDefault();
+        lastTabTimestamp = typeof performance !== "undefined" ? performance.now() : Date.now();
+        controller.focusInput();
+        controller.handleKeyDown(e);
+        return;
+      }
     }
 
     // If a button is focused, only let Space/Enter activate the button;
@@ -248,12 +254,6 @@
   function handleWindowFocus() {
     isWindowBlurred = false;
   }
-
-  $effect(() => {
-    if (!isModeBarModalOpen && !isSelectingCustomText && inputElement) {
-      controller.focusInput();
-    }
-  });
 
   let lastConfigVersion = store.arenaConfigVersion;
 

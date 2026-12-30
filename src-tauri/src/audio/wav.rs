@@ -3,8 +3,7 @@
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
+// the Free Software Foundation, version 3 of the License.
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -16,9 +15,19 @@
 
 use crate::audio::types::{AudioError, SampleData};
 
+/// Hard ceiling (16 MiB) for decoding untrusted or bundled WAV payloads into memory.
+pub const MAX_WAV_BYTES: usize = 16 * 1024 * 1024;
+
 /// Pure RIFF WAVE container parser.
 /// Converts any standard PCM/Float RIFF WAVE into interleaved stereo f32 samples.
 pub fn decode_wav(bytes: &[u8]) -> Result<SampleData, AudioError> {
+    if bytes.len() > MAX_WAV_BYTES {
+        return Err(AudioError::Wav(format!(
+            "WAV file size ({} bytes) exceeds maximum limit of {} bytes",
+            bytes.len(),
+            MAX_WAV_BYTES
+        )));
+    }
     if bytes.len() < 44 {
         return Err(AudioError::Wav("Data too small to be a valid WAV file".to_string()));
     }
@@ -182,7 +191,11 @@ fn read_sample(data: &[u8], offset: usize, audio_format: u16, bits_per_sample: u
                 return Ok(0.0);
             }
             let val = f32::from_le_bytes([data[offset], data[offset + 1], data[offset + 2], data[offset + 3]]);
-            Ok(val.clamp(-1.0, 1.0))
+            Ok(if val.is_finite() {
+                val.clamp(-1.0, 1.0)
+            } else {
+                0.0
+            })
         }
         _ => Err(AudioError::Wav(format!(
             "Unsupported WAV format: format={}, bits={}",
@@ -296,6 +309,25 @@ mod tests {
         let decoded = decode_wav(&wav_bytes).expect("Malformed trailing chunk must not panic or fail valid data");
         assert_eq!(decoded.sample_rate, 44100);
         assert_eq!(decoded.samples.len(), 4);
+    }
+
+    #[test]
+    fn test_decode_float32_nan_and_inf_sanitized_to_zero() {
+        let mut raw = Vec::new();
+        raw.extend_from_slice(&f32::NAN.to_le_bytes());
+        raw.extend_from_slice(&f32::INFINITY.to_le_bytes());
+        raw.extend_from_slice(&f32::NEG_INFINITY.to_le_bytes());
+        raw.extend_from_slice(&0.5f32.to_le_bytes());
+
+        let wav_bytes = create_test_wav(3, 2, 48000, 32, &raw);
+        let decoded = decode_wav(&wav_bytes).expect("Float32 NaN/Inf WAV should decode safely");
+        assert_eq!(decoded.samples, vec![0.0, 0.0, 0.0, 0.5]);
+    }
+
+    #[test]
+    fn test_decode_wav_rejects_oversized_payload() {
+        let oversized = vec![0u8; 16 * 1024 * 1024 + 1];
+        assert!(decode_wav(&oversized).is_err());
     }
 }
 

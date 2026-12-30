@@ -207,42 +207,49 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          INPUT_REF: ${{ inputs.ref }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PRIMARY_RUNNER: ${{ inputs.primary_runner }}
+          INPUT_SECONDARY_FALLBACK_RUNNER: ${{ inputs.secondary_fallback_runner }}
+          INPUT_TERTIARY_FALLBACK_RUNNER: ${{ inputs.tertiary_fallback_runner }}
+          INPUT_QUATERNARY_FALLBACK_RUNNER: ${{ inputs.quaternary_fallback_runner }}
+          INPUT_CUSTOM_FALLBACK_RUNNER: ${{ inputs.custom_fallback_runner }}
+          INPUT_BUILD_ARM64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
+          INPUT_BUILD_X86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
+          INPUT_STRATEGY: ${{ inputs.strategy || 'hedged' }}
           INPUT_MAX_PARALLEL: ${{ inputs.max_parallel }}
           INPUT_MAX_WAVES: ${{ inputs.max_waves }}
           INPUT_WAVE_COOLDOWN_SECONDS: ${{ inputs.wave_cooldown_seconds }}
+          INPUT_ALLOW_UNAVAILABLE: ${{ inputs.allow_unavailable == true || inputs.allow_unavailable == 'true' }}
+          INPUT_PARENT_RUN_ID: ${{ inputs.parent_run_id }}
         run: |
-          DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
           if [[ -z "$DEFAULT_BRANCH" ]]; then
             DEFAULT_BRANCH="main"
           fi
-          TARGET_REF="${{ inputs.ref }}"
-          if [[ -z "$TARGET_REF" ]]; then
-            TARGET_REF="${GITHUB_SHA}"
-          fi
-          POOLS_CSV="${{ inputs.primary_runner }},${{ inputs.secondary_fallback_runner }},${{ inputs.tertiary_fallback_runner }},${{ inputs.quaternary_fallback_runner }},${{ inputs.custom_fallback_runner }}"
-          STRATEGY_VAL="${{ inputs.strategy || 'hedged' }}"
+          TARGET_REF="${INPUT_REF:-$GITHUB_SHA}"
+          POOLS_CSV="${INPUT_PRIMARY_RUNNER},${INPUT_SECONDARY_FALLBACK_RUNNER},${INPUT_TERTIARY_FALLBACK_RUNNER},${INPUT_QUATERNARY_FALLBACK_RUNNER},${INPUT_CUSTOM_FALLBACK_RUNNER}"
+          STRATEGY_VAL="${INPUT_STRATEGY:-hedged}"
           MAX_PAR_VAL="${INPUT_MAX_PARALLEL:-4}"
           MAX_WAVES_VAL="${INPUT_MAX_WAVES:-1}"
           WAVE_COOLDOWN_VAL="${INPUT_WAVE_COOLDOWN_SECONDS:-60}"
-          ALLOW_UNAVAIL_VAL="${{ inputs.allow_unavailable == true || inputs.allow_unavailable == 'true' }}"
-          PARENT_RUN_VAL="${{ inputs.parent_run_id }}"
           EXTRA_ARGS=()
-          if [[ -n "$PARENT_RUN_VAL" ]]; then
-            EXTRA_ARGS+=(--parent-run-id "$PARENT_RUN_VAL")
+          if [[ -n "$INPUT_PARENT_RUN_ID" ]]; then
+            EXTRA_ARGS+=(--parent-run-id "$INPUT_PARENT_RUN_ID")
           fi
           bash scripts/ci/run-macos-pool-fallback.sh \
             --repo "${GITHUB_REPOSITORY}" \
             --dispatch-ref "${DEFAULT_BRANCH}" \
             --target-ref "${TARGET_REF}" \
-            --version "${{ inputs.version }}" \
-            --build-arm64 "${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}" \
-            --build-x86_64 "${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}" \
+            --version "${INPUT_VERSION}" \
+            --build-arm64 "${INPUT_BUILD_ARM64}" \
+            --build-x86_64 "${INPUT_BUILD_X86_64}" \
             --pools "${POOLS_CSV}" \
             --strategy "${STRATEGY_VAL}" \
             --max-parallel "${MAX_PAR_VAL}" \
             --max-waves "${MAX_WAVES_VAL}" \
             --wave-cooldown-seconds "${WAVE_COOLDOWN_VAL}" \
-            --allow-unavailable "${ALLOW_UNAVAIL_VAL}" \
+            --allow-unavailable "${INPUT_ALLOW_UNAVAILABLE}" \
             --stagger-seconds 3 \
             --poll-interval-seconds 15 \
             --worker-workflow "macos-build-worker.yml" \
@@ -287,14 +294,19 @@ jobs:
       - name: Verify downloaded macOS DMG artifacts
         if: ${{ steps.macos_pool.outputs.built == 'true' }}
         shell: bash
+        env:
+          INPUT_BUILD_ARM64: ${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}
+          INPUT_BUILD_X86_64: ${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}
+          WORKER_RUN_ID: ${{ steps.macos_pool.outputs.worker_run_id }}
+          WINNING_RUNNER: ${{ steps.macos_pool.outputs.winning_runner }}
         run: |
-          if [[ "${{ inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}" == "true" ]]; then
+          if [[ "$INPUT_BUILD_ARM64" == "true" ]]; then
             test -n "$(find worker-artifacts/arm64 -maxdepth 1 -type f -name '*.dmg' | head -n 1)"
           fi
-          if [[ "${{ inputs.build_x86_64 != false && inputs.build_x86_64 != 'false' }}" == "true" ]]; then
+          if [[ "$INPUT_BUILD_X86_64" == "true" ]]; then
             test -n "$(find worker-artifacts/x86_64 -maxdepth 1 -type f -name '*.dmg' | head -n 1)"
           fi
-          echo "Verified macOS DMG artifacts from worker run ${{ steps.macos_pool.outputs.worker_run_id }} (${{ steps.macos_pool.outputs.winning_runner }})."
+          echo "Verified macOS DMG artifacts from worker run ${WORKER_RUN_ID} (${WINNING_RUNNER})."
 
       - name: Re-upload macOS arm64 artifact to current run
         if: ${{ steps.macos_pool.outputs.built == 'true' && inputs.build_arm64 != false && inputs.build_arm64 != 'false' }}

@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -132,9 +131,9 @@ export default defineConfig({
     minify: "terser", // Menggunakan Terser untuk kompresi JS yang lebih agresif dibanding esbuild
     terserOptions: {
       compress: {
-        drop_console: !isDebug, // Menghapus console.log otomatis pada mode release
+        drop_console: false, // Pertahankan console.warn & console.error ([IPC Error]); hapus log/debug/info via pure_funcs
         drop_debugger: !isDebug, // Menghapus debugger otomatis
-        pure_funcs: !isDebug ? ["console.info", "console.error", "console.warn"] : [],
+        pure_funcs: !isDebug ? ["console.log", "console.debug", "console.info"] : [],
       },
       mangle: true, // Menyamarkan nama variabel & fungsi agar kode menjadi sangat pendek
     },

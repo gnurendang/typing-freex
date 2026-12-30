@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -25,6 +24,8 @@ import type {
 import { calculateLatencyStats } from './metrics/latency';
 
 const MAX_DELTA_MS = 65535;
+const PAUSE_THRESHOLD_MS = 2000;
+export const MAX_RECORDED_EVENTS = 10_000;
 
 export class KeystrokeRecorder {
   private rawEvents: RawKeyEventRecord[] = [];
@@ -40,19 +41,23 @@ export class KeystrokeRecorder {
     timestamp: number,
     expectedKey?: string
   ): void {
-    const deltaMs =
-      this.lastTimestamp !== null
-        ? Math.min(MAX_DELTA_MS, Math.max(0, Math.round(timestamp - this.lastTimestamp)))
-        : 0;
+    const hasPrev = this.lastTimestamp !== null;
+    const rawDelta = hasPrev ? Math.round(timestamp - this.lastTimestamp!) : 0;
+    const deltaMs = hasPrev ? Math.min(MAX_DELTA_MS, Math.max(0, rawDelta)) : 0;
+    const isValidLatencySample = hasPrev && rawDelta >= 0 && rawDelta <= PAUSE_THRESHOLD_MS;
 
-    this.rawEvents.push({
-      deltaMs,
-      key,
-      code,
-      isCorrect,
-    });
+    if (this.rawEvents.length < MAX_RECORDED_EVENTS) {
+      this.rawEvents.push({
+        deltaMs,
+        key,
+        code,
+        isCorrect,
+      });
+    }
 
-    this.timestamps.push(timestamp);
+    if (this.timestamps.length < MAX_RECORDED_EVENTS) {
+      this.timestamps.push(timestamp);
+    }
 
     // Update per-key stats (keyed by the expected character)
     const statKey = expectedKey ?? key;
@@ -62,6 +67,7 @@ export class KeystrokeRecorder {
       correct: 0,
       errors: 0,
       totalLatencyMs: 0,
+      latencySamples: 0,
     };
 
     existing.total++;
@@ -70,7 +76,10 @@ export class KeystrokeRecorder {
     } else {
       existing.errors++;
     }
-    existing.totalLatencyMs += deltaMs;
+    if (isValidLatencySample) {
+      existing.totalLatencyMs += deltaMs;
+      existing.latencySamples = (existing.latencySamples ?? 0) + 1;
+    }
     this.keyStats.set(statKey, existing);
 
     this.lastTimestamp = timestamp;

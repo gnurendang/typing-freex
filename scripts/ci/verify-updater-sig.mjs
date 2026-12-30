@@ -5,8 +5,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -27,19 +26,40 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { parseAndValidateTauriSignature } from './lib/minisign-sig.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  parseAndValidateTauriSignature,
+  verifyTauriArtifactSignature,
+} from './lib/minisign-sig.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_TAURI_CONF = path.resolve(__dirname, '../../../src-tauri/tauri.conf.json');
+
+function loadDefaultPubkey(tauriConfPath) {
+  const conf = JSON.parse(fs.readFileSync(tauriConfPath, 'utf8'));
+  const pubkey = conf?.plugins?.updater?.pubkey;
+  if (typeof pubkey !== 'string' || !pubkey.trim()) {
+    throw new Error(`Missing plugins.updater.pubkey in ${tauriConfPath}`);
+  }
+  return pubkey.trim();
+}
 
 function parseArgs(argv) {
   const positional = [];
   let requireSignedVersion = true;
+  let requireCrypto = false;
+  let pubkeyOverride = null;
 
   for (const arg of argv) {
     if (arg.startsWith('--require-signed-version=')) {
       requireSignedVersion = arg.slice('--require-signed-version='.length) !== 'false';
+    } else if (arg === '--require-crypto') {
+      requireCrypto = true;
+    } else if (arg.startsWith('--pubkey=')) {
+      pubkeyOverride = arg.slice('--pubkey='.length);
     } else if (arg === '-h' || arg === '--help') {
       console.log(
-        'Usage: verify-updater-sig.mjs <version> <sig_file> [<sig_file>...] [--require-signed-version=true|false]',
+        'Usage: verify-updater-sig.mjs <version> <sig_file> [<sig_file>...] [--require-signed-version=true|false] [--require-crypto] [--pubkey=<b64>]',
       );
       process.exit(0);
     } else {
@@ -57,23 +77,49 @@ function parseArgs(argv) {
     version: positional[0],
     sigFiles: positional.slice(1),
     requireSignedVersion,
+    requireCrypto,
+    pubkeyOverride,
   };
 }
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
+  let cachedPubkey = args.pubkeyOverride;
+
   for (const sigFile of args.sigFiles) {
     if (!fs.existsSync(sigFile)) {
       throw new Error(`Signature file not found: ${sigFile}`);
     }
     const raw = fs.readFileSync(sigFile, 'utf8');
-    parseAndValidateTauriSignature({
-      sigText: raw,
-      fileName: path.basename(sigFile),
-      expectedVersion: args.version,
-      requireSignedVersion: args.requireSignedVersion,
-    });
-    console.log(`OK: Verified Tauri v2 Minisign signature -> ${path.basename(sigFile)}`);
+    const artifactPath = sigFile.endsWith('.sig') ? sigFile.slice(0, -4) : null;
+    const hasArtifact = Boolean(artifactPath && fs.existsSync(artifactPath));
+
+    if (args.requireCrypto && !hasArtifact) {
+      throw new Error(`Signed artifact not found next to ${path.basename(sigFile)} (expected ${artifactPath})`);
+    }
+
+    if (hasArtifact && artifactPath) {
+      const pubkey = cachedPubkey ?? loadDefaultPubkey(DEFAULT_TAURI_CONF);
+      cachedPubkey = pubkey;
+      const artifactBytes = fs.readFileSync(artifactPath);
+      verifyTauriArtifactSignature({
+        sigText: raw,
+        fileName: path.basename(sigFile),
+        artifactBytes,
+        publicKeyBase64: pubkey,
+        expectedVersion: args.version,
+        requireSignedVersion: args.requireSignedVersion,
+      });
+      console.log(`OK: Cryptographically verified Ed25519 Minisign signature -> ${path.basename(sigFile)}`);
+    } else {
+      parseAndValidateTauriSignature({
+        sigText: raw,
+        fileName: path.basename(sigFile),
+        expectedVersion: args.version,
+        requireSignedVersion: args.requireSignedVersion,
+      });
+      console.log(`OK: Verified Tauri v2 Minisign signature -> ${path.basename(sigFile)}`);
+    }
   }
 }
 

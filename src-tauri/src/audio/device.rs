@@ -3,8 +3,7 @@
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
+// the Free Software Foundation, version 3 of the License.
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -562,9 +561,6 @@ pub fn start_audio_stream(
 
             let (mut current_stream, mut current_device_name) = match initial_res {
                 Ok((stream, actual_rate, name)) => {
-                    if actual_rate != 48_000 {
-                        sample_store.resample_all_for_rate(actual_rate);
-                    }
                     log_info!(
                         "audio",
                         "CPAL hardware audio output initialized at {} Hz ({})",

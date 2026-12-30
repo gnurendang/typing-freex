@@ -4,8 +4,7 @@
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU Affero General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# the Free Software Foundation, version 3 of the License.
 #
 # This program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -74,7 +73,7 @@ if [[ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]]; then
     echo "ERROR: TAURI_SIGNING_PRIVATE_KEY is set, but Pass 1 produced no Windows .sig files." >&2
     exit 1
   fi
-  node "${SCRIPT_DIR}/verify-updater-sig.mjs" "$SIGN_VERSION" "${WIN_SIGS[@]}"
+  node "${SCRIPT_DIR}/verify-updater-sig.mjs" --require-crypto "$SIGN_VERSION" "${WIN_SIGS[@]}"
 fi
 
 # Pass 2: Standalone zero-internet offline NSIS installer (bundles full WebView2 offlineInstaller).

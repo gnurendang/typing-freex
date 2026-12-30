@@ -4,8 +4,7 @@
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU Affero General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# the Free Software Foundation, version 3 of the License.
 #
 # This program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -19,10 +18,12 @@
 # Reads version from package.json and synchronizes it atomically to:
 #   - src-tauri/tauri.conf.json
 #   - src-tauri/Cargo.toml
+#   - src-tauri/Cargo.lock (typing_freex)
+#   - flatpak/com.typing_freex.app.metainfo.xml
 #
 # Usage:
 #   scripts/sync-version.sh                  Sync package.json -> tauri.conf.json & Cargo.toml
-#   scripts/sync-version.sh --check          Verify all three files have identical valid SemVer
+#   scripts/sync-version.sh --check          Verify all five files have identical valid SemVer
 #   scripts/sync-version.sh --print          Print current SemVer from package.json (e.g. 0.1.0)
 #   scripts/sync-version.sh --tag            Print canonical Git tag from package.json (e.g. v0.1.0)
 #   scripts/sync-version.sh --bump major|minor|patch
@@ -49,8 +50,8 @@ Usage: scripts/sync-version.sh [OPTION]
 Single source of truth version manager (package.json -> tauri.conf.json & Cargo.toml).
 
 Options:
-  (no args)              Sync version from package.json to tauri.conf.json and Cargo.toml
-  --check                Validate that all three files match and use valid SemVer (MAJOR.MINOR.PATCH)
+  (no args)              Sync version from package.json to all managed manifest files
+  --check                Validate that all five files match and use valid SemVer (MAJOR.MINOR.PATCH)
   --print                Print current valid SemVer version from package.json (e.g. 0.1.0)
   --tag                  Print canonical Git release tag from package.json (e.g. v0.1.0)
   --bump <part>          Increment version (major | minor | patch) and sync all files

@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -18,8 +17,8 @@
 
 /**
  * Pure headless Smooth Caret policy, timing constants, blink rules, and geometry math.
- * Matches Monkeytype's latest caret kinematics (`off | slow | medium | fast`, default `medium`,
- * 0/150/100/85ms, `inOut(1.25)` curve) while enforcing GPU-compositor-only transforms.
+ * Matches Monkeytype's caret kinematics (`off | slow | medium | fast`, 0/150/100/85ms, `inOut(1.25)` curve)
+ * with Typing FreeX defaulting new profiles to `slow` (150ms) and GPU-compositor-only transforms.
  *
  * Zero Svelte, DOM, or store dependencies (UNIX Rule of Separation).
  */
@@ -35,7 +34,7 @@ export const VALID_SMOOTH_CARET_SPEEDS: readonly SmoothCaretSpeed[] = [
   'fast',
 ] as const;
 
-export const DEFAULT_CLASSIC_SMOOTH_CARET: SmoothCaretSpeed = 'medium';
+export const DEFAULT_CLASSIC_SMOOTH_CARET: SmoothCaretSpeed = 'slow';
 
 /**
  * Exact Monkeytype smooth caret duration mapping (`caret.ts` animatePosition).
@@ -84,7 +83,7 @@ export function isSmoothCaretEnabled(speed: SmoothCaretSpeed | boolean): boolean
 export function cycleSmoothCaretSpeed(current: SmoothCaretSpeed | boolean): SmoothCaretSpeed {
   const normalized = normalizeSmoothCaretSpeed(current);
   const idx = VALID_SMOOTH_CARET_SPEEDS.indexOf(normalized);
-  return VALID_SMOOTH_CARET_SPEEDS[(idx + 1) % VALID_SMOOTH_CARET_SPEEDS.length] ?? 'medium';
+  return VALID_SMOOTH_CARET_SPEEDS[(idx + 1) % VALID_SMOOTH_CARET_SPEEDS.length] ?? DEFAULT_CLASSIC_SMOOTH_CARET;
 }
 
 export function resolveSmoothCaretDurationMs(

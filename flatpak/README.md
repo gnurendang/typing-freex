@@ -1,30 +1,31 @@
 # Typing FreeX — Flatpak Packaging
 
-Direktori ini memuat spesifikasi kemasan Flatpak resmi untuk Typing FreeX (`com.typing_freex.i18n`).
+Direktori ini memuat spesifikasi kemasan Flatpak resmi untuk Typing FreeX (`com.typing_freex.app`).
 
 ## Arsitektur Kemasan
 
-- **Runtime**: `org.gnome.Platform//47` (Menyediakan WebKitGTK 4.1 dan GTK3 tanpa overhead kompilasi)
-- **SDK**: `org.gnome.Sdk//47`
+- **Runtime**: `org.gnome.Platform//51` (Menyediakan WebKitGTK 4.1 dan GTK3 tanpa overhead kompilasi)
+- **SDK**: `org.gnome.Sdk//51`
 - **Model**: Post-build packaging dari binary Tauri rilis mandiri (`src-tauri/target/release/typing_freex`)
-- **Isolasi**: Strictly offline, sandboxed sandbox XDG (data lokal di `~/.var/app/com.typing_freex.i18n/`)
+- **Isolasi**: Offline-first, tanpa telemetri, sandbox XDG (data lokal di `~/.var/app/com.typing_freex.app/`); izin `--share=network` hanya dipakai untuk pemeriksaan pembaruan manual opsional via GitHub Releases di Rust
 
 ## Cara Membangun Secara Mandiri (Lokal)
 
+Gunakan skrip resmi `scripts/ci/build-flatpak.sh` (otomatis melakukan stage ikon `32/48/64/128/256/512` + SVG dan preflight AppStream):
+
 ```bash
-# 1. Pastikan flatpak dan flatpak-builder terpasang
+# 1. Pastikan flatpak, flatpak-builder, ostree, dan elfutils terpasang
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user -y flathub org.gnome.Platform//47 org.gnome.Sdk//47
+flatpak install --user -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
 
-# 2. Salin binary rilis dan ikon ke folder flatpak/
-cp ../src-tauri/target/release/typing_freex typing_freex
-cp ../src-tauri/icons/128x128.png icon-128.png
+# 2. Preflight metadata & toolchain
+bash scripts/ci/verify-flatpak-preflight.sh --all
 
-# 3. Bangun repositori dan berkas bundle
-flatpak-builder --user --force-clean --repo=repo build-dir com.typing_freex.i18n.yml
-flatpak build-bundle repo typing-freex_0.1.0_amd64.flatpak com.typing_freex.i18n
+# 3. Bangun binary rilis dan bundle Flatpak v0.1.6
+pnpm tauri build --no-bundle -- --locked
+bash scripts/ci/build-flatpak.sh 0.1.6 src-tauri/target/release/typing_freex raw-artifacts x86_64
 
 # 4. Uji instalasi bundle
-flatpak install --user ./typing-freex_0.1.0_amd64.flatpak
-flatpak run com.typing_freex.i18n
+flatpak install --user ./raw-artifacts/TypingFreeX-0.1.6-gnu-linux-x86_64.flatpak
+flatpak run com.typing_freex.app
 ```

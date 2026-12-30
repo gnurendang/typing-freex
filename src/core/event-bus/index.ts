@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -34,20 +33,21 @@ export interface SystemEvents {
 }
 
 export class EventBus<Events extends Record<string, unknown> = SystemEvents> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private handlers = new Map<string, Set<(data: any) => void>>();
+  private handlers = new Map<string, Set<EventHandler<unknown>>>();
 
   on<K extends keyof Events>(event: K, handler: EventHandler<Events[K]>): () => void;
   on<T = unknown>(event: string, handler: EventHandler<T>): () => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  on(event: string, handler: (data: any) => void): () => void {
+  on<T = unknown>(event: string, handler: EventHandler<T>): () => void {
     if (!this.handlers.has(event)) {
       this.handlers.set(event, new Set());
     }
     const set = this.handlers.get(event)!;
-    set.add(handler);
+    const wrapped: EventHandler<unknown> = (data) => {
+      handler(data as T);
+    };
+    set.add(wrapped);
     return () => {
-      set.delete(handler);
+      set.delete(wrapped);
       if (set.size === 0) {
         this.handlers.delete(event);
       }
@@ -56,9 +56,8 @@ export class EventBus<Events extends Record<string, unknown> = SystemEvents> {
 
   once<K extends keyof Events>(event: K, handler: EventHandler<Events[K]>): () => void;
   once<T = unknown>(event: string, handler: EventHandler<T>): () => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  once(event: string, handler: (data: any) => void): () => void {
-    const unsubscribe = this.on(event, (data) => {
+  once<T = unknown>(event: string, handler: EventHandler<T>): () => void {
+    const unsubscribe = this.on<T>(event, (data) => {
       unsubscribe();
       handler(data);
     });

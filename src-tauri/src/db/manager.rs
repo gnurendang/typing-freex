@@ -3,8 +3,7 @@
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
+// the Free Software Foundation, version 3 of the License.
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -476,14 +475,7 @@ impl DatabaseManager {
 
 impl Drop for DatabaseManager {
     fn drop(&mut self) {
-        if let Ok(active_guard) = self.active_profile.lock()
-            && let Some(ref active) = *active_guard
-        {
-            let _ = active.conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
-        }
-        if let Ok(reg) = self.registry_conn.lock() {
-            let _ = reg.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
-        }
+        self.checkpoint_all_for_exit();
     }
 }
 

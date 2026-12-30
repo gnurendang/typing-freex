@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -68,8 +67,8 @@ function mockMatchMedia(reducedMotion: boolean) {
 }
 
 describe("Classic Smooth Caret 1:1 Monkeytype Policy (src/core/caret)", () => {
-  it("matches official Monkeytype default speed, durations, and easing", () => {
-    expect(DEFAULT_CLASSIC_SMOOTH_CARET).toBe("medium");
+  it("uses 'slow' as default smooth caret speed with Monkeytype durations and easing", () => {
+    expect(DEFAULT_CLASSIC_SMOOTH_CARET).toBe("slow");
     expect(VALID_SMOOTH_CARET_SPEEDS).toEqual(["off", "slow", "medium", "fast"]);
     expect(SMOOTH_CARET_DURATION_MS).toEqual({
       off: 0,
@@ -89,9 +88,9 @@ describe("Classic Smooth Caret 1:1 Monkeytype Policy (src/core/caret)", () => {
     expect(normalizeSmoothCaretSpeed("false")).toBe("off");
     expect(normalizeSmoothCaretSpeed(true)).toBe("medium");
     expect(normalizeSmoothCaretSpeed(false)).toBe("off");
-    expect(normalizeSmoothCaretSpeed(null)).toBe("medium");
-    expect(normalizeSmoothCaretSpeed(undefined)).toBe("medium");
-    expect(normalizeSmoothCaretSpeed("invalid")).toBe("medium");
+    expect(normalizeSmoothCaretSpeed(null)).toBe("slow");
+    expect(normalizeSmoothCaretSpeed(undefined)).toBe("slow");
+    expect(normalizeSmoothCaretSpeed("invalid")).toBe("slow");
   });
 
   it("cycles speeds sequentially and derives active flags cleanly", () => {
@@ -221,14 +220,14 @@ describe("Settings Codec, Stores & Legacy Boolean Migration", () => {
     expect(parseSmoothCaretSpeed("garbage", "fast")).toBe("fast");
   });
 
-  it("defaults Classic smoothCaret to 'medium', migrates legacy DB strings, and isolates resets", async () => {
+  it("defaults Classic smoothCaret to 'slow', migrates legacy DB strings, and isolates resets", async () => {
     const settingsStore = useSettingsStore();
     const typingStore = useTypingStore();
     const getSpy = vi.spyOn(settingsApi, "get");
 
     settingsStore.resetSettingsState();
-    expect(settingsStore.smoothCaret).toBe("medium");
-    expect(typingStore.smoothCaret).toBe("medium");
+    expect(settingsStore.smoothCaret).toBe("slow");
+    expect(typingStore.smoothCaret).toBe("slow");
 
     getSpy.mockResolvedValueOnce({ "test.smooth_caret": "true" });
     await settingsStore.loadSettings();
@@ -238,13 +237,13 @@ describe("Settings Codec, Stores & Legacy Boolean Migration", () => {
     await settingsStore.loadSettings();
     expect(settingsStore.smoothCaret).toBe("off");
 
-    getSpy.mockResolvedValueOnce({ "test.smooth_caret": "slow" });
+    getSpy.mockResolvedValueOnce({ "test.smooth_caret": "medium" });
     await settingsStore.loadSettings();
-    expect(settingsStore.smoothCaret).toBe("slow");
+    expect(settingsStore.smoothCaret).toBe("medium");
 
     getSpy.mockResolvedValueOnce({});
     await settingsStore.loadSettings();
-    expect(settingsStore.smoothCaret).toBe("medium");
+    expect(settingsStore.smoothCaret).toBe("slow");
 
     getSpy.mockRestore();
 
@@ -353,7 +352,7 @@ describe("Caret.svelte, EngineSettingsSection & ModeBarCustomizeDrawer UI", () =
       },
     });
 
-    const chip = getByRole("button", { name: /Smooth Caret: Medium/i });
+    const chip = getByRole("button", { name: /Smooth Caret: Slow/i });
     expect(chip).toBeTruthy();
     await fireEvent.click(chip);
     expect(ontogglesmoothcaret).toHaveBeenCalledTimes(1);

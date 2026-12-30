@@ -4,8 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * the Free Software Foundation, version 3 of the License.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -134,7 +133,8 @@ export class EngineStateMachine {
           this.currentState = 'Finishing';
         } else if (event === 'FOCUS_LOST_SUSPEND') {
           this.currentState = 'Suspended';
-          this.suspendTimestamp = timestamp ?? Date.now();
+          this.suspendTimestamp =
+            timestamp ?? (typeof performance !== 'undefined' ? performance.now() : Date.now());
         } else if (event === 'FOCUS_LOST_ABORT' || event === 'ABORT') {
           this.currentState = 'Aborted';
         } else if (event === 'RESTART') {
