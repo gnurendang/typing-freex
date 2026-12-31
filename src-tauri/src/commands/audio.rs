@@ -13,23 +13,26 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-use std::fs;
-use std::path::Path;
 use tauri::ipc::{InvokeBody, Request};
 use tauri::{AppHandle, State};
-use crate::audio::wav::MAX_WAV_BYTES;
+
+use crate::audio::engine::SampleRegisterHandle;
+use crate::audio::sample_input::{
+    SAMPLE_ID_HEADER, extract_sample_id, load_dev_bundled_wav, sanitize_sound_asset_path,
+};
+use crate::audio::wav::validate_wav_size;
 use crate::audio::{AudioEngine, AudioStatusDto};
 
-fn sanitize_sound_asset_path(raw: &str) -> Option<&str> {
-    let trimmed = raw.trim().trim_start_matches('/');
-    if trimmed.is_empty()
-        || trimmed.contains('\\')
-        || trimmed.contains("..")
-        || !trimmed.starts_with("sounds/")
-    {
-        return None;
-    }
-    Some(trimmed)
+async fn spawn_register_wav(
+    handle: SampleRegisterHandle,
+    id: String,
+    bytes: Vec<u8>,
+) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        handle.register_wav(&id, &bytes).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| format!("Audio register task failed: {e}"))?
 }
 
 #[tauri::command]
@@ -46,34 +49,16 @@ pub async fn audio_register_bundled_sample(
 
     tauri::async_runtime::spawn_blocking(move || {
         if let Some(asset) = app.asset_resolver().get(rel_path.clone()) {
-            if asset.bytes.len() > MAX_WAV_BYTES {
-                return Err(format!(
-                    "WAV file size ({} bytes) exceeds maximum limit of {} bytes",
-                    asset.bytes.len(),
-                    MAX_WAV_BYTES
-                ));
-            }
+            validate_wav_size(asset.bytes.len(), "WAV file size").map_err(|e| e.to_string())?;
             handle
                 .register_wav(&id, &asset.bytes)
                 .map_err(|e| e.to_string())?;
             return Ok(true);
         }
 
-        // Fallback for `tauri dev` before Vite writes `dist/` assets
-        let dev_candidates = [
-            format!("static/{rel_path}"),
-            format!("../static/{rel_path}"),
-        ];
-        for candidate in &dev_candidates {
-            let p = Path::new(candidate);
-            if p.is_file()
-                && let Ok(meta) = fs::metadata(p)
-                && meta.len() <= MAX_WAV_BYTES as u64
-                && let Ok(bytes) = fs::read(p)
-            {
-                handle.register_wav(&id, &bytes).map_err(|e| e.to_string())?;
-                return Ok(true);
-            }
+        if let Some(bytes) = load_dev_bundled_wav(&rel_path) {
+            handle.register_wav(&id, &bytes).map_err(|e| e.to_string())?;
+            return Ok(true);
         }
 
         Ok(false)
@@ -89,35 +74,22 @@ pub async fn audio_register_sample_raw(
 ) -> Result<(), String> {
     let id = request
         .headers()
-        .get("x-sample-id")
+        .get(SAMPLE_ID_HEADER)
         .and_then(|v| v.to_str().ok())
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(str::to_string)
+        .and_then(extract_sample_id)
         .ok_or_else(|| "Missing x-sample-id header".to_string())?;
 
     let bytes = match request.body() {
         InvokeBody::Raw(raw) => {
-            if raw.len() > MAX_WAV_BYTES {
-                return Err(format!(
-                    "WAV payload ({} bytes) exceeds maximum limit of {} bytes",
-                    raw.len(),
-                    MAX_WAV_BYTES
-                ));
-            }
-            raw.as_slice().to_vec()
+            validate_wav_size(raw.len(), "WAV payload").map_err(|e| e.to_string())?;
+            raw.to_vec()
         }
         InvokeBody::Json(_) => {
             return Err("Expected raw binary audio payload".to_string());
         }
     };
 
-    let handle = engine.register_handle();
-    tauri::async_runtime::spawn_blocking(move || {
-        handle.register_wav(&id, &bytes).map_err(|e| e.to_string())
-    })
-    .await
-    .map_err(|e| format!("Audio register task failed: {e}"))?
+    spawn_register_wav(engine.register_handle(), id, bytes).await
 }
 
 #[tauri::command]
@@ -126,19 +98,8 @@ pub async fn audio_register_sample(
     wav_bytes: Vec<u8>,
     engine: State<'_, AudioEngine>,
 ) -> Result<(), String> {
-    if wav_bytes.len() > MAX_WAV_BYTES {
-        return Err(format!(
-            "WAV payload ({} bytes) exceeds maximum limit of {} bytes",
-            wav_bytes.len(),
-            MAX_WAV_BYTES
-        ));
-    }
-    let handle = engine.register_handle();
-    tauri::async_runtime::spawn_blocking(move || {
-        handle.register_wav(&id, &wav_bytes).map_err(|e| e.to_string())
-    })
-    .await
-    .map_err(|e| format!("Audio register task failed: {e}"))?
+    validate_wav_size(wav_bytes.len(), "WAV payload").map_err(|e| e.to_string())?;
+    spawn_register_wav(engine.register_handle(), id, wav_bytes).await
 }
 
 #[tauri::command]

@@ -20,6 +20,7 @@ pub mod engine;
 pub mod mixer;
 pub mod power_policy;
 pub mod resample;
+pub mod sample_input;
 pub mod spsc;
 pub mod types;
 pub mod wav;

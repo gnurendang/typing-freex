@@ -18,16 +18,20 @@ use crate::audio::types::{AudioError, SampleData};
 /// Hard ceiling (16 MiB) for decoding untrusted or bundled WAV payloads into memory.
 pub const MAX_WAV_BYTES: usize = 16 * 1024 * 1024;
 
+/// Validates that a WAV payload byte length does not exceed [`MAX_WAV_BYTES`].
+pub fn validate_wav_size(len: usize, label: &str) -> Result<(), AudioError> {
+    if len > MAX_WAV_BYTES {
+        return Err(AudioError::Wav(format!(
+            "{label} ({len} bytes) exceeds maximum limit of {MAX_WAV_BYTES} bytes"
+        )));
+    }
+    Ok(())
+}
+
 /// Pure RIFF WAVE container parser.
 /// Converts any standard PCM/Float RIFF WAVE into interleaved stereo f32 samples.
 pub fn decode_wav(bytes: &[u8]) -> Result<SampleData, AudioError> {
-    if bytes.len() > MAX_WAV_BYTES {
-        return Err(AudioError::Wav(format!(
-            "WAV file size ({} bytes) exceeds maximum limit of {} bytes",
-            bytes.len(),
-            MAX_WAV_BYTES
-        )));
-    }
+    validate_wav_size(bytes.len(), "WAV file size")?;
     if bytes.len() < 44 {
         return Err(AudioError::Wav("Data too small to be a valid WAV file".to_string()));
     }
@@ -322,6 +326,14 @@ mod tests {
         let wav_bytes = create_test_wav(3, 2, 48000, 32, &raw);
         let decoded = decode_wav(&wav_bytes).expect("Float32 NaN/Inf WAV should decode safely");
         assert_eq!(decoded.samples, vec![0.0, 0.0, 0.0, 0.5]);
+    }
+
+    #[test]
+    fn test_validate_wav_size_boundary() {
+        assert!(validate_wav_size(0, "WAV payload").is_ok());
+        assert!(validate_wav_size(MAX_WAV_BYTES, "WAV payload").is_ok());
+        let err = validate_wav_size(MAX_WAV_BYTES + 1, "WAV payload").unwrap_err();
+        assert!(err.to_string().contains("WAV payload"));
     }
 
     #[test]
