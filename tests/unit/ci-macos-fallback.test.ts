@@ -21,6 +21,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  classifyWorkerOutcome,
   extractRunFields,
   findWorkerRunId,
   normalizePoolsCsv,
@@ -37,6 +38,16 @@ function makeTempDir(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tf-ci-macos-'));
   tempDirs.push(dir);
   return dir;
+}
+
+function buildTestEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
+  return {
+    ...process.env,
+    GITHUB_STEP_SUMMARY: '',
+    GITHUB_OUTPUT: '',
+    GITHUB_ENV: '',
+    ...overrides,
+  };
 }
 
 function parseKv(output: string): Record<string, string> {
@@ -190,6 +201,84 @@ describe('classify-macos-worker.sh (pure classifier)', () => {
     const out = execFileSync('bash', [CLASSIFY_SCRIPT, '--run-json', runFile], { encoding: 'utf8' });
     expect(parseKv(out).STATUS).toBe('cancelled_user');
   });
+
+  it('classifies real gh run view projections (NO runner_name field) accurately for build_failure, cancelled_user, and timeout', () => {
+    const dir = makeTempDir();
+
+    // Real gh run view --json status,conclusion,url,jobs omits runner_name/runnerName.
+    const buildFailFile = path.join(dir, 'cli-build-fail.json');
+    fs.writeFileSync(
+      buildFailFile,
+      JSON.stringify({
+        status: 'completed',
+        conclusion: 'failure',
+        url: 'https://github.com/gnurendang/typing-freex/actions/runs/52868582533',
+        jobs: [
+          {
+            databaseId: 163667974091,
+            name: 'macOS Worker (Dual-Target)',
+            status: 'completed',
+            conclusion: 'failure',
+            steps: [
+              { name: 'Set up job', status: 'completed', conclusion: 'success', number: 1 },
+              { name: 'Build macOS dual-target DMGs', status: 'completed', conclusion: 'failure', number: 4 },
+            ],
+          },
+        ],
+      }),
+    );
+    const buildFailKv = parseKv(
+      execFileSync('bash', [CLASSIFY_SCRIPT, '--run-json', buildFailFile], { encoding: 'utf8' }),
+    );
+    expect(buildFailKv.STATUS).toBe('build_failure');
+    expect(buildFailKv.REASON).toContain('Build macOS dual-target DMGs');
+
+    const cancelledAfterStart = classifyWorkerOutcome({
+      run: {
+        status: 'completed',
+        conclusion: 'cancelled',
+        jobs: [
+          {
+            databaseId: 163667974091,
+            status: 'completed',
+            conclusion: 'cancelled',
+            steps: [{ name: 'Build macOS dual-target DMGs', status: 'completed', conclusion: 'cancelled' }],
+          },
+        ],
+      },
+    });
+    expect(cancelledAfterStart.status).toBe('cancelled_user');
+
+    const timedOutAfterStart = classifyWorkerOutcome({
+      run: {
+        status: 'in_progress',
+        conclusion: '',
+        jobs: [
+          {
+            databaseId: 163667974091,
+            status: 'in_progress',
+            conclusion: '',
+            steps: [
+              { name: 'Set up job', status: 'completed', conclusion: 'success' },
+              { name: 'Build macOS dual-target DMGs', status: 'in_progress', conclusion: '' },
+            ],
+          },
+        ],
+      },
+      timedOut: true,
+    });
+    expect(timedOutAfterStart.status).toBe('timeout');
+
+    const queuedTimeout = classifyWorkerOutcome({
+      run: {
+        status: 'queued',
+        conclusion: '',
+        jobs: [{ databaseId: 163667939279, status: 'queued', conclusion: '', steps: [] }],
+      },
+      timedOut: true,
+    });
+    expect(queuedTimeout.status).toBe('runner_unavailable');
+  });
 });
 
 function writeMockGh(
@@ -250,12 +339,22 @@ if (args[0] === 'run' && args[1] === 'view') {
   fs.writeFileSync(statePath, JSON.stringify(state));
 
   if (scenario === 'hedged_first_acquired') {
+    // Matches real gh run view --json status,conclusion,url,jobs output (NO runner_name field).
     if (idx === 1 && dispatch.views === 1) {
       process.stdout.write(JSON.stringify({
         status: 'in_progress',
         conclusion: '',
         url: \`https://example.test/runs/\${runId}\`,
-        jobs: [{ databaseId: runId * 10, conclusion: '', runner_name: 'MacCloud-26-intel', steps: [{ name: 'Checkout', conclusion: 'success' }] }],
+        jobs: [{
+          databaseId: runId * 10,
+          name: 'macOS Worker (Dual-Target)',
+          status: 'in_progress',
+          conclusion: '',
+          steps: [
+            { name: 'Set up job', status: 'completed', conclusion: 'success', number: 1 },
+            { name: 'Checkout repository', status: 'in_progress', conclusion: '', number: 2 },
+          ],
+        }],
       }));
       process.exit(0);
     }
@@ -264,7 +363,13 @@ if (args[0] === 'run' && args[1] === 'view') {
         status: 'completed',
         conclusion: 'success',
         url: \`https://example.test/runs/\${runId}\`,
-        jobs: [{ databaseId: runId * 10, conclusion: 'success', runner_name: 'MacCloud-26-intel', steps: [{ name: 'Build macOS dual-target DMGs', conclusion: 'success' }] }],
+        jobs: [{
+          databaseId: runId * 10,
+          name: 'macOS Worker (Dual-Target)',
+          status: 'completed',
+          conclusion: 'success',
+          steps: [{ name: 'Build macOS dual-target DMGs', status: 'completed', conclusion: 'success', number: 4 }],
+        }],
       }));
       process.exit(0);
     }
@@ -272,7 +377,7 @@ if (args[0] === 'run' && args[1] === 'view') {
       status: 'queued',
       conclusion: '',
       url: \`https://example.test/runs/\${runId}\`,
-      jobs: [{ databaseId: runId * 10, conclusion: '', runner_name: '', steps: [] }],
+      jobs: [{ databaseId: runId * 10, name: 'macOS Worker (Dual-Target)', status: 'queued', conclusion: '', steps: [] }],
     }));
     process.exit(0);
   }
@@ -283,7 +388,7 @@ if (args[0] === 'run' && args[1] === 'view') {
         status: 'completed',
         conclusion: 'success',
         url: \`https://example.test/runs/\${runId}\`,
-        jobs: [{ databaseId: runId * 10, conclusion: 'success', runner_name: 'AppleSilicon-26', steps: [{ name: 'Build macOS dual-target DMGs', conclusion: 'success' }] }],
+        jobs: [{ databaseId: runId * 10, status: 'completed', conclusion: 'success', steps: [{ name: 'Build macOS dual-target DMGs', status: 'completed', conclusion: 'success' }] }],
       }));
       process.exit(0);
     }
@@ -291,7 +396,7 @@ if (args[0] === 'run' && args[1] === 'view') {
       status: 'completed',
       conclusion: 'cancelled',
       url: \`https://example.test/runs/\${runId}\`,
-      jobs: [{ databaseId: runId * 10, conclusion: 'cancelled', runner_name: '', steps: [] }],
+      jobs: [{ databaseId: runId * 10, status: 'completed', conclusion: 'cancelled', steps: [] }],
     }));
     process.exit(0);
   }
@@ -302,7 +407,7 @@ if (args[0] === 'run' && args[1] === 'view') {
         status: 'completed',
         conclusion: 'failure',
         url: \`https://example.test/runs/\${runId}\`,
-        jobs: [{ databaseId: runId * 10, conclusion: 'failure', runner_name: 'Intel-15', steps: [{ name: 'Build macOS dual-target DMGs', conclusion: 'failure' }] }],
+        jobs: [{ databaseId: runId * 10, status: 'completed', conclusion: 'failure', steps: [{ name: 'Build macOS dual-target DMGs', status: 'completed', conclusion: 'failure' }] }],
       }));
       process.exit(0);
     }
@@ -310,7 +415,7 @@ if (args[0] === 'run' && args[1] === 'view') {
       status: 'queued',
       conclusion: '',
       url: \`https://example.test/runs/\${runId}\`,
-      jobs: [{ databaseId: runId * 10, conclusion: '', runner_name: '', steps: [] }],
+      jobs: [{ databaseId: runId * 10, status: 'queued', conclusion: '', steps: [] }],
     }));
     process.exit(0);
   }
@@ -321,7 +426,7 @@ if (args[0] === 'run' && args[1] === 'view') {
         status: 'completed',
         conclusion: 'success',
         url: \`https://example.test/runs/\${runId}\`,
-        jobs: [{ databaseId: runId * 10, conclusion: 'success', runner_name: 'AppleSilicon-26', steps: [{ name: 'Build macOS dual-target DMGs', conclusion: 'success' }] }],
+        jobs: [{ databaseId: runId * 10, status: 'completed', conclusion: 'success', steps: [{ name: 'Build macOS dual-target DMGs', status: 'completed', conclusion: 'success' }] }],
       }));
       process.exit(0);
     }
@@ -329,30 +434,27 @@ if (args[0] === 'run' && args[1] === 'view') {
       status: 'completed',
       conclusion: 'cancelled',
       url: \`https://example.test/runs/\${runId}\`,
-      jobs: [{ databaseId: runId * 10, conclusion: 'cancelled', runner_name: '', steps: [] }],
+      jobs: [{ databaseId: runId * 10, status: 'completed', conclusion: 'cancelled', steps: [] }],
     }));
     process.exit(0);
   }
 
   let conclusion = 'cancelled';
-  let runnerName = '';
   let steps = [];
 
   if (scenario === 'failover_success' && idx === 1) {
     conclusion = 'success';
-    runnerName = 'GitHub Actions mock-intel-26';
-    steps = [{ name: 'Build macOS dual-target DMGs', conclusion: 'success' }];
+    steps = [{ name: 'Build macOS dual-target DMGs', status: 'completed', conclusion: 'success' }];
   } else if (scenario === 'build_fail_fast' && idx === 0) {
     conclusion = 'failure';
-    runnerName = 'GitHub Actions mock-intel-15';
-    steps = [{ name: 'Build macOS dual-target DMGs', conclusion: 'failure' }];
+    steps = [{ name: 'Build macOS dual-target DMGs', status: 'completed', conclusion: 'failure' }];
   }
 
   process.stdout.write(JSON.stringify({
     status: 'completed',
     conclusion,
     url: \`https://example.test/runs/\${runId}\`,
-    jobs: [{ databaseId: runId * 10, conclusion, runner_name: runnerName, steps }],
+    jobs: [{ databaseId: runId * 10, status: 'completed', conclusion, steps }],
   }));
   process.exit(0);
 }
@@ -500,7 +602,7 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
       ],
       {
         encoding: 'utf8',
-        env: { ...process.env, GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '801', GITHUB_RUN_ATTEMPT: '1' },
+        env: buildTestEnv({ GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '801', GITHUB_RUN_ATTEMPT: '1' }),
       },
     );
 
@@ -552,7 +654,7 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
       ],
       {
         encoding: 'utf8',
-        env: { ...process.env, GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '802', GITHUB_RUN_ATTEMPT: '1' },
+        env: buildTestEnv({ GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '802', GITHUB_RUN_ATTEMPT: '1' }),
       },
     );
 
@@ -595,7 +697,7 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
       ],
       {
         encoding: 'utf8',
-        env: { ...process.env, GH_BIN: ghBin, GITHUB_RUN_ID: '803', GITHUB_RUN_ATTEMPT: '1' },
+        env: buildTestEnv({ GH_BIN: ghBin, GITHUB_RUN_ID: '803', GITHUB_RUN_ATTEMPT: '1' }),
       },
     );
 
@@ -641,7 +743,7 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
       ],
       {
         encoding: 'utf8',
-        env: { ...process.env, GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '777', GITHUB_RUN_ATTEMPT: '1' },
+        env: buildTestEnv({ GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '777', GITHUB_RUN_ATTEMPT: '1' }),
       },
     );
 
@@ -690,7 +792,7 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
       ],
       {
         encoding: 'utf8',
-        env: { ...process.env, GH_BIN: ghBin, GITHUB_RUN_ID: '778', GITHUB_RUN_ATTEMPT: '1' },
+        env: buildTestEnv({ GH_BIN: ghBin, GITHUB_RUN_ID: '778', GITHUB_RUN_ATTEMPT: '1' }),
       },
     );
 
@@ -730,7 +832,7 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
       ],
       {
         encoding: 'utf8',
-        env: { ...process.env, GH_BIN: ghBin, GITHUB_RUN_ID: '779', GITHUB_RUN_ATTEMPT: '1' },
+        env: buildTestEnv({ GH_BIN: ghBin, GITHUB_RUN_ID: '779', GITHUB_RUN_ATTEMPT: '1' }),
       },
     );
 
@@ -779,7 +881,7 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
       ],
       {
         encoding: 'utf8',
-        env: { ...process.env, GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '810', GITHUB_RUN_ATTEMPT: '1' },
+        env: buildTestEnv({ GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '810', GITHUB_RUN_ATTEMPT: '1' }),
       },
     );
 
@@ -831,7 +933,7 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
       ],
       {
         encoding: 'utf8',
-        env: { ...process.env, GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '811', GITHUB_RUN_ATTEMPT: '1' },
+        env: buildTestEnv({ GH_BIN: ghBin, GITHUB_OUTPUT: outputFile, GITHUB_RUN_ID: '811', GITHUB_RUN_ATTEMPT: '1' }),
       },
     );
 
@@ -878,7 +980,7 @@ describe('run-macos-pool-fallback.sh (orchestrator)', () => {
       ],
       {
         encoding: 'utf8',
-        env: { ...process.env, GH_BIN: ghBin, GITHUB_RUN_ID: '812', GITHUB_RUN_ATTEMPT: '1' },
+        env: buildTestEnv({ GH_BIN: ghBin, GITHUB_RUN_ID: '812', GITHUB_RUN_ATTEMPT: '1' }),
       },
     );
 
@@ -910,14 +1012,60 @@ describe('lib/macos-worker-json.mjs (pure helper)', () => {
         status: 'IN_PROGRESS',
         conclusion: '',
         url: 'https://example.test/runs/222',
-        jobs: [{ databaseId: 2220, runner_name: 'MacCloud-26' }],
+        jobs: [{ databaseId: 2220, status: 'in_progress', runner_name: 'MacCloud-26' }],
       }),
     ).toEqual({
       status: 'in_progress',
       conclusion: '',
       url: 'https://example.test/runs/222',
       jobId: '2220',
+      jobStatus: 'in_progress',
       runnerName: 'MacCloud-26',
+      hasExecutedSteps: false,
+      runnerAcquired: true,
+    });
+
+    // Real `gh run view --json status,conclusion,url,jobs` projection (no runner_name field)
+    expect(
+      extractRunFields({
+        status: 'IN_PROGRESS',
+        conclusion: '',
+        url: 'https://example.test/runs/333',
+        jobs: [
+          {
+            databaseId: 3330,
+            status: 'in_progress',
+            steps: [{ name: 'Set up job', status: 'completed', conclusion: 'success' }],
+          },
+        ],
+      }),
+    ).toEqual({
+      status: 'in_progress',
+      conclusion: '',
+      url: 'https://example.test/runs/333',
+      jobId: '3330',
+      jobStatus: 'in_progress',
+      runnerName: '',
+      hasExecutedSteps: true,
+      runnerAcquired: true,
+    });
+
+    expect(
+      extractRunFields({
+        status: 'QUEUED',
+        conclusion: '',
+        url: 'https://example.test/runs/444',
+        jobs: [{ databaseId: 4440, status: 'queued', steps: [] }],
+      }),
+    ).toEqual({
+      status: 'queued',
+      conclusion: '',
+      url: 'https://example.test/runs/444',
+      jobId: '4440',
+      jobStatus: 'queued',
+      runnerName: '',
+      hasExecutedSteps: false,
+      runnerAcquired: false,
     });
   });
 });
@@ -982,7 +1130,7 @@ process.exit(1);
         '--incoming-dir',
         incomingDir,
       ],
-      { encoding: 'utf8', env: { ...process.env, GH_BIN: mockGh } },
+      { encoding: 'utf8', env: buildTestEnv({ GH_BIN: mockGh }) },
     );
 
     expect(res.status).toBe(0);

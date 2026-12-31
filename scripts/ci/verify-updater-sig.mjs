@@ -33,9 +33,12 @@ import {
 } from './lib/minisign-sig.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_TAURI_CONF = path.resolve(__dirname, '../../../src-tauri/tauri.conf.json');
+export const DEFAULT_TAURI_CONF = path.resolve(__dirname, '../../src-tauri/tauri.conf.json');
 
-function loadDefaultPubkey(tauriConfPath) {
+export function loadDefaultPubkey(tauriConfPath) {
+  if (!fs.existsSync(tauriConfPath)) {
+    throw new Error(`Tauri config file not found: ${tauriConfPath}`);
+  }
   const conf = JSON.parse(fs.readFileSync(tauriConfPath, 'utf8'));
   const pubkey = conf?.plugins?.updater?.pubkey;
   if (typeof pubkey !== 'string' || !pubkey.trim()) {

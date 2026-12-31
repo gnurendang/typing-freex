@@ -28,6 +28,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findBrokenScriptPathLiterals } from './lib/script-path-guard.mjs';
 import { findWorkflowCallContractViolations } from './lib/workflow-call-contracts.mjs';
 import {
   findReusablePermissionEscalations,
@@ -83,6 +84,7 @@ const requiredScripts = [
   'scripts/ci/compile-macos-icon.sh',
   'scripts/ci/classify-macos-worker.sh',
   'scripts/ci/lib/macos-worker-json.mjs',
+  'scripts/ci/lib/script-path-guard.mjs',
   'scripts/ci/lib/workflow-call-contracts.mjs',
   'scripts/ci/lib/workflow-permissions.mjs',
   'scripts/ci/run-macos-pool-fallback.sh',
@@ -449,6 +451,13 @@ check(
         `${v.callerPath} (${v.callerJobId}) -> ${v.calleePath}: ${v.message}`,
     )
     .join('\n  [FAIL] '),
+);
+
+const brokenScriptPaths = findBrokenScriptPathLiterals(ROOT, ['scripts/ci', 'scripts/brand']);
+check(
+  brokenScriptPaths.length === 0,
+  'All static __dirname path literals in scripts/{ci,brand}/*.mjs resolve inside repo root',
+  brokenScriptPaths.map((v) => v.message).join('\n  [FAIL] '),
 );
 
 // 3b. Verify Flatpak manifest, metainfo & app.html anti-regression runtime contracts

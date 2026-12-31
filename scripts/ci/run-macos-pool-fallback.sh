@@ -525,16 +525,17 @@ for ((CURRENT_WAVE = 1; CURRENT_WAVE <= MAX_WAVES; CURRENT_WAVE++)); do
         RUN_URL="$(parse_kv_file "$FIELDS_FILE" "RUN_URL")"
         JOB_ID="$(parse_kv_file "$FIELDS_FILE" "JOB_ID")"
         RUNNER_NAME="$(parse_kv_file "$FIELDS_FILE" "RUNNER_NAME")"
+        RUNNER_ACQUIRED="$(parse_kv_file "$FIELDS_FILE" "RUNNER_ACQUIRED")"
 
         POOL_RUN_URLS[$i]="$RUN_URL"
         POOL_JOB_IDS[$i]="$JOB_ID"
 
         if [[ "$RUN_STATUS" == "completed" ]]; then
           COMPLETED="true"
-        elif [[ "$WINNER_INDEX" -eq -1 && "$RUN_STATUS" == "in_progress" && -n "$RUNNER_NAME" ]]; then
+        elif [[ "$WINNER_INDEX" -eq -1 && "$RUN_STATUS" == "in_progress" && "$RUNNER_ACQUIRED" == "true" ]]; then
           WINNER_INDEX="$i"
           POOL_STATES[$i]="won"
-          echo "macOS runner acquired on ${pool_name} (${runner_label}, run ${rid}, runner=${RUNNER_NAME}); cancelling redundant pools."
+          echo "macOS runner acquired on ${pool_name} (${runner_label}, run ${rid}, runner=${RUNNER_NAME:-acquired-via-steps}); cancelling redundant pools."
           cancel_other_workers "$i" "runner already acquired by ${runner_label} (#${rid})"
           sync_active_run_file
         fi

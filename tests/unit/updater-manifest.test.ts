@@ -17,7 +17,7 @@
 
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -26,6 +26,10 @@ import {
   parseAndValidateTauriSignature,
   verifyTauriArtifactSignature,
 } from '../../scripts/ci/lib/minisign-sig.mjs';
+import {
+  DEFAULT_TAURI_CONF,
+  loadDefaultPubkey,
+} from '../../scripts/ci/verify-updater-sig.mjs';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const VERIFY_SIG_CLI = join(ROOT, 'scripts/ci/verify-updater-sig.mjs');
@@ -342,5 +346,28 @@ describe('Cryptographic Ed25519 Minisign verification (jedisct1/minisign)', () =
     );
     expect(fail.status).toBe(1);
     expect(fail.stderr).toContain('Ed25519 artifact signature verification failed');
+  });
+
+  it('resolves DEFAULT_TAURI_CONF inside repo root without --pubkey override (prevents Release #36 ENOENT)', () => {
+    expect(existsSync(DEFAULT_TAURI_CONF)).toBe(true);
+    const pubkey = loadDefaultPubkey(DEFAULT_TAURI_CONF);
+    expect(pubkey.length).toBeGreaterThan(20);
+
+    const dir = createFixtureDir();
+    const f = generateMinisignFixture({ algo: 'ED', version: '0.1.6' });
+    const artifactPath = join(dir, 'TypingFreeX-0.1.6.AppImage');
+    const sigPath = `${artifactPath}.sig`;
+    writeFileSync(artifactPath, f.artifact);
+    writeFileSync(sigPath, f.sigBase64);
+
+    // Intentionally omit --pubkey so verify-updater-sig.mjs loads DEFAULT_TAURI_CONF.
+    const res = spawnSync(
+      process.execPath,
+      [VERIFY_SIG_CLI, '--require-crypto', '0.1.6', sigPath],
+      { encoding: 'utf8' },
+    );
+    expect(res.status).toBe(1);
+    expect(res.stderr).not.toContain('ENOENT');
+    expect(res.stderr).toContain('Minisign key ID mismatch');
   });
 });
